@@ -6,6 +6,13 @@ namespace MiniLoyalty.Controllers;
 public class HomeController : Controller
 {
     public IActionResult Index() => Redirect("/index.html");   // SPA React ở "/"
+
+    public IActionResult About()
+    {
+        ViewBag.Title = "About";
+        ViewBag.Message = "Your application description page.";
+        return View();
+    }
 }
 
 public class LegacyController(ILoyaltyService svc) : Controller
