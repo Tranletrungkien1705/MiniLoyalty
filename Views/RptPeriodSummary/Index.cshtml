@@ -8,12 +8,13 @@
             Báo cáo đối soát điểm theo kỳ
             <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 Rpt_PeriodSummaryController.cs — Rpt_PeriodSummary</span>
         </h1>
-        <div class="text-muted small">Tổng hợp <code>Rpt_PeriodSummary</code> · Chi tiết ngày <code>Rpt_PeriodSummaryDtl</code> &amp; <code>Dtl_01</code> · Giao dịch <code>Rpt_PeriodSummary_Transaction</code> &amp; Đặc cách</div>
+        <div class="text-muted small">Tổng hợp <code>Rpt_PeriodSummary</code> · Chi tiết ngày <code>Rpt_PeriodSummaryDtl</code> &amp; <code>Dtl_01</code> · Giao dịch <code>Transaction</code>, Đặc cách &amp; <code>DecreaseInst</code></div>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <button class="btn btn-outline-success btn-sm" onclick="exportCsv('export')"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Xuất CSV Tổng hợp</button>
-        <button class="btn btn-outline-success btn-sm" onclick="exportCsv('export-dtl')"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Xuất CSV Chi tiết</button>
-        <button class="btn btn-outline-primary btn-sm" onclick="printPdfDtl()"><i class="bi bi-printer me-1"></i>In đối soát (PDF)</button>
+        <button type="button" class="btn btn-outline-success btn-sm" id="btnExportMain"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Xuất CSV Tổng hợp</button>
+        <button type="button" class="btn btn-outline-success btn-sm" id="btnExportDtl"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Xuất CSV Chi tiết</button>
+        <button type="button" class="btn btn-outline-success btn-sm" id="btnExportDtl01"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Xuất CSV Dtl_01</button>
+        <button type="button" class="btn btn-outline-primary btn-sm" id="btnPrintPdf"><i class="bi bi-printer me-1"></i>In đối soát (PDF)</button>
     </div>
 </div>
 
@@ -34,96 +35,147 @@
             <input id="fDLExc" class="form-control form-control-sm" placeholder="DL001">
         </div>
         <div class="col-md-3 d-flex gap-1">
-            <button class="btn btn-outline-secondary btn-sm" onclick="resetFilter()">Xóa lọc</button>
-            <button class="btn btn-primary btn-sm flex-fill" onclick="loadAll()"><i class="bi bi-search me-1"></i>Tra cứu đối soát</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetRpt">Xóa lọc</button>
+            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSearchRpt"><i class="bi bi-search me-1"></i>Tra cứu đối soát</button>
         </div>
     </div>
 </div>
 
-<!-- Bảng 1: Rpt_PeriodSummary -->
-<div class="card p-3 mb-3">
-    <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="fw-bold mb-0">1. Tổng hợp đối soát kỳ (Rpt_PeriodSummary)</h6>
-        <span class="badge bg-light text-dark" id="cntSummary">0 dòng</span>
+<!-- Tabs chuyển đổi giữa Tổng hợp / Dtl / Dtl_01 / Transaction & Exceptionally / DecreaseInst -->
+<ul class="nav nav-tabs mb-3" id="rptTabs" role="tablist">
+    <li class="nav-item"><button type="button" class="nav-link active" data-tab="tabSummary">1. Tổng hợp &amp; Dtl</button></li>
+    <li class="nav-item"><button type="button" class="nav-link" data-tab="tabDtl01">2. Chi tiết Dtl_01 (27 cột)</button></li>
+    <li class="nav-item"><button type="button" class="nav-link" data-tab="tabTx">3. Giao dịch &amp; Đặc cách</button></li>
+    <li class="nav-item"><button type="button" class="nav-link" data-tab="tabDecreaseInst">4. Phân bổ tiêu điểm (DecreaseInst)</button></li>
+</ul>
+
+<div id="tabSummary" class="rpt-pane">
+    <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0">Tổng hợp đối soát kỳ (Rpt_PeriodSummary)</h6>
+            <span class="badge bg-light text-dark" id="cntSummary">0 dòng</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Kỳ</th><th>Đại lý</th>
+                        <th class="text-end">Tích kỳ (A)</th><th class="text-end">Tiêu kỳ (B)</th>
+                        <th class="text-end">Chuyển quỹ ĐC (C)</th><th class="text-end">Nhận quỹ ĐC (D)</th>
+                        <th class="text-end">Chuyển quỹ (P)</th><th class="text-end">Quỹ chuyển ĐL (Q)</th>
+                        <th class="text-end">Hết HL tháng (H)</th>
+                    </tr>
+                </thead>
+                <tbody id="summaryRows"></tbody>
+            </table>
+        </div>
     </div>
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>Kỳ</th>
-                    <th>Đại lý</th>
-                    <th class="text-end">Tích kỳ (A)</th>
-                    <th class="text-end">Tiêu kỳ (B)</th>
-                    <th class="text-end">Chuyển quỹ ĐC (C)</th>
-                    <th class="text-end">Nhận quỹ ĐC (D)</th>
-                    <th class="text-end">Chuyển quỹ (P)</th>
-                    <th class="text-end">Quỹ chuyển ĐL (Q)</th>
-                    <th class="text-end">Hết HL tháng (H)</th>
-                </tr>
-            </thead>
-            <tbody id="summaryRows"></tbody>
-        </table>
+    <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0">Chi tiết theo ngày (Rpt_PeriodSummaryDtl)</h6>
+            <span class="badge bg-light text-dark" id="cntDtl">0 dòng</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Ngày GD</th><th>Đại lý</th>
+                        <th class="text-end">Tích (A)</th><th class="text-end">Tiêu (B)</th>
+                        <th class="text-end">Chuyển quỹ (P)</th><th class="text-end">Quỹ chuyển (Q)</th>
+                        <th class="text-end">K1</th><th class="text-end">K2</th>
+                    </tr>
+                </thead>
+                <tbody id="dtlRows"></tbody>
+            </table>
+        </div>
     </div>
 </div>
 
-<!-- Bảng 2: Rpt_PeriodSummaryDtl -->
-<div class="card p-3 mb-3">
-    <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="fw-bold mb-0">2. Chi tiết theo ngày (Rpt_PeriodSummaryDtl)</h6>
-        <span class="badge bg-light text-dark" id="cntDtl">0 dòng</span>
-    </div>
-    <div class="table-responsive">
-        <table class="table table-sm table-hover align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>Ngày GD</th>
-                    <th>Đại lý</th>
-                    <th class="text-end">Tích (A)</th>
-                    <th class="text-end">Tiêu (B)</th>
-                    <th class="text-end">Chuyển quỹ (P)</th>
-                    <th class="text-end">Quỹ chuyển (Q)</th>
-                    <th class="text-end">K1</th>
-                    <th class="text-end">K2</th>
-                </tr>
-            </thead>
-            <tbody id="dtlRows"></tbody>
-        </table>
+<div id="tabDtl01" class="rpt-pane d-none">
+    <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0">Chi tiết đối soát mở rộng (Rpt_PeriodSummaryDtl_01)</h6>
+            <div class="d-flex gap-2 align-items-center">
+                <span class="badge bg-light text-dark" id="cntDtl01">0 dòng</span>
+                <button type="button" class="btn btn-outline-success btn-sm" id="btnExportDtl01Tab"><i class="bi bi-download me-1"></i>Xuất CSV Dtl_01</button>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Kỳ / Ngày</th><th>Đại lý</th>
+                        <th class="text-end">A (DV)</th><th class="text-end">B (Ngoài DV)</th><th class="text-end">D (Tổng tích)</th>
+                        <th class="text-end">G (Tổng tiêu)</th><th class="text-end">Q (Nộp quỹ)</th><th class="text-end">R (Nhận quỹ)</th>
+                        <th class="text-end">S (Kết quả ĐS)</th>
+                    </tr>
+                </thead>
+                <tbody id="dtl01Rows"></tbody>
+            </table>
+        </div>
     </div>
 </div>
 
-<!-- Bảng 3: Rpt_PeriodSummary_Transaction & Đặc cách -->
-<div class="row g-3">
-    <div class="col-lg-7">
-        <div class="card p-3 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <h6 class="fw-bold mb-0">3. Giao dịch trong kỳ (Transaction)</h6>
-                <button class="btn btn-outline-success btn-sm" onclick="exportCsv('export-transaction')"><i class="bi bi-download me-1"></i>CSV GD</button>
+<div id="tabTx" class="rpt-pane d-none">
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold mb-0">Giao dịch trong kỳ (Transaction)</h6>
+                    <button type="button" class="btn btn-outline-success btn-sm" id="btnExportTx"><i class="bi bi-download me-1"></i>CSV GD</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead><tr><th>AutoID</th><th>RefNo</th><th>ĐL</th><th>Hội viên</th><th>Loại</th><th class="text-end">Điểm</th></tr></thead>
+                        <tbody id="txRows"></tbody>
+                    </table>
+                </div>
             </div>
-            <div class="table-responsive">
-                <table class="table table-sm table-hover align-middle mb-0">
-                    <thead>
-                        <tr><th>AutoID</th><th>RefNo</th><th>ĐL</th><th>Hội viên</th><th>Loại</th><th class="text-end">Điểm</th></tr>
-                    </thead>
-                    <tbody id="txRows"></tbody>
-                </table>
+        </div>
+        <div class="col-lg-5">
+            <div class="card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold mb-0">Giao dịch đặc cách (Exceptionally)</h6>
+                    <button type="button" class="btn btn-outline-success btn-sm" id="btnExportExc"><i class="bi bi-download me-1"></i>CSV ĐC</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead><tr><th>AutoID</th><th>RefNo</th><th>ĐL ĐC</th><th>Hội viên</th><th class="text-end">Chênh</th></tr></thead>
+                        <tbody id="excRows"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-lg-5">
-        <div class="card p-3 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <h6 class="fw-bold mb-0">4. Giao dịch đặc cách (Exceptionally)</h6>
-                <button class="btn btn-outline-success btn-sm" onclick="exportCsv('export-transaction-exceptionally')"><i class="bi bi-download me-1"></i>CSV ĐC</button>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-sm table-hover align-middle mb-0">
-                    <thead>
-                        <tr><th>AutoID</th><th>RefNo</th><th>ĐL ĐC</th><th>Hội viên</th><th class="text-end">Chênh</th></tr>
-                    </thead>
-                    <tbody id="excRows"></tbody>
-                </table>
-            </div>
+</div>
+
+<div id="tabDecreaseInst" class="rpt-pane d-none">
+    <div class="card p-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0">Phân bổ tiêu điểm đối soát (RptPE_CrdTransationDeCreaseInstPeriodDtl)</h6>
+            <span class="badge bg-light text-dark" id="cntDec">0 dòng</span>
         </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Mã phân bổ</th><th>Kỳ</th><th>Hội viên</th><th>RefNo IC → DC</th>
+                        <th>ĐL Tích → ĐL Tiêu</th><th class="text-end">Điểm tiêu</th>
+                        <th class="text-end">HTV</th><th class="text-end">Đại lý</th>
+                    </tr>
+                </thead>
+                <tbody id="decRows"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Thanh phân trang chung giữ đủ query params -->
+<div class="d-flex justify-content-between align-items-center mt-3">
+    <span class="small text-muted" id="rptPageInfo">Trang 1</span>
+    <div class="btn-group btn-group-sm">
+        <button type="button" class="btn btn-outline-secondary" id="btnRptPrev">Trước</button>
+        <button type="button" class="btn btn-outline-secondary" id="btnRptNext">Sau</button>
     </div>
 </div>
 
@@ -131,11 +183,15 @@
 <script>
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const fmt = n => Number(n ?? 0).toLocaleString('vi-VN');
+const g = (o, k) => o?.[k] ?? o?.[k[0].toLowerCase() + k.slice(1)];
+
+let rptState = { pageIndex: 0, pageSize: 10, maxPage: 1 };
+let cached = { sums: [], dtls: [], dtl01: [], txs: [], excs: [], decs: [] };
 
 function showAlert(msg, type = 'success') {
     const el = document.getElementById('rptAlert');
     el.className = `alert alert-${type} alert-dismissible fade show`;
-    el.innerHTML = `${esc(msg)}<button type="button" class="btn-close" onclick="this.parentElement.classList.add('d-none')"></button>`;
+    el.innerHTML = `${esc(msg)}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
 }
 
 function qs() {
@@ -146,78 +202,142 @@ function qs() {
     if (dl) p.set('DLCPCode', dl);
     if (pm) p.set('PeriodMonth', pm);
     if (dle) p.set('DLCodeExceptionally', dle);
+    p.set('Ft_PageIndex', String(rptState.pageIndex));
+    p.set('Ft_PageSize', String(rptState.pageSize));
     return p.toString();
+}
+
+function syncUrl() {
+    const q = qs();
+    history.replaceState(null, '', '?' + q);
+}
+
+function slicePage(arr) {
+    const start = rptState.pageIndex * rptState.pageSize;
+    return arr.slice(start, start + rptState.pageSize);
+}
+
+function renderTables() {
+    const sums = slicePage(cached.sums);
+    document.getElementById('cntSummary').textContent = `${cached.sums.length} dòng`;
+    document.getElementById('summaryRows').innerHTML = sums.length === 0
+        ? '<tr><td colspan="9" class="text-center text-muted py-3">Không có dữ liệu đối soát</td></tr>'
+        : sums.map(x => `<tr>
+            <td><span class="badge bg-dark">${esc(g(x,'PeriodMonth'))}</span></td>
+            <td class="fw-semibold">${esc(g(x,'DLCPCode'))}</td>
+            <td class="text-end">${fmt(g(x,'ACol'))}</td>
+            <td class="text-end">${fmt(g(x,'BCol'))}</td>
+            <td class="text-end">${fmt(g(x,'CCol'))}</td>
+            <td class="text-end">${fmt(g(x,'DCol'))}</td>
+            <td class="text-end fw-semibold text-primary">${fmt(g(x,'PCol'))}</td>
+            <td class="text-end fw-semibold text-success">${fmt(g(x,'QCol'))}</td>
+            <td class="text-end">${fmt(g(x,'HCol'))}</td>
+        </tr>`).join('');
+
+    const dtls = slicePage(cached.dtls);
+    document.getElementById('cntDtl').textContent = `${cached.dtls.length} dòng`;
+    document.getElementById('dtlRows').innerHTML = dtls.length === 0
+        ? '<tr><td colspan="8" class="text-center text-muted py-3">Không có chi tiết ngày</td></tr>'
+        : dtls.map(x => `<tr>
+            <td>${esc(g(x,'PeriodMonthDay'))}</td>
+            <td>${esc(g(x,'DLCPCode'))}</td>
+            <td class="text-end">${fmt(g(x,'ACol'))}</td>
+            <td class="text-end">${fmt(g(x,'BCol'))}</td>
+            <td class="text-end">${fmt(g(x,'PCol'))}</td>
+            <td class="text-end">${fmt(g(x,'QCol'))}</td>
+            <td class="text-end">${fmt(g(x,'K1Col'))}</td>
+            <td class="text-end">${fmt(g(x,'K2Col'))}</td>
+        </tr>`).join('');
+
+    const dtl01 = slicePage(cached.dtl01);
+    document.getElementById('cntDtl01').textContent = `${cached.dtl01.length} dòng`;
+    document.getElementById('dtl01Rows').innerHTML = dtl01.length === 0
+        ? '<tr><td colspan="9" class="text-center text-muted py-3">Không có dữ liệu Dtl_01</td></tr>'
+        : dtl01.map(x => `<tr>
+            <td><div>${esc(g(x,'PeriodMonth'))}</div><small class="text-muted">${esc(g(x,'PeriodMonthDay'))}</small></td>
+            <td class="fw-semibold">${esc(g(x,'DLCPCode'))}</td>
+            <td class="text-end">${fmt(g(x,'ACol'))}</td>
+            <td class="text-end">${fmt(g(x,'BCol'))}</td>
+            <td class="text-end">${fmt(g(x,'DCol'))}</td>
+            <td class="text-end">${fmt(g(x,'GCol'))}</td>
+            <td class="text-end text-primary">${fmt(g(x,'QCol'))}</td>
+            <td class="text-end text-success">${fmt(g(x,'RCol'))}</td>
+            <td class="text-end fw-semibold">${fmt(g(x,'SCol'))}</td>
+        </tr>`).join('');
+
+    const txs = slicePage(cached.txs);
+    document.getElementById('txRows').innerHTML = txs.length === 0
+        ? '<tr><td colspan="6" class="text-center text-muted py-3">Không có giao dịch</td></tr>'
+        : txs.map(x => `<tr>
+            <td>${esc(g(x,'AutoID'))}</td>
+            <td class="fw-semibold">${esc(g(x,'RefNo'))}</td>
+            <td>${esc(g(x,'DLCode'))}</td>
+            <td>${esc(g(x,'MemberNo'))} · ${esc(g(x,'MemberName'))}</td>
+            <td><span class="badge bg-info text-dark">${esc(g(x,'DealPointType'))}</span></td>
+            <td class="text-end">${fmt(g(x,'PointChTotal'))}</td>
+        </tr>`).join('');
+
+    const excs = slicePage(cached.excs);
+    document.getElementById('excRows').innerHTML = excs.length === 0
+        ? '<tr><td colspan="5" class="text-center text-muted py-3">Không có giao dịch đặc cách</td></tr>'
+        : excs.map(x => `<tr>
+            <td>${esc(g(x,'AutoID'))}</td>
+            <td class="fw-semibold">${esc(g(x,'RefNo'))}</td>
+            <td>${esc(g(x,'DLCodeExceptionally'))}</td>
+            <td>${esc(g(x,'MemberNo'))}</td>
+            <td class="text-end text-danger fw-semibold">${fmt(g(x,'AmountChTotalDiffer'))}</td>
+        </tr>`).join('');
+
+    const decs = slicePage(cached.decs);
+    document.getElementById('cntDec').textContent = `${cached.decs.length} dòng`;
+    document.getElementById('decRows').innerHTML = decs.length === 0
+        ? '<tr><td colspan="8" class="text-center text-muted py-3">Không có dữ liệu phân bổ tiêu điểm</td></tr>'
+        : decs.map(x => `<tr>
+            <td class="fw-semibold">${esc(g(x,'RptPEPDCInstNo'))}</td>
+            <td>${esc(g(x,'PeriodMonth'))}</td>
+            <td>${esc(g(x,'MemberNo'))} · ${esc(g(x,'MemberName'))}</td>
+            <td><small>${esc(g(x,'RefNoIC'))} → ${esc(g(x,'RefNoDC'))}</small></td>
+            <td><small>${esc(g(x,'DLCodeTranIC'))} → ${esc(g(x,'DLCodeTranDC'))}</small></td>
+            <td class="text-end fw-semibold">${fmt(g(x,'PointDeCrease'))}</td>
+            <td class="text-end text-primary">${fmt(g(x,'PointDeCreaseHTV'))}</td>
+            <td class="text-end text-success">${fmt(g(x,'PointDeCreaseDealer'))}</td>
+        </tr>`).join('');
+
+    const maxLen = Math.max(cached.sums.length, cached.dtls.length, cached.dtl01.length, cached.txs.length, cached.excs.length, cached.decs.length, 1);
+    rptState.maxPage = Math.max(1, Math.ceil(maxLen / rptState.pageSize));
+    document.getElementById('rptPageInfo').textContent = `Trang ${rptState.pageIndex + 1} / ${rptState.maxPage} (mỗi trang ${rptState.pageSize} dòng)`;
+    document.getElementById('btnRptPrev').disabled = rptState.pageIndex <= 0;
+    document.getElementById('btnRptNext').disabled = rptState.pageIndex + 1 >= rptState.maxPage;
+}
+
+async function loadAll(resetPage = false) {
+    if (resetPage) rptState.pageIndex = 0;
+    syncUrl();
+    const q = qs();
+    const [r1, r2, r2b, r3, r4, r5] = await Promise.all([
+        fetch('/api/rpt-period-summary/search?' + q).then(r => r.json()),
+        fetch('/api/rpt-period-summary/detail?' + q).then(r => r.json()),
+        fetch('/api/rpt-period-summary/detail-01?' + q).then(r => r.json()),
+        fetch('/api/rpt-period-summary/transaction?' + q).then(r => r.json()),
+        fetch('/api/rpt-period-summary/transaction-exceptionally?' + q).then(r => r.json()),
+        fetch('/api/rpt-period-summary/decrease-inst?' + q).then(r => r.json())
+    ]);
+
+    const d1 = g(r1, 'Data'), d2 = g(r2, 'Data'), d2b = g(r2b, 'Data'), d3 = g(r3, 'Data'), d4 = g(r4, 'Data'), d5 = g(r5, 'Data');
+    cached.sums = g(d1, 'Lst_Rpt_PeriodSummary') ?? [];
+    cached.dtls = g(d2, 'Lst_Rpt_PeriodSummaryDtl') ?? [];
+    cached.dtl01 = g(d2b, 'Lst_Rpt_PeriodSummaryDtl_01') ?? [];
+    cached.txs = g(d3, 'Lst_Rpt_PeriodSummary_Transaction') ?? [];
+    cached.excs = g(d4, 'Lst_Rpt_PeriodSummary_TransactionExceptionally') ?? [];
+    cached.decs = g(d5, 'Lst_RptPE_CrdTransationDeCreaseInstPeriodDtl') ?? [];
+    renderTables();
 }
 
 function resetFilter() {
     document.getElementById('fDLCPCode').value = '';
     document.getElementById('fPeriodMonth').value = '';
     document.getElementById('fDLExc').value = '';
-    loadAll();
-}
-
-async function loadAll() {
-    const q = qs();
-    const [r1, r2, r3, r4] = await Promise.all([
-        fetch('/api/rpt-period-summary/search?' + q).then(r => r.json()),
-        fetch('/api/rpt-period-summary/detail?' + q).then(r => r.json()),
-        fetch('/api/rpt-period-summary/transaction?' + q).then(r => r.json()),
-        fetch('/api/rpt-period-summary/transaction-exceptionally?' + q).then(r => r.json())
-    ]);
-
-    const sums = r1?.Data?.Lst_Rpt_PeriodSummary ?? [];
-    document.getElementById('cntSummary').textContent = `${sums.length} dòng`;
-    document.getElementById('summaryRows').innerHTML = sums.length === 0
-        ? '<tr><td colspan="9" class="text-center text-muted py-3">Không có dữ liệu đối soát</td></tr>'
-        : sums.map(x => `<tr>
-            <td><span class="badge bg-dark">${esc(x.PeriodMonth)}</span></td>
-            <td class="fw-semibold">${esc(x.DLCPCode)}</td>
-            <td class="text-end">${fmt(x.ACol)}</td>
-            <td class="text-end">${fmt(x.BCol)}</td>
-            <td class="text-end">${fmt(x.CCol)}</td>
-            <td class="text-end">${fmt(x.DCol)}</td>
-            <td class="text-end fw-semibold text-primary">${fmt(x.PCol)}</td>
-            <td class="text-end fw-semibold text-success">${fmt(x.QCol)}</td>
-            <td class="text-end">${fmt(x.HCol)}</td>
-        </tr>`).join('');
-
-    const dtls = r2?.Data?.Lst_Rpt_PeriodSummaryDtl ?? [];
-    document.getElementById('cntDtl').textContent = `${dtls.length} dòng`;
-    document.getElementById('dtlRows').innerHTML = dtls.length === 0
-        ? '<tr><td colspan="8" class="text-center text-muted py-3">Không có chi tiết ngày</td></tr>'
-        : dtls.map(x => `<tr>
-            <td>${esc(x.PeriodMonthDay)}</td>
-            <td>${esc(x.DLCPCode)}</td>
-            <td class="text-end">${fmt(x.ACol)}</td>
-            <td class="text-end">${fmt(x.BCol)}</td>
-            <td class="text-end">${fmt(x.PCol)}</td>
-            <td class="text-end">${fmt(x.QCol)}</td>
-            <td class="text-end">${fmt(x.K1Col)}</td>
-            <td class="text-end">${fmt(x.K2Col)}</td>
-        </tr>`).join('');
-
-    const txs = r3?.Data?.Lst_Rpt_PeriodSummary_Transaction ?? [];
-    document.getElementById('txRows').innerHTML = txs.length === 0
-        ? '<tr><td colspan="6" class="text-center text-muted py-3">Không có giao dịch</td></tr>'
-        : txs.map(x => `<tr>
-            <td>${esc(x.AutoID)}</td>
-            <td class="fw-semibold">${esc(x.RefNo)}</td>
-            <td>${esc(x.DLCode)}</td>
-            <td>${esc(x.MemberNo)} · ${esc(x.MemberName)}</td>
-            <td><span class="badge bg-info text-dark">${esc(x.DealPointType)}</span></td>
-            <td class="text-end">${fmt(x.PointChTotal)}</td>
-        </tr>`).join('');
-
-    const excs = r4?.Data?.Lst_Rpt_PeriodSummary_TransactionExceptionally ?? [];
-    document.getElementById('excRows').innerHTML = excs.length === 0
-        ? '<tr><td colspan="5" class="text-center text-muted py-3">Không có giao dịch đặc cách</td></tr>'
-        : excs.map(x => `<tr>
-            <td>${esc(x.AutoID)}</td>
-            <td>${esc(x.RefNo)}</td>
-            <td>${esc(x.DLCodeExceptionally)}</td>
-            <td>${esc(x.MemberNo)}</td>
-            <td class="text-end text-danger fw-semibold">${fmt(x.AmountChTotalDiffer)}</td>
-        </tr>`).join('');
+    loadAll(true);
 }
 
 function exportCsv(action) {
@@ -227,10 +347,42 @@ function exportCsv(action) {
 async function printPdfDtl() {
     const res = await fetch('/api/rpt-period-summary/print-pdf-dtl?' + qs());
     const data = await res.json();
-    if (!res.ok || !data.Success) { showAlert(data.Message || 'Không có dữ liệu in', 'danger'); return; }
-    showAlert(`Sẵn sàng in PDF (${data.Data.Lst_Rpt_PeriodSummaryDtl.length} dòng chi tiết) — ${data.TempPrintType}`);
+    const ok = g(data, 'Success');
+    if (!res.ok || !ok) { showAlert(g(data, 'Message') || 'Không có dữ liệu in', 'danger'); return; }
+    const d = g(data, 'Data');
+    const lst = g(d, 'Lst_Rpt_PeriodSummaryDtl') ?? [];
+    showAlert(`Sẵn sàng in PDF (${lst.length} dòng chi tiết) — ${g(data, 'TempPrintType')}`);
 }
 
-document.addEventListener('DOMContentLoaded', loadAll);
+document.addEventListener('DOMContentLoaded', () => {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('DLCPCode')) document.getElementById('fDLCPCode').value = p.get('DLCPCode');
+    if (p.get('PeriodMonth')) document.getElementById('fPeriodMonth').value = p.get('PeriodMonth');
+    if (p.get('DLCodeExceptionally')) document.getElementById('fDLExc').value = p.get('DLCodeExceptionally');
+    if (p.get('Ft_PageIndex')) rptState.pageIndex = Math.max(0, parseInt(p.get('Ft_PageIndex'), 10) || 0);
+
+    document.getElementById('btnSearchRpt').addEventListener('click', () => loadAll(true));
+    document.getElementById('btnResetRpt').addEventListener('click', resetFilter);
+    document.getElementById('btnExportMain').addEventListener('click', () => exportCsv('export'));
+    document.getElementById('btnExportDtl').addEventListener('click', () => exportCsv('export-dtl'));
+    document.getElementById('btnExportDtl01').addEventListener('click', () => exportCsv('export-dtl-01'));
+    document.getElementById('btnExportDtl01Tab').addEventListener('click', () => exportCsv('export-dtl-01'));
+    document.getElementById('btnExportTx').addEventListener('click', () => exportCsv('export-transaction'));
+    document.getElementById('btnExportExc').addEventListener('click', () => exportCsv('export-transaction-exceptionally'));
+    document.getElementById('btnPrintPdf').addEventListener('click', printPdfDtl);
+    document.getElementById('btnRptPrev').addEventListener('click', () => { if (rptState.pageIndex > 0) { rptState.pageIndex--; syncUrl(); renderTables(); } });
+    document.getElementById('btnRptNext').addEventListener('click', () => { if (rptState.pageIndex + 1 < rptState.maxPage) { rptState.pageIndex++; syncUrl(); renderTables(); } });
+
+    document.getElementById('rptTabs').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button[data-tab]');
+        if (!btn) return;
+        document.querySelectorAll('#rptTabs .nav-link').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.rpt-pane').forEach(pane => pane.classList.toggle('d-none', pane.id !== target));
+    });
+
+    loadAll(false);
+});
 </script>
 }

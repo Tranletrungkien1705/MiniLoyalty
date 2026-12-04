@@ -1,0 +1,264 @@
+@{
+    ViewData["Title"] = "Danh mục Nhóm khách hàng (Mst_CustomerGroup)";
+}
+<!-- port 1:1 MstCustomerGroupController.cs — Mst_CustomerGroup -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Danh mục Nhóm khách hàng
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 MstCustomerGroupController.cs — Mst_CustomerGroup</span>
+        </h1>
+        <div class="text-muted small">12 cột DB <code>Mst_CustomerGroup</code> + 13 cột <code>Mst_CustomerGroupImages</code> · Cây phân cấp BU (<code>CustomerGrpBUCode</code> / <code>Level</code>)</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-success btn-sm" id="btnExportGrp"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Xuất CSV</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAddGrp"><i class="bi bi-plus-lg me-1"></i>Thêm nhóm KH</button>
+    </div>
+</div>
+
+<div id="grpAlert" class="alert d-none"></div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label small mb-1">Mã nhóm (=)</label><input id="fGrpCode" class="form-control form-control-sm" placeholder="GRP_VIP"></div>
+        <div class="col-md-4"><label class="form-label small mb-1">Từ khóa (Tên / Mô tả LIKE)</label><input id="fKeyWord" class="form-control form-control-sm" placeholder="VIP / Doanh nghiệp..."></div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Trạng thái</label>
+            <select id="fFlagActive" class="form-select form-select-sm">
+                <option value="">Tất cả</option>
+                <option value="1">Hoạt động (1)</option>
+                <option value="0">Ngừng (0)</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetGrp">Xóa lọc</button>
+            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSearchGrp"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Mã nhóm / Cha</th>
+                    <th>Tên nhóm khách hàng</th>
+                    <th>Phân cấp BU (Level)</th>
+                    <th>Mô tả</th>
+                    <th>Trạng thái</th>
+                    <th>Cập nhật</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="grpRows"></tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-2">
+        <span class="small text-muted" id="grpPageInfo">Tổng 0 nhóm</span>
+        <div class="d-flex align-items-center gap-2">
+            <select id="fGrpPageSize" class="form-select form-select-sm" style="width:auto">
+                <option value="10">10 / trang</option>
+                <option value="20" selected>20 / trang</option>
+                <option value="50">50 / trang</option>
+            </select>
+            <div class="btn-group btn-group-sm">
+                <button type="button" class="btn btn-outline-secondary" id="btnPrevGrp">Trước</button>
+                <button type="button" class="btn btn-outline-secondary" id="btnNextGrp">Sau</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tạo / Sửa Nhóm KH -->
+<div class="modal fade" id="grpModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="grpModalTitle">Nhóm khách hàng (Mst_CustomerGroup)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-2">
+                    <div class="col-md-4"><label class="form-label small">OrgID *</label><input id="gOrgID" class="form-control form-control-sm" value="3253935000"></div>
+                    <div class="col-md-4"><label class="form-label small">Mã nhóm (CustomerGrpCode) *</label><input id="gCode" class="form-control form-control-sm" placeholder="GRP_..."></div>
+                    <div class="col-md-4"><label class="form-label small">Nhóm cha</label><input id="gParent" class="form-control form-control-sm" value="ALL"></div>
+                    <div class="col-md-6"><label class="form-label small">Tên nhóm (CustomerGrpName) *</label><input id="gName" class="form-control form-control-sm"></div>
+                    <div class="col-md-6"><label class="form-label small">Mô tả</label><input id="gDesc" class="form-control form-control-sm"></div>
+                    <div class="col-md-12 pt-2">
+                        <div class="form-check">
+                            <input type="hidden" name="FlagActive" value="false" />
+                            <input class="form-check-input" type="checkbox" id="gFlagActive" checked />
+                            <label class="form-check-label small" for="gFlagActive">Hoạt động (FlagActive = 1)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnSubmitGrp">Lưu Mst_CustomerGroup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const g = (o, k) => o?.[k] ?? o?.[k[0].toLowerCase() + k.slice(1)];
+let grpModal;
+let grpState = { pageIndex: 0, pageSize: 20, pageCount: 1 };
+
+function showAlert(msg, type = 'success') {
+    const el = document.getElementById('grpAlert');
+    el.className = `alert alert-${type} alert-dismissible fade show`;
+    el.innerHTML = `${esc(msg)}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+}
+
+function buildQs() {
+    const p = new URLSearchParams();
+    const gc = document.getElementById('fGrpCode').value.trim();
+    const kw = document.getElementById('fKeyWord').value.trim();
+    const fa = document.getElementById('fFlagActive').value;
+    if (gc) p.set('CustomerGrpCode', gc);
+    if (kw) p.set('KeyWord', kw);
+    if (fa) p.set('FlagActive', fa);
+    p.set('Ft_PageIndex', String(grpState.pageIndex));
+    p.set('Ft_PageSize', String(grpState.pageSize));
+    return p.toString();
+}
+
+async function loadGroups() {
+    const qs = buildQs();
+    history.replaceState(null, '', '?' + qs);
+    const res = await fetch('/api/mst-customer-group/get?' + qs);
+    const json = await res.json();
+    const list = g(json, 'Lst_Mst_CustomerGroup') ?? [];
+    const itemCount = g(json, 'ItemCount') ?? list.length;
+    grpState.pageCount = Math.max(1, g(json, 'PageCount') ?? 1);
+    document.getElementById('grpPageInfo').textContent = `Tổng ${itemCount} nhóm · Trang ${grpState.pageIndex + 1} / ${grpState.pageCount}`;
+    document.getElementById('btnPrevGrp').disabled = grpState.pageIndex <= 0;
+    document.getElementById('btnNextGrp').disabled = grpState.pageIndex + 1 >= grpState.pageCount;
+
+    document.getElementById('grpRows').innerHTML = list.length === 0
+        ? '<tr><td colspan="7" class="text-center text-muted py-3">Không có nhóm khách hàng</td></tr>'
+        : list.map(x => {
+            const code = g(x,'CustomerGrpCode') || '';
+            const oid = g(x,'OrgID') || '';
+            const active = g(x,'FlagActive') === '1';
+            return `<tr>
+                <td><div class="fw-bold">${esc(code)}</div><small class="text-muted">Cha: ${esc(g(x,'CustomerGrpCodeParent') || 'ROOT')}</small></td>
+                <td class="fw-semibold">${esc(g(x,'CustomerGrpName'))}</td>
+                <td><span class="badge bg-dark">L${g(x,'CustomerGrpLevel') ?? 1}</span> <code class="small">${esc(g(x,'CustomerGrpBUCode'))}</code></td>
+                <td><small>${esc(g(x,'CustomerGrpDesc') || '—')}</small></td>
+                <td>${active ? '<span class="badge bg-success">1</span>' : '<span class="badge bg-secondary">0</span>'}</td>
+                <td><small>${esc(g(x,'LogLUDTimeUTC'))}</small></td>
+                <td class="text-end text-nowrap">
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-action="edit" data-code="${esc(code)}" data-org="${esc(oid)}">Sửa</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-action="delete" data-code="${esc(code)}" data-org="${esc(oid)}">Xóa</button>
+                </td>
+            </tr>`;
+        }).join('');
+}
+
+function openCreateModal() {
+    document.getElementById('grpModalTitle').textContent = 'Thêm Nhóm khách hàng';
+    document.getElementById('gOrgID').disabled = false;
+    document.getElementById('gCode').disabled = false;
+    document.getElementById('gCode').value = '';
+    document.getElementById('gParent').value = 'ALL';
+    document.getElementById('gName').value = '';
+    document.getElementById('gDesc').value = '';
+    document.getElementById('gFlagActive').checked = true;
+    grpModal ??= new bootstrap.Modal(document.getElementById('grpModal'));
+    grpModal.show();
+}
+
+async function openEditModal(code, orgId) {
+    const res = await fetch(`/api/mst-customer-group/by-code?customerGrpCode=${encodeURIComponent(code)}&orgID=${encodeURIComponent(orgId)}`);
+    const json = await res.json();
+    if (!g(json,'Success')) { showAlert(g(json,'Message') || 'Lỗi tải nhóm KH', 'danger'); return; }
+    const x = g(json,'Data');
+    document.getElementById('grpModalTitle').textContent = `Cập nhật Mst_CustomerGroup: ${code}`;
+    document.getElementById('gOrgID').value = g(x,'OrgID') || '';
+    document.getElementById('gOrgID').disabled = true;
+    document.getElementById('gCode').value = g(x,'CustomerGrpCode') || '';
+    document.getElementById('gCode').disabled = true;
+    document.getElementById('gParent').value = g(x,'CustomerGrpCodeParent') || '';
+    document.getElementById('gName').value = g(x,'CustomerGrpName') || '';
+    document.getElementById('gDesc').value = g(x,'CustomerGrpDesc') || '';
+    document.getElementById('gFlagActive').checked = g(x,'FlagActive') === '1';
+    grpModal ??= new bootstrap.Modal(document.getElementById('grpModal'));
+    grpModal.show();
+}
+
+async function submitGroup() {
+    const payload = {
+        OrgID: document.getElementById('gOrgID').value.trim(),
+        CustomerGrpCode: document.getElementById('gCode').value.trim(),
+        CustomerGrpCodeParent: document.getElementById('gParent').value.trim(),
+        CustomerGrpName: document.getElementById('gName').value.trim(),
+        CustomerGrpDesc: document.getElementById('gDesc').value.trim(),
+        FlagActive: document.getElementById('gFlagActive').checked ? '1' : '0'
+    };
+    const res = await fetch('/api/mst-customer-group/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (!res.ok || !g(data,'Success')) { showAlert(g(data,'Message') || g(data,'ErrorCode') || 'Lỗi lưu nhóm KH', 'danger'); return; }
+    grpModal.hide();
+    showAlert('Đã lưu nhóm khách hàng thành công!');
+    loadGroups();
+}
+
+async function deleteGroup(code, orgId) {
+    if (!confirm(`Xóa nhóm khách hàng ${code}?`)) return;
+    const res = await fetch('/api/mst-customer-group/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ FlagIsDelete: '1', Mst_CustomerGroup: { OrgID: orgId, CustomerGrpCode: code } })
+    });
+    const data = await res.json();
+    if (!res.ok || !g(data,'Success')) { showAlert(g(data,'Message') || g(data,'ErrorCode') || 'Không xóa được', 'danger'); return; }
+    showAlert(`Đã xóa nhóm ${code}`);
+    loadGroups();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('CustomerGrpCode')) document.getElementById('fGrpCode').value = p.get('CustomerGrpCode');
+    if (p.get('KeyWord')) document.getElementById('fKeyWord').value = p.get('KeyWord');
+    if (p.get('FlagActive')) document.getElementById('fFlagActive').value = p.get('FlagActive');
+    if (p.get('Ft_PageIndex')) grpState.pageIndex = Math.max(0, parseInt(p.get('Ft_PageIndex'), 10) || 0);
+    if (p.get('Ft_PageSize')) {
+        grpState.pageSize = parseInt(p.get('Ft_PageSize'), 10) || 20;
+        document.getElementById('fGrpPageSize').value = String(grpState.pageSize);
+    }
+
+    document.getElementById('btnSearchGrp').addEventListener('click', () => { grpState.pageIndex = 0; loadGroups(); });
+    document.getElementById('btnResetGrp').addEventListener('click', () => {
+        document.getElementById('fGrpCode').value = '';
+        document.getElementById('fKeyWord').value = '';
+        document.getElementById('fFlagActive').value = '';
+        grpState.pageIndex = 0;
+        loadGroups();
+    });
+    document.getElementById('btnAddGrp').addEventListener('click', openCreateModal);
+    document.getElementById('btnSubmitGrp').addEventListener('click', submitGroup);
+    document.getElementById('btnExportGrp').addEventListener('click', () => { window.location.href = '/api/mst-customer-group/export?' + buildQs(); });
+    document.getElementById('fGrpPageSize').addEventListener('change', (e) => { grpState.pageSize = parseInt(e.target.value, 10) || 20; grpState.pageIndex = 0; loadGroups(); });
+    document.getElementById('btnPrevGrp').addEventListener('click', () => { if (grpState.pageIndex > 0) { grpState.pageIndex--; loadGroups(); } });
+    document.getElementById('btnNextGrp').addEventListener('click', () => { if (grpState.pageIndex + 1 < grpState.pageCount) { grpState.pageIndex++; loadGroups(); } });
+
+    document.getElementById('grpRows').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const code = btn.dataset.code;
+        const org = btn.dataset.org;
+        if (action === 'edit') openEditModal(code, org);
+        else if (action === 'delete') deleteGroup(code, org);
+    });
+
+    loadGroups();
+});
+</script>
+}

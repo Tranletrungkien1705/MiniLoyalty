@@ -71,6 +71,7 @@ public static class Seeder
         await SeedWave2Async(db);
         await SeedWave3Async(db);
         await SeedWave4Async(db);
+        await SeedWave5Async(db);
     }
 
     private static readonly Type[] PortedEntityTypes =
@@ -112,7 +113,16 @@ public static class Seeder
         typeof(SysUserInGroupEntity),
         typeof(CrdMemberColumnChangeEntity),
         typeof(CrdMemberChangeInfoEntity),
-        typeof(CrdMemberChangeInfoDtlEntity)
+        typeof(CrdMemberChangeInfoDtlEntity),
+        // Wave 5
+        typeof(MstCustomerEntity),
+        typeof(UserOwnerCustomerEntity),
+        typeof(MstCustomerInCustomerGroupEntity),
+        typeof(MstCustomerInAreaEntity),
+        typeof(CustomerInCustomerEntity),
+        typeof(MstCustomerGroupEntity),
+        typeof(MstCustomerGroupImagesEntity),
+        typeof(MstCardTypeEntity)
     ];
 
     /// <summary>
@@ -1244,6 +1254,151 @@ public static class Seeder
                     Remark = "Bổ sung quận/huyện", RequestDtlStatus = LoyaltyConst.RequestStatus.Approve,
                     LogLUDTimeUTC = d1, LogLUBy = "admin@htv.vn"
                 }
+            );
+            await db.SaveChangesAsync();
+        }
+    }
+
+    private static async Task SeedWave5Async(AppDbContext db)
+    {
+        var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+
+        // 1. Seed Mst_CardType (5 hạng thẻ chuẩn I/N/S/G/P)
+        if (!await db.MstCardTypes.AnyAsync())
+        {
+            db.MstCardTypes.AddRange(
+                new MstCardTypeEntity { CardType = LoyaltyConst.CardType.I, NetworkID = "3253935000", CardTypeName = "Thành viên khởi tạo (Initial)", Value = 1, FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCardTypeEntity { CardType = LoyaltyConst.CardType.N, NetworkID = "3253935000", CardTypeName = "Hạng Thường (New)", Value = 5, FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCardTypeEntity { CardType = LoyaltyConst.CardType.S, NetworkID = "3253935000", CardTypeName = "Hạng Bạc (Silver)", Value = 10, FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCardTypeEntity { CardType = LoyaltyConst.CardType.G, NetworkID = "3253935000", CardTypeName = "Hạng Vàng (Gold)", Value = 20, FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCardTypeEntity { CardType = LoyaltyConst.CardType.P, NetworkID = "3253935000", CardTypeName = "Hạng Bạch kim (Platinum)", Value = 30, FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 2. Seed Mst_CustomerGroup + Mst_CustomerGroupImages
+        if (!await db.MstCustomerGroups.AnyAsync())
+        {
+            db.MstCustomerGroups.AddRange(
+                new MstCustomerGroupEntity
+                {
+                    OrgID = "3253935000", CustomerGrpCode = "ALL", NetworkID = "3253935000",
+                    CustomerGrpCodeParent = null, CustomerGrpBUCode = "ALL", CustomerGrpBUPattern = "ALL%", CustomerGrpLevel = 1,
+                    CustomerGrpName = "Tất cả nhóm khách hàng", CustomerGrpDesc = "Nhóm gốc toàn hệ thống",
+                    FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new MstCustomerGroupEntity
+                {
+                    OrgID = "3253935000", CustomerGrpCode = "GRP_RETAIL", NetworkID = "3253935000",
+                    CustomerGrpCodeParent = "ALL", CustomerGrpBUCode = "ALL.GRP_RETAIL", CustomerGrpBUPattern = "ALL.GRP_RETAIL%", CustomerGrpLevel = 2,
+                    CustomerGrpName = "Khách hàng cá nhân", CustomerGrpDesc = "Khách hàng mua xe và bảo dưỡng cá nhân",
+                    FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new MstCustomerGroupEntity
+                {
+                    OrgID = "3253935000", CustomerGrpCode = "GRP_VIP", NetworkID = "3253935000",
+                    CustomerGrpCodeParent = "GRP_RETAIL", CustomerGrpBUCode = "ALL.GRP_RETAIL.GRP_VIP", CustomerGrpBUPattern = "ALL.GRP_RETAIL.GRP_VIP%", CustomerGrpLevel = 3,
+                    CustomerGrpName = "Khách hàng VIP / Bạch kim", CustomerGrpDesc = "Nhóm khách hàng ưu tiên chăm sóc đặc biệt",
+                    FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new MstCustomerGroupEntity
+                {
+                    OrgID = "3253935000", CustomerGrpCode = "GRP_CORP", NetworkID = "3253935000",
+                    CustomerGrpCodeParent = "ALL", CustomerGrpBUCode = "ALL.GRP_CORP", CustomerGrpBUPattern = "ALL.GRP_CORP%", CustomerGrpLevel = 2,
+                    CustomerGrpName = "Khách hàng doanh nghiệp / Fleet", CustomerGrpDesc = "Doanh nghiệp sở hữu đội xe dịch vụ",
+                    FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                }
+            );
+            db.MstCustomerGroupImages.Add(new MstCustomerGroupImagesEntity
+            {
+                Idx = 1, OrgID = "3253935000", CustomerGrpCode = "GRP_VIP", NetworkID = "3253935000",
+                ImagePath = "/images/groups/vip.png", ImageName = "vip.png", ImageDesc = "Biểu tượng nhóm khách hàng VIP",
+                FlagPrimaryImage = "1", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+            });
+            await db.SaveChangesAsync();
+        }
+
+        // 3. Seed Mst_Customer + Mst_CustomerInCustomerGroup + UserOwner_Customer + Mst_CustomerInArea
+        if (!await db.MstCustomers.AnyAsync())
+        {
+            db.MstCustomers.AddRange(
+                new MstCustomerEntity
+                {
+                    OrgID = "3253935001", CustomerCodeSys = "CTMSYS001", NetworkID = "3253935000",
+                    CustomerCode = "CUS001", CustomerType = "CANHAN", CustomerGrpCode = "GRP_VIP", CustomerSourceCode = "DEALER",
+                    CustomerName = "Nguyễn Văn An", CustomerNameEN = "Nguyen Van An", CustomerGender = "M",
+                    CustomerPhoneNo = "02437951111", CustomerMobilePhone = "0901111111",
+                    ProvinceCode = "01", DistrictCode = "009", AreaCode = "NORTH",
+                    CustomerAddress = "12 Giải Phóng, Hoàng Mai, Hà Nội", CustomerEmail = "an.nguyen@gmail.com", CustomerDateOfBirth = "1990-05-15",
+                    GovIDType = "CCCD", GovIDCardNo = "001090001111", GovIDCardDate = "2021-06-01", GovIDCardPlace = "Cục CSQLHC về TTXH",
+                    UserCodeOwner = "dl001@hyundaidongdo.vn", FlagEndUser = "1", FlagActive = "1",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM", Remark = "Khách hàng VIP Hyundai Tucson"
+                },
+                new MstCustomerEntity
+                {
+                    OrgID = "3253935001", CustomerCodeSys = "CTMSYS002", NetworkID = "3253935000",
+                    CustomerCode = "CUS002", CustomerType = "CANHAN", CustomerGrpCode = "GRP_RETAIL", CustomerSourceCode = "ONLINE",
+                    CustomerName = "Trần Thị Bình", CustomerNameEN = "Tran Thi Binh", CustomerGender = "F",
+                    CustomerMobilePhone = "0902222222", ProvinceCode = "01", DistrictCode = "005", AreaCode = "NORTH",
+                    CustomerAddress = "45 Cầu Giấy, Hà Nội", CustomerEmail = "binh.tran@gmail.com", CustomerDateOfBirth = "1992-08-20",
+                    GovIDType = "CCCD", GovIDCardNo = "001092002222",
+                    UserCodeOwner = "dl001@hyundaidongdo.vn", FlagEndUser = "1", FlagActive = "1",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM", Remark = "Khách hàng SantaFe"
+                },
+                new MstCustomerEntity
+                {
+                    OrgID = "3253935002", CustomerCodeSys = "CTMSYS003", NetworkID = "3253935000",
+                    CustomerCode = "CUS003", CustomerType = "TOCHUC", CustomerGrpCode = "GRP_CORP", CustomerSourceCode = "B2B",
+                    CustomerName = "Công ty Vận tải Phương Nam", CustomerNameEN = "Phuong Nam Transport JSC",
+                    CustomerPhoneNo = "02839603333", CustomerMobilePhone = "0903333333",
+                    ProvinceCode = "79", DistrictCode = "765", AreaCode = "SOUTH",
+                    CustomerAddress = "90 Võ Văn Kiệt, TP.HCM", CustomerEmail = "contact@phuongnam.vn",
+                    TaxCode = "0309988776", MST = "0309988776", RepresentName = "Lê Hoàng Cường", RepresentPosition = "Giám đốc",
+                    ContactName = "Lê Hoàng Cường", ContactPhone = "0903333333", ContactEmail = "cuong.le@phuongnam.vn",
+                    InvoiceOrgName = "Công ty Vận tải Phương Nam", InvoiceEmailSend = "ketoan@phuongnam.vn", InvoiceCustomerAddress = "90 Võ Văn Kiệt, TP.HCM",
+                    UserCodeOwner = "dl002@hyundaigiadinh.vn", FlagEndUser = "1", FlagActive = "1",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@hyundaigiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM", Remark = "Khách hàng doanh nghiệp đội xe"
+                },
+                new MstCustomerEntity
+                {
+                    OrgID = "3253935002", CustomerCodeSys = "CTMSYS004", NetworkID = "3253935000",
+                    CustomerCode = "CUS004", CustomerType = "CANHAN", CustomerGrpCode = "GRP_RETAIL", CustomerSourceCode = "ONLINE",
+                    CustomerName = "Phạm Thu Dung", CustomerGender = "F",
+                    CustomerMobilePhone = "0904444444", ProvinceCode = "79", DistrictCode = "760", AreaCode = "SOUTH",
+                    CustomerAddress = "18 Lê Lợi, Quận 1, TP.HCM", CustomerEmail = "dung.pham@gmail.com", CustomerDateOfBirth = "1995-02-14",
+                    GovIDType = "CCCD", GovIDCardNo = "079095004444",
+                    UserCodeOwner = "dl002@hyundaigiadinh.vn", FlagEndUser = "1", FlagActive = "1",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@hyundaigiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new MstCustomerEntity
+                {
+                    OrgID = "3253935001", CustomerCodeSys = "CTMSYS005", NetworkID = "3253935000",
+                    CustomerCode = "CUS005", CustomerType = "CANHAN", CustomerGrpCode = "GRP_RETAIL", CustomerSourceCode = "WALKIN",
+                    CustomerName = "Vũ Minh Đức (Ngừng giao dịch)", CustomerGender = "M",
+                    CustomerMobilePhone = "0905555555", ProvinceCode = "01", DistrictCode = "009", AreaCode = "NORTH",
+                    CustomerAddress = "55 Minh Khai, Hà Nội", CustomerEmail = "duc.vu@gmail.com",
+                    UserCodeOwner = "dl001@hyundaidongdo.vn", FlagEndUser = "1", FlagActive = "0",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM", Remark = "Khách hàng ngừng hoạt động (FlagActive=0)"
+                }
+            );
+            db.MstCustomerInCustomerGroups.AddRange(
+                new MstCustomerInCustomerGroupEntity { CustomerGrpCode = "GRP_VIP", CustomerCodeSys = "CTMSYS001", OrgID = "3253935001", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCustomerInCustomerGroupEntity { CustomerGrpCode = "GRP_RETAIL", CustomerCodeSys = "CTMSYS002", OrgID = "3253935001", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCustomerInCustomerGroupEntity { CustomerGrpCode = "GRP_CORP", CustomerCodeSys = "CTMSYS003", OrgID = "3253935002", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCustomerInCustomerGroupEntity { CustomerGrpCode = "GRP_RETAIL", CustomerCodeSys = "CTMSYS004", OrgID = "3253935002", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            db.UserOwnerCustomers.AddRange(
+                new UserOwnerCustomerEntity { UserCode = "dl001@hyundaidongdo.vn", OrgID = "3253935001", CustomerCodeSys = "CTMSYS001", NetworkID = "3253935000", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new UserOwnerCustomerEntity { UserCode = "dl002@hyundaigiadinh.vn", OrgID = "3253935002", CustomerCodeSys = "CTMSYS003", NetworkID = "3253935000", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            db.MstCustomerInAreas.AddRange(
+                new MstCustomerInAreaEntity { AreaCode = "NORTH", CustomerCodeSys = "CTMSYS001", OrgID = "3253935001", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCustomerInAreaEntity { AreaCode = "SOUTH", CustomerCodeSys = "CTMSYS003", OrgID = "3253935002", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
             await db.SaveChangesAsync();
         }

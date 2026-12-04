@@ -59,6 +59,16 @@ public class AppDbContext : DbContext
     public DbSet<CrdMemberChangeInfoEntity> CrdMemberChangeInfos => Set<CrdMemberChangeInfoEntity>();
     public DbSet<CrdMemberChangeInfoDtlEntity> CrdMemberChangeInfoDtls => Set<CrdMemberChangeInfoDtlEntity>();
 
+    // Port 1:1 2022.7.Loyalty (Wave 5)
+    public DbSet<MstCustomerEntity> MstCustomers => Set<MstCustomerEntity>();
+    public DbSet<UserOwnerCustomerEntity> UserOwnerCustomers => Set<UserOwnerCustomerEntity>();
+    public DbSet<MstCustomerInCustomerGroupEntity> MstCustomerInCustomerGroups => Set<MstCustomerInCustomerGroupEntity>();
+    public DbSet<MstCustomerInAreaEntity> MstCustomerInAreas => Set<MstCustomerInAreaEntity>();
+    public DbSet<CustomerInCustomerEntity> CustomerInCustomers => Set<CustomerInCustomerEntity>();
+    public DbSet<MstCustomerGroupEntity> MstCustomerGroups => Set<MstCustomerGroupEntity>();
+    public DbSet<MstCustomerGroupImagesEntity> MstCustomerGroupImages => Set<MstCustomerGroupImagesEntity>();
+    public DbSet<MstCardTypeEntity> MstCardTypes => Set<MstCardTypeEntity>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         if (Database.IsNpgsql()) b.HasDefaultSchema("miniloyalty");
@@ -269,6 +279,58 @@ public class AppDbContext : DbContext
         {
             e.ToTable("Crd_MemberChangeInfoDtl");
             e.HasKey(x => new { x.RequestNo, x.ColumnCode });
+        });
+
+        // --- Wave 5 ---
+        b.Entity<MstCustomerEntity>(e =>
+        {
+            e.ToTable("Mst_Customer");
+            e.HasKey(x => new { x.OrgID, x.CustomerCodeSys });
+            e.HasIndex(x => x.CustomerCode);
+            e.HasIndex(x => x.CustomerPhoneNo);
+            e.HasIndex(x => x.CustomerMobilePhone);
+            e.HasIndex(x => x.CustomerEmail);
+            e.HasIndex(x => x.FlagActive);
+        });
+        b.Entity<UserOwnerCustomerEntity>(e =>
+        {
+            e.ToTable("UserOwner_Customer");
+            e.HasKey(x => new { x.UserCode, x.OrgID, x.CustomerCodeSys });
+        });
+        b.Entity<MstCustomerInCustomerGroupEntity>(e =>
+        {
+            e.ToTable("Mst_CustomerInCustomerGroup");
+            e.HasKey(x => new { x.CustomerGrpCode, x.CustomerCodeSys, x.OrgID });
+        });
+        b.Entity<MstCustomerInAreaEntity>(e =>
+        {
+            e.ToTable("Mst_CustomerInArea");
+            e.HasKey(x => new { x.AreaCode, x.CustomerCodeSys, x.OrgID });
+        });
+        b.Entity<CustomerInCustomerEntity>(e =>
+        {
+            e.ToTable("Customer_InCustomer");
+            e.HasKey(x => new { x.OrgID, x.CustomerCodeSysPerson, x.CustomerCodeSysOrg });
+        });
+        b.Entity<MstCustomerGroupEntity>(e =>
+        {
+            e.ToTable("Mst_CustomerGroup");
+            e.HasKey(x => new { x.OrgID, x.CustomerGrpCode });
+            e.HasIndex(x => x.CustomerGrpCodeParent);
+            e.HasIndex(x => x.FlagActive);
+        });
+        b.Entity<MstCustomerGroupImagesEntity>(e =>
+        {
+            e.ToTable("Mst_CustomerGroupImages");
+            e.HasKey(x => x.AutoID);
+            e.HasIndex(x => new { x.OrgID, x.CustomerGrpCode });
+        });
+        b.Entity<MstCardTypeEntity>(e =>
+        {
+            e.ToTable("Mst_CardType");
+            e.HasKey(x => x.CardType);
+            e.HasIndex(x => x.Value);
+            e.HasIndex(x => x.FlagActive);
         });
     }
 

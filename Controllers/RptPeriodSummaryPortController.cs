@@ -121,7 +121,8 @@ public class RptPeriodSummaryController(AppDbContext db) : Controller
 
     private IQueryable<RptPeriodSummaryTransactionExceptionallyEntity> QueryTransactionExceptionally(string? periodMonth, string? dlCodeExceptionally, string? dealPointType = null)
     {
-        var q = db.RptPeriodSummaryTransactionExceptionallys.AsNoTracking().AsQueryable();
+        var q = db.RptPeriodSummaryTransactionExceptionallys.AsNoTracking()
+            .Where(x => x.DLCode != x.DLCodeExceptionally);
         if (!string.IsNullOrWhiteSpace(periodMonth))
         {
             var pm = periodMonth.Trim();

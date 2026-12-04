@@ -296,11 +296,13 @@ public static class LoyaltyErrors
     public const string Rpt_PeriodSummaryDtl_Invalid = "invalid_Rpt_PeriodSummaryDtl";
 
     // Sys_User (Wave 4)
-    public const string Sys_User_DuplicateUserCode = "duplicate_user_code";
+    public const string Sys_User_DuplicateUserCode = "ErridnLoyalty.Sys_User_CheckDB_UserCodeExist";
+    public const string Sys_User_CheckDB_UserCodeExist = "ErridnLoyalty.Sys_User_CheckDB_UserCodeExist";
+    public const string Sys_User_CheckDB_UserCodeNotFound = "ErridnLoyalty.Sys_User_CheckDB_UserCodeNotFound";
     public const string Sys_User_InvalidUserCode = "invalid_usercode";
     public const string Sys_User_InvalidEmail = "invalid_email";
     public const string Sys_User_InvalidDLCPCode = "invalid_DLCPCode";
-    public const string Sys_User_NotFound = "ErridnLoyalty.Sys_User_NotFound";
+    public const string Sys_User_NotFound = "ErridnLoyalty.Sys_User_CheckDB_UserCodeNotFound";
 
     // Crd_MemberChangeInfo (Wave 4)
     public const string Crd_MemberChangeInfo_CheckDB_NotFound = "ErridnLoyalty.Crd_MemberChangeInfo_CheckDB_Crd_MemberChangeInfoNotFound";
@@ -311,7 +313,51 @@ public static class LoyaltyErrors
     public const string Crd_MemberChangeInfo_SaveX_InvalidRequestType = "ErridnLoyalty.Crd_MemberChangeInfo_SaveX_InvalidRequestType";
     public const string Crd_MemberChangeInfo_SaveX_InvalidRequestStatus = "ErridnLoyalty.Crd_MemberChangeInfo_SaveX_InvalidRequestStatus";
     public const string Crd_MemberChangeInfo_SaveX_Input_DtlNotFound = "ErridnLoyalty.Crd_MemberChangeInfo_SaveX_Input_Crd_MemberChangeInfoDtlTblNotFound";
+    public const string Crd_MemberChangeInfo_Save_Input_DtlInvalid = "ErridnLoyalty.Crd_MemberChangeInfo_Save_Input_Crd_MemberChangeInfoDtlTblInvalid";
+    public const string Crd_MemberColumnChange_CheckDB_NotFound = "ErridnLoyalty.Crd_MemberColumnChange_CheckDB_Crd_MemberColumnChangeNotFound";
     public const string Crd_MemberChangeInfo_FinishX_Input_DtlNotFound = "ErridnLoyalty.Crd_MemberChangeInfo_FinishX_Input_Crd_MemberChangeInfoDtlTblNotFound";
+
+    // Mst_Customer (Wave 5: MstCustomerController.cs + Master.1.cs + Error.DMS.Chain.cs)
+    public const string Mst_Customer_Save = "ErridnLoyalty.Mst_Customer_Save";
+    public const string WAS_Mst_Customer_Save = "ErridnLoyalty.WAS_Mst_Customer_Save";
+    public const string Mst_Customer_Get = "ErridnLoyalty.Mst_Customer_Get";
+    public const string WAS_Mst_Customer_Get = "ErridnLoyalty.WAS_Mst_Customer_Get";
+    public const string Mst_Customer_GetForOrder = "ErridnLoyalty.Mst_Customer_GetForOrder";
+    public const string WAS_Mst_Customer_GetForOrder = "ErridnLoyalty.WAS_Mst_Customer_GetForOrder";
+    public const string Mst_Customer_CheckDB_CustomerNotFound = "ErridnLoyalty.Mst_Customer_CheckDB_CustomerNotFound";
+    public const string Mst_Customer_CheckDB_CustomerExist = "ErridnLoyalty.Mst_Customer_CheckDB_CustomerExist";
+    public const string Mst_Customer_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_Customer_CheckDB_FlagActiveNotMatched";
+    public const string Mst_Customer_Create_InvalidCtmCode = "ErridnLoyalty.Mst_Customer_Create_InvalidCtmCode";
+    public const string Mst_Customer_Create_InvalidCtmName = "ErridnLoyalty.Mst_Customer_Create_InvalidCtmName";
+    public const string Mst_Customer_Save_Input_Mst_CustomerTblNotFound = "ErridnLoyalty.Mst_Customer_Save_Input_Mst_CustomerTblNotFound";
+
+    // Mst_CustomerGroup (Wave 5: MstCustomerGroupController.cs + Master.1.cs + Error.DMS.Chain.cs)
+    public const string Mst_CustomerGroup_Save = "ErridnLoyalty.Mst_CustomerGroup_Save";
+    public const string WAS_Mst_CustomerGroup_Save = "ErridnLoyalty.WAS_Mst_CustomerGroup_Save";
+    public const string Mst_CustomerGroup_Get = "ErridnLoyalty.Mst_CustomerGroup_Get";
+    public const string WAS_Mst_CustomerGroup_Get = "ErridnLoyalty.WAS_Mst_CustomerGroup_Get";
+    public const string Mst_CustomerGroup_CheckDB_OrganNotFound = "ErrProductCenter.Mst_CustomerGroup_CheckDB_OrganNotFound";
+    public const string Mst_CustomerGroup_CheckDB_OrganExist = "ErrProductCenter.Mst_CustomerGroup_CheckDB_OrganExist";
+    public const string Mst_CustomerGroup_CheckDB_FlagActiveNotMatched = "ErrProductCenter.Mst_CustomerGroup_CheckDB_FlagActiveNotMatched";
+    public const string Mst_CustomerGroup_Create_InvalidOrgID = "ErrProductCenter.Mst_CustomerGroup_Create_InvalidOrgID";
+    public const string Mst_CustomerGroup_Create_InvalidOrganName = "ErrProductCenter.Mst_CustomerGroup_Create_InvalidOrganName";
+    public const string Mst_CustomerGroup_Save_Input_Mst_CustomerGroupTblNotFound = "ErridnLoyalty.Mst_CustomerGroup_Save_Input_Mst_CustomerGroupTblNotFound";
+
+    // Mst_CardType (Wave 5: MstCardTypeController.cs + Master.Loyalty.cs + Error.idN.TVAN.cs)
+    public const string WAS_Mst_CardType_Get = "ErridnLoyalty.WAS_Mst_CardType_Get";
+    public const string Mst_CardType_Get = "ErridnLoyalty.Mst_CardType_Get";
+    public const string WAS_Mst_CardType_Create = "ErridnLoyalty.Mst_CardType_Create";
+    public const string Mst_CardType_Create = "ErridnLoyalty.Mst_CardType_Create";
+    public const string WAS_Mst_CardType_Update = "ErridnLoyalty.WAS_Mst_CardType_Update";
+    public const string Mst_CardType_Update = "ErridnLoyalty.Mst_CardType_Update";
+    public const string WAS_Mst_CardType_Delete = "ErridnLoyalty.WAS_Mst_CardType_Delete";
+    public const string Mst_CardType_Delete = "ErridnLoyalty.Mst_CardType_Delete";
+    public const string Mst_CardType_CheckDB_CardTypeNotFound = "ErridnLoyalty.ErridnLoyalty.Mst_CardType_CheckDB_CardTypeNotFound";
+    public const string Mst_CardType_CheckDB_CardTypeExist = "ErridnLoyalty.Mst_CardType_CheckDB_CardTypeExist";
+    public const string Mst_CardType_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_CardType_CheckDB_FlagActiveNotMatched";
+    public const string Mst_CardType_Create_InvalidCardType = "ErridnLoyalty.Mst_CardType_Create_InvalidCardType";
+    public const string Mst_CardType_Create_InvalidValue = "ErridnLoyalty.Mst_CardType_Create_InvalidValue";
+    public const string Mst_CardType_Create_InvalidCardTypeName = "ErridnLoyalty.Mst_CardType_Create_InvalidCardTypeName";
 }
 
 /// <summary>
@@ -1516,4 +1562,199 @@ public class CrdMemberChangeInfoDtlEntity
     [MaxLength(30)] public string RequestDtlStatus { get; set; } = "PENDING"; // Trạng thái chi tiết ĐN
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
     [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
+}
+
+// =============================================================================
+// WAVE 5: Mst_Customer, Mst_CustomerGroup, Mst_CardType
+// =============================================================================
+
+/// <summary>
+/// Bảng Mst_Customer (60 cột DB) — Danh mục khách hàng chuẩn CustomerCenter/Loyalty.
+/// Port 1:1 từ 12.Dev.Common/Models/CustomerCentrer/Mst_Customer.cs &amp; Master.1.cs:9626-9685.
+/// </summary>
+[Table("Mst_Customer")]
+public class MstCustomerEntity
+{
+    [MaxLength(50)] public string OrgID { get; set; } = "";            // Mã tổ chức/đơn vị (PK1)
+    [MaxLength(50)] public string CustomerCodeSys { get; set; } = "";  // Mã khách hàng hệ thống (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";        // Mã mạng lưới
+    [MaxLength(50)] public string CustomerCode { get; set; } = "";     // Mã khách hàng hiển thị
+    [MaxLength(50)] public string? CustomerType { get; set; }          // Loại khách hàng (CANHAN / TOCHUC)
+    [MaxLength(50)] public string? CustomerGrpCode { get; set; }       // Mã nhóm khách hàng chính
+    [MaxLength(50)] public string? CustomerSourceCode { get; set; }    // Nguồn khách hàng
+    [MaxLength(250)] public string CustomerName { get; set; } = "";    // Tên khách hàng
+    [MaxLength(250)] public string? CustomerNameEN { get; set; }       // Tên khách hàng tiếng Anh
+    [MaxLength(20)] public string? CustomerGender { get; set; }        // Giới tính (M/F)
+    [MaxLength(50)] public string? CustomerPhoneNo { get; set; }       // Điện thoại cố định
+    [MaxLength(50)] public string? CustomerMobilePhone { get; set; }   // Điện thoại di động
+    [MaxLength(50)] public string? ProvinceCode { get; set; }          // Mã Tỉnh/Thành phố
+    [MaxLength(50)] public string? DistrictCode { get; set; }          // Mã Quận/Huyện
+    [MaxLength(50)] public string? WardCode { get; set; }              // Mã Phường/Xã
+    [MaxLength(50)] public string? AreaCode { get; set; }              // Mã khu vực
+    [MaxLength(250)] public string? CustomerAvatarName { get; set; }   // Tên ảnh đại diện
+    [MaxLength(500)] public string? CustomerAvatarSpec { get; set; }   // Thông số ảnh đại diện
+    [MaxLength(10)] public string? FlagCustomerAvatarPath { get; set; } // Cờ đường dẫn ảnh đại diện ('1'/'0')
+    [MaxLength(400)] public string? CustomerAvatarPath { get; set; }   // Đường dẫn ảnh đại diện
+    [MaxLength(500)] public string? CustomerAddress { get; set; }      // Địa chỉ khách hàng
+    [MaxLength(150)] public string? CustomerEmail { get; set; }        // Email khách hàng
+    [MaxLength(30)] public string? CustomerDateOfBirth { get; set; }   // Ngày sinh / Ngày thành lập
+    [MaxLength(50)] public string? GovIDType { get; set; }             // Loại giấy tờ tùy thân
+    [MaxLength(50)] public string? GovIDCardNo { get; set; }           // Số giấy tờ (CMT/CCCD/Hộ chiếu)
+    [MaxLength(30)] public string? GovIDCardDate { get; set; }         // Ngày cấp giấy tờ
+    [MaxLength(250)] public string? GovIDCardPlace { get; set; }       // Nơi cấp giấy tờ
+    [MaxLength(50)] public string? TaxCode { get; set; }               // Mã số thuế khách hàng
+    [MaxLength(50)] public string? BankCode { get; set; }              // Mã ngân hàng
+    [MaxLength(250)] public string? BankName { get; set; }             // Tên ngân hàng
+    [MaxLength(50)] public string? BankAccountNo { get; set; }         // Số tài khoản ngân hàng
+    [MaxLength(200)] public string? RepresentName { get; set; }        // Người đại diện pháp luật
+    [MaxLength(100)] public string? RepresentPosition { get; set; }    // Chức vụ người đại diện
+    [MaxLength(100)] public string? UserCodeOwner { get; set; }        // Nhân viên phụ trách chính
+    [MaxLength(200)] public string? ContactName { get; set; }          // Người liên hệ
+    [MaxLength(50)] public string? ContactPhone { get; set; }          // Điện thoại liên hệ
+    [MaxLength(150)] public string? ContactEmail { get; set; }         // Email liên hệ
+    [MaxLength(50)] public string? Fax { get; set; }                   // Số Fax
+    [MaxLength(300)] public string? Facebook { get; set; }             // Liên kết Facebook
+    [MaxLength(250)] public string? InvoiceCustomerName { get; set; }  // Tên người mua hàng trên hóa đơn
+    [MaxLength(500)] public string? InvoiceCustomerAddress { get; set; } // Địa chỉ xuất hóa đơn
+    [MaxLength(250)] public string? InvoiceOrgName { get; set; }       // Tên đơn vị xuất hóa đơn
+    [MaxLength(150)] public string? InvoiceEmailSend { get; set; }     // Email nhận hóa đơn điện tử
+    [MaxLength(50)] public string? MST { get; set; }                   // Mã số thuế xuất hóa đơn
+    public string? ListOfCustDynamicFieldValue { get; set; }           // Dữ liệu trường động (JSON)
+    [MaxLength(10)] public string FlagDealer { get; set; } = "0";      // Cờ là đại lý ('1'/'0')
+    [MaxLength(10)] public string FlagSupplier { get; set; } = "0";    // Cờ là nhà cung cấp ('1'/'0')
+    [MaxLength(10)] public string FlagEndUser { get; set; } = "0";     // Cờ là người dùng cuối ('1'/'0')
+    [MaxLength(10)] public string FlagShipper { get; set; } = "0";     // Cờ là đơn vị vận chuyển ('1'/'0')
+    [MaxLength(10)] public string FlagBank { get; set; } = "0";        // Cờ là ngân hàng ('1'/'0')
+    [MaxLength(10)] public string FlagInsurrance { get; set; } = "0";  // Cờ là đơn vị bảo hiểm ('1'/'0') — giữ chính tả nguồn
+    [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";   // Thời điểm tạo (UTC)
+    [MaxLength(100)] public string CreateBy { get; set; } = "";        // Người tạo
+    [MaxLength(30)] public string? LUDTimeUTC { get; set; }           // Thời điểm cập nhật (UTC)
+    [MaxLength(100)] public string? LUBy { get; set; }                 // Người cập nhật
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";      // Trạng thái hoạt động ('1'/'0')
+    [MaxLength(500)] public string? Remark { get; set; }               // Ghi chú
+    [MaxLength(100)] public string? Coordinates { get; set; }          // Tọa độ GPS
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng UserOwner_Customer (7 cột DB) — Phân công nhân viên phụ trách khách hàng.
+/// Port 1:1 từ 12.Dev.Common/Models/CustomerCentrer/UserOwner_Customer.cs.
+/// </summary>
+[Table("UserOwner_Customer")]
+public class UserOwnerCustomerEntity
+{
+    [MaxLength(100)] public string UserCode { get; set; } = "";        // Mã nhân viên phụ trách (PK1)
+    [MaxLength(50)] public string OrgID { get; set; } = "";            // Mã tổ chức (PK2)
+    [MaxLength(50)] public string CustomerCodeSys { get; set; } = "";  // Mã KH hệ thống (PK3)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";        // Mã mạng lưới
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";      // Trạng thái hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_CustomerInCustomerGroup (6 cột DB) — Liên kết khách hàng thuộc nhóm khách hàng.
+/// Port 1:1 từ 12.Dev.Common/Models/CustomerCentrer/Mst_CustomerInCustomerGroup.cs.
+/// </summary>
+[Table("Mst_CustomerInCustomerGroup")]
+public class MstCustomerInCustomerGroupEntity
+{
+    [MaxLength(50)] public string CustomerGrpCode { get; set; } = "";  // Mã nhóm khách hàng (PK1)
+    [MaxLength(50)] public string CustomerCodeSys { get; set; } = "";  // Mã KH hệ thống (PK2)
+    [MaxLength(50)] public string OrgID { get; set; } = "";            // Mã tổ chức (PK3)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";        // Mã mạng lưới
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_CustomerInArea (6 cột DB) — Liên kết khách hàng theo khu vực.
+/// Port 1:1 từ 12.Dev.Common/Models/CustomerCentrer/Mst_CustomerInArea.cs.
+/// </summary>
+[Table("Mst_CustomerInArea")]
+public class MstCustomerInAreaEntity
+{
+    [MaxLength(50)] public string AreaCode { get; set; } = "";         // Mã khu vực (PK1)
+    [MaxLength(50)] public string CustomerCodeSys { get; set; } = "";  // Mã KH hệ thống (PK2)
+    [MaxLength(50)] public string OrgID { get; set; } = "";            // Mã tổ chức (PK3)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";        // Mã mạng lưới
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Customer_InCustomer (5 cột DB) — Quan hệ cá nhân thuộc tổ chức khách hàng.
+/// Port 1:1 từ 12.Dev.Common/Models/CustomerCentrer/Customer_InCustomer.cs.
+/// </summary>
+[Table("Customer_InCustomer")]
+public class CustomerInCustomerEntity
+{
+    [MaxLength(50)] public string OrgID { get; set; } = "";                   // Mã tổ chức (PK1)
+    [MaxLength(50)] public string CustomerCodeSysPerson { get; set; } = "";   // Mã KH cá nhân (PK2)
+    [MaxLength(50)] public string CustomerCodeSysOrg { get; set; } = "";      // Mã KH tổ chức (PK3)
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                     // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_CustomerGroup (12 cột DB) — Danh mục nhóm khách hàng (hỗ trợ cây phân cấp BU).
+/// Port 1:1 từ 12.Dev.Common/Models/CustomerCentrer/Mst_CustomerGroup.cs &amp; Const.Main.cs:5080-5094.
+/// </summary>
+[Table("Mst_CustomerGroup")]
+public class MstCustomerGroupEntity
+{
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức/đơn vị (PK1)
+    [MaxLength(50)] public string CustomerGrpCode { get; set; } = "";        // Mã nhóm khách hàng (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string? CustomerGrpCodeParent { get; set; }       // Mã nhóm khách hàng cha
+    [MaxLength(200)] public string? CustomerGrpBUCode { get; set; }          // Đường dẫn mã phân cấp BU
+    [MaxLength(200)] public string? CustomerGrpBUPattern { get; set; }       // Mẫu pattern phân cấp BU
+    public int CustomerGrpLevel { get; set; } = 1;                           // Cấp độ trong cây nhóm KH
+    [MaxLength(250)] public string CustomerGrpName { get; set; } = "";       // Tên nhóm khách hàng
+    [MaxLength(500)] public string? CustomerGrpDesc { get; set; }            // Mô tả nhóm khách hàng
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Trạng thái hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_CustomerGroupImages (13 cột DB) — Hình ảnh đính kèm nhóm khách hàng.
+/// Port 1:1 từ 12.Dev.Common/Models/CustomerCentrer/Mst_CustomerGroupImages.cs &amp; Const.Main.cs:5095-5110.
+/// </summary>
+[Table("Mst_CustomerGroupImages")]
+public class MstCustomerGroupImagesEntity
+{
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public long AutoID { get; set; }                                         // Khóa tự tăng (PK)
+    public int Idx { get; set; }                                             // Thứ tự hiển thị
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    [MaxLength(50)] public string CustomerGrpCode { get; set; } = "";        // Mã nhóm khách hàng
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(400)] public string? ImagePath { get; set; }                  // Đường dẫn ảnh
+    [MaxLength(250)] public string? ImageName { get; set; }                  // Tên file ảnh
+    [MaxLength(500)] public string? ImageDesc { get; set; }                  // Mô tả ảnh
+    [MaxLength(10)] public string FlagPrimaryImage { get; set; } = "0";      // Cờ ảnh đại diện chính ('1'/'0')
+    [MaxLength(500)] public string? ImageSpec { get; set; }                  // Thông số ảnh
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Trạng thái hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_CardType (7 cột DB) — Danh mục hạng thẻ Loyalty (I/N/S/G/P).
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Mst_CardType.cs &amp; Master.Loyalty.cs:6075-6083.
+/// </summary>
+[Table("Mst_CardType")]
+public class MstCardTypeEntity
+{
+    [Key, MaxLength(50)]
+    public string CardType { get; set; } = "";                               // Mã hạng thẻ (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(250)] public string CardTypeName { get; set; } = "";          // Tên hạng thẻ
+    public double Value { get; set; }                                        // Giá trị / Thứ tự cấp bậc thẻ (> 0, duy nhất)
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Trạng thái hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
 }

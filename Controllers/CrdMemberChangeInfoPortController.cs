@@ -70,13 +70,13 @@ public class CrdMemberChangeInfoController(AppDbContext db) : Controller
         }
         if (!string.IsNullOrWhiteSpace(memberNo))
         {
-            var pat = LikePat(memberNo);
-            q = q.Where(x => EF.Functions.Like(x.MemberNo.ToLower(), pat, "\\"));
+            var mn = memberNo.Trim();
+            q = q.Where(x => x.MemberNo == mn);
         }
         if (!string.IsNullOrWhiteSpace(requestNo))
         {
-            var pat = LikePat(requestNo);
-            q = q.Where(x => EF.Functions.Like(x.RequestNo.ToLower(), pat, "\\"));
+            var rn = requestNo.Trim();
+            q = q.Where(x => x.RequestNo == rn);
         }
         if (!string.IsNullOrWhiteSpace(requestStatus))
         {
@@ -100,9 +100,9 @@ public class CrdMemberChangeInfoController(AppDbContext db) : Controller
 
         if (!string.IsNullOrWhiteSpace(carNo))
         {
-            var patCar = LikePat(carNo);
+            var cn = carNo.Trim();
             var matchedMembers = await db.CrdMembers.AsNoTracking()
-                .Where(m => EF.Functions.Like(m.CarNo.ToLower(), patCar, "\\"))
+                .Where(m => m.CarNo == cn)
                 .Select(m => m.MemberNo)
                 .ToListAsync();
             q = q.Where(x => matchedMembers.Contains(x.MemberNo));
@@ -173,17 +173,24 @@ public class CrdMemberChangeInfoController(AppDbContext db) : Controller
         [FromQuery] string? RequestStatus = null,
         [FromQuery] string? CarNo = null,
         [FromQuery] string? FinishDTimeUTCFrom = null,
-        [FromQuery] string? FinishDTimeUTCTo = null)
+        [FromQuery] string? FinishDTimeUTCTo = null,
+        [FromQuery] int Ft_PageIndex = 0,
+        [FromQuery] int Ft_PageSize = 200)
     {
+        var pageIndex = Math.Max(0, Ft_PageIndex);
+        var pageSize = Ft_PageSize <= 0 ? 200 : Math.Min(Ft_PageSize, 500);
         var q = await BuildSearchQueryAsync(DLCPCode, MemberNo, CreateDTimeUTCFrom, CreateDTimeUTCTo, RequestNo, RequestStatus, CarNo, FinishDTimeUTCFrom, FinishDTimeUTCTo);
-        var raw = await q.OrderByDescending(x => x.CreateDTimeUTC).ThenByDescending(x => x.RequestNo).ToListAsync();
+        var itemCount = await q.CountAsync();
+        var raw = await q.OrderByDescending(x => x.CreateDTimeUTC).ThenByDescending(x => x.RequestNo)
+            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
         var list = await ProjectRequestsAsync(raw);
+        var pageCount = itemCount == 0 ? 0 : (int)Math.Ceiling((double)itemCount / pageSize);
 
         return Ok(new
         {
             Success = true,
             Provenance = "port 1:1 Crd_MemberChangeInfoController.cs::Search — Crd_MemberChangeInfo",
-            Data = new { Lst_Crd_MemberChangeInfo = list }
+            Data = new { PageIndex = pageIndex, PageSize = pageSize, ItemCount = itemCount, PageCount = pageCount, Lst_Crd_MemberChangeInfo = list }
         });
     }
 
@@ -398,6 +405,41 @@ public class CrdMemberChangeInfoController(AppDbContext db) : Controller
 
         var now = NowUtc();
         var actor = Actor(req.Actor);
+        var validDtlInputs = (req.Lst_Crd_MemberChangeInfoDtl ?? [])
+            .Where(d => !string.IsNullOrWhiteSpace(d.ColumnCode))
+            .ToList();
+
+        if (reqType == LoyaltyConst.RequestType.ChangeInfo && validDtlInputs.Count == 0)
+        {
+            return BadRequest(new
+            {
+                Success = false,
+                ErrorCode = LoyaltyErrors.Crd_MemberChangeInfo_Save_Input_DtlInvalid,
+                Message = "Đề nghị CHANGEINFO phải có ít nhất 1 chi tiết trường thay đổi (Crd_MemberChangeInfoDtl)."
+            });
+        }
+
+        if (validDtlInputs.Count > 0)
+        {
+            var allowedCols = await db.CrdMemberColumnChanges.AsNoTracking()
+                .Select(c => c.ColumnCode)
+                .ToListAsync();
+            var allowedSet = new HashSet<string>(allowedCols, StringComparer.OrdinalIgnoreCase);
+            foreach (var d in validDtlInputs)
+            {
+                var colCode = d.ColumnCode!.Trim();
+                if (!allowedSet.Contains(colCode))
+                {
+                    return BadRequest(new
+                    {
+                        Success = false,
+                        ErrorCode = LoyaltyErrors.Crd_MemberColumnChange_CheckDB_NotFound,
+                        Message = $"ColumnCode không tồn tại trong danh mục Crd_MemberColumnChange: {colCode}"
+                    });
+                }
+            }
+        }
+
         var existing = await db.CrdMemberChangeInfos.FirstOrDefaultAsync(x => x.RequestNo == requestNo);
 
         if (existing != null)
@@ -429,16 +471,23 @@ public class CrdMemberChangeInfoController(AppDbContext db) : Controller
         }
         else
         {
-            // Khóa ApproveDLCode tại thời điểm tạo đề nghị (Card.cs:29345-29360)
+            // Khóa ApproveDLCode tại thời điểm tạo đề nghị (Card.cs:29345-29378)
             string approveDl = "";
             if (reqType == LoyaltyConst.RequestType.ChangeInfo)
             {
-                var latestQueryDl = await db.MapQueryDealerMembers.AsNoTracking()
-                    .Where(m => m.MemberNo == memberNo && m.FlagActive == "1")
+                var activeDealers = await db.MstNnts.AsNoTracking()
+                    .Where(n => n.DLCode != null && n.FlagActive == "1")
+                    .Select(n => n.DLCode!)
+                    .ToListAsync();
+                var activeSet = new HashSet<string>(activeDealers, StringComparer.OrdinalIgnoreCase);
+
+                var candidates = await db.MapQueryDealerMembers.AsNoTracking()
+                    .Where(m => m.MemberNo == memberNo && m.FlagActive == "1"
+                        && m.DLCPCode != "HTV" && m.DLCPCode != "SUPPORT")
                     .OrderByDescending(m => m.QueryDate)
                     .Select(m => m.DLCPCode)
-                    .FirstOrDefaultAsync();
-                approveDl = string.IsNullOrWhiteSpace(latestQueryDl) ? dlReq : latestQueryDl;
+                    .ToListAsync();
+                approveDl = candidates.FirstOrDefault(c => activeSet.Count == 0 || activeSet.Contains(c)) ?? "";
             }
 
             existing = new CrdMemberChangeInfoEntity
@@ -466,15 +515,14 @@ public class CrdMemberChangeInfoController(AppDbContext db) : Controller
             db.CrdMemberChangeInfos.Add(existing);
         }
 
-        if (req.Lst_Crd_MemberChangeInfoDtl != null)
+        if (validDtlInputs.Count > 0)
         {
             var oldDtls = await db.CrdMemberChangeInfoDtls.Where(d => d.RequestNo == requestNo).ToListAsync();
             if (oldDtls.Count > 0) db.CrdMemberChangeInfoDtls.RemoveRange(oldDtls);
 
-            foreach (var d in req.Lst_Crd_MemberChangeInfoDtl)
+            foreach (var d in validDtlInputs)
             {
-                if (string.IsNullOrWhiteSpace(d.ColumnCode)) continue;
-                var colCode = d.ColumnCode.Trim();
+                var colCode = d.ColumnCode!.Trim();
                 var oldVal = d.ColumnValueOld ?? GetMemberColumnValue(member, colCode);
                 db.CrdMemberChangeInfoDtls.Add(new CrdMemberChangeInfoDtlEntity
                 {
