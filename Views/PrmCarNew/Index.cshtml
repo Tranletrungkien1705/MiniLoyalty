@@ -1,0 +1,269 @@
+@{
+    ViewData["Title"] = "Ưu đãi Mua xe Mới (Prm_CarNew)";
+}
+<!-- port 1:1 Prm_CarNewController.cs — Prm_CarNew -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Chương trình Ưu đãi Mua xe Mới
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 Prm_CarNewController.cs — Prm_CarNew</span>
+        </h1>
+        <div class="text-muted small">24 cột <code>Prm_CarNew</code> + <code>Dtl</code> (9) + <code>Spec</code> (8) · Tự đóng kỳ trước khi Finish · Tính điểm <code>CalcPrm</code></div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-info btn-sm" id="btnCalcCn"><i class="bi bi-calculator me-1"></i>Thử CalcPrm</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAddCn"><i class="bi bi-plus-lg me-1"></i>Thêm chương trình</button>
+    </div>
+</div>
+
+<div id="cnAlert" class="alert d-none"></div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-2"><label class="form-label small mb-1">Mã HT (=)</label><input id="fCodeSys" class="form-control form-control-sm" placeholder="PRMCN..."></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Đại lý (=)</label><input id="fDLCPCode" class="form-control form-control-sm" placeholder="DL001"></div>
+        <div class="col-md-3"><label class="form-label small mb-1">Từ khóa (Tên/Mã LIKE)</label><input id="fKeyWord" class="form-control form-control-sm"></div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Trạng thái</label>
+            <select id="fStatus" class="form-select form-select-sm">
+                <option value="">Tất cả</option>
+                <option value="PENDING">PENDING</option>
+                <option value="APPROVE">APPROVE</option>
+                <option value="FINISH">FINISH</option>
+                <option value="CANCEL">CANCEL</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetCn">Xóa lọc</button>
+            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSearchCn"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Mã HT / Mã CT</th>
+                    <th>Tên chương trình</th>
+                    <th>Đại lý</th>
+                    <th>Hiệu lực</th>
+                    <th>All Model / Điểm</th>
+                    <th>FlagShow</th>
+                    <th>Phê duyệt</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="cnRows"></tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-2">
+        <span class="small text-muted" id="cnPageInfo">Tổng 0 chương trình</span>
+        <div class="d-flex align-items-center gap-2">
+            <select id="fCnPageSize" class="form-select form-select-sm" style="width:auto">
+                <option value="5">5 / trang</option>
+                <option value="10" selected>10 / trang</option>
+                <option value="20">20 / trang</option>
+            </select>
+            <div class="btn-group btn-group-sm">
+                <button type="button" class="btn btn-outline-secondary" id="btnPrevCn">Trước</button>
+                <button type="button" class="btn btn-outline-secondary" id="btnNextCn">Sau</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tạo CT Mua xe mới -->
+<div class="modal fade" id="cnModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Tạo CT Mua xe Mới (Prm_CarNew)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-2">
+                    <div class="col-md-4"><label class="form-label small">Mã hệ thống</label><input id="cnCodeSys" class="form-control form-control-sm" placeholder="Tự sinh nếu trống"></div>
+                    <div class="col-md-4"><label class="form-label small">Đại lý *</label><input id="cnDLCPCode" class="form-control form-control-sm" value="DL001"></div>
+                    <div class="col-md-4"><label class="form-label small">Hiệu lực từ *</label><input id="cnEffStart" type="date" class="form-control form-control-sm"></div>
+                    <div class="col-md-8"><label class="form-label small">Tên chương trình *</label><input id="cnName" class="form-control form-control-sm"></div>
+                    <div class="col-md-4"><label class="form-label small">Điểm thưởng</label><input id="cnPt" type="number" class="form-control form-control-sm" value="2000"></div>
+                    <div class="col-md-4 pt-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="FlagAllModel" value="true" id="cnFlagAll" checked />
+                            <input type="hidden" name="FlagAllModel" value="false" />
+                            <label class="form-check-label small" for="cnFlagAll">Áp dụng All Model</label>
+                        </div>
+                    </div>
+                    <div class="col-md-8"><label class="form-label small">Model cụ thể (nếu tắt All Model)</label><input id="cnModels" class="form-control form-control-sm" placeholder="SANTA-FE,TUCSON"></div>
+                    <div class="col-md-12"><label class="form-label small">Ghi chú</label><input id="cnRemark" class="form-control form-control-sm"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnSubmitCn">Lưu Prm_CarNew</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const g = (o, k) => o?.[k] ?? o?.[k[0].toLowerCase() + k.slice(1)];
+let cnModal;
+let cnState = { pageIndex: 0, pageSize: 10, pageCount: 1 };
+
+function showAlert(msg, type = 'success') {
+    const el = document.getElementById('cnAlert');
+    el.className = `alert alert-${type} alert-dismissible fade show`;
+    el.innerHTML = `${esc(msg)}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+}
+
+function buildQs() {
+    const p = new URLSearchParams();
+    const c = document.getElementById('fCodeSys').value.trim();
+    const d = document.getElementById('fDLCPCode').value.trim();
+    const k = document.getElementById('fKeyWord').value.trim();
+    const s = document.getElementById('fStatus').value;
+    if (c) p.set('PRMCNCodeSys', c);
+    if (d) p.set('DLCPCode', d);
+    if (k) p.set('KeyWord', k);
+    if (s) p.set('PRMCNStatus', s);
+    p.set('Ft_PageIndex', String(cnState.pageIndex));
+    p.set('Ft_PageSize', String(cnState.pageSize));
+    return p.toString();
+}
+
+async function loadCn() {
+    const qs = buildQs();
+    history.replaceState(null, '', '?' + qs);
+    const res = await fetch('/api/prm-car-new/search?' + qs);
+    const json = await res.json();
+    const data = g(json, 'Data');
+    const list = g(data, 'DataList') ?? [];
+    const itemCount = g(data, 'ItemCount') ?? list.length;
+    cnState.pageCount = Math.max(1, g(data, 'PageCount') ?? 1);
+    document.getElementById('cnPageInfo').textContent = `Tổng ${itemCount} chương trình · Trang ${cnState.pageIndex + 1} / ${cnState.pageCount}`;
+    document.getElementById('btnPrevCn').disabled = cnState.pageIndex <= 0;
+    document.getElementById('btnNextCn').disabled = cnState.pageIndex + 1 >= cnState.pageCount;
+
+    document.getElementById('cnRows').innerHTML = list.length === 0
+        ? '<tr><td colspan="8" class="text-center text-muted py-3">Không có chương trình nào</td></tr>'
+        : list.map(x => {
+            const code = g(x, 'PRMCNCodeSys') || '';
+            const st = g(x, 'PRMCNStatus') || '';
+            const fs = g(x, 'FlagShow') === '1';
+            const badge = st === 'FINISH' ? 'bg-success' : (st === 'APPROVE' ? 'bg-primary' : (st === 'PENDING' ? 'bg-warning text-dark' : 'bg-secondary'));
+            return `<tr>
+                <td><div class="fw-bold">${esc(code)}</div><small class="text-muted">${esc(g(x, 'PRMCNCode'))}</small></td>
+                <td class="fw-semibold">${esc(g(x, 'PRMCNName'))}</td>
+                <td>${esc(g(x, 'DLCPCode'))}</td>
+                <td><small>${esc(g(x, 'EffDateStart'))} → ${esc(g(x, 'EffDateEnd') || '2100-01-01')}</small></td>
+                <td>${g(x, 'FlagAllModel') === '1' ? `All (${esc(g(x, 'PointValAllModel'))}đ)` : 'Theo Model'}</td>
+                <td>${fs ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-light text-muted">0</span>'}</td>
+                <td><span class="badge ${badge}">${esc(st)}</span></td>
+                <td class="text-end text-nowrap">
+                    ${st === 'PENDING' ? `<button type="button" class="btn btn-outline-primary btn-sm" data-action="approve" data-code="${esc(code)}">Duyệt A</button>` : ''}
+                    ${st === 'APPROVE' ? `<button type="button" class="btn btn-outline-success btn-sm" data-action="finish" data-code="${esc(code)}">Duyệt F</button>` : ''}
+                    ${(st === 'PENDING' || st === 'APPROVE') ? `<button type="button" class="btn btn-outline-warning btn-sm" data-action="cancel" data-code="${esc(code)}">Hủy</button>` : ''}
+                    ${st === 'PENDING' ? `<button type="button" class="btn btn-outline-danger btn-sm" data-action="delete" data-code="${esc(code)}">Xóa</button>` : ''}
+                </td>
+            </tr>`;
+        }).join('');
+}
+
+async function callAction(action, code) {
+    const urlMap = {
+        approve: '/api/prm-car-new/approve',
+        finish: '/api/prm-car-new/finish',
+        cancel: '/api/prm-car-new/cancel',
+        delete: '/api/prm-car-new/delete'
+    };
+    const payload = action === 'delete'
+        ? { FlagIsDelete: '1', Prm_CarNew: { PRMCNCodeSys: code } }
+        : { PRMCNCodeSys: code };
+    const res = await fetch(urlMap[action], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const json = await res.json();
+    if (!res.ok || !g(json, 'Success')) {
+        showAlert(`${g(json, 'ErrorCode') || 'ERR'}: ${g(json, 'Message') || 'Thao tác thất bại'}`, 'danger');
+        return;
+    }
+    showAlert(`Thao tác ${action} thành công cho ${code}`);
+    await loadCn();
+}
+
+async function submitCn() {
+    const flagAll = document.getElementById('cnFlagAll').checked ? '1' : '0';
+    const pt = parseFloat(document.getElementById('cnPt').value) || 0;
+    const models = document.getElementById('cnModels').value.split(',').map(s => s.trim()).filter(Boolean);
+    const body = {
+        Prm_CarNew: {
+            PRMCNCodeSys: document.getElementById('cnCodeSys').value.trim(),
+            DLCPCode: document.getElementById('cnDLCPCode').value.trim(),
+            PRMCNName: document.getElementById('cnName').value.trim(),
+            EffDateStart: document.getElementById('cnEffStart').value,
+            FlagAllModel: flagAll,
+            PointValAllModel: flagAll === '1' ? pt : 0,
+            Remark: document.getElementById('cnRemark').value.trim()
+        },
+        Lst_Prm_CarNewDtl: flagAll === '0' ? [{ Idx: 1, PointVal: pt }] : [],
+        Lst_Prm_CarNewSpec: flagAll === '0' ? models.map(m => ({ Idx: 1, ModelCode: m })) : []
+    };
+    const res = await fetch('/api/prm-car-new/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const json = await res.json();
+    if (!res.ok || !g(json, 'Success')) {
+        showAlert(`${g(json, 'ErrorCode') || 'ERR'}: ${g(json, 'Message') || 'Lưu thất bại'}`, 'danger');
+        return;
+    }
+    cnModal.hide();
+    showAlert('Đã lưu chương trình mua xe mới.');
+    await loadCn();
+}
+
+document.getElementById('btnSearchCn').addEventListener('click', () => { cnState.pageIndex = 0; loadCn(); });
+document.getElementById('btnResetCn').addEventListener('click', () => {
+    ['fCodeSys', 'fDLCPCode', 'fKeyWord', 'fStatus'].forEach(id => document.getElementById(id).value = '');
+    cnState.pageIndex = 0;
+    loadCn();
+});
+document.getElementById('btnAddCn').addEventListener('click', () => {
+    document.getElementById('cnEffStart').value = new Date().toISOString().slice(0, 10);
+    cnModal ??= new bootstrap.Modal(document.getElementById('cnModal'));
+    cnModal.show();
+});
+document.getElementById('btnSubmitCn').addEventListener('click', submitCn);
+document.getElementById('btnCalcCn').addEventListener('click', async () => {
+    const dl = prompt('DLCPCode:', 'DL001');
+    const model = prompt('ModelCode:', 'SANTA-FE');
+    if (!dl || !model) return;
+    const res = await fetch(`/api/prm-car-new/calc-prm?DLCPCode=${encodeURIComponent(dl)}&ModelCode=${encodeURIComponent(model)}`);
+    const json = await res.json();
+    const d = g(json, 'Data');
+    showAlert(`CalcPrm(${dl}, ${model}): PointVal = ${g(d, 'PointVal') ?? 0}`);
+});
+document.getElementById('fCnPageSize').addEventListener('change', e => { cnState.pageSize = parseInt(e.target.value, 10) || 10; cnState.pageIndex = 0; loadCn(); });
+document.getElementById('btnPrevCn').addEventListener('click', () => { if (cnState.pageIndex > 0) { cnState.pageIndex--; loadCn(); } });
+document.getElementById('btnNextCn').addEventListener('click', () => { if (cnState.pageIndex + 1 < cnState.pageCount) { cnState.pageIndex++; loadCn(); } });
+document.getElementById('cnRows').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    callAction(btn.dataset.action, btn.dataset.code);
+});
+
+(function initFromQuery() {
+    const p = new URLSearchParams(window.location.search);
+    if (p.has('PRMCNCodeSys')) document.getElementById('fCodeSys').value = p.get('PRMCNCodeSys');
+    if (p.has('DLCPCode')) document.getElementById('fDLCPCode').value = p.get('DLCPCode');
+    if (p.has('KeyWord')) document.getElementById('fKeyWord').value = p.get('KeyWord');
+    if (p.has('PRMCNStatus')) document.getElementById('fStatus').value = p.get('PRMCNStatus');
+    if (p.has('Ft_PageIndex')) cnState.pageIndex = Math.max(0, parseInt(p.get('Ft_PageIndex'), 10) || 0);
+    if (p.has('Ft_PageSize')) {
+        cnState.pageSize = parseInt(p.get('Ft_PageSize'), 10) || 10;
+        document.getElementById('fCnPageSize').value = String(cnState.pageSize);
+    }
+    loadCn();
+})();
+</script>
+}

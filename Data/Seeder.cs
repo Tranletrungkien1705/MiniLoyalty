@@ -72,6 +72,7 @@ public static class Seeder
         await SeedWave3Async(db);
         await SeedWave4Async(db);
         await SeedWave5Async(db);
+        await SeedWave6Async(db);
     }
 
     private static readonly Type[] PortedEntityTypes =
@@ -122,7 +123,23 @@ public static class Seeder
         typeof(CustomerInCustomerEntity),
         typeof(MstCustomerGroupEntity),
         typeof(MstCustomerGroupImagesEntity),
-        typeof(MstCardTypeEntity)
+        typeof(MstCardTypeEntity),
+        // Wave 6
+        typeof(MstDealerCpEntity),
+        typeof(MapDealerCpOrgEntity),
+        typeof(ReqMemberRegisterEntity),
+        typeof(ReqMemberRegisterIdAttachFileEntity),
+        typeof(ReqMemberRegisterVehicleAttachFileEntity),
+        typeof(ReqMemberRegisterAttachFileEntity),
+        typeof(PrmVoucherNewCarEntity),
+        typeof(PrmVoucherNewCarDtlEntity),
+        typeof(PrmVoucherNewCarSpecEntity),
+        typeof(PrmCarRecommendEntity),
+        typeof(PrmCarRecommendDtlEntity),
+        typeof(PrmCarRecommendSpecEntity),
+        typeof(PrmCarNewEntity),
+        typeof(PrmCarNewDtlEntity),
+        typeof(PrmCarNewSpecEntity)
     ];
 
     /// <summary>
@@ -1399,6 +1416,248 @@ public static class Seeder
             db.MstCustomerInAreas.AddRange(
                 new MstCustomerInAreaEntity { AreaCode = "NORTH", CustomerCodeSys = "CTMSYS001", OrgID = "3253935001", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new MstCustomerInAreaEntity { AreaCode = "SOUTH", CustomerCodeSys = "CTMSYS003", OrgID = "3253935002", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+    }
+
+    private static async Task SeedWave6Async(AppDbContext db)
+    {
+        var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+        var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var effStart = DateTime.UtcNow.AddDays(-15).ToString("yyyy-MM-dd");
+        var nextMonth = DateTime.UtcNow.AddMonths(1).ToString("yyyy-MM-dd");
+
+        // 1. Seed Mst_DealerCP + Map_DealerCP_Org
+        if (!await db.MstDealerCps.AnyAsync())
+        {
+            db.MstDealerCps.AddRange(
+                new MstDealerCpEntity
+                {
+                    DLCPCode = "HO", NetworkID = "3253935000", DLCPCodeParent = null,
+                    DLCPBUCode = "HO", DLCPBUPattern = "HO%", DLCPLevel = 1,
+                    DLCPName = "Tổng công ty Hyundai Thành Công (HO)", DLCPPhoneNo = "1900561212",
+                    FlagRoot = "1", FlagActive = "1", FlagBirthPoints = "0",
+                    Remark = "Đơn vị gốc hệ thống đại lý", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new MstDealerCpEntity
+                {
+                    DLCPCode = "DL001", NetworkID = "3253935000", DLCPCodeParent = "HO",
+                    DLCPBUCode = "HO.DL001", DLCPBUPattern = "HO.DL001%", DLCPLevel = 2,
+                    DLCPName = "Hyundai Đông Đô", DLCPPhoneNo = "02437668899",
+                    FlagRoot = "0", FlagActive = "1", FlagBirthPoints = "1",
+                    Remark = "Đại lý 3S Hà Nội", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
+                },
+                new MstDealerCpEntity
+                {
+                    DLCPCode = "DL002", NetworkID = "3253935000", DLCPCodeParent = "HO",
+                    DLCPBUCode = "HO.DL002", DLCPBUPattern = "HO.DL002%", DLCPLevel = 2,
+                    DLCPName = "Hyundai Gia Định", DLCPPhoneNo = "02838990011",
+                    FlagRoot = "0", FlagActive = "1", FlagBirthPoints = "1",
+                    Remark = "Đại lý 3S TP.HCM", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
+                },
+                new MstDealerCpEntity
+                {
+                    DLCPCode = "DL003", NetworkID = "3253935000", DLCPCodeParent = "HO",
+                    DLCPBUCode = "HO.DL003", DLCPBUPattern = "HO.DL003%", DLCPLevel = 2,
+                    DLCPName = "Hyundai Đà Nẵng", DLCPPhoneNo = "02363889977",
+                    FlagRoot = "0", FlagActive = "0", FlagBirthPoints = "0",
+                    Remark = "Đại lý tạm ngừng (FlagActive=0)", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
+                }
+            );
+            db.MapDealerCpOrgs.AddRange(
+                new MapDealerCpOrgEntity { DLCPCode = "HO", OrgID = "3253935000", NetworkID = "3253935000", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MapDealerCpOrgEntity { DLCPCode = "DL001", OrgID = "3253935001", NetworkID = "3253935000", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MapDealerCpOrgEntity { DLCPCode = "DL002", OrgID = "3253935002", NetworkID = "3253935000", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MapDealerCpOrgEntity { DLCPCode = "DL003", OrgID = "3253935003", NetworkID = "3253935000", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 2. Seed Req_MemberRegister + 3 bảng AttachFile
+        if (!await db.ReqMemberRegisters.AnyAsync())
+        {
+            db.ReqMemberRegisters.AddRange(
+                new ReqMemberRegisterEntity
+                {
+                    ReqMemberRegisterCodeSys = "RQMEM.2026.0001", NetworkID = "3253935000", OrgID = "3253935001",
+                    ReqMemberRegisterCode = "DKOL-2026-0001", ReqMemberRegisterCodeOS = "HME-20260001",
+                    DLCodeRegis = "DL001", RegisterDate = today,
+                    VIN = "RLHJF100000009001", CarNo = "30K-900.01", TradeMarkName = "HYUNDAI", ModelName = "TUCSON",
+                    CustomerName = "Ngô Quang Khải", CustomerPhoneNo = "0909111222", CustomerDateOfBirth = "1989-04-12",
+                    CustomerIDNo = "001089009001", CustomerEmail = "khai.ngo@gmail.com", CustomerAddress = "102 Láng Hạ, Đống Đa, Hà Nội",
+                    GenderCode = "M", GenderName = "Nam", ProvinceCode = "01", ProvinceName = "Hà Nội", DistrictCode = "006", DistrictName = "Đống Đa",
+                    MemberNoIntro = "HV000001", FlagIsSyncDMS = "0",
+                    CreateDTimeUTC = nowUtc, CreateBy = "hyundaime@htv.vn", LUDTimeUTC = nowUtc, LUBy = "hyundaime@htv.vn",
+                    ReqMemberRegisterStatus = LoyaltyConst.ReqMemberRegisterStatus.Pending,
+                    Remark = "Đăng ký qua ứng dụng HyundaiMe", LogLUDTimeUTC = nowUtc, LogLUBy = "hyundaime@htv.vn"
+                },
+                new ReqMemberRegisterEntity
+                {
+                    ReqMemberRegisterCodeSys = "RQMEM.2026.0002", NetworkID = "3253935000", OrgID = "3253935002",
+                    ReqMemberRegisterCode = "DKOL-2026-0002", ReqMemberRegisterCodeOS = "HME-20260002",
+                    DLCodeRegis = "DL002", RegisterDate = effStart,
+                    VIN = "RLHJF100000009002", CarNo = "51K-900.02", TradeMarkName = "HYUNDAI", ModelName = "SANTA-FE",
+                    CustomerName = "Đặng Ngọc Mai", CustomerPhoneNo = "0909333444", CustomerDateOfBirth = "1991-09-25",
+                    CustomerIDNo = "079191009002", CustomerEmail = "mai.dang@gmail.com", CustomerAddress = "25 Nguyễn Thị Minh Khai, Quận 1, TP.HCM",
+                    GenderCode = "F", GenderName = "Nữ", ProvinceCode = "79", ProvinceName = "TP. Hồ Chí Minh", DistrictCode = "760", DistrictName = "Quận 1",
+                    FlagIsSyncDMS = "1", SyncDMSDTime = nowUtc, SyncDMSBy = "dl002@hyundaigiadinh.vn",
+                    CreateDTimeUTC = nowUtc, CreateBy = "hyundaime@htv.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
+                    ApproveDTimeUTC = nowUtc, ApproveBy = "dl002@hyundaigiadinh.vn",
+                    ReqMemberRegisterStatus = LoyaltyConst.ReqMemberRegisterStatus.Approve,
+                    Remark = "Đã đối chiếu đăng ký xe hợp lệ", LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@hyundaigiadinh.vn"
+                },
+                new ReqMemberRegisterEntity
+                {
+                    ReqMemberRegisterCodeSys = "RQMEM.2026.0003", NetworkID = "3253935000", OrgID = "3253935001",
+                    ReqMemberRegisterCode = "DKOL-2026-0003", ReqMemberRegisterCodeOS = "HME-20260003",
+                    DLCodeRegis = "DL001", RegisterDate = effStart,
+                    VIN = "RLHJF100000000001", CarNo = "30A-111.11", TradeMarkName = "HYUNDAI", ModelName = "SANTA-FE",
+                    CustomerName = "Nguyễn Văn An", CustomerPhoneNo = "0901111111", CustomerDateOfBirth = "1990-05-15",
+                    CustomerIDNo = "001090001111", CustomerEmail = "an.nguyen@gmail.com", CustomerAddress = "12 Giải Phóng, Hà Nội",
+                    GenderCode = "M", GenderName = "Nam", ProvinceCode = "01", ProvinceName = "Hà Nội", DistrictCode = "009", DistrictName = "Hoàng Mai",
+                    FlagIsSyncDMS = "1", SyncDMSDTime = nowUtc, SyncDMSBy = "dl001@hyundaidongdo.vn",
+                    CreateDTimeUTC = nowUtc, CreateBy = "hyundaime@htv.vn", LUDTimeUTC = nowUtc, LUBy = "admin@htv.vn",
+                    ApproveDTimeUTC = nowUtc, ApproveBy = "dl001@hyundaidongdo.vn", FinishDTimeUTC = nowUtc, FinishBy = "admin@htv.vn",
+                    ReqMemberRegisterStatus = LoyaltyConst.ReqMemberRegisterStatus.Finish,
+                    Remark = "Đã hoàn tất cấp thẻ HV000001", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
+                }
+            );
+            db.ReqMemberRegisterIdAttachFiles.Add(new ReqMemberRegisterIdAttachFileEntity
+            {
+                ReqMemberRegisterCodeSys = "RQMEM.2026.0001", Idx = 1, NetworkID = "3253935000", OrgID = "3253935001",
+                FileType = "jpg", FileName = "cccd_0001.jpg", FilePath = "/uploads/req/cccd_0001.jpg",
+                LogLUDTimeUTC = nowUtc, LogLUBy = "hyundaime@htv.vn"
+            });
+            db.ReqMemberRegisterVehicleAttachFiles.Add(new ReqMemberRegisterVehicleAttachFileEntity
+            {
+                ReqMemberRegisterCodeSys = "RQMEM.2026.0001", Idx = 1, NetworkID = "3253935000", OrgID = "3253935001",
+                FileType = "jpg", FileName = "dangkyxe_0001.jpg", FilePath = "/uploads/req/dangkyxe_0001.jpg",
+                LogLUDTimeUTC = nowUtc, LogLUBy = "hyundaime@htv.vn"
+            });
+            db.ReqMemberRegisterAttachFiles.Add(new ReqMemberRegisterAttachFileEntity
+            {
+                ReqMemberRegisterCodeSys = "RQMEM.2026.0002", Idx = 1, NetworkID = "3253935000", OrgID = "3253935002",
+                FileType = "pdf", FileName = "bienban_xacnhan.pdf", FilePath = "/uploads/req/bienban_xacnhan.pdf",
+                LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@hyundaigiadinh.vn"
+            });
+            await db.SaveChangesAsync();
+        }
+
+        // 3. Seed Prm_VoucherNewCar + Dtl + Spec
+        if (!await db.PrmVoucherNewCars.AnyAsync())
+        {
+            db.PrmVoucherNewCars.AddRange(
+                new PrmVoucherNewCarEntity
+                {
+                    PrmVoucherCode = "PRM-VNC-2026-01", NetworkID = "3253935000", OrgID = "3253935000",
+                    PrmVoucherName = "Tặng điểm Voucher mua xe mới Quý 2026",
+                    EffDateStart = effStart, EffDateEnd = LoyaltyConst.DateTimeSpecial.DateMax,
+                    QtyDayLimitFDlvDate = 30, ValidityPeriod = 12, FlagAllModel = "0",
+                    PointVoucherAllModel = 0, PointUseLimitAllModel = 0, PointActualVCAllModel = 0, QtyUseLimitAllModel = 1,
+                    CreateDTimeUTC = nowUtc, CreateBy = "admin@htv.vn", LUDTimeUTC = nowUtc, LUBy = "admin@htv.vn",
+                    ApprDTimeUTC = nowUtc, ApprBy = "admin@htv.vn", FinishDTimeUTC = nowUtc, FinishBy = "admin@htv.vn",
+                    PrmVoucherStatus = LoyaltyConst.PrmStatus.Finish, Remark = "Áp dụng theo từng dòng xe Tucson/SantaFe/Creta",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
+                },
+                new PrmVoucherNewCarEntity
+                {
+                    PrmVoucherCode = "PRM-VNC-2026-02", NetworkID = "3253935000", OrgID = "3253935000",
+                    PrmVoucherName = "Dự thảo Voucher xe mới All Model",
+                    EffDateStart = nextMonth, EffDateEnd = LoyaltyConst.DateTimeSpecial.DateMax,
+                    QtyDayLimitFDlvDate = 45, ValidityPeriod = 12, FlagAllModel = "1",
+                    PointVoucherAllModel = 2000, PointUseLimitAllModel = 500, PointActualVCAllModel = 2000, QtyUseLimitAllModel = 1,
+                    CreateDTimeUTC = nowUtc, CreateBy = "admin@htv.vn", LUDTimeUTC = nowUtc, LUBy = "admin@htv.vn",
+                    PrmVoucherStatus = LoyaltyConst.PrmStatus.Pending, Remark = "Chờ phê duyệt",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
+                }
+            );
+            db.PrmVoucherNewCarDtls.AddRange(
+                new PrmVoucherNewCarDtlEntity { PrmVoucherCode = "PRM-VNC-2026-01", Idx = 1, NetworkID = "3253935000", PointVoucher = 3000, PointUseLimit = 1000, PointActualVoucher = 3000, QtyUseLimit = 1, Remark = "Nhóm SUV cao cấp", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn" },
+                new PrmVoucherNewCarDtlEntity { PrmVoucherCode = "PRM-VNC-2026-01", Idx = 2, NetworkID = "3253935000", PointVoucher = 1500, PointUseLimit = 500, PointActualVoucher = 1500, QtyUseLimit = 1, Remark = "Nhóm CUV/Sedan", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn" }
+            );
+            db.PrmVoucherNewCarSpecs.AddRange(
+                new PrmVoucherNewCarSpecEntity { PrmVoucherCode = "PRM-VNC-2026-01", Idx = 1, ModelCode = "SANTA-FE", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn" },
+                new PrmVoucherNewCarSpecEntity { PrmVoucherCode = "PRM-VNC-2026-01", Idx = 1, ModelCode = "TUCSON", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn" },
+                new PrmVoucherNewCarSpecEntity { PrmVoucherCode = "PRM-VNC-2026-01", Idx = 2, ModelCode = "SU2ID-CKD", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 4. Seed Prm_CarRecommend + Dtl + Spec
+        if (!await db.PrmCarRecommends.AnyAsync())
+        {
+            db.PrmCarRecommends.AddRange(
+                new PrmCarRecommendEntity
+                {
+                    PRMCRCodeSys = "PRMCR.2026.0001", NetworkID = "3253935000", OrgID = "3253935001",
+                    DLCPCode = "DL001", PRMCRCode = "GT-DL001-2026", PRMCRName = "Thưởng giới thiệu mua xe DL001",
+                    EffDateStart = effStart, EffDateEnd = LoyaltyConst.DateTimeSpecial.DateMax,
+                    FlagAllModel = "0", PointValAllModel = 0,
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn",
+                    ApprDTimeUTC = nowUtc, ApprBy = "dl001@hyundaidongdo.vn", FinishDTimeUTC = nowUtc, FinishBy = "admin@htv.vn",
+                    PRMCRStatus = LoyaltyConst.PrmStatus.Finish, Remark = "Giới thiệu thành công nhận điểm thưởng",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
+                },
+                new PrmCarRecommendEntity
+                {
+                    PRMCRCodeSys = "PRMCR.2026.0002", NetworkID = "3253935000", OrgID = "3253935002",
+                    DLCPCode = "DL002", PRMCRCode = "GT-DL002-2026", PRMCRName = "Dự thảo giới thiệu mua xe DL002",
+                    EffDateStart = nextMonth, EffDateEnd = LoyaltyConst.DateTimeSpecial.DateMax,
+                    FlagAllModel = "1", PointValAllModel = 1200,
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@hyundaigiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
+                    PRMCRStatus = LoyaltyConst.PrmStatus.Pending, Remark = "Chờ duyệt",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@hyundaigiadinh.vn"
+                }
+            );
+            db.PrmCarRecommendDtls.Add(new PrmCarRecommendDtlEntity
+            {
+                PRMCRCodeSys = "PRMCR.2026.0001", Idx = 1, NetworkID = "3253935000", OrgID = "3253935001",
+                PointVal = 1500, PRMCRStatusDtl = LoyaltyConst.PrmStatus.Finish, Remark = "Thưởng giới thiệu SUV",
+                LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
+            });
+            db.PrmCarRecommendSpecs.AddRange(
+                new PrmCarRecommendSpecEntity { PRMCRCodeSys = "PRMCR.2026.0001", Idx = 1, ModelCode = "SANTA-FE", NetworkID = "3253935000", OrgID = "3253935001", PRMCRStatusSpec = LoyaltyConst.PrmStatus.Finish, LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn" },
+                new PrmCarRecommendSpecEntity { PRMCRCodeSys = "PRMCR.2026.0001", Idx = 1, ModelCode = "TUCSON", NetworkID = "3253935000", OrgID = "3253935001", PRMCRStatusSpec = LoyaltyConst.PrmStatus.Finish, LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 5. Seed Prm_CarNew + Dtl + Spec
+        if (!await db.PrmCarNews.AnyAsync())
+        {
+            db.PrmCarNews.AddRange(
+                new PrmCarNewEntity
+                {
+                    PRMCNCodeSys = "PRMCN.2026.0001", NetworkID = "3253935000", OrgID = "3253935001",
+                    DLCPCode = "DL001", PRMCNCode = "XM-DL001-2026", PRMCNName = "Tặng điểm mua xe mới DL001",
+                    EffDateStart = effStart, EffDateEnd = LoyaltyConst.DateTimeSpecial.DateMax,
+                    FlagAllModel = "0", PointValAllModel = 0,
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn",
+                    ApprDTimeUTC = nowUtc, ApprBy = "dl001@hyundaidongdo.vn", FinishDTimeUTC = nowUtc, FinishBy = "admin@htv.vn",
+                    PRMCNStatus = LoyaltyConst.PrmStatus.Finish, Remark = "Ưu đãi mở thẻ khi mua xe mới",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
+                },
+                new PrmCarNewEntity
+                {
+                    PRMCNCodeSys = "PRMCN.2026.0002", NetworkID = "3253935000", OrgID = "3253935002",
+                    DLCPCode = "DL002", PRMCNCode = "XM-DL002-2026", PRMCNName = "Dự thảo mua xe mới DL002",
+                    EffDateStart = nextMonth, EffDateEnd = LoyaltyConst.DateTimeSpecial.DateMax,
+                    FlagAllModel = "1", PointValAllModel = 1000,
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@hyundaigiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
+                    PRMCNStatus = LoyaltyConst.PrmStatus.Pending, Remark = "Chờ duyệt",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@hyundaigiadinh.vn"
+                }
+            );
+            db.PrmCarNewDtls.Add(new PrmCarNewDtlEntity
+            {
+                PRMCNCodeSys = "PRMCN.2026.0001", Idx = 1, NetworkID = "3253935000", OrgID = "3253935001",
+                PointVal = 2000, PRMCNStatusDtl = LoyaltyConst.PrmStatus.Finish, Remark = "Tặng điểm SUV mới",
+                LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
+            });
+            db.PrmCarNewSpecs.AddRange(
+                new PrmCarNewSpecEntity { PRMCNCodeSys = "PRMCN.2026.0001", Idx = 1, ModelCode = "SANTA-FE", NetworkID = "3253935000", OrgID = "3253935001", PRMCNStatusSpec = LoyaltyConst.PrmStatus.Finish, LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn" },
+                new PrmCarNewSpecEntity { PRMCNCodeSys = "PRMCN.2026.0001", Idx = 1, ModelCode = "TUCSON", NetworkID = "3253935000", OrgID = "3253935001", PRMCNStatusSpec = LoyaltyConst.PrmStatus.Finish, LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn" }
             );
             await db.SaveChangesAsync();
         }

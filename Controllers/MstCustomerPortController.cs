@@ -158,12 +158,12 @@ public class MstCustomerController(AppDbContext db) : Controller
             .Where(l => sysCodes.Contains(l.CustomerCodeSys))
             .ToListAsync();
         var allGroups = await db.MstCustomerGroups.AsNoTracking()
-            .ToDictionaryAsync(g => g.CustomerGrpCode, g => g.CustomerGrpName);
+            .ToDictionaryAsync(g => $"{g.OrgID}|{g.CustomerGrpCode}", g => g.CustomerGrpName);
 
         var grpNames = new Dictionary<string, string>();
         foreach (var g in grpLinks.GroupBy(l => $"{l.OrgID}|{l.CustomerCodeSys}"))
         {
-            var names = g.Select(l => allGroups.TryGetValue(l.CustomerGrpCode, out var n) ? n : l.CustomerGrpCode)
+            var names = g.Select(l => allGroups.TryGetValue($"{l.OrgID}|{l.CustomerGrpCode}", out var n) ? n : l.CustomerGrpCode)
                 .Distinct();
             grpNames[g.Key] = string.Join(",", names);
         }

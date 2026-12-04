@@ -69,6 +69,23 @@ public class AppDbContext : DbContext
     public DbSet<MstCustomerGroupImagesEntity> MstCustomerGroupImages => Set<MstCustomerGroupImagesEntity>();
     public DbSet<MstCardTypeEntity> MstCardTypes => Set<MstCardTypeEntity>();
 
+    // Port 1:1 2022.7.Loyalty (Wave 6)
+    public DbSet<MstDealerCpEntity> MstDealerCps => Set<MstDealerCpEntity>();
+    public DbSet<MapDealerCpOrgEntity> MapDealerCpOrgs => Set<MapDealerCpOrgEntity>();
+    public DbSet<ReqMemberRegisterEntity> ReqMemberRegisters => Set<ReqMemberRegisterEntity>();
+    public DbSet<ReqMemberRegisterIdAttachFileEntity> ReqMemberRegisterIdAttachFiles => Set<ReqMemberRegisterIdAttachFileEntity>();
+    public DbSet<ReqMemberRegisterVehicleAttachFileEntity> ReqMemberRegisterVehicleAttachFiles => Set<ReqMemberRegisterVehicleAttachFileEntity>();
+    public DbSet<ReqMemberRegisterAttachFileEntity> ReqMemberRegisterAttachFiles => Set<ReqMemberRegisterAttachFileEntity>();
+    public DbSet<PrmVoucherNewCarEntity> PrmVoucherNewCars => Set<PrmVoucherNewCarEntity>();
+    public DbSet<PrmVoucherNewCarDtlEntity> PrmVoucherNewCarDtls => Set<PrmVoucherNewCarDtlEntity>();
+    public DbSet<PrmVoucherNewCarSpecEntity> PrmVoucherNewCarSpecs => Set<PrmVoucherNewCarSpecEntity>();
+    public DbSet<PrmCarRecommendEntity> PrmCarRecommends => Set<PrmCarRecommendEntity>();
+    public DbSet<PrmCarRecommendDtlEntity> PrmCarRecommendDtls => Set<PrmCarRecommendDtlEntity>();
+    public DbSet<PrmCarRecommendSpecEntity> PrmCarRecommendSpecs => Set<PrmCarRecommendSpecEntity>();
+    public DbSet<PrmCarNewEntity> PrmCarNews => Set<PrmCarNewEntity>();
+    public DbSet<PrmCarNewDtlEntity> PrmCarNewDtls => Set<PrmCarNewDtlEntity>();
+    public DbSet<PrmCarNewSpecEntity> PrmCarNewSpecs => Set<PrmCarNewSpecEntity>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         if (Database.IsNpgsql()) b.HasDefaultSchema("miniloyalty");
@@ -331,6 +348,100 @@ public class AppDbContext : DbContext
             e.HasKey(x => x.CardType);
             e.HasIndex(x => x.Value);
             e.HasIndex(x => x.FlagActive);
+        });
+
+        // --- Wave 6 ---
+        b.Entity<MstDealerCpEntity>(e =>
+        {
+            e.ToTable("Mst_DealerCP");
+            e.HasKey(x => x.DLCPCode);
+            e.HasIndex(x => x.DLCPCodeParent);
+            e.HasIndex(x => x.FlagActive);
+        });
+        b.Entity<MapDealerCpOrgEntity>(e =>
+        {
+            e.ToTable("Map_DealerCP_Org");
+            e.HasKey(x => new { x.DLCPCode, x.OrgID });
+            e.HasIndex(x => x.OrgID);
+        });
+        b.Entity<ReqMemberRegisterEntity>(e =>
+        {
+            e.ToTable("Req_MemberRegister");
+            e.HasKey(x => x.ReqMemberRegisterCodeSys);
+            e.HasIndex(x => x.ReqMemberRegisterCode);
+            e.HasIndex(x => x.ReqMemberRegisterCodeOS);
+            e.HasIndex(x => x.DLCodeRegis);
+            e.HasIndex(x => x.VIN);
+            e.HasIndex(x => x.CarNo);
+            e.HasIndex(x => x.ReqMemberRegisterStatus);
+        });
+        b.Entity<ReqMemberRegisterIdAttachFileEntity>(e =>
+        {
+            e.ToTable("Req_MemberRegisterIDAttachFile");
+            e.HasKey(x => new { x.ReqMemberRegisterCodeSys, x.Idx });
+        });
+        b.Entity<ReqMemberRegisterVehicleAttachFileEntity>(e =>
+        {
+            e.ToTable("Req_MemberRegisterVehicleAttachFile");
+            e.HasKey(x => new { x.ReqMemberRegisterCodeSys, x.Idx });
+        });
+        b.Entity<ReqMemberRegisterAttachFileEntity>(e =>
+        {
+            e.ToTable("Req_MemberRegisterAttachFile");
+            e.HasKey(x => new { x.ReqMemberRegisterCodeSys, x.Idx });
+        });
+        b.Entity<PrmVoucherNewCarEntity>(e =>
+        {
+            e.ToTable("Prm_VoucherNewCar");
+            e.HasKey(x => x.PrmVoucherCode);
+            e.HasIndex(x => x.PrmVoucherStatus);
+            e.HasIndex(x => new { x.EffDateStart, x.EffDateEnd });
+        });
+        b.Entity<PrmVoucherNewCarDtlEntity>(e =>
+        {
+            e.ToTable("Prm_VoucherNewCarDtl");
+            e.HasKey(x => new { x.PrmVoucherCode, x.Idx });
+        });
+        b.Entity<PrmVoucherNewCarSpecEntity>(e =>
+        {
+            e.ToTable("Prm_VoucherNewCarSpec");
+            e.HasKey(x => new { x.PrmVoucherCode, x.Idx, x.ModelCode });
+        });
+        b.Entity<PrmCarRecommendEntity>(e =>
+        {
+            e.ToTable("Prm_CarRecommend");
+            e.HasKey(x => x.PRMCRCodeSys);
+            e.HasIndex(x => x.DLCPCode);
+            e.HasIndex(x => x.PRMCRStatus);
+            e.HasIndex(x => new { x.EffDateStart, x.EffDateEnd });
+        });
+        b.Entity<PrmCarRecommendDtlEntity>(e =>
+        {
+            e.ToTable("Prm_CarRecommendDtl");
+            e.HasKey(x => new { x.PRMCRCodeSys, x.Idx });
+        });
+        b.Entity<PrmCarRecommendSpecEntity>(e =>
+        {
+            e.ToTable("Prm_CarRecommendSpec");
+            e.HasKey(x => new { x.PRMCRCodeSys, x.Idx, x.ModelCode });
+        });
+        b.Entity<PrmCarNewEntity>(e =>
+        {
+            e.ToTable("Prm_CarNew");
+            e.HasKey(x => x.PRMCNCodeSys);
+            e.HasIndex(x => x.DLCPCode);
+            e.HasIndex(x => x.PRMCNStatus);
+            e.HasIndex(x => new { x.EffDateStart, x.EffDateEnd });
+        });
+        b.Entity<PrmCarNewDtlEntity>(e =>
+        {
+            e.ToTable("Prm_CarNewDtl");
+            e.HasKey(x => new { x.PRMCNCodeSys, x.Idx });
+        });
+        b.Entity<PrmCarNewSpecEntity>(e =>
+        {
+            e.ToTable("Prm_CarNewSpec");
+            e.HasKey(x => new { x.PRMCNCodeSys, x.Idx, x.ModelCode });
         });
     }
 

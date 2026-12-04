@@ -120,6 +120,32 @@ public static class LoyaltyConst
         public static readonly string[] Valid = [ChangeInfo, CancelMember, CancelMemberNotQuery];
     }
 
+    public static class ReqMemberRegisterStatus
+    {
+        public const string Pending = "PENDING";
+        public const string Approve = "APPROVE";
+        public const string Finish = "FINISH";
+        public const string Cancel = "CANCEL";
+        public const string Reject = "REJECT";
+        public static readonly string[] Valid = [Pending, Approve, Finish, Cancel, Reject];
+    }
+
+    public static class PrmStatus
+    {
+        public const string Pending = "PENDING";
+        public const string Approve = "APPROVE";
+        public const string Finish = "FINISH";
+        public const string Cancel = "CANCEL";
+        public const string Error = "ERROR";
+        public static readonly string[] Valid = [Pending, Approve, Finish, Cancel, Error];
+    }
+
+    public static class DateTimeSpecial
+    {
+        public const string DateMin = "1900-01-01";
+        public const string DateMax = "2100-01-01";
+    }
+
     /// <summary>
     /// Mapping trạng thái hội viên → cm_FlagShow theo Card.cs:11484-11490
     /// APPROVE -> 1 (Active), CANCEL -> 0 (Inactive), PENDING -> -1 (None/Mới đăng ký)
@@ -358,6 +384,69 @@ public static class LoyaltyErrors
     public const string Mst_CardType_Create_InvalidCardType = "ErridnLoyalty.Mst_CardType_Create_InvalidCardType";
     public const string Mst_CardType_Create_InvalidValue = "ErridnLoyalty.Mst_CardType_Create_InvalidValue";
     public const string Mst_CardType_Create_InvalidCardTypeName = "ErridnLoyalty.Mst_CardType_Create_InvalidCardTypeName";
+
+    // Mst_DealerCP & Map_DealerCP_Org (Wave 6: Mst_DealerCPController.cs + Master.Loyalty.cs + Error.idN.TVAN.cs)
+    public const string Mst_DealerCP_Create = "ErridnLoyalty.Mst_DealerCP_Create";
+    public const string WAS_Mst_DealerCP_Create = "ErridnLoyalty.WAS_Mst_DealerCP_Create";
+    public const string Mst_DealerCP_CheckDB_DLNotFound = "ErridnLoyalty.ErridnLoyalty.Mst_DealerCP_CheckDB_DLNotFound";
+    public const string Mst_DealerCP_CheckDB_DLExist = "ErridnLoyalty.Mst_DealerCP_CheckDB_DLExist";
+    public const string Mst_DealerCP_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_DealerCP_CheckDB_FlagActiveNotMatched";
+    public const string Mst_DealerCP_Create_InvalidDLCPCode = "ErridnLoyalty.Mst_DealerCP_Create_InvalidDLCPCode";
+    public const string WAS_Mst_DealerCP_Update = "ErridnLoyalty.WAS_Mst_DealerCP_Update";
+    public const string Mst_DealerCP_Update = "ErridnLoyalty.Mst_DealerCP_Update";
+    public const string WAS_Mst_DealerCP_Delete = "ErridnLoyalty.WAS_Mst_DealerCP_Delete";
+    public const string Mst_DealerCP_Delete = "ErridnLoyalty.Mst_DealerCP_Delete";
+    public const string Mst_DealerCP_Get = "ErridnLoyalty.Mst_DealerCP_Get";
+    public const string WAS_Mst_DealerCP_Get = "ErridnLoyalty.WAS_Mst_DealerCP_Get";
+    public const string Map_DealerCP_Org_Save = "ErridnLoyalty.Map_DealerCP_Org_Save";
+    public const string Map_DealerCP_Org_Save_InputTblDtlNotFound = "ErridnLoyalty.Map_DealerCP_Org_Save_InputTblDtlNotFound";
+    public const string Map_DealerCP_Org_Save_InvalidValue = "ErridnLoyalty.Map_DealerCP_Org_Save_InvalidValue";
+
+    // Req_MemberRegister (Wave 6: ReqMemberRegisterController.cs + Member.cs + Error.Loyalty.Member.cs)
+    public const string Req_MemberRegister_CheckDB_MemberRegisterNotFound = "ErridnLoyalty.Req_MemberRegister_CheckDB_MemberRegisterNotFound";
+    public const string Req_MemberRegister_CheckDB_MemberRegisterExist = "ErridnLoyalty.Req_MemberRegister_CheckDB_MemberRegisterExist";
+    public const string Req_MemberRegister_CheckDB_ReqMemberRegisterStatusNotMatched = "ErridnLoyalty.Req_MemberRegister_CheckDB_ReqMemberRegisterStatusNotMatched";
+    public const string Req_MemberRegister_Save_InvalidReqMemberRegisterCodeSys = "ErridnLoyalty.Req_MemberRegister_Save_InvalidReqMemberRegisterCodeSys";
+    public const string Req_MemberRegister_Save_InvalidReqMemberRegisterStatus = "ErridnLoyalty.Req_MemberRegister_Save_InvalidReqMemberRegisterStatus";
+    public const string Req_MemberRegister_Appr_InvalidMemberExist = "ErridnLoyalty.Req_MemberRegister_Appr_InvalidMemberExist";
+    public const string Req_MemberRegister_Appr_Input_AttachFileTblNotFound = "ErridnLoyalty.Req_MemberRegister_Appr_Input_Req_MemberRegisterAttachFileTblNotFound";
+    public const string Req_MemberRegister_Cancel_InvalidRemark = "ErridnLoyalty.Req_MemberRegister_Cancel_InvalidRemark";
+    public const string Req_MemberRegister_Reject_InvalidRemark = "ErridnLoyalty.Req_MemberRegister_Reject_InvalidRemark";
+
+    // Prm_VoucherNewCar (Wave 6: Prm_VoucherNewCarController.cs + Promotion.cs + Promotion.Calc.cs + Error.Loyalty.1.cs)
+    public const string Prm_VoucherNewCar_CheckDB_VoucherNewCarNotFound = "ErridnLoyalty.Prm_VoucherNewCar_CheckDB_VoucherNewCarNotFound";
+    public const string Prm_VoucherNewCar_CheckDB_VoucherNewCarExist = "ErridnLoyalty.Prm_VoucherNewCar_CheckDB_VoucherNewCarExist";
+    public const string Prm_VoucherNewCar_CheckDB_StatusNotMatched = "ErridnLoyalty.Prm_VoucherNewCar_CheckDB_StatusNotMatched";
+    public const string Prm_VoucherNewCar_Save_InvalidPrmVoucherStatus = "ErridnLoyalty.Prm_VoucherNewCar_Save_InvalidPrmVoucherStatus";
+    public const string Prm_VoucherNewCar_Save_InvalidPermission = "ErridnLoyalty.Prm_VoucherNewCar_Save_InvalidPermission";
+    public const string Prm_VoucherNewCar_Save_InvalidPrmVoucherName = "ErridnLoyalty.Prm_VoucherNewCar_Save_InvalidPrmVoucherName";
+    public const string Prm_VoucherNewCar_Save_InvalidEffDateStart = "ErridnLoyalty.Prm_VoucherNewCar_Save_InvalidEffDateStart";
+    public const string Prm_VoucherNewCar_Save_InvalidEffDateEnd = "ErridnLoyalty.Prm_VoucherNewCar_Save_InvalidEffDateEnd";
+    public const string Prm_VoucherNewCar_Save_InvalidEffDateStartBeforeEffSysDate = "ErridnLoyalty.Prm_VoucherNewCar_Save_InvalidEffDateStartBeforeEffSysDate";
+    public const string Prm_VoucherNewCar_Save_InvalidEffDateStartBeforeEffDateStartPrevious = "ErridnLoyalty.Prm_VoucherNewCar_Save_InvalidEffDateStartBeforeEffDateStartPrevious";
+    public const string Prm_VoucherNewCar_Save_InvalidDuplicateEffDateStart = "ErridnLoyalty.Prm_VoucherNewCar_Save_InvalidDuplicateEffDateStart";
+    public const string Prm_VoucherNewCar_Save_InvalidEffDateStartBeforeEffDateEnd = "ErridnLoyalty.Prm_VoucherNewCar_Save_InvalidEffDateStartBeforeEffDateEnd";
+    public const string PointUseLimitAllModelLimitMustLessThanPointVoucherAllModel = "ErridnLoyalty.PointUseLimitAllModelLimitMustLessThanPointVoucherAllModel";
+    public const string Prm_VoucherNewCar_Save_Input_InvalidPointVoucher = "ErridnLoyalty.Prm_VoucherNewCar_Save_Input_InvalidPointVoucher";
+    public const string Prm_VoucherNewCar_Save_Input_InvalidPointUseLimit = "ErridnLoyalty.Prm_VoucherNewCar_Save_Input_InvalidPointUseLimit";
+    public const string Prm_VoucherNewCar_Save_PointUseLimitMustLessThanPointVoucher = "ErridnLoyalty.Prm_VoucherNewCar_Save_PointUseLimitMustLessThanPointVoucher";
+    public const string Prm_VoucherNewCar_Finish_InvalidDuplicateEffDateStart = "ErridnLoyalty.Prm_VoucherNewCar_Finish_InvalidDuplicateEffDateStart";
+
+    // Prm_CarRecommend (Wave 6: Prm_CarRecommendController.cs + Promotion.cs + Error.Loyalty.1.cs)
+    public const string Prm_CarRecommend_CheckDB_CarNewNotFound = "ErridnLoyalty.Prm_CarRecommend_CheckDB_CarNewNotFound";
+    public const string Prm_CarRecommend_CheckDB_StatusNotMatched = "ErridnLoyalty.Prm_CarRecommend_CheckDB_StatusNotMatched";
+    public const string Prm_CarRecommend_Save_InvalidPRMCNStatus = "ErridnLoyalty.Prm_CarRecommend_Save_InvalidPRMCNStatus";
+    public const string Prm_CarRecommend_Save_InvalidEffDateStartBeforeEffSysDate = "ErridnLoyalty.Prm_CarRecommend_Save_InvalidEffDateStartBeforeEffSysDate";
+    public const string Prm_CarRecommend_Save_InvalidEffDateStartBeforeEffDateStartPrevious = "ErridnLoyalty.Prm_CarRecommend_Save_InvalidEffDateStartBeforeEffDateStartPrevious";
+    public const string Prm_CarRecommend_Save_Input_InvalidValue = "ErridnLoyalty.Prm_CarRecommend_Save_Input_InvalidValue";
+
+    // Prm_CarNew (Wave 6: Prm_CarNewController.cs + Promotion.cs + Error.Loyalty.1.cs)
+    public const string Prm_CarNew_CheckDB_CarNewNotFound = "ErridnLoyalty.Prm_CarNew_CheckDB_CarNewNotFound";
+    public const string Prm_CarNew_CheckDB_StatusNotMatched = "ErridnLoyalty.Prm_CarNew_CheckDB_StatusNotMatched";
+    public const string Prm_CarNew_Save_InvalidPRMCNStatus = "ErridnLoyalty.Prm_CarNew_Save_InvalidPRMCNStatus";
+    public const string Prm_CarNew_Save_InvalidEffDateStartBeforeEffSysDate = "ErridnLoyalty.Prm_CarNew_Save_InvalidEffDateStartBeforeEffSysDate";
+    public const string Prm_CarNew_Save_InvalidEffDateStartBeforeEffDateStartPrevious = "ErridnLoyalty.Prm_CarNew_Save_InvalidEffDateStartBeforeEffDateStartPrevious";
+    public const string Prm_CarNew_Save_Input_InvalidValue = "ErridnLoyalty.Prm_CarNew_Save_Input_InvalidValue";
 }
 
 /// <summary>
@@ -1755,6 +1844,357 @@ public class MstCardTypeEntity
     [MaxLength(250)] public string CardTypeName { get; set; } = "";          // Tên hạng thẻ
     public double Value { get; set; }                                        // Giá trị / Thứ tự cấp bậc thẻ (> 0, duy nhất)
     [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Trạng thái hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+// =============================================================================
+// WAVE 6: Mst_DealerCP, Req_MemberRegister, Prm_VoucherNewCar, Prm_CarRecommend, Prm_CarNew
+// =============================================================================
+
+/// <summary>
+/// Bảng Mst_DealerCP (14 cột DB) — Danh mục đại lý (cây phân cấp BU từ gốc HO).
+/// Port 1:1 từ 12.Dev.Common/idn.Loyalty.Common/Models/Loyalty/Mst_DealerCP.cs &amp; Master.Loyalty.cs:3291-3306.
+/// </summary>
+[Table("Mst_DealerCP")]
+public class MstDealerCpEntity
+{
+    [Key, MaxLength(50)]
+    public string DLCPCode { get; set; } = "";                               // Mã đại lý (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string? DLCPCodeParent { get; set; }              // Mã đại lý cha
+    [MaxLength(200)] public string? DLCPBUCode { get; set; }                 // Đường dẫn mã phân cấp BU
+    [MaxLength(200)] public string? DLCPBUPattern { get; set; }              // Mẫu pattern phân cấp BU
+    public int DLCPLevel { get; set; } = 1;                                  // Cấp độ đại lý trong cây (1 = HO)
+    [MaxLength(250)] public string DLCPName { get; set; } = "";              // Tên đại lý
+    [MaxLength(50)] public string? DLCPPhoneNo { get; set; }                 // Số điện thoại đại lý
+    [MaxLength(10)] public string FlagRoot { get; set; } = "0";              // Cờ đại lý gốc ('1'/'0')
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Trạng thái hoạt động ('1'/'0')
+    [MaxLength(10)] public string FlagBirthPoints { get; set; } = "0";       // Cờ tặng điểm sinh nhật ('1'/'0')
+    [MaxLength(500)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Map_DealerCP_Org (6 cột DB) — Ánh xạ Đại lý (DLCPCode) ↔ Tổ chức (OrgID).
+/// Port 1:1 từ 12.Dev.Common/idn.Loyalty.Common/Models/Loyalty/Map_DealerCP_Org.cs.
+/// </summary>
+[Table("Map_DealerCP_Org")]
+public class MapDealerCpOrgEntity
+{
+    [MaxLength(50)] public string DLCPCode { get; set; } = "";               // Mã đại lý (PK1)
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức/đơn vị (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Trạng thái hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Req_MemberRegister (44 cột DB) — Yêu cầu đăng ký hội viên trực tuyến (HyundaiMe / App).
+/// Port 1:1 từ 12.Dev.Common/Models/Req_MemberRegister.cs, DDL 20231004.UpdDB.60.Member.sql &amp; Member.cs LIVE.
+/// </summary>
+[Table("Req_MemberRegister")]
+public class ReqMemberRegisterEntity
+{
+    [Key, MaxLength(50)]
+    public string ReqMemberRegisterCodeSys { get; set; } = "";               // Mã lượt đăng ký hệ thống (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    [MaxLength(50)] public string ReqMemberRegisterCode { get; set; } = "";  // Mã lượt đăng ký User
+    [MaxLength(50)] public string ReqMemberRegisterCodeOS { get; set; } = ""; // Mã lượt đăng ký OS (HyundaiMe)
+    [MaxLength(50)] public string DLCodeRegis { get; set; } = "";            // Đại lý đăng ký
+    [MaxLength(30)] public string RegisterDate { get; set; } = "";           // Ngày HV đăng ký (yyyy-MM-dd)
+    [MaxLength(50)] public string VIN { get; set; } = "";                    // Số khung xe
+    [MaxLength(50)] public string CarNo { get; set; } = "";                  // Biển số xe
+    [MaxLength(200)] public string? TradeMarkName { get; set; }              // Tên hiệu xe
+    [MaxLength(200)] public string? ModelName { get; set; }                  // Tên Model xe
+    [MaxLength(200)] public string? CustomerName { get; set; }               // Tên khách hàng
+    [MaxLength(50)] public string? CustomerPhoneNo { get; set; }             // Số điện thoại
+    [MaxLength(30)] public string? CustomerDateOfBirth { get; set; }         // Ngày sinh
+    [MaxLength(50)] public string? CustomerIDNo { get; set; }                // MST/CCCD
+    [MaxLength(200)] public string? CustomerEmail { get; set; }              // Email khách hàng
+    [MaxLength(400)] public string? CustomerAddress { get; set; }            // Địa chỉ khách hàng
+    [MaxLength(50)] public string? GenderCode { get; set; }                  // Mã giới tính
+    [MaxLength(100)] public string? GenderName { get; set; }                 // Tên giới tính
+    [MaxLength(50)] public string? ProvinceCode { get; set; }                // Mã Tỉnh/TP
+    [MaxLength(200)] public string? ProvinceName { get; set; }               // Tên Tỉnh/TP
+    [MaxLength(50)] public string? DistrictCode { get; set; }                // Mã Quận/Huyện
+    [MaxLength(200)] public string? DistrictName { get; set; }               // Tên Quận/Huyện
+    [MaxLength(50)] public string? MemberNoIntro { get; set; }               // Mã hội viên giới thiệu
+    [MaxLength(10)] public string FlagIsSyncDMS { get; set; } = "0";         // Trạng thái đồng bộ DMS ('0'/'1')
+    [MaxLength(30)] public string? SyncDMSDTime { get; set; }                // Thời điểm đồng bộ DMS
+    [MaxLength(100)] public string? SyncDMSBy { get; set; }                  // Người đồng bộ DMS (Member.cs:4431)
+    public string? SyncDMSError { get; set; }                                // Chi tiết lỗi đồng bộ DMS
+    [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";         // Thời điểm tạo (UTC)
+    [MaxLength(100)] public string CreateBy { get; set; } = "";              // Người tạo
+    [MaxLength(30)] public string LUDTimeUTC { get; set; } = "";             // Thời điểm cập nhật (UTC)
+    [MaxLength(100)] public string LUBy { get; set; } = "";                  // Người cập nhật
+    [MaxLength(30)] public string? ApproveDTimeUTC { get; set; }            // Thời điểm duyệt (UTC)
+    [MaxLength(100)] public string? ApproveBy { get; set; }                  // Người duyệt
+    [MaxLength(30)] public string? CancelDTimeUTC { get; set; }             // Thời điểm hủy (UTC)
+    [MaxLength(100)] public string? CancelBy { get; set; }                   // Người hủy
+    [MaxLength(30)] public string? RejectDTimeUTC { get; set; }             // Thời điểm từ chối (UTC)
+    [MaxLength(100)] public string? RejectBy { get; set; }                   // Người từ chối
+    [MaxLength(30)] public string? FinishDTimeUTC { get; set; }             // Thời điểm hoàn tất (UTC)
+    [MaxLength(100)] public string? FinishBy { get; set; }                   // Người hoàn tất
+    [MaxLength(30)] public string ReqMemberRegisterStatus { get; set; } = "PENDING"; // PENDING / APPROVE / FINISH / CANCEL / REJECT
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú / Lý do
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Req_MemberRegisterIDAttachFile (9 cột DB) — File đính kèm giấy tờ tùy thân yêu cầu đăng ký.
+/// </summary>
+[Table("Req_MemberRegisterIDAttachFile")]
+public class ReqMemberRegisterIdAttachFileEntity
+{
+    [MaxLength(50)] public string ReqMemberRegisterCodeSys { get; set; } = ""; // Mã lượt đăng ký (PK1)
+    public int Idx { get; set; }                                             // Thứ tự file (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    [MaxLength(50)] public string FileType { get; set; } = "";               // Loại file
+    [MaxLength(200)] public string FileName { get; set; } = "";              // Tên file
+    [MaxLength(400)] public string? FilePath { get; set; }                   // Đường dẫn file
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Req_MemberRegisterVehicleAttachFile (9 cột DB) — File đính kèm giấy tờ xe yêu cầu đăng ký.
+/// </summary>
+[Table("Req_MemberRegisterVehicleAttachFile")]
+public class ReqMemberRegisterVehicleAttachFileEntity
+{
+    [MaxLength(50)] public string ReqMemberRegisterCodeSys { get; set; } = ""; // Mã lượt đăng ký (PK1)
+    public int Idx { get; set; }                                             // Thứ tự file (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    [MaxLength(50)] public string FileType { get; set; } = "";               // Loại file
+    [MaxLength(200)] public string FileName { get; set; } = "";              // Tên file
+    [MaxLength(400)] public string? FilePath { get; set; }                   // Đường dẫn file
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Req_MemberRegisterAttachFile (9 cột DB) — File đính kèm xử lý/duyệt/từ chối yêu cầu đăng ký.
+/// </summary>
+[Table("Req_MemberRegisterAttachFile")]
+public class ReqMemberRegisterAttachFileEntity
+{
+    [MaxLength(50)] public string ReqMemberRegisterCodeSys { get; set; } = ""; // Mã lượt đăng ký (PK1)
+    public int Idx { get; set; }                                             // Thứ tự file (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    [MaxLength(50)] public string FileType { get; set; } = "";               // Loại file
+    [MaxLength(200)] public string FileName { get; set; } = "";              // Tên file
+    [MaxLength(400)] public string? FilePath { get; set; }                   // Đường dẫn file
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Prm_VoucherNewCar (25 cột DB) — Chương trình NPP tặng điểm Voucher xe mới.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Prm_VoucherNewCar.cs, DDL 20250912.CreTb.Prm_VoucherNewCar.sql &amp; Promotion.cs:7007-7008.
+/// </summary>
+[Table("Prm_VoucherNewCar")]
+public class PrmVoucherNewCarEntity
+{
+    [Key, MaxLength(50)]
+    public string PrmVoucherCode { get; set; } = "";                         // Mã chương trình (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    [MaxLength(200)] public string PrmVoucherName { get; set; } = "";        // Tên chương trình
+    [MaxLength(30)] public string EffDateStart { get; set; } = "";           // Ngày hiệu lực từ (yyyy-MM-dd)
+    [MaxLength(30)] public string EffDateEnd { get; set; } = "";             // Ngày hiệu lực đến (yyyy-MM-dd)
+    public double QtyDayLimitFDlvDate { get; set; }                            // Số ngày giới hạn từ ngày giao xe
+    public double ValidityPeriod { get; set; }                                 // Thời hạn Voucher (tháng/ngày)
+    [MaxLength(10)] public string FlagAllModel { get; set; } = "0";          // Cờ áp dụng tất cả Model ('1'/'0')
+    public double PointVoucherAllModel { get; set; }                           // Điểm tặng xe mới all Model - hạng sử dụng
+    public double PointUseLimitAllModel { get; set; }                          // Điểm sử dụng tối đa/lần dịch vụ all Model
+    public double PointActualVCAllModel { get; set; }                          // Điểm tặng xe mới all Model - hạng thực
+    public double QtyUseLimitAllModel { get; set; } = 1;                     // Giới hạn số lần sử dụng voucher all Model
+    [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";         // Thời điểm tạo (UTC)
+    [MaxLength(100)] public string CreateBy { get; set; } = "";              // Người tạo
+    [MaxLength(30)] public string? LUDTimeUTC { get; set; }                  // Thời điểm cập nhật (UTC)
+    [MaxLength(100)] public string? LUBy { get; set; }                       // Người cập nhật
+    [MaxLength(30)] public string? ApprDTimeUTC { get; set; }                // Thời điểm duyệt A (UTC)
+    [MaxLength(100)] public string? ApprBy { get; set; }                     // Người duyệt A
+    [MaxLength(30)] public string? FinishDTimeUTC { get; set; }              // Thời điểm duyệt F (UTC)
+    [MaxLength(100)] public string? FinishBy { get; set; }                   // Người duyệt F
+    [MaxLength(30)] public string? CancelDTimeUTC { get; set; }              // Thời điểm hủy (UTC)
+    [MaxLength(100)] public string? CancelBy { get; set; }                   // Người hủy
+    [MaxLength(30)] public string PrmVoucherStatus { get; set; } = "PENDING"; // PENDING / APPROVE / FINISH / CANCEL
+    [MaxLength(400)] public string? Remark { get; set; }                     // Mô tả
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Prm_VoucherNewCarDtl (10 cột DB) — Chi tiết mức điểm Voucher xe mới theo nhóm Model.
+/// </summary>
+[Table("Prm_VoucherNewCarDtl")]
+public class PrmVoucherNewCarDtlEntity
+{
+    [MaxLength(50)] public string PrmVoucherCode { get; set; } = "";         // Mã chương trình (PK1)
+    public int Idx { get; set; }                                             // Thứ tự dòng (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    public double PointVoucher { get; set; }                                   // Điểm tặng xe mới - hạng sử dụng
+    public double PointUseLimit { get; set; }                                  // Điểm sử dụng tối đa mỗi lần dịch vụ
+    public double PointActualVoucher { get; set; }                             // Điểm tặng xe mới - hạng thực
+    public double QtyUseLimit { get; set; } = 1;                             // Giới hạn số lần sử dụng voucher
+    [MaxLength(400)] public string? Remark { get; set; }                     // Mô tả
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Prm_VoucherNewCarSpec (6 cột DB) — Danh sách Model xe áp dụng cho từng nhóm chi tiết Voucher xe mới.
+/// </summary>
+[Table("Prm_VoucherNewCarSpec")]
+public class PrmVoucherNewCarSpecEntity
+{
+    [MaxLength(50)] public string PrmVoucherCode { get; set; } = "";         // Mã chương trình (PK1)
+    public int Idx { get; set; }                                             // Thứ tự dòng Dtl (PK2)
+    [MaxLength(50)] public string ModelCode { get; set; } = "";              // Mã Model xe (PK3)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Prm_CarRecommend (24 cột DB) — Chương trình ưu đãi giới thiệu khách mua xe.
+/// Port 1:1 từ 12.Dev.Common/Models/Prm_CarRecommend.cs &amp; Promotion.cs:3844-3905.
+/// </summary>
+[Table("Prm_CarRecommend")]
+public class PrmCarRecommendEntity
+{
+    [Key, MaxLength(50)]
+    public string PRMCRCodeSys { get; set; } = "";                           // Mã chương trình hệ thống (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    [MaxLength(50)] public string DLCPCode { get; set; } = "";               // Mã đại lý áp dụng
+    [MaxLength(100)] public string PRMCRCode { get; set; } = "";             // Mã chương trình hiển thị
+    [MaxLength(200)] public string? PRMCRName { get; set; }                  // Tên chương trình
+    [MaxLength(30)] public string EffDateStart { get; set; } = "";           // Ngày hiệu lực từ (yyyy-MM-dd)
+    [MaxLength(30)] public string EffDateEnd { get; set; } = "2100-01-01";   // Ngày hiệu lực đến (yyyy-MM-dd)
+    [MaxLength(10)] public string FlagAllModel { get; set; } = "0";          // Cờ áp dụng tất cả Model ('1'/'0')
+    public double? PointValAllModel { get; set; }                            // Điểm thưởng giới thiệu all Model
+    [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";         // Thời điểm tạo (UTC)
+    [MaxLength(100)] public string CreateBy { get; set; } = "";              // Người tạo
+    [MaxLength(30)] public string LUDTimeUTC { get; set; } = "";             // Thời điểm cập nhật (UTC)
+    [MaxLength(100)] public string LUBy { get; set; } = "";                  // Người cập nhật
+    [MaxLength(30)] public string? ApprDTimeUTC { get; set; }                // Thời điểm duyệt A (UTC)
+    [MaxLength(100)] public string? ApprBy { get; set; }                     // Người duyệt A
+    [MaxLength(30)] public string? FinishDTimeUTC { get; set; }              // Thời điểm duyệt F (UTC)
+    [MaxLength(100)] public string? FinishBy { get; set; }                   // Người duyệt F
+    [MaxLength(30)] public string? CancelDTimeUTC { get; set; }              // Thời điểm hủy (UTC)
+    [MaxLength(100)] public string? CancelBy { get; set; }                   // Người hủy
+    [MaxLength(30)] public string PRMCRStatus { get; set; } = "PENDING";     // PENDING / APPROVE / FINISH / CANCEL
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Prm_CarRecommendDtl (9 cột DB) — Chi tiết điểm thưởng giới thiệu xe theo nhóm Model.
+/// </summary>
+[Table("Prm_CarRecommendDtl")]
+public class PrmCarRecommendDtlEntity
+{
+    [MaxLength(50)] public string PRMCRCodeSys { get; set; } = "";           // Mã chương trình hệ thống (PK1)
+    public int Idx { get; set; }                                             // Thứ tự dòng (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    public double PointVal { get; set; }                                       // Điểm thưởng giới thiệu
+    [MaxLength(30)] public string PRMCRStatusDtl { get; set; } = "PENDING";  // Trạng thái dòng chi tiết
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Prm_CarRecommendSpec (8 cột DB) — Danh sách Model xe áp dụng cho từng dòng chi tiết giới thiệu xe.
+/// </summary>
+[Table("Prm_CarRecommendSpec")]
+public class PrmCarRecommendSpecEntity
+{
+    [MaxLength(50)] public string PRMCRCodeSys { get; set; } = "";           // Mã chương trình hệ thống (PK1)
+    public int Idx { get; set; }                                             // Thứ tự dòng Dtl (PK2)
+    [MaxLength(50)] public string ModelCode { get; set; } = "";              // Mã Model xe (PK3)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    [MaxLength(30)] public string PRMCRStatusSpec { get; set; } = "PENDING"; // Trạng thái Spec
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Prm_CarNew (24 cột DB) — Chương trình ưu đãi tặng điểm mua xe mới tại đại lý.
+/// Port 1:1 từ 12.Dev.Common/Models/Prm_CarNew.cs &amp; Promotion.cs:860-914.
+/// </summary>
+[Table("Prm_CarNew")]
+public class PrmCarNewEntity
+{
+    [Key, MaxLength(50)]
+    public string PRMCNCodeSys { get; set; } = "";                           // Mã chương trình hệ thống (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    [MaxLength(50)] public string DLCPCode { get; set; } = "";               // Mã đại lý áp dụng
+    [MaxLength(100)] public string PRMCNCode { get; set; } = "";             // Mã chương trình hiển thị
+    [MaxLength(200)] public string? PRMCNName { get; set; }                  // Tên chương trình
+    [MaxLength(30)] public string EffDateStart { get; set; } = "";           // Ngày hiệu lực từ (yyyy-MM-dd)
+    [MaxLength(30)] public string EffDateEnd { get; set; } = "2100-01-01";   // Ngày hiệu lực đến (yyyy-MM-dd)
+    [MaxLength(10)] public string FlagAllModel { get; set; } = "0";          // Cờ áp dụng tất cả Model ('1'/'0')
+    public double? PointValAllModel { get; set; }                            // Điểm tặng mua xe mới all Model
+    [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";         // Thời điểm tạo (UTC)
+    [MaxLength(100)] public string CreateBy { get; set; } = "";              // Người tạo
+    [MaxLength(30)] public string LUDTimeUTC { get; set; } = "";             // Thời điểm cập nhật (UTC)
+    [MaxLength(100)] public string LUBy { get; set; } = "";                  // Người cập nhật
+    [MaxLength(30)] public string? ApprDTimeUTC { get; set; }                // Thời điểm duyệt A (UTC)
+    [MaxLength(100)] public string? ApprBy { get; set; }                     // Người duyệt A
+    [MaxLength(30)] public string? FinishDTimeUTC { get; set; }              // Thời điểm duyệt F (UTC)
+    [MaxLength(100)] public string? FinishBy { get; set; }                   // Người duyệt F
+    [MaxLength(30)] public string? CancelDTimeUTC { get; set; }              // Thời điểm hủy (UTC)
+    [MaxLength(100)] public string? CancelBy { get; set; }                   // Người hủy
+    [MaxLength(30)] public string PRMCNStatus { get; set; } = "PENDING";     // PENDING / APPROVE / FINISH / CANCEL
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Prm_CarNewDtl (9 cột DB) — Chi tiết điểm tặng mua xe mới theo nhóm Model.
+/// </summary>
+[Table("Prm_CarNewDtl")]
+public class PrmCarNewDtlEntity
+{
+    [MaxLength(50)] public string PRMCNCodeSys { get; set; } = "";           // Mã chương trình hệ thống (PK1)
+    public int Idx { get; set; }                                             // Thứ tự dòng (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    public double PointVal { get; set; }                                       // Điểm tặng mua xe mới
+    [MaxLength(30)] public string PRMCNStatusDtl { get; set; } = "PENDING";  // Trạng thái dòng chi tiết
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Prm_CarNewSpec (8 cột DB) — Danh sách Model xe áp dụng cho từng dòng chi tiết mua xe mới.
+/// </summary>
+[Table("Prm_CarNewSpec")]
+public class PrmCarNewSpecEntity
+{
+    [MaxLength(50)] public string PRMCNCodeSys { get; set; } = "";           // Mã chương trình hệ thống (PK1)
+    public int Idx { get; set; }                                             // Thứ tự dòng Dtl (PK2)
+    [MaxLength(50)] public string ModelCode { get; set; } = "";              // Mã Model xe (PK3)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    [MaxLength(30)] public string PRMCNStatusSpec { get; set; } = "PENDING"; // Trạng thái Spec
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
     [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
 }

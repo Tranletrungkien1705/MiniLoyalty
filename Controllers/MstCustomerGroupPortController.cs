@@ -146,12 +146,13 @@ public class MstCustomerGroupController(AppDbContext db) : Controller
             .ToListAsync();
         var custMap = await db.MstCustomers.AsNoTracking()
             .ToDictionaryAsync(c => $"{c.OrgID}|{c.CustomerCodeSys}", c => c);
-        var grpMap = rows.ToDictionary(g => g.CustomerGrpCode, g => g);
+        var grpMap = rows.ToDictionary(g => $"{g.OrgID}|{g.CustomerGrpCode}", g => g);
 
         var projectedLinks = links.Select(l =>
         {
             custMap.TryGetValue($"{l.OrgID}|{l.CustomerCodeSys}", out var mc);
-            grpMap.TryGetValue(l.CustomerGrpCode, out var mcg);
+            if (!grpMap.TryGetValue($"{l.OrgID}|{l.CustomerGrpCode}", out var mcg))
+                mcg = rows.FirstOrDefault(g => g.CustomerGrpCode == l.CustomerGrpCode);
             return new
             {
                 l.CustomerGrpCode,
