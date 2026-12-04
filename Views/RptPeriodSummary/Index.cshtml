@@ -1,0 +1,236 @@
+@{
+    ViewData["Title"] = "Báo cáo đối soát kỳ (Rpt_PeriodSummary)";
+}
+<!-- port 1:1 Rpt_PeriodSummaryController.cs — Rpt_PeriodSummary -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Báo cáo đối soát điểm theo kỳ
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 Rpt_PeriodSummaryController.cs — Rpt_PeriodSummary</span>
+        </h1>
+        <div class="text-muted small">Tổng hợp <code>Rpt_PeriodSummary</code> · Chi tiết ngày <code>Rpt_PeriodSummaryDtl</code> &amp; <code>Dtl_01</code> · Giao dịch <code>Rpt_PeriodSummary_Transaction</code> &amp; Đặc cách</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-outline-success btn-sm" onclick="exportCsv('export')"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Xuất CSV Tổng hợp</button>
+        <button class="btn btn-outline-success btn-sm" onclick="exportCsv('export-dtl')"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Xuất CSV Chi tiết</button>
+        <button class="btn btn-outline-primary btn-sm" onclick="printPdfDtl()"><i class="bi bi-printer me-1"></i>In đối soát (PDF)</button>
+    </div>
+</div>
+
+<div id="rptAlert" class="alert d-none"></div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Mã đại lý (DLCPCode)</label>
+            <input id="fDLCPCode" class="form-control form-control-sm" placeholder="DL001 / DL002 (trống = tất cả)">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Kỳ đối soát (PeriodMonth)</label>
+            <input id="fPeriodMonth" class="form-control form-control-sm" placeholder="2026-12">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Đại lý đặc cách (DLCodeExceptionally)</label>
+            <input id="fDLExc" class="form-control form-control-sm" placeholder="DL001">
+        </div>
+        <div class="col-md-3 d-flex gap-1">
+            <button class="btn btn-outline-secondary btn-sm" onclick="resetFilter()">Xóa lọc</button>
+            <button class="btn btn-primary btn-sm flex-fill" onclick="loadAll()"><i class="bi bi-search me-1"></i>Tra cứu đối soát</button>
+        </div>
+    </div>
+</div>
+
+<!-- Bảng 1: Rpt_PeriodSummary -->
+<div class="card p-3 mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold mb-0">1. Tổng hợp đối soát kỳ (Rpt_PeriodSummary)</h6>
+        <span class="badge bg-light text-dark" id="cntSummary">0 dòng</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Kỳ</th>
+                    <th>Đại lý</th>
+                    <th class="text-end">Tích kỳ (A)</th>
+                    <th class="text-end">Tiêu kỳ (B)</th>
+                    <th class="text-end">Chuyển quỹ ĐC (C)</th>
+                    <th class="text-end">Nhận quỹ ĐC (D)</th>
+                    <th class="text-end">Chuyển quỹ (P)</th>
+                    <th class="text-end">Quỹ chuyển ĐL (Q)</th>
+                    <th class="text-end">Hết HL tháng (H)</th>
+                </tr>
+            </thead>
+            <tbody id="summaryRows"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Bảng 2: Rpt_PeriodSummaryDtl -->
+<div class="card p-3 mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold mb-0">2. Chi tiết theo ngày (Rpt_PeriodSummaryDtl)</h6>
+        <span class="badge bg-light text-dark" id="cntDtl">0 dòng</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Ngày GD</th>
+                    <th>Đại lý</th>
+                    <th class="text-end">Tích (A)</th>
+                    <th class="text-end">Tiêu (B)</th>
+                    <th class="text-end">Chuyển quỹ (P)</th>
+                    <th class="text-end">Quỹ chuyển (Q)</th>
+                    <th class="text-end">K1</th>
+                    <th class="text-end">K2</th>
+                </tr>
+            </thead>
+            <tbody id="dtlRows"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Bảng 3: Rpt_PeriodSummary_Transaction & Đặc cách -->
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0">3. Giao dịch trong kỳ (Transaction)</h6>
+                <button class="btn btn-outline-success btn-sm" onclick="exportCsv('export-transaction')"><i class="bi bi-download me-1"></i>CSV GD</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead>
+                        <tr><th>AutoID</th><th>RefNo</th><th>ĐL</th><th>Hội viên</th><th>Loại</th><th class="text-end">Điểm</th></tr>
+                    </thead>
+                    <tbody id="txRows"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0">4. Giao dịch đặc cách (Exceptionally)</h6>
+                <button class="btn btn-outline-success btn-sm" onclick="exportCsv('export-transaction-exceptionally')"><i class="bi bi-download me-1"></i>CSV ĐC</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead>
+                        <tr><th>AutoID</th><th>RefNo</th><th>ĐL ĐC</th><th>Hội viên</th><th class="text-end">Chênh</th></tr>
+                    </thead>
+                    <tbody id="excRows"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmt = n => Number(n ?? 0).toLocaleString('vi-VN');
+
+function showAlert(msg, type = 'success') {
+    const el = document.getElementById('rptAlert');
+    el.className = `alert alert-${type} alert-dismissible fade show`;
+    el.innerHTML = `${esc(msg)}<button type="button" class="btn-close" onclick="this.parentElement.classList.add('d-none')"></button>`;
+}
+
+function qs() {
+    const p = new URLSearchParams();
+    const dl = document.getElementById('fDLCPCode').value.trim();
+    const pm = document.getElementById('fPeriodMonth').value.trim();
+    const dle = document.getElementById('fDLExc').value.trim();
+    if (dl) p.set('DLCPCode', dl);
+    if (pm) p.set('PeriodMonth', pm);
+    if (dle) p.set('DLCodeExceptionally', dle);
+    return p.toString();
+}
+
+function resetFilter() {
+    document.getElementById('fDLCPCode').value = '';
+    document.getElementById('fPeriodMonth').value = '';
+    document.getElementById('fDLExc').value = '';
+    loadAll();
+}
+
+async function loadAll() {
+    const q = qs();
+    const [r1, r2, r3, r4] = await Promise.all([
+        fetch('/api/rpt-period-summary/search?' + q).then(r => r.json()),
+        fetch('/api/rpt-period-summary/detail?' + q).then(r => r.json()),
+        fetch('/api/rpt-period-summary/transaction?' + q).then(r => r.json()),
+        fetch('/api/rpt-period-summary/transaction-exceptionally?' + q).then(r => r.json())
+    ]);
+
+    const sums = r1?.Data?.Lst_Rpt_PeriodSummary ?? [];
+    document.getElementById('cntSummary').textContent = `${sums.length} dòng`;
+    document.getElementById('summaryRows').innerHTML = sums.length === 0
+        ? '<tr><td colspan="9" class="text-center text-muted py-3">Không có dữ liệu đối soát</td></tr>'
+        : sums.map(x => `<tr>
+            <td><span class="badge bg-dark">${esc(x.PeriodMonth)}</span></td>
+            <td class="fw-semibold">${esc(x.DLCPCode)}</td>
+            <td class="text-end">${fmt(x.ACol)}</td>
+            <td class="text-end">${fmt(x.BCol)}</td>
+            <td class="text-end">${fmt(x.CCol)}</td>
+            <td class="text-end">${fmt(x.DCol)}</td>
+            <td class="text-end fw-semibold text-primary">${fmt(x.PCol)}</td>
+            <td class="text-end fw-semibold text-success">${fmt(x.QCol)}</td>
+            <td class="text-end">${fmt(x.HCol)}</td>
+        </tr>`).join('');
+
+    const dtls = r2?.Data?.Lst_Rpt_PeriodSummaryDtl ?? [];
+    document.getElementById('cntDtl').textContent = `${dtls.length} dòng`;
+    document.getElementById('dtlRows').innerHTML = dtls.length === 0
+        ? '<tr><td colspan="8" class="text-center text-muted py-3">Không có chi tiết ngày</td></tr>'
+        : dtls.map(x => `<tr>
+            <td>${esc(x.PeriodMonthDay)}</td>
+            <td>${esc(x.DLCPCode)}</td>
+            <td class="text-end">${fmt(x.ACol)}</td>
+            <td class="text-end">${fmt(x.BCol)}</td>
+            <td class="text-end">${fmt(x.PCol)}</td>
+            <td class="text-end">${fmt(x.QCol)}</td>
+            <td class="text-end">${fmt(x.K1Col)}</td>
+            <td class="text-end">${fmt(x.K2Col)}</td>
+        </tr>`).join('');
+
+    const txs = r3?.Data?.Lst_Rpt_PeriodSummary_Transaction ?? [];
+    document.getElementById('txRows').innerHTML = txs.length === 0
+        ? '<tr><td colspan="6" class="text-center text-muted py-3">Không có giao dịch</td></tr>'
+        : txs.map(x => `<tr>
+            <td>${esc(x.AutoID)}</td>
+            <td class="fw-semibold">${esc(x.RefNo)}</td>
+            <td>${esc(x.DLCode)}</td>
+            <td>${esc(x.MemberNo)} · ${esc(x.MemberName)}</td>
+            <td><span class="badge bg-info text-dark">${esc(x.DealPointType)}</span></td>
+            <td class="text-end">${fmt(x.PointChTotal)}</td>
+        </tr>`).join('');
+
+    const excs = r4?.Data?.Lst_Rpt_PeriodSummary_TransactionExceptionally ?? [];
+    document.getElementById('excRows').innerHTML = excs.length === 0
+        ? '<tr><td colspan="5" class="text-center text-muted py-3">Không có giao dịch đặc cách</td></tr>'
+        : excs.map(x => `<tr>
+            <td>${esc(x.AutoID)}</td>
+            <td>${esc(x.RefNo)}</td>
+            <td>${esc(x.DLCodeExceptionally)}</td>
+            <td>${esc(x.MemberNo)}</td>
+            <td class="text-end text-danger fw-semibold">${fmt(x.AmountChTotalDiffer)}</td>
+        </tr>`).join('');
+}
+
+function exportCsv(action) {
+    window.location.href = `/api/rpt-period-summary/${action}?` + qs();
+}
+
+async function printPdfDtl() {
+    const res = await fetch('/api/rpt-period-summary/print-pdf-dtl?' + qs());
+    const data = await res.json();
+    if (!res.ok || !data.Success) { showAlert(data.Message || 'Không có dữ liệu in', 'danger'); return; }
+    showAlert(`Sẵn sàng in PDF (${data.Data.Lst_Rpt_PeriodSummaryDtl.length} dòng chi tiết) — ${data.TempPrintType}`);
+}
+
+document.addEventListener('DOMContentLoaded', loadAll);
+</script>
+}

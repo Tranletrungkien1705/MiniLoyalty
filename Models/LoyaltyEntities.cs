@@ -103,6 +103,23 @@ public static class LoyaltyConst
         public static readonly string[] Valid = [Pending, Approve, InsertMQ, Cancel, Finish, Error];
     }
 
+    public static class RequestStatus
+    {
+        public const string Pending = "PENDING";
+        public const string Approve = "APPROVE";
+        public const string Finish = "FINISH";
+        public const string Cancel = "CANCEL";
+        public static readonly string[] Valid = [Pending, Approve, Finish, Cancel];
+    }
+
+    public static class RequestType
+    {
+        public const string ChangeInfo = "CHANGEINFO";
+        public const string CancelMember = "CANCELMEMBER";
+        public const string CancelMemberNotQuery = "CANCELMEMBERNOTQUERY";
+        public static readonly string[] Valid = [ChangeInfo, CancelMember, CancelMemberNotQuery];
+    }
+
     /// <summary>
     /// Mapping trạng thái hội viên → cm_FlagShow theo Card.cs:11484-11490
     /// APPROVE -> 1 (Active), CANCEL -> 0 (Inactive), PENDING -> -1 (None/Mới đăng ký)
@@ -258,6 +275,7 @@ public static class LoyaltyErrors
     public const string Crd_DealUsePromotion_Save_Input_QtyProgramOver = "ErridnLoyalty.Crd_DealUsePromotion_Save_Input_QtyProgramOver";
     public const string Crd_DealUsePromotion_Save_Input_QtyPrChTotalOver = "ErridnLoyalty.Crd_DealUsePromotion_Save_Input_QtyPrChTotalOver";
     public const string Mst_PromotionProgram_NotFound = "ErridnLoyalty.Mst_PromotionProgram_CheckDB_NotFound";
+    public const string Mst_BirthPolicy_CheckDB_FlagShowNotMatched = "ErridnLoyalty.Mst_BirthPolicy_CheckDB_FlagShowNotMatched";
 
     // OS_Inos (Wave 3)
     public const string OS_Inos_Package_Get = "ErridnLoyalty.OS_Inos_Package_Get";
@@ -272,6 +290,28 @@ public static class LoyaltyErrors
     public const string Inos_OrderService_GetDiscountCode = "ErridnLoyalty.Inos_OrderService_GetDiscountCode";
     public const string Inos_OrderService_CreateOrder = "ErridnLoyalty.Inos_OrderService_CreateOrder";
     public const string Inos_OrderService_CheckOrderStatus = "ErridnLoyalty.Inos_OrderService_CheckOrderStatus";
+
+    // Rpt_PeriodSummary (Wave 4)
+    public const string Rpt_PeriodSummary_NoData = "ErridnLoyalty.Rpt_PeriodSummary_NoData";
+    public const string Rpt_PeriodSummaryDtl_Invalid = "invalid_Rpt_PeriodSummaryDtl";
+
+    // Sys_User (Wave 4)
+    public const string Sys_User_DuplicateUserCode = "duplicate_user_code";
+    public const string Sys_User_InvalidUserCode = "invalid_usercode";
+    public const string Sys_User_InvalidEmail = "invalid_email";
+    public const string Sys_User_InvalidDLCPCode = "invalid_DLCPCode";
+    public const string Sys_User_NotFound = "ErridnLoyalty.Sys_User_NotFound";
+
+    // Crd_MemberChangeInfo (Wave 4)
+    public const string Crd_MemberChangeInfo_CheckDB_NotFound = "ErridnLoyalty.Crd_MemberChangeInfo_CheckDB_Crd_MemberChangeInfoNotFound";
+    public const string Crd_MemberChangeInfo_CheckDB_Exist = "ErridnLoyalty.Crd_MemberChangeInfo_CheckDB_Crd_MemberChangeInfoExist";
+    public const string Crd_MemberChangeInfo_CheckDB_RequestStatusNotMatched = "ErridnLoyalty.Crd_MemberChangeInfo_CheckDB_RequestStatusNotMatched";
+    public const string Crd_MemberChangeInfo_SaveX_InvalidMemberNo = "ErridnLoyalty.Crd_MemberChangeInfo_SaveX_InvalidMemberNo";
+    public const string Crd_MemberChangeInfo_SaveX_InvalidDLCodeRequest = "ErridnLoyalty.Crd_MemberChangeInfo_SaveX_InvalidDLCodeRequest";
+    public const string Crd_MemberChangeInfo_SaveX_InvalidRequestType = "ErridnLoyalty.Crd_MemberChangeInfo_SaveX_InvalidRequestType";
+    public const string Crd_MemberChangeInfo_SaveX_InvalidRequestStatus = "ErridnLoyalty.Crd_MemberChangeInfo_SaveX_InvalidRequestStatus";
+    public const string Crd_MemberChangeInfo_SaveX_Input_DtlNotFound = "ErridnLoyalty.Crd_MemberChangeInfo_SaveX_Input_Crd_MemberChangeInfoDtlTblNotFound";
+    public const string Crd_MemberChangeInfo_FinishX_Input_DtlNotFound = "ErridnLoyalty.Crd_MemberChangeInfo_FinishX_Input_Crd_MemberChangeInfoDtlTblNotFound";
 }
 
 /// <summary>
@@ -871,7 +911,8 @@ public class RptPeMemberVoucherDeCreaseInstEntity
     public long RefNoDC { get; set; }                                 // AutoId giao dịch tiêu voucher (PK5)
     [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
     [MaxLength(50)] public string? VoucherNo { get; set; }            // Mã voucher sử dụng
-    public double? PointDeCrease { get; set; }                        // Số điểm giảm trừ
+    public double? PointDeCrease { get; set; }                        // Số điểm giảm trừ (hạng sử dụng)
+    public double? PointActualDeCrease { get; set; }                  // Số điểm giảm trừ (hạng thực) — Transaction.cs:4045
     [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";  // Thời điểm tạo (UTC)
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
     [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
@@ -1057,6 +1098,9 @@ public class OsInosOrgSolutionEntity
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public long Id { get; set; }                                      // ID giải pháp (PK) — OS_Inos_OrgSolution.cs:11
     [MaxLength(50)] public string? OrgID { get; set; }                // Mã OrgID
+    public long? LicId { get; set; }                                  // ID bản quyền liên kết — OS.Inos.1.cs:712
+    public long? PackageId { get; set; }                              // ID gói dịch vụ — OS.Inos.1.cs:713
+    [MaxLength(200)] public string? Domain { get; set; }              // Tên miền kích hoạt — OS.Inos.1.cs:719
     [MaxLength(200)] public string Name { get; set; } = "";           // Tên giải pháp — OS_Inos_OrgSolution.cs:12
     public double Price { get; set; }                                 // Giá giải pháp — OS_Inos_OrgSolution.cs:13
     [MaxLength(300)] public string? ImageUrl { get; set; }            // URL ảnh — OS_Inos_OrgSolution.cs:14
@@ -1130,4 +1174,346 @@ public class OsInosDiscountCodeEntity
     public bool Enabled { get; set; } = true;                         // Kích hoạt — Inos_DiscountCode.cs:16
     [MaxLength(30)] public string? EffectDateFrom { get; set; }       // Hiệu lực từ — Inos_DiscountCode.cs:17
     [MaxLength(30)] public string? EffectDateTo { get; set; }         // Hiệu lực đến — Inos_DiscountCode.cs:18
+}
+
+// =========================================================================
+// WAVE 4 ENTITIES (Rpt_PeriodSummary*, Sys_User*, Crd_MemberChangeInfo*)
+// =========================================================================
+
+/// <summary>
+/// Bảng Rpt_PeriodSummary (22 cột DB) — Báo cáo đối soát điểm theo kỳ tháng &amp; đại lý.
+/// Port 1:1 từ 12.Dev.Common/Models/Rpt_PeriodSummary.cs.
+/// </summary>
+[Table("Rpt_PeriodSummary")]
+public class RptPeriodSummaryEntity
+{
+    [MaxLength(30)] public string PeriodMonth { get; set; } = "";     // Tháng đối soát (PK1, yyyy-MM)
+    [MaxLength(50)] public string DLCPCode { get; set; } = "";        // Mã đại lý giao dịch (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";           // Mã tổ chức/đơn vị
+    public double? ACol { get; set; }                                 // Số điểm tiêu dùng HV tích được từ ĐL trong kỳ
+    public double? BCol { get; set; }                                 // Số điểm HV sử dụng tại ĐL trong kỳ
+    public double? CCol { get; set; }                                 // Số điểm ĐL chuyển vào quỹ chung vì đặc cách HV
+    public double? DCol { get; set; }                                 // Số điểm ĐL nhận từ quỹ chung theo HV đặc cách ĐL khác
+    public double? ECol { get; set; }                                 // Số điểm ĐL nhận từ quỹ chung theo HV đặc cách từ HTV
+    public double? FCol { get; set; }                                 // Tổng nộp vào quỹ chung
+    public double? GCol { get; set; }                                 // Số điểm quỹ chung chuyển cho ĐL
+    public double? HCol { get; set; }                                 // Tổng số điểm hết hiệu lực của tháng đối soát
+    public double? ICol { get; set; }                                 // Tổng số điểm hết hạn lũy kế tính đến tháng đối soát (tất cả)
+    public double? JCol { get; set; }                                 // Tổng số điểm hết hạn lũy kế trong 1 năm tính đến tháng đối soát
+    public double? KCol { get; set; }                                 // Điểm tiêu dùng của hội viên hủy trong kỳ
+    public double? K1Col { get; set; }                                // Điểm ĐL chuyển quỹ HV theo DV ưu đãi do Bán hạng HV từ ĐL khác
+    public double? K2Col { get; set; }                                // Điểm ĐL nhận từ quỹ HV theo DV ưu đãi do Bán hạng HV từ ĐL khác
+    public double? LCol { get; set; }                                 // Tổng số điểm hết hạn của tháng đối soát
+    public double? PCol { get; set; }                                 // Tổng số điểm ĐL chuyển vào quỹ HV
+    public double? QCol { get; set; }                                 // Tổng số điểm quỹ HV chuyển cho ĐL
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Rpt_PeriodSummaryDtl (23 cột DB) — Chi tiết báo cáo đối soát theo ngày giao dịch.
+/// Port 1:1 từ 12.Dev.Common/Models/Rpt_PeriodSummaryDtl.cs.
+/// </summary>
+[Table("Rpt_PeriodSummaryDtl")]
+public class RptPeriodSummaryDtlEntity
+{
+    [MaxLength(30)] public string PeriodMonth { get; set; } = "";     // Tháng đối soát (PK1)
+    [MaxLength(50)] public string DLCPCode { get; set; } = "";        // Mã đại lý giao dịch (PK2)
+    [MaxLength(30)] public string PeriodMonthDay { get; set; } = "";  // Ngày giao dịch (PK3)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";           // Mã tổ chức/đơn vị
+    public double? ACol { get; set; }                                 // Số điểm HV tích tại ĐL trong kỳ
+    public double? BCol { get; set; }                                 // Số điểm HV sử dụng tại ĐL trong kỳ
+    public double? CCol { get; set; }                                 // Số điểm ĐL chuyển vào quỹ chung vì đặc cách HV
+    public double? DCol { get; set; }                                 // Số điểm ĐL nhận từ quỹ chung theo HV đặc cách của ĐL khác
+    public double? ECol { get; set; }                                 // Điểm ĐL chuyển vào quỹ chung tích từ HTV
+    public double? FCol { get; set; }                                 // Tổng số điểm ĐL chuyển vào quỹ chung
+    public double? GCol { get; set; }                                 // Tổng số điểm quỹ chung chuyển cho ĐL
+    public double? HCol { get; set; }                                 // Tổng số điểm hết hiệu lực của tháng đối soát
+    public double? ICol { get; set; }                                 // Tổng số điểm hết hạn lũy kế năm (tất cả)
+    public double? JCol { get; set; }                                 // Tổng số điểm hết hạn lũy kế trong 1 năm
+    public double? KCol { get; set; }                                 // Điểm tiêu dùng của hội viên hủy trong kỳ
+    public double? K1Col { get; set; }                                // Điểm ĐL chuyển quỹ HV theo DV ưu đãi do Bán hạng HV từ ĐL khác
+    public double? K2Col { get; set; }                                // Điểm ĐL nhận từ quỹ HV theo DV ưu đãi do Bán hạng HV từ ĐL khác
+    public double? LCol { get; set; }                                 // Tổng số điểm hết hạn của tháng đối soát
+    public double? PCol { get; set; }                                 // Tổng số điểm ĐL chuyển vào quỹ HV
+    public double? QCol { get; set; }                                 // Tổng số điểm quỹ HV chuyển cho ĐL
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Rpt_PeriodSummaryDtl_01 (32 cột DB) — Chi tiết báo cáo đối soát mở rộng (mẫu 20230317).
+/// Port 1:1 từ 12.Dev.Common/Models/Rpt_PeriodSummaryDtl_01.cs.
+/// </summary>
+[Table("Rpt_PeriodSummaryDtl_01")]
+public class RptPeriodSummaryDtl01Entity
+{
+    [MaxLength(30)] public string PeriodMonth { get; set; } = "";     // Tháng đối soát (PK1)
+    [MaxLength(50)] public string DLCPCode { get; set; } = "";        // Mã đại lý (PK2)
+    [MaxLength(30)] public string PeriodMonthDay { get; set; } = "";  // Ngày đối soát (PK3)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";           // Mã tổ chức/đơn vị
+    public double? ACol { get; set; }                                 // Điểm tích HV do phát sinh làm dịch vụ tại ĐL trong kỳ
+    public double? BCol { get; set; }                                 // Điểm tích từ các CT ngoài Dịch vụ tại ĐL
+    public double? CCol { get; set; }                                 // Điểm ĐL chuyển vào Quỹ HV tích từ HTV
+    public double? DCol { get; set; }                                 // Tổng điểm tích phát sinh trong kỳ
+    public double? ECol { get; set; }                                 // Điểm tiêu có nguồn tích từ làm Dịch vụ tại ĐL
+    public double? FCol { get; set; }                                 // Điểm tiêu có nguồn tích từ các CT ngoài Dịch vụ tại ĐL
+    public double? LCol { get; set; }                                 // Điểm tiêu có nguồn tích từ HTV
+    public double? MCol { get; set; }                                 // Điểm tiêu có nguồn tích từ ĐL khác
+    public double? M1Col { get; set; }                                // Điểm tiêu có nguồn tích từ HTV (KMDV)
+    public double? M2Col { get; set; }                                // Điểm tiêu có nguồn tích từ HTV (KMBH)
+    public double? M3Col { get; set; }                                // Điểm tiêu có nguồn tích từ HTV (KMMT)
+    public double? GCol { get; set; }                                 // Tổng điểm tiêu của Đại lý
+    public double? HCol { get; set; }                                 // Điểm ĐL chuyển vào quỹ HV vì đặc cách HV
+    public double? H1Col { get; set; }                                // Điểm ĐL chuyển vào quỹ HV vì Bán hạng HV
+    public double? K1Col { get; set; }                                // Điểm ĐL chuyển quỹ HV theo DV ưu đãi do Bán hạng HV từ ĐL khác
+    public double? K2Col { get; set; }                                // Điểm ĐL nhận từ quỹ HV theo DV ưu đãi do Bán hạng HV từ ĐL khác
+    public double? ICol { get; set; }                                 // Điểm ĐL nhận từ quỹ HV theo đặc cách của ĐL khác
+    public double? I1Col { get; set; }                                // Điểm ĐL nhận từ quỹ HV theo Bán hạng HV của ĐL khác
+    public double? QCol { get; set; }                                 // Tổng số điểm ĐL chuyển vào Quỹ HV (Theo ngày)
+    public double? RCol { get; set; }                                 // Tổng số điểm Quỹ HV chuyển cho ĐL (Theo ngày)
+    public double? SCol { get; set; }                                 // Kết quả đối soát theo kỳ (Ngày/Tháng)
+    public double? TCol { get; set; }                                 // Tổng số điểm hết hiệu lực của tháng đối soát
+    public double? UCol { get; set; }                                 // Tổng điểm hết hạn do hủy thẻ tại tháng đối soát
+    public double? VCol { get; set; }                                 // Tổng số điểm hết hạn lũy kế năm (tính tất cả)
+    public double? WCol { get; set; }                                 // Tổng số điểm hết hạn lũy kế trong 1 năm
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Rpt_PeriodSummary_Transaction (24 cột DB) — Chi tiết giao dịch đối soát trong kỳ.
+/// Port 1:1 từ 12.Dev.Common/Models/Rpt_PeriodSummary_Transaction.cs.
+/// </summary>
+[Table("Rpt_PeriodSummary_Transaction")]
+public class RptPeriodSummaryTransactionEntity
+{
+    [MaxLength(30)] public string PeriodMonth { get; set; } = "";     // Tháng đối soát (PK1)
+    public long AutoID { get; set; }                                  // Số giao dịch (PK2)
+    [MaxLength(100)] public string RefNo { get; set; } = "";          // Mã giao dịch / Số tham chiếu
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";           // Mã tổ chức
+    [MaxLength(50)] public string DealPointType { get; set; } = "";   // Loại điểm
+    [MaxLength(50)] public string DLCode { get; set; } = "";          // Đại lý giao dịch
+    [MaxLength(100)] public string? RefCode07 { get; set; }           // Số tham chiếu 07
+    [MaxLength(50)] public string MemberNo { get; set; } = "";        // Mã hội viên
+    [MaxLength(200)] public string? MemberName { get; set; }          // Tên hội viên
+    [MaxLength(50)] public string? CardTypeUse { get; set; }          // Hạng sử dụng
+    [MaxLength(50)] public string? CardTypeInit { get; set; }         // Hạng thực
+    [MaxLength(50)] public string? DLCodeExceptionally { get; set; }  // Đại lý YC đặc cách
+    public double? PointChTotal { get; set; }                         // Số điểm tích hạng sử dụng
+    public double? PointChTotalInit { get; set; }                     // Số điểm tích hạng thực
+    public double? PointChTotalDiffer { get; set; }                   // Số điểm chênh hạng
+    public double? AmountChTotal { get; set; }                        // Số điểm/tiền hạng sử dụng
+    public double? AmountChTotalInit { get; set; }                    // Số điểm/tiền hạng thực
+    public double? AmountChTotalDiffer { get; set; }                  // Số điểm/tiền chênh hạng
+    [MaxLength(30)] public string? PointExpiryDTime { get; set; }     // Hạn sử dụng điểm
+    [MaxLength(30)] public string? CreateDTimeUTC { get; set; }       // Ngày giao dịch
+    [MaxLength(50)] public string? CardNo { get; set; }               // Mã kỳ xét hạng / thẻ
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Rpt_PeriodSummary_TransactionExceptionally (23 cột DB) — Giao dịch phát sinh đặc cách trong kỳ đối soát.
+/// Port 1:1 từ 12.Dev.Common/Models/Rpt_PeriodSummary_TransactionExceptionally.cs.
+/// </summary>
+[Table("Rpt_PeriodSummary_TransactionExceptionally")]
+public class RptPeriodSummaryTransactionExceptionallyEntity
+{
+    [MaxLength(30)] public string PeriodMonth { get; set; } = "";     // Tháng đối soát (PK1)
+    public long AutoID { get; set; }                                  // Số giao dịch (PK2)
+    [MaxLength(100)] public string RefNo { get; set; } = "";          // Số tham chiếu
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";           // Mã tổ chức
+    [MaxLength(50)] public string DealPointType { get; set; } = "";   // Loại điểm
+    [MaxLength(50)] public string DLCode { get; set; } = "";          // Đại lý
+    [MaxLength(100)] public string? RefCode07 { get; set; }           // Số tham chiếu 07
+    [MaxLength(50)] public string MemberNo { get; set; } = "";        // Mã hội viên
+    [MaxLength(200)] public string? MemberName { get; set; }          // Họ và tên
+    [MaxLength(50)] public string? CardTypeUse { get; set; }          // Hạng sử dụng
+    [MaxLength(50)] public string? CardTypeInit { get; set; }         // Hạng thực
+    [MaxLength(50)] public string? DLCodeExceptionally { get; set; }  // Đại lý YC đặc cách
+    public double? PointChTotal { get; set; }                         // Số điểm hạng sử dụng
+    public double? PointChTotalInit { get; set; }                     // Số điểm hạng thực
+    public double? PointChTotalDiffer { get; set; }                   // Số điểm chênh hạng
+    public double? AmountChTotal { get; set; }                        // Số điểm hạng sử dụng
+    public double? AmountChTotalInit { get; set; }                    // Số điểm hạng thực
+    public double? AmountChTotalDiffer { get; set; }                  // Số điểm chênh hạng
+    [MaxLength(30)] public string? PointExpiryDTime { get; set; }     // Ngày hết hạn SD điểm
+    [MaxLength(30)] public string? CreateDTimeUTC { get; set; }       // Ngày giao dịch
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng RptPE_CrdTransationDeCreaseInstPeriodDtl (31 cột DB) — Chi tiết phân bổ tiêu điểm theo kỳ đối soát.
+/// Port 1:1 từ 12.Dev.Common/Models/RptPE_CrdTransationDeCreaseInstPeriodDtl.cs.
+/// </summary>
+[Table("RptPE_CrdTransationDeCreaseInstPeriodDtl")]
+public class RptPeCrdTransationDeCreaseInstPeriodDtlEntity
+{
+    [MaxLength(30)] public string PeriodMonth { get; set; } = "";     // Tháng đối soát (PK1)
+    [MaxLength(50)] public string RptPEPDCInstNo { get; set; } = "";  // Mã dòng báo cáo (PK2)
+    [MaxLength(50)] public string MemberNo { get; set; } = "";        // Mã hội viên
+    [MaxLength(50)] public string? CardNo { get; set; }               // Mã thẻ
+    [MaxLength(100)] public string? RefNoIC { get; set; }             // Mã giao dịch tích điểm
+    [MaxLength(100)] public string? RefNoDC { get; set; }             // Mã giao dịch tiêu điểm
+    [MaxLength(100)] public string? RefNo { get; set; }               // Số RO
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
+    [MaxLength(50)] public string? CardTypeUseIC { get; set; }        // Hạng sử dụng tích điểm
+    [MaxLength(50)] public string? CardTypeInitIC { get; set; }       // Hạng thực tích điểm
+    [MaxLength(200)] public string? MemberName { get; set; }          // Tên hội viên
+    [MaxLength(50)] public string? CardTypeUseDC { get; set; }        // Hạng sử dụng tiêu điểm
+    [MaxLength(50)] public string? CardTypeInitDC { get; set; }       // Hạng thực tiêu điểm
+    [MaxLength(30)] public string? CreateDateUTCIC { get; set; }      // Ngày giao dịch tích điểm
+    public double? PointInitIC { get; set; }                          // Điểm tích
+    [MaxLength(50)] public string? DealPointTypeIC { get; set; }      // Loại tích điểm
+    public double? AmountChTotalIC { get; set; }                      // Điểm tích hạng sử dụng
+    public double? AmountChTotalInitIC { get; set; }                  // Điểm tích hạng thực
+    public double? AmountChTotalDifferIC { get; set; }                // Điểm chênh tích điểm
+    [MaxLength(30)] public string? CreateDateUTCDC { get; set; }      // Ngày giao dịch tiêu điểm
+    public double? PointInitDC { get; set; }                          // Điểm tiêu
+    [MaxLength(50)] public string? DealPointTypeDC { get; set; }      // Loại tiêu điểm
+    public double? PointDeCrease { get; set; }                        // Điểm tiêu hạng sử dụng
+    public double? PointDeCreaseHTV { get; set; }                     // Điểm tiêu từ Đại lý đặc cách
+    public double? PointDeCreaseDealer { get; set; }                  // Điểm tiêu từ đại lý giao dịch tích
+    [MaxLength(50)] public string? DLCodeTranIC { get; set; }         // Đại lý giao dịch tích điểm
+    [MaxLength(50)] public string? DLCodeExceptionallyIC { get; set; }// Đại lý đặc cách GD tích điểm
+    [MaxLength(50)] public string? DLCodeTranDC { get; set; }         // Đại lý giao dịch tiêu điểm
+    [MaxLength(50)] public string? DLCodeExceptionallyDC { get; set; }// ĐL YC đặc cách tiêu điểm
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Sys_User (35 cột DB) — Tài khoản người dùng hệ thống &amp; phân quyền theo Org/Đại lý.
+/// Port 1:1 từ 12.Dev.Common/Models/Sys_User.cs.
+/// </summary>
+[Table("Sys_User")]
+public class SysUserEntity
+{
+    [Key, MaxLength(100)] public string UserCode { get; set; } = "";  // Mã người dùng (PK, thường = Email)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
+    [MaxLength(200)] public string UserName { get; set; } = "";       // Tên người dùng
+    [MaxLength(200)] public string? UserPassword { get; set; }        // Mật khẩu
+    [MaxLength(50)] public string? PhoneNo { get; set; }              // Số điện thoại
+    [MaxLength(150)] public string? EMail { get; set; }               // Địa chỉ Email
+    [MaxLength(50)] public string? MST { get; set; }                  // Mã số thuế đơn vị
+    [MaxLength(50)] public string? OrganCode { get; set; }            // Mã tổ chức
+    [MaxLength(50)] public string? DepartmentCode { get; set; }       // Mã phòng ban
+    [MaxLength(100)] public string? Position { get; set; }            // Chức vụ / Vị trí
+    [MaxLength(50)] public string? VerificationCode { get; set; }     // Mã xác thực
+    [MaxLength(300)] public string? Avatar { get; set; }              // Ảnh đại diện
+    [MaxLength(100)] public string? UUID { get; set; }                // UUID tài khoản
+    [MaxLength(10)] public string? FlagDLAdmin { get; set; }          // Cờ quản trị đại lý ('1'/'0')
+    [MaxLength(10)] public string? FlagSysAdmin { get; set; }         // Cờ quản trị hệ thống ('1'/'0')
+    [MaxLength(10)] public string? FlagNNTAdmin { get; set; }         // Cờ quản trị đơn vị NNT ('1'/'0')
+    [MaxLength(50)] public string OrgID { get; set; } = "";           // Mã tổ chức/đơn vị (OrgID)
+    [MaxLength(50)] public string? CustomerCodeSys { get; set; }      // Mã KH hệ thống
+    [MaxLength(50)] public string? CustomerCode { get; set; }         // Mã khách hàng
+    [MaxLength(200)] public string? CustomerName { get; set; }        // Tên khách hàng
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";     // Trạng thái hoạt động ('1'/'0')
+    [MaxLength(100)] public string? ACId { get; set; }                // AccountCenter ID
+    [MaxLength(300)] public string? ACAvatar { get; set; }            // AccountCenter Avatar
+    [MaxLength(150)] public string? ACEmail { get; set; }             // AccountCenter Email
+    [MaxLength(20)] public string? ACLanguage { get; set; }           // AccountCenter Ngôn ngữ
+    [MaxLength(200)] public string? ACName { get; set; }              // AccountCenter Tên
+    [MaxLength(50)] public string? ACPhone { get; set; }              // AccountCenter SĐT
+    [MaxLength(20)] public string? ACTimeZone { get; set; }           // AccountCenter Múi giờ
+    [MaxLength(50)] public string? mdcpo_DLCPCode { get; set; }       // Mã đại lý phụ trách
+    [MaxLength(200)] public string? mdcp_DLCPName { get; set; }       // Tên đại lý phụ trách
+    [MaxLength(50)] public string? mnnt_DealerType { get; set; }      // Loại đơn vị (HO/NPP/DEALER)
+    [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";  // Thời điểm tạo (UTC)
+    [MaxLength(30)] public string? UpdateDTimeUTC { get; set; }       // Thời điểm cập nhật (UTC)
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Sys_UserInGroup (5 cột DB) — Phân nhóm quyền người dùng.
+/// Port 1:1 từ 12.Dev.Common/Models/Sys_UserInGroup.cs.
+/// </summary>
+[Table("Sys_UserInGroup")]
+public class SysUserInGroupEntity
+{
+    [MaxLength(50)] public string GroupCode { get; set; } = "";       // Mã nhóm quyền (PK1)
+    [MaxLength(100)] public string UserCode { get; set; } = "";       // Mã người dùng (PK2)
+    [MaxLength(50)] public string? MST { get; set; }                  // Mã số thuế
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật
+}
+
+/// <summary>
+/// Bảng Crd_MemberColumnChange (9 cột DB) — Danh mục cột thông tin hội viên/xe được phép đề nghị thay đổi.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Crd_MemberColumnChange.cs.
+/// </summary>
+[Table("Crd_MemberColumnChange")]
+public class CrdMemberColumnChangeEntity
+{
+    [Key, MaxLength(50)] public string ColumnCode { get; set; } = ""; // Mã cột thông tin (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";           // Mã tổ chức
+    [MaxLength(200)] public string ColumnName { get; set; } = "";     // Tên hiển thị cột
+    [MaxLength(10)] public string FlagLinkMst { get; set; } = "0";    // Cờ liên kết danh mục ('1'/'0')
+    [MaxLength(100)] public string? MasterName { get; set; }          // Tên bảng danh mục liên kết
+    [MaxLength(400)] public string? Remark { get; set; }              // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Crd_MemberChangeInfo (26 cột DB) — Đề nghị thay đổi thông tin hội viên/xe hoặc hủy hội viên.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Crd_MemberChangeInfo.cs.
+/// </summary>
+[Table("Crd_MemberChangeInfo")]
+public class CrdMemberChangeInfoEntity
+{
+    [Key, MaxLength(50)] public string RequestNo { get; set; } = "";  // Số đề nghị (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";           // Mã tổ chức
+    [MaxLength(50)] public string MemberNo { get; set; } = "";        // Mã hội viên
+    [MaxLength(50)] public string DLCodeRequest { get; set; } = "";   // Đại lý đề nghị
+    [MaxLength(50)] public string RequestType { get; set; } = "CHANGEINFO"; // CHANGEINFO / CANCELMEMBER / CANCELMEMBERNOTQUERY
+    [MaxLength(30)] public string RequestStatus { get; set; } = "PENDING";  // PENDING / APPROVE / FINISH / CANCEL
+    [MaxLength(500)] public string? Remark { get; set; }              // Ghi chú đại lý / lý do
+    [MaxLength(500)] public string? RemarkHTV { get; set; }           // Ghi chú HTV (duyệt/từ chối)
+    [MaxLength(400)] public string? AttachFilePath { get; set; }      // Đường dẫn file đính kèm
+    [MaxLength(200)] public string? AttachFileName { get; set; }      // Tên file đính kèm
+    public double? AttachFileSize { get; set; }                       // Kích thước file đính kèm
+    [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";  // Thời điểm tạo (UTC)
+    [MaxLength(50)] public string CreateBy { get; set; } = "";        // Người tạo
+    [MaxLength(30)] public string? LUDTimeUTC { get; set; }           // Thời điểm cập nhật (UTC)
+    [MaxLength(50)] public string? LUBy { get; set; }                 // Người cập nhật
+    [MaxLength(30)] public string? ApproveDTimeUTC { get; set; }      // Thời điểm duyệt A (UTC)
+    [MaxLength(50)] public string? ApproveBy { get; set; }            // Người duyệt A
+    [MaxLength(30)] public string? FinishDTimeUTC { get; set; }       // Thời điểm hoàn tất F (UTC)
+    [MaxLength(50)] public string? FinishBy { get; set; }             // Người hoàn tất F
+    [MaxLength(30)] public string? RejectDTimeUTC { get; set; }       // Thời điểm từ chối (UTC)
+    [MaxLength(50)] public string? RejectBy { get; set; }             // Người từ chối
+    [MaxLength(200)] public string? ApproveDLCode { get; set; }       // Đơn vị duyệt khóa lúc tạo đề nghị
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Crd_MemberChangeInfoDtl (10 cột DB) — Chi tiết từng trường thông tin thay đổi của đề nghị.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Crd_MemberChangeInfoDtl.cs.
+/// </summary>
+[Table("Crd_MemberChangeInfoDtl")]
+public class CrdMemberChangeInfoDtlEntity
+{
+    [MaxLength(50)] public string RequestNo { get; set; } = "";       // Số đề nghị (PK1)
+    [MaxLength(50)] public string ColumnCode { get; set; } = "";      // Trường thông tin thay đổi (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";           // Mã tổ chức
+    [MaxLength(400)] public string? ColumnValueOld { get; set; }      // Giá trị cũ
+    [MaxLength(400)] public string? ColumnValueNew { get; set; }      // Giá trị mới
+    [MaxLength(400)] public string? Remark { get; set; }              // Ghi chú
+    [MaxLength(30)] public string RequestDtlStatus { get; set; } = "PENDING"; // Trạng thái chi tiết ĐN
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
 }

@@ -84,7 +84,7 @@ public class CrdDealUsePromotionController(AppDbContext db) : Controller
                 p.EffDateStart,
                 p.EffDateEnd,
                 ListDealer = p.FlagAllDL == "1" ? "Tất cả" : string.Join(",", dlList ?? []),
-                FlagShow = "0",
+                FlagShow = "1",
                 Remark = dtl.Remark ?? p.Remark,
                 QtyPr = dtl.Qty,
                 QtyPrUsed = qtyUsed,
@@ -521,6 +521,22 @@ public class CrdDealUsePromotionController(AppDbContext db) : Controller
             var prog = await db.MstPromotionPrograms.AsNoTracking().FirstOrDefaultAsync(p => p.PrProgramCode == prCode && p.FlagActive == "1");
             if (prog == null)
                 return NotFound(new { Success = false, ErrorCode = LoyaltyErrors.Mst_PromotionProgram_NotFound, Message = $"Chương trình ưu đãi {prCode} không tồn tại hoặc ngưng hoạt động." });
+
+            // Guard hiệu lực ngày EffDateStart <= useDate <= EffDateEnd (Master.Loyalty.cs:13107-13177, 15720-15727)
+            if ((!string.IsNullOrWhiteSpace(prog.EffDateStart) && string.Compare(useDate, prog.EffDateStart, StringComparison.Ordinal) < 0)
+                || (!string.IsNullOrWhiteSpace(prog.EffDateEnd) && string.Compare(useDate, prog.EffDateEnd, StringComparison.Ordinal) > 0))
+            {
+                return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Mst_BirthPolicy_CheckDB_FlagShowNotMatched, Message = $"Chương trình ưu đãi {prCode} đã hết hạn hoặc chưa đến kỳ hiệu lực ({prog.EffDateStart}..{prog.EffDateEnd})." });
+            }
+
+            // Guard phạm vi đại lý Mst_PromotionProgramSpec khi FlagAllDL != "1"
+            if (prog.FlagAllDL != "1")
+            {
+                var inDealerSpec = await db.MstPromotionProgramSpecs.AsNoTracking()
+                    .AnyAsync(s => s.PrProgramCode == prCode && s.DLCode.ToUpper() == dlcpCode.ToUpper() && s.FlagActive == "1");
+                if (!inDealerSpec)
+                    return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_DealUsePromotion_Save, Message = $"Đại lý {dlcpCode} không thuộc phạm vi áp dụng chương trình {prCode}." });
+            }
 
             if (item.QtyPrChTotal <= 0)
                 return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_DealUsePromotion_Save_Input_InvalidQtyPrChTotal, Message = $"QtyPrChTotal của {prCode} phải > 0." });

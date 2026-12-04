@@ -70,6 +70,7 @@ public static class Seeder
         await SeedWave1Async(db);
         await SeedWave2Async(db);
         await SeedWave3Async(db);
+        await SeedWave4Async(db);
     }
 
     private static readonly Type[] PortedEntityTypes =
@@ -99,7 +100,19 @@ public static class Seeder
         typeof(OsInosOrgSolutionEntity),
         typeof(OsInosOrderEntity),
         typeof(OsInosUserEntity),
-        typeof(OsInosDiscountCodeEntity)
+        typeof(OsInosDiscountCodeEntity),
+        // Wave 4
+        typeof(RptPeriodSummaryEntity),
+        typeof(RptPeriodSummaryDtlEntity),
+        typeof(RptPeriodSummaryDtl01Entity),
+        typeof(RptPeriodSummaryTransactionEntity),
+        typeof(RptPeriodSummaryTransactionExceptionallyEntity),
+        typeof(RptPeCrdTransationDeCreaseInstPeriodDtlEntity),
+        typeof(SysUserEntity),
+        typeof(SysUserInGroupEntity),
+        typeof(CrdMemberColumnChangeEntity),
+        typeof(CrdMemberChangeInfoEntity),
+        typeof(CrdMemberChangeInfoDtlEntity)
     ];
 
     /// <summary>
@@ -765,7 +778,7 @@ public static class Seeder
                 RptPEPDCInstNo = "DTBVC.20260101.000001",
                 MemberNo = "HV000001", CardNo = "HV000001-01",
                 RefNoIC = txXm1.AutoId, RefNoDC = txSd1.AutoId,
-                NetworkID = "3253935000", VoucherNo = "VC-XM-2026-0001", PointDeCrease = -300,
+                NetworkID = "3253935000", VoucherNo = "VC-XM-2026-0001", PointDeCrease = -300, PointActualDeCrease = -300,
                 CreateDTimeUTC = nowUtc, LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn"
             });
             await db.SaveChangesAsync();
@@ -891,7 +904,8 @@ public static class Seeder
         {
             db.OsInosOrgSolutions.Add(new OsInosOrgSolutionEntity
             {
-                OrgID = "3253935000", Name = "idn.Loyalty V10", Price = 48000000,
+                OrgID = "3253935000", LicId = 1, PackageId = 2, Domain = "loyalty.hyundai.thanhcong.vn",
+                Name = "idn.Loyalty V10", Price = 48000000,
                 Description = "Giải pháp Loyalty & CSKH Ô tô", Detail = "Module LOYALTYBASE + OSCarSv + DMS Integration",
                 FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
             });
@@ -939,6 +953,298 @@ public static class Seeder
                 CreateDTime = nowUtc, ApproveDTime = nowUtc, CreateUserId = "admin@htv.vn",
                 Remark = "Đơn hàng khởi tạo hệ thống", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
             });
+            await db.SaveChangesAsync();
+        }
+    }
+
+    private static async Task SeedWave4Async(AppDbContext db)
+    {
+        var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+        var periodCur = DateTime.UtcNow.ToString("yyyy-MM");
+        var periodPrev = DateTime.UtcNow.AddMonths(-1).ToString("yyyy-MM");
+        var day1 = DateTime.UtcNow.ToString("yyyy-MM-05");
+        var day2 = DateTime.UtcNow.ToString("yyyy-MM-12");
+
+        // 1. Seed Rpt_PeriodSummary & Dtl & Transaction & Exceptionally & RptPE
+        if (!await db.RptPeriodSummaries.AnyAsync())
+        {
+            db.RptPeriodSummaries.AddRange(
+                new RptPeriodSummaryEntity
+                {
+                    PeriodMonth = periodCur, DLCPCode = "DL001", NetworkID = "3253935000", OrgID = "3253935001",
+                    ACol = 12500, BCol = 4200, CCol = 800, DCol = 500, ECol = 300, FCol = 1100, GCol = 800,
+                    HCol = 150, ICol = 450, JCol = 300, KCol = 0, K1Col = 120, K2Col = 80, LCol = 150, PCol = 920, QCol = 580,
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new RptPeriodSummaryEntity
+                {
+                    PeriodMonth = periodCur, DLCPCode = "DL002", NetworkID = "3253935000", OrgID = "3253935002",
+                    ACol = 8400, BCol = 2900, CCol = 400, DCol = 650, ECol = 200, FCol = 600, GCol = 850,
+                    HCol = 100, ICol = 250, JCol = 180, KCol = 50, K1Col = 90, K2Col = 110, LCol = 100, PCol = 490, QCol = 760,
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new RptPeriodSummaryEntity
+                {
+                    PeriodMonth = periodPrev, DLCPCode = "DL001", NetworkID = "3253935000", OrgID = "3253935001",
+                    ACol = 9800, BCol = 3100, CCol = 500, DCol = 400, ECol = 150, FCol = 650, GCol = 550,
+                    HCol = 80, ICol = 300, JCol = 200, KCol = 0, K1Col = 60, K2Col = 40, LCol = 80, PCol = 560, QCol = 440,
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.RptPeriodSummaryDtls.AnyAsync())
+        {
+            db.RptPeriodSummaryDtls.AddRange(
+                new RptPeriodSummaryDtlEntity
+                {
+                    PeriodMonth = periodCur, DLCPCode = "DL001", PeriodMonthDay = day1, NetworkID = "3253935000", OrgID = "3253935001",
+                    ACol = 7500, BCol = 2500, CCol = 500, DCol = 300, ECol = 200, FCol = 700, GCol = 500,
+                    HCol = 100, ICol = 350, JCol = 200, KCol = 0, K1Col = 80, K2Col = 50, LCol = 100, PCol = 580, QCol = 350,
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new RptPeriodSummaryDtlEntity
+                {
+                    PeriodMonth = periodCur, DLCPCode = "DL001", PeriodMonthDay = day2, NetworkID = "3253935000", OrgID = "3253935001",
+                    ACol = 5000, BCol = 1700, CCol = 300, DCol = 200, ECol = 100, FCol = 400, GCol = 300,
+                    HCol = 50, ICol = 100, JCol = 100, KCol = 0, K1Col = 40, K2Col = 30, LCol = 50, PCol = 340, QCol = 230,
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new RptPeriodSummaryDtlEntity
+                {
+                    PeriodMonth = periodCur, DLCPCode = "DL002", PeriodMonthDay = day1, NetworkID = "3253935000", OrgID = "3253935002",
+                    ACol = 8400, BCol = 2900, CCol = 400, DCol = 650, ECol = 200, FCol = 600, GCol = 850,
+                    HCol = 100, ICol = 250, JCol = 180, KCol = 50, K1Col = 90, K2Col = 110, LCol = 100, PCol = 490, QCol = 760,
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.RptPeriodSummaryDtl01s.AnyAsync())
+        {
+            db.RptPeriodSummaryDtl01s.AddRange(
+                new RptPeriodSummaryDtl01Entity
+                {
+                    PeriodMonth = periodCur, DLCPCode = "DL001", PeriodMonthDay = day1, NetworkID = "3253935000", OrgID = "3253935001",
+                    ACol = 6000, BCol = 1500, CCol = 300, DCol = 7500, ECol = 1800, FCol = 400, LCol = 200, MCol = 300,
+                    M1Col = 120, M2Col = 50, M3Col = 30, GCol = 2500, HCol = 500, H1Col = 100, K1Col = 80, K2Col = 50,
+                    ICol = 300, I1Col = 40, QCol = 680, RCol = 390, SCol = -290, TCol = 100, UCol = 0, VCol = 350, WCol = 200,
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new RptPeriodSummaryDtl01Entity
+                {
+                    PeriodMonth = periodCur, DLCPCode = "DL002", PeriodMonthDay = day1, NetworkID = "3253935000", OrgID = "3253935002",
+                    ACol = 7200, BCol = 1200, CCol = 200, DCol = 8400, ECol = 2100, FCol = 500, LCol = 150, MCol = 300,
+                    M1Col = 100, M2Col = 30, M3Col = 20, GCol = 2900, HCol = 400, H1Col = 80, K1Col = 90, K2Col = 110,
+                    ICol = 650, I1Col = 60, QCol = 570, RCol = 820, SCol = 250, TCol = 100, UCol = 50, VCol = 250, WCol = 180,
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.RptPeriodSummaryTransactions.AnyAsync())
+        {
+            db.RptPeriodSummaryTransactions.AddRange(
+                new RptPeriodSummaryTransactionEntity
+                {
+                    PeriodMonth = periodCur, AutoID = 1001, RefNo = "RO-DL001-2026001", NetworkID = "3253935000", OrgID = "3253935001",
+                    DealPointType = LoyaltyConst.DealPointType.Sales, DLCode = "DL001", RefCode07 = "SV-001",
+                    MemberNo = "HV000001", MemberName = "Nguyễn Văn An", CardTypeUse = "P", CardTypeInit = "P",
+                    DLCodeExceptionally = "", PointChTotal = 2500, PointChTotalInit = 2500, PointChTotalDiffer = 0,
+                    AmountChTotal = 2500, AmountChTotalInit = 2500, AmountChTotalDiffer = 0,
+                    PointExpiryDTime = "2027-08-31", CreateDTimeUTC = day1 + " 09:00:00", CardNo = "HV000001-01",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new RptPeriodSummaryTransactionEntity
+                {
+                    PeriodMonth = periodCur, AutoID = 1002, RefNo = "RO-DL002-2026002", NetworkID = "3253935000", OrgID = "3253935002",
+                    DealPointType = LoyaltyConst.DealPointType.PointUse, DLCode = "DL002", RefCode07 = "SV-002",
+                    MemberNo = "HV000007", MemberName = "Hoàng Quốc Việt", CardTypeUse = "P", CardTypeInit = "G",
+                    DLCodeExceptionally = "DL001", PointChTotal = -800, PointChTotalInit = -500, PointChTotalDiffer = -300,
+                    AmountChTotal = 800, AmountChTotalInit = 500, AmountChTotalDiffer = 300,
+                    PointExpiryDTime = "2027-08-31", CreateDTimeUTC = day2 + " 14:20:00", CardNo = "HV000007-01",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.RptPeriodSummaryTransactionExceptionallys.AnyAsync())
+        {
+            db.RptPeriodSummaryTransactionExceptionallys.AddRange(
+                new RptPeriodSummaryTransactionExceptionallyEntity
+                {
+                    PeriodMonth = periodCur, AutoID = 2001, RefNo = "RO-EXC-2026001", NetworkID = "3253935000", OrgID = "3253935001",
+                    DealPointType = LoyaltyConst.DealPointType.Sales, DLCode = "DL002", RefCode07 = "EXC-01",
+                    MemberNo = "HV000005", MemberName = "Vũ Minh Đức", CardTypeUse = "P", CardTypeInit = "I",
+                    DLCodeExceptionally = "DL001", PointChTotal = 1200, PointChTotalInit = 400, PointChTotalDiffer = 800,
+                    AmountChTotal = 1200, AmountChTotalInit = 400, AmountChTotalDiffer = 800,
+                    PointExpiryDTime = "2027-09-30", CreateDTimeUTC = day1 + " 11:30:00",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.RptPeCrdTransationDeCreaseInstPeriodDtls.AnyAsync())
+        {
+            db.RptPeCrdTransationDeCreaseInstPeriodDtls.Add(new RptPeCrdTransationDeCreaseInstPeriodDtlEntity
+            {
+                PeriodMonth = periodCur, RptPEPDCInstNo = "PE-2026-0001", MemberNo = "HV000007", CardNo = "HV000007-01",
+                RefNoIC = "RO-2026-0001", RefNoDC = "RO-DL002-2026002", RefNo = "RO-DL002-2026002", NetworkID = "3253935000",
+                CardTypeUseIC = "G", CardTypeInitIC = "G", MemberName = "Hoàng Quốc Việt",
+                CardTypeUseDC = "P", CardTypeInitDC = "G", CreateDateUTCIC = day1, PointInitIC = 2000, DealPointTypeIC = "SALES",
+                AmountChTotalIC = 2000, AmountChTotalInitIC = 2000, AmountChTotalDifferIC = 0,
+                CreateDateUTCDC = day2, PointInitDC = 800, DealPointTypeDC = "POINTUSE",
+                PointDeCrease = 800, PointDeCreaseHTV = 300, PointDeCreaseDealer = 500,
+                DLCodeTranIC = "DL001", DLCodeExceptionallyIC = "", DLCodeTranDC = "DL002", DLCodeExceptionallyDC = "DL001",
+                LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+            });
+            await db.SaveChangesAsync();
+        }
+
+        // 2. Seed Sys_User & Sys_UserInGroup
+        if (!await db.SysUsers.AnyAsync())
+        {
+            db.SysUsers.AddRange(
+                new SysUserEntity
+                {
+                    UserCode = "admin@htv.vn", NetworkID = "3253935000", OrgID = "3253935000",
+                    UserName = "Quản trị viên HTV", UserPassword = "idocNet@123", PhoneNo = "0901000001", EMail = "admin@htv.vn",
+                    MST = "0100100001", DepartmentCode = "IT", Position = "Quản trị hệ thống",
+                    FlagDLAdmin = "0", FlagSysAdmin = "1", FlagNNTAdmin = "1", FlagActive = "1",
+                    ACLanguage = "vi", ACTimeZone = "7", ACName = "Quản trị viên HTV", ACEmail = "admin@htv.vn", ACPhone = "0901000001",
+                    mdcpo_DLCPCode = "HTV", mdcp_DLCPName = "Hyundai Thành Công Việt Nam", mnnt_DealerType = "NPP",
+                    CreateDTimeUTC = nowUtc, UpdateDTimeUTC = nowUtc, LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new SysUserEntity
+                {
+                    UserCode = "dl001@hyundaidongdo.vn", NetworkID = "3253935000", OrgID = "3253935001",
+                    UserName = "Nguyễn Thu Hà (Đông Đô)", UserPassword = "idocNet@123", PhoneNo = "0912000111", EMail = "dl001@hyundaidongdo.vn",
+                    MST = "0100100001-001", DepartmentCode = "CSKH", Position = "Trưởng phòng CSKH",
+                    FlagDLAdmin = "1", FlagSysAdmin = "0", FlagNNTAdmin = "1", FlagActive = "1",
+                    ACLanguage = "vi", ACTimeZone = "7", ACName = "Nguyễn Thu Hà", ACEmail = "dl001@hyundaidongdo.vn", ACPhone = "0912000111",
+                    mdcpo_DLCPCode = "DL001", mdcp_DLCPName = "Hyundai Đông Đô", mnnt_DealerType = "DEALER",
+                    CreateDTimeUTC = nowUtc, UpdateDTimeUTC = nowUtc, LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new SysUserEntity
+                {
+                    UserCode = "dl002@hyundaigiadinh.vn", NetworkID = "3253935000", OrgID = "3253935002",
+                    UserName = "Lê Kim Ngân (Gia Định)", UserPassword = "idocNet@123", PhoneNo = "0912000222", EMail = "dl002@hyundaigiadinh.vn",
+                    MST = "0100100001-002", DepartmentCode = "CSKH", Position = "Nhân viên Loyalty",
+                    FlagDLAdmin = "1", FlagSysAdmin = "0", FlagNNTAdmin = "0", FlagActive = "1",
+                    ACLanguage = "vi", ACTimeZone = "7", ACName = "Lê Kim Ngân", ACEmail = "dl002@hyundaigiadinh.vn", ACPhone = "0912000222",
+                    mdcpo_DLCPCode = "DL002", mdcp_DLCPName = "Hyundai Gia Định", mnnt_DealerType = "DEALER",
+                    CreateDTimeUTC = nowUtc, UpdateDTimeUTC = nowUtc, LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new SysUserEntity
+                {
+                    UserCode = "inactive@htv.vn", NetworkID = "3253935000", OrgID = "3253935001",
+                    UserName = "Nhân viên Đã Nghỉ", UserPassword = "idocNet@123", PhoneNo = "0909999888", EMail = "inactive@htv.vn",
+                    MST = "0100100001-001", DepartmentCode = "SALES", Position = "TVBH",
+                    FlagDLAdmin = "0", FlagSysAdmin = "0", FlagNNTAdmin = "0", FlagActive = "0",
+                    ACLanguage = "vi", ACTimeZone = "7", ACName = "Nhân viên Đã Nghỉ", ACEmail = "inactive@htv.vn", ACPhone = "0909999888",
+                    mdcpo_DLCPCode = "DL001", mdcp_DLCPName = "Hyundai Đông Đô", mnnt_DealerType = "DEALER",
+                    CreateDTimeUTC = nowUtc, UpdateDTimeUTC = nowUtc, LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                }
+            );
+            db.SysUserInGroups.AddRange(
+                new SysUserInGroupEntity { GroupCode = "SYSADMIN", UserCode = "admin@htv.vn", MST = "0100100001", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysUserInGroupEntity { GroupCode = "DEALER_ADMIN", UserCode = "dl001@hyundaidongdo.vn", MST = "0100100001-001", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysUserInGroupEntity { GroupCode = "DEALER_ADMIN", UserCode = "dl002@hyundaigiadinh.vn", MST = "0100100001-002", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 3. Seed Crd_MemberColumnChange & Crd_MemberChangeInfo & Crd_MemberChangeInfoDtl
+        if (!await db.CrdMemberColumnChanges.AnyAsync())
+        {
+            var cols = new (string Code, string Name, string FlagMst, string? Mst)[]
+            {
+                ("MemberName", "Tên hội viên", "0", null),
+                ("MemberGender", "Giới tính", "1", "Mst_Gender"),
+                ("IDCardNo", "Số CMT / CCCD", "0", null),
+                ("PhoneNo", "Số điện thoại", "0", null),
+                ("DateOfBirth", "Ngày sinh", "0", null),
+                ("MemAddress", "Địa chỉ", "0", null),
+                ("ProvinceCode", "Tỉnh / Thành phố", "1", "Mst_Province"),
+                ("DistrictCode", "Quận / Huyện", "1", "Mst_District"),
+                ("CarNo", "Biển số xe", "0", null),
+                ("VIN", "Số khung (VIN)", "0", null),
+                ("ModelCode", "Model xe", "1", "Mst_CarModel"),
+                ("TradeMarkCode", "Nhãn hiệu xe", "1", "Mst_CarBrand")
+            };
+            db.CrdMemberColumnChanges.AddRange(cols.Select(c => new CrdMemberColumnChangeEntity
+            {
+                ColumnCode = c.Code, NetworkID = "3253935000", OrgID = "3253935000",
+                ColumnName = c.Name, FlagLinkMst = c.FlagMst, MasterName = c.Mst,
+                LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+            }));
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.CrdMemberChangeInfos.AnyAsync())
+        {
+            var d3 = DateTime.UtcNow.AddDays(-3).ToString("yyyy-MM-dd HH:mm:ss");
+            var d1 = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd HH:mm:ss");
+            db.CrdMemberChangeInfos.AddRange(
+                new CrdMemberChangeInfoEntity
+                {
+                    RequestNo = "YCDT-2026-0001", NetworkID = "3253935000", OrgID = "3253935001",
+                    MemberNo = "HV000001", DLCodeRequest = "DL001", RequestType = LoyaltyConst.RequestType.ChangeInfo,
+                    RequestStatus = LoyaltyConst.RequestStatus.Pending,
+                    Remark = "Khách hàng đổi số điện thoại và địa chỉ liên hệ",
+                    ApproveDLCode = "DL001", CreateDTimeUTC = d1, CreateBy = "dl001@hyundaidongdo.vn",
+                    LUDTimeUTC = d1, LUBy = "dl001@hyundaidongdo.vn", LogLUDTimeUTC = d1, LogLUBy = "dl001@hyundaidongdo.vn"
+                },
+                new CrdMemberChangeInfoEntity
+                {
+                    RequestNo = "YCDT-2026-0002", NetworkID = "3253935000", OrgID = "3253935001",
+                    MemberNo = "HV000002", DLCodeRequest = "DL001", RequestType = LoyaltyConst.RequestType.ChangeInfo,
+                    RequestStatus = LoyaltyConst.RequestStatus.Approve,
+                    Remark = "Cập nhật biển số xe mới sau đăng ký", RemarkHTV = "Đã kiểm tra đăng ký xe",
+                    ApproveDLCode = "DL001", CreateDTimeUTC = d3, CreateBy = "dl001@hyundaidongdo.vn",
+                    LUDTimeUTC = d1, LUBy = "admin@htv.vn", ApproveDTimeUTC = d1, ApproveBy = "admin@htv.vn",
+                    LogLUDTimeUTC = d1, LogLUBy = "admin@htv.vn"
+                },
+                new CrdMemberChangeInfoEntity
+                {
+                    RequestNo = "YCDT-2026-0003", NetworkID = "3253935000", OrgID = "3253935001",
+                    MemberNo = "HV000007", DLCodeRequest = "DL001", RequestType = LoyaltyConst.RequestType.ChangeInfo,
+                    RequestStatus = LoyaltyConst.RequestStatus.Finish,
+                    Remark = "Cập nhật địa chỉ thường trú", RemarkHTV = "Đã hoàn tất đồng bộ",
+                    ApproveDLCode = "DL001", CreateDTimeUTC = d3, CreateBy = "dl001@hyundaidongdo.vn",
+                    LUDTimeUTC = d1, LUBy = "admin@htv.vn", ApproveDTimeUTC = d3, ApproveBy = "admin@htv.vn",
+                    FinishDTimeUTC = d1, FinishBy = "admin@htv.vn",
+                    LogLUDTimeUTC = d1, LogLUBy = "admin@htv.vn"
+                }
+            );
+            db.CrdMemberChangeInfoDtls.AddRange(
+                new CrdMemberChangeInfoDtlEntity
+                {
+                    RequestNo = "YCDT-2026-0001", ColumnCode = "PhoneNo", NetworkID = "3253935000", OrgID = "3253935001",
+                    ColumnValueOld = "0901111111", ColumnValueNew = "0901119999",
+                    Remark = "SĐT mới xác thực OTP", RequestDtlStatus = LoyaltyConst.RequestStatus.Pending,
+                    LogLUDTimeUTC = d1, LogLUBy = "dl001@hyundaidongdo.vn"
+                },
+                new CrdMemberChangeInfoDtlEntity
+                {
+                    RequestNo = "YCDT-2026-0002", ColumnCode = "CarNo", NetworkID = "3253935000", OrgID = "3253935001",
+                    ColumnValueOld = "30A-222.22", ColumnValueNew = "30K-222.99",
+                    Remark = "Đổi biển số định danh", RequestDtlStatus = LoyaltyConst.RequestStatus.Approve,
+                    LogLUDTimeUTC = d1, LogLUBy = "admin@htv.vn"
+                },
+                new CrdMemberChangeInfoDtlEntity
+                {
+                    RequestNo = "YCDT-2026-0003", ColumnCode = "MemAddress", NetworkID = "3253935000", OrgID = "3253935001",
+                    ColumnValueOld = "88 Kim Mã, Hà Nội", ColumnValueNew = "88 Kim Mã, Ba Đình, Hà Nội",
+                    Remark = "Bổ sung quận/huyện", RequestDtlStatus = LoyaltyConst.RequestStatus.Approve,
+                    LogLUDTimeUTC = d1, LogLUBy = "admin@htv.vn"
+                }
+            );
             await db.SaveChangesAsync();
         }
     }

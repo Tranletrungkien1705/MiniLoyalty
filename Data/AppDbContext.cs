@@ -46,6 +46,19 @@ public class AppDbContext : DbContext
     public DbSet<OsInosUserEntity> OsInosUsers => Set<OsInosUserEntity>();
     public DbSet<OsInosDiscountCodeEntity> OsInosDiscountCodes => Set<OsInosDiscountCodeEntity>();
 
+    // Port 1:1 2022.7.Loyalty (Wave 4)
+    public DbSet<RptPeriodSummaryEntity> RptPeriodSummaries => Set<RptPeriodSummaryEntity>();
+    public DbSet<RptPeriodSummaryDtlEntity> RptPeriodSummaryDtls => Set<RptPeriodSummaryDtlEntity>();
+    public DbSet<RptPeriodSummaryDtl01Entity> RptPeriodSummaryDtl01s => Set<RptPeriodSummaryDtl01Entity>();
+    public DbSet<RptPeriodSummaryTransactionEntity> RptPeriodSummaryTransactions => Set<RptPeriodSummaryTransactionEntity>();
+    public DbSet<RptPeriodSummaryTransactionExceptionallyEntity> RptPeriodSummaryTransactionExceptionallys => Set<RptPeriodSummaryTransactionExceptionallyEntity>();
+    public DbSet<RptPeCrdTransationDeCreaseInstPeriodDtlEntity> RptPeCrdTransationDeCreaseInstPeriodDtls => Set<RptPeCrdTransationDeCreaseInstPeriodDtlEntity>();
+    public DbSet<SysUserEntity> SysUsers => Set<SysUserEntity>();
+    public DbSet<SysUserInGroupEntity> SysUserInGroups => Set<SysUserInGroupEntity>();
+    public DbSet<CrdMemberColumnChangeEntity> CrdMemberColumnChanges => Set<CrdMemberColumnChangeEntity>();
+    public DbSet<CrdMemberChangeInfoEntity> CrdMemberChangeInfos => Set<CrdMemberChangeInfoEntity>();
+    public DbSet<CrdMemberChangeInfoDtlEntity> CrdMemberChangeInfoDtls => Set<CrdMemberChangeInfoDtlEntity>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         if (Database.IsNpgsql()) b.HasDefaultSchema("miniloyalty");
@@ -188,6 +201,75 @@ public class AppDbContext : DbContext
         b.Entity<OsInosOrderEntity>(e => { e.ToTable("OS_Inos_Order"); e.HasKey(x => x.Id); e.HasIndex(x => x.OrgId); });
         b.Entity<OsInosUserEntity>(e => { e.ToTable("OS_Inos_User"); e.HasKey(x => x.Id); e.HasIndex(x => x.Email).IsUnique(); });
         b.Entity<OsInosDiscountCodeEntity>(e => { e.ToTable("OS_Inos_DiscountCode"); e.HasKey(x => x.Code); });
+
+        // --- Wave 4 ---
+        b.Entity<RptPeriodSummaryEntity>(e =>
+        {
+            e.ToTable("Rpt_PeriodSummary");
+            e.HasKey(x => new { x.PeriodMonth, x.DLCPCode });
+        });
+        b.Entity<RptPeriodSummaryDtlEntity>(e =>
+        {
+            e.ToTable("Rpt_PeriodSummaryDtl");
+            e.HasKey(x => new { x.PeriodMonth, x.DLCPCode, x.PeriodMonthDay });
+        });
+        b.Entity<RptPeriodSummaryDtl01Entity>(e =>
+        {
+            e.ToTable("Rpt_PeriodSummaryDtl_01");
+            e.HasKey(x => new { x.PeriodMonth, x.DLCPCode, x.PeriodMonthDay });
+        });
+        b.Entity<RptPeriodSummaryTransactionEntity>(e =>
+        {
+            e.ToTable("Rpt_PeriodSummary_Transaction");
+            e.HasKey(x => new { x.PeriodMonth, x.AutoID });
+            e.HasIndex(x => x.DLCode);
+            e.HasIndex(x => x.MemberNo);
+        });
+        b.Entity<RptPeriodSummaryTransactionExceptionallyEntity>(e =>
+        {
+            e.ToTable("Rpt_PeriodSummary_TransactionExceptionally");
+            e.HasKey(x => new { x.PeriodMonth, x.AutoID });
+            e.HasIndex(x => x.DLCodeExceptionally);
+        });
+        b.Entity<RptPeCrdTransationDeCreaseInstPeriodDtlEntity>(e =>
+        {
+            e.ToTable("RptPE_CrdTransationDeCreaseInstPeriodDtl");
+            e.HasKey(x => new { x.PeriodMonth, x.RptPEPDCInstNo });
+            e.HasIndex(x => x.DLCodeTranDC);
+            e.HasIndex(x => x.CreateDateUTCDC);
+        });
+        b.Entity<SysUserEntity>(e =>
+        {
+            e.ToTable("Sys_User");
+            e.HasKey(x => x.UserCode);
+            e.HasIndex(x => x.OrgID);
+            e.HasIndex(x => x.MST);
+            e.HasIndex(x => x.FlagActive);
+        });
+        b.Entity<SysUserInGroupEntity>(e =>
+        {
+            e.ToTable("Sys_UserInGroup");
+            e.HasKey(x => new { x.GroupCode, x.UserCode });
+        });
+        b.Entity<CrdMemberColumnChangeEntity>(e =>
+        {
+            e.ToTable("Crd_MemberColumnChange");
+            e.HasKey(x => x.ColumnCode);
+        });
+        b.Entity<CrdMemberChangeInfoEntity>(e =>
+        {
+            e.ToTable("Crd_MemberChangeInfo");
+            e.HasKey(x => x.RequestNo);
+            e.HasIndex(x => x.MemberNo);
+            e.HasIndex(x => x.DLCodeRequest);
+            e.HasIndex(x => x.RequestStatus);
+            e.HasIndex(x => x.CreateDTimeUTC);
+        });
+        b.Entity<CrdMemberChangeInfoDtlEntity>(e =>
+        {
+            e.ToTable("Crd_MemberChangeInfoDtl");
+            e.HasKey(x => new { x.RequestNo, x.ColumnCode });
+        });
     }
 
     // Tự đóng dấu OrgId cho mọi bản ghi mới thuộc tenant hiện tại (khỏi sửa từng service).

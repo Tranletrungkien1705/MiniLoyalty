@@ -207,11 +207,64 @@ public class OSInosController(AppDbContext db) : Controller
     // =========================================================================
     [HttpGet("/api/os-inos/org-solutions"), HttpPost("/api/os-inos/org-solutions"),
      HttpPost("/OSInos/WA_OS_Inos_OrgSolution_GetAndSave")]
-    public async Task<IActionResult> WA_OS_Inos_OrgSolution_GetAndSave([FromQuery] string? orgId = null)
+    public async Task<IActionResult> WA_OS_Inos_OrgSolution_GetAndSave([FromBody] OsInosOrgSolutionReq? body = null, [FromQuery] string? orgId = null)
     {
+        var targetOrgId = (body?.OrgID ?? orgId ?? "").Trim();
+        if (body != null && (!string.IsNullOrWhiteSpace(body.Name) || body.PackageId.HasValue) && !string.IsNullOrWhiteSpace(targetOrgId))
+        {
+            var now = NowUtc();
+            var actor = Actor(body.Actor);
+            OsInosPackageEntity? pkg = null;
+            if (body.PackageId.HasValue && body.PackageId.Value > 0)
+            {
+                pkg = await db.OsInosPackages.AsNoTracking().FirstOrDefaultAsync(p => p.Id == body.PackageId.Value);
+                if (pkg == null)
+                    return NotFound(new { Success = false, ErrorCode = LoyaltyErrors.OS_Inos_OrgSolution_GetAndSave, Message = $"Không tìm thấy gói PackageId={body.PackageId}." });
+            }
+
+            var name = !string.IsNullOrWhiteSpace(body.Name) ? body.Name.Trim() : (pkg?.Name ?? "Solution");
+            var existing = body.PackageId.HasValue
+                ? await db.OsInosOrgSolutions.FirstOrDefaultAsync(s => s.OrgID == targetOrgId && s.PackageId == body.PackageId.Value)
+                : await db.OsInosOrgSolutions.FirstOrDefaultAsync(s => s.OrgID == targetOrgId && s.Name == name);
+
+            if (existing == null)
+            {
+                db.OsInosOrgSolutions.Add(new OsInosOrgSolutionEntity
+                {
+                    OrgID = targetOrgId,
+                    LicId = body.LicId,
+                    PackageId = body.PackageId ?? pkg?.Id,
+                    Domain = body.Domain?.Trim(),
+                    Name = name,
+                    Price = body.Price ?? pkg?.Price ?? 0,
+                    ImageUrl = body.ImageUrl?.Trim() ?? pkg?.ImageUrl,
+                    IntroUrl = body.IntroUrl?.Trim() ?? pkg?.IntroUrl,
+                    Description = body.Description?.Trim() ?? pkg?.Description,
+                    Detail = body.Detail?.Trim() ?? pkg?.Detail,
+                    FlagActive = string.IsNullOrWhiteSpace(body.FlagActive) ? "1" : body.FlagActive.Trim(),
+                    LogLUDTimeUTC = now,
+                    LogLUBy = actor
+                });
+            }
+            else
+            {
+                if (body.LicId.HasValue) existing.LicId = body.LicId.Value;
+                if (body.PackageId.HasValue) existing.PackageId = body.PackageId.Value;
+                if (body.Domain != null) existing.Domain = body.Domain.Trim();
+                if (!string.IsNullOrWhiteSpace(body.Name)) existing.Name = body.Name.Trim();
+                if (body.Price.HasValue) existing.Price = body.Price.Value;
+                if (body.Description != null) existing.Description = body.Description.Trim();
+                if (body.Detail != null) existing.Detail = body.Detail.Trim();
+                if (!string.IsNullOrWhiteSpace(body.FlagActive)) existing.FlagActive = body.FlagActive.Trim();
+                existing.LogLUDTimeUTC = now;
+                existing.LogLUBy = actor;
+            }
+            await db.SaveChangesAsync();
+        }
+
         var sq = db.OsInosOrgSolutions.AsNoTracking().Where(s => s.FlagActive == "1");
-        if (!string.IsNullOrWhiteSpace(orgId))
-            sq = sq.Where(s => s.OrgID == orgId.Trim());
+        if (!string.IsNullOrWhiteSpace(targetOrgId))
+            sq = sq.Where(s => s.OrgID == targetOrgId);
         var solutions = await sq.OrderBy(s => s.Id).ToListAsync();
         var modules = await db.OsInosPackages.AsNoTracking().Where(p => p.FlagActive == "1")
             .Select(p => new { p.Id, p.Name, p.Price, p.ImageUrl, p.IntroUrl, p.Description, p.Detail })
@@ -376,10 +429,20 @@ public class OSInosController(AppDbContext db) : Controller
         OsInosDiscountCodeEntity? dc = null;
         if (!string.IsNullOrWhiteSpace(req.DiscountCode))
         {
+            if (!pkg.IsDiscountable)
+                return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Inos_OrderService_GetDiscountCode, Message = $"Gói '{pkg.Name}' không áp dụng mã giảm giá." });
+
             var code = req.DiscountCode.Trim();
             dc = await db.OsInosDiscountCodes.FirstOrDefaultAsync(x => x.Code.ToUpper() == code.ToUpper());
             if (dc == null || !dc.Enabled || dc.RemainQty <= 0)
                 return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Inos_OrderService_GetDiscountCode, Message = $"Mã giảm giá '{code}' không hợp lệ." });
+
+            var today = TodayStr();
+            if ((!string.IsNullOrWhiteSpace(dc.EffectDateFrom) && string.Compare(today, dc.EffectDateFrom, StringComparison.Ordinal) < 0)
+                || (!string.IsNullOrWhiteSpace(dc.EffectDateTo) && string.Compare(today, dc.EffectDateTo, StringComparison.Ordinal) > 0))
+            {
+                return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Inos_OrderService_GetDiscountCode, Message = $"Mã giảm giá '{code}' đã hết hạn hoặc chưa tới kỳ hiệu lực." });
+            }
 
             discountAmt = string.Equals(dc.DiscountType, "Percent", StringComparison.OrdinalIgnoreCase)
                 ? Math.Round(pkg.Price * (dc.DiscountAmount / 100.0), 0)
@@ -471,6 +534,21 @@ public class OsInosOrgLicenseReq
     public string? StartDate { get; set; }
     public string? EndDate { get; set; }
     public string? LicStatus { get; set; }
+    public string? Actor { get; set; }
+}
+public class OsInosOrgSolutionReq
+{
+    public string? OrgID { get; set; }
+    public long? LicId { get; set; }
+    public long? PackageId { get; set; }
+    public string? Domain { get; set; }
+    public string? Name { get; set; }
+    public double? Price { get; set; }
+    public string? ImageUrl { get; set; }
+    public string? IntroUrl { get; set; }
+    public string? Description { get; set; }
+    public string? Detail { get; set; }
+    public string? FlagActive { get; set; }
     public string? Actor { get; set; }
 }
 public class OsInosVerifyEmailReq

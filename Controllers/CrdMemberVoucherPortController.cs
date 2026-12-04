@@ -447,6 +447,7 @@ public class CrdMemberVoucherController(AppDbContext db) : Controller
             NetworkID = member.NetworkID,
             VoucherNo = voucher.VoucherNo,
             PointDeCrease = -pointUse,
+            PointActualDeCrease = -pointUse,
             CreateDTimeUTC = now,
             LogLUDTimeUTC = now,
             LogLUBy = actor
@@ -601,13 +602,21 @@ public class CrdMemberVoucherController(AppDbContext db) : Controller
         var members = await db.CrdMembers.AsNoTracking().Where(m => memberNos.Contains(m.MemberNo))
             .ToDictionaryAsync(m => m.MemberNo, StringComparer.OrdinalIgnoreCase);
 
+        var autoIds = rows.Select(r => r.AutoId).Distinct().ToList();
+        var distMap = await db.RptPeMemberVoucherDeCreaseInsts.AsNoTracking()
+            .Where(d => autoIds.Contains(d.RefNoDC))
+            .GroupBy(d => d.RefNoDC)
+            .ToDictionaryAsync(g => g.Key, g => g.First().VoucherNo);
+
         static string Csv(string? v) => "\"" + (v ?? "").Replace("\"", "\"\"") + "\"";
         var sb = new StringBuilder();
         sb.AppendLine("Số giao dịch,Số báo giá/Voucher,Đại lý giao dịch,Số tham chiếu,Mã hội viên,Tên hội viên,Hạng sử dụng,Hạng thực,Ngày giao dịch,Loại điểm,Tổng giá trị,Mã Voucher sử dụng,Mã kỳ xét hạng,Biển số xe,Ngày hết hạn sử dụng");
         foreach (var t in rows)
         {
             members.TryGetValue(t.MemberNo, out var m);
-            var vcUsed = t.DealPointType == LoyaltyConst.DealPointType.VoucherSD ? t.RefCode01 : t.RefNo;
+            // LEFT JOIN RptPE_MemberVoucherDeCreaseInst theo AutoId = RefNoDC (Transaction.cs:4971, 4980-4981)
+            distMap.TryGetValue(t.AutoId, out var icVoucherNo);
+            var vcUsed = t.DealPointType == LoyaltyConst.DealPointType.VoucherSD ? (icVoucherNo ?? t.RefCode01 ?? "") : "";
             sb.AppendLine(string.Join(",",
                 Csv(t.AutoId.ToString()), Csv(t.RefNo), Csv(t.DLCode), Csv(t.RefCode00),
                 Csv(t.MemberNo), Csv(m?.MemberName), Csv(t.CardTypeUse), Csv(t.CardTypeInit),
@@ -644,7 +653,8 @@ public class CrdMemberVoucherController(AppDbContext db) : Controller
         if (!string.IsNullOrWhiteSpace(req.VoucherNo))
         {
             var v = req.VoucherNo.Trim().ToLowerInvariant();
-            q = q.Where(x => (x.RefCode01 != null && x.RefCode01.ToLower() == v) || x.RefNo.ToLower() == v);
+            q = q.Where(x => db.RptPeMemberVoucherDeCreaseInsts
+                .Any(d => d.RefNoDC == x.AutoId && d.VoucherNo != null && d.VoucherNo.ToLower() == v));
         }
         if (!string.IsNullOrWhiteSpace(req.CreateDTimeUTCFrom))
         {

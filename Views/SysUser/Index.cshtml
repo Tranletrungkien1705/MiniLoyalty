@@ -1,0 +1,275 @@
+@{
+    ViewData["Title"] = "Quản lý tài khoản hệ thống (Sys_User)";
+}
+<!-- port 1:1 Sys_UserController.cs — Sys_User -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Quản lý tài khoản hệ thống &amp; Phân quyền
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 Sys_UserController.cs — Sys_User</span>
+        </h1>
+        <div class="text-muted small">Bảng <code>Sys_User</code> · Nhóm quyền <code>Sys_UserInGroup</code> · Kiểm trùng UserCode theo đơn vị</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary btn-sm" href="/api/sys-user/export-template"><i class="bi bi-file-earmark-arrow-down me-1"></i>File mẫu</a>
+        <button class="btn btn-outline-success btn-sm" onclick="exportUsers()"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Xuất CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="openCreateModal()"><i class="bi bi-person-plus me-1"></i>Thêm tài khoản</button>
+    </div>
+</div>
+
+<div id="userAlert" class="alert d-none"></div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Mã đơn vị (OrgID =)</label>
+            <input id="fOrgID" class="form-control form-control-sm" placeholder="3253935000 / 3253935001">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small mb-1">Từ khóa (KeyWord LIKE)</label>
+            <input id="fKeyWord" class="form-control form-control-sm" placeholder="Mã NV / Tên / Email / SĐT">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Trạng thái</label>
+            <select id="fFlagActive" class="form-select form-select-sm">
+                <option value="">-- Tất cả --</option>
+                <option value="1">Hoạt động (1)</option>
+                <option value="0">Ngừng (0)</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-1">
+            <button class="btn btn-outline-secondary btn-sm" onclick="resetFilter()">Xóa lọc</button>
+            <button class="btn btn-primary btn-sm flex-fill" onclick="loadUsers()"><i class="bi bi-search me-1"></i>Tìm kiếm</button>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Mã NV (UserCode)</th>
+                    <th>Họ tên</th>
+                    <th>Email / SĐT</th>
+                    <th>Đơn vị / Đại lý</th>
+                    <th>Quyền</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tạo</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="userRows"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Tạo / Sửa tài khoản -->
+<div class="modal fade" id="userModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="userModalTitle">Thêm tài khoản Sys_User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="uMode" value="create" />
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label small">Mã / Email đăng nhập (UserCode) *</label>
+                        <input id="uUserCode" class="form-control form-control-sm" placeholder="nv01@htv.vn">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Họ và tên (UserName) *</label>
+                        <input id="uUserName" class="form-control form-control-sm" placeholder="Nguyễn Văn A">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">Số điện thoại</label>
+                        <input id="uPhoneNo" class="form-control form-control-sm" placeholder="0901234567">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">OrgID</label>
+                        <input id="uOrgID" class="form-control form-control-sm" value="3253935001">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">Mã đại lý (DLCPCode)</label>
+                        <input id="uDLCPCode" class="form-control form-control-sm" value="DL001">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">MST</label>
+                        <input id="uMST" class="form-control form-control-sm" value="0100100001-001">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">Phòng ban</label>
+                        <input id="uDepartmentCode" class="form-control form-control-sm" value="CSKH">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">Chức vụ</label>
+                        <input id="uPosition" class="form-control form-control-sm" value="Nhân viên Loyalty">
+                    </div>
+                    <div class="col-md-12 d-flex flex-wrap gap-3 pt-2">
+                        <div class="form-check">
+                            <input type="hidden" name="FlagActive" value="false" />
+                            <input class="form-check-input" type="checkbox" id="uFlagActive" checked />
+                            <label class="form-check-label small" for="uFlagActive">Hoạt động (FlagActive = 1)</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="hidden" name="FlagDLAdmin" value="false" />
+                            <input class="form-check-input" type="checkbox" id="uFlagDLAdmin" />
+                            <label class="form-check-label small" for="uFlagDLAdmin">Quản trị đại lý</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="hidden" name="FlagSysAdmin" value="false" />
+                            <input class="form-check-input" type="checkbox" id="uFlagSysAdmin" />
+                            <label class="form-check-label small" for="uFlagSysAdmin">Quản trị hệ thống</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                <button class="btn btn-primary btn-sm" onclick="submitUser()">Lưu tài khoản</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+let modalInst;
+
+function showAlert(msg, type = 'success') {
+    const el = document.getElementById('userAlert');
+    el.className = `alert alert-${type} alert-dismissible fade show`;
+    el.innerHTML = `${esc(msg)}<button type="button" class="btn-close" onclick="this.parentElement.classList.add('d-none')"></button>`;
+}
+
+function buildQs() {
+    const p = new URLSearchParams();
+    const org = document.getElementById('fOrgID').value.trim();
+    const kw = document.getElementById('fKeyWord').value.trim();
+    const fa = document.getElementById('fFlagActive').value;
+    if (org) p.set('OrgID', org);
+    if (kw) p.set('KeyWord', kw);
+    if (fa) p.set('FlagActive', fa);
+    return p.toString();
+}
+
+function resetFilter() {
+    document.getElementById('fOrgID').value = '';
+    document.getElementById('fKeyWord').value = '';
+    document.getElementById('fFlagActive').value = '';
+    loadUsers();
+}
+
+async function loadUsers() {
+    const res = await fetch('/api/sys-user/search?' + buildQs());
+    const data = await res.json();
+    const list = data?.Data?.DataList ?? [];
+    document.getElementById('userRows').innerHTML = list.length === 0
+        ? '<tr><td colspan="8" class="text-center text-muted py-3">Không có tài khoản nào</td></tr>'
+        : list.map(u => {
+            const activeBadge = u.FlagActive === '1'
+                ? '<span class="badge bg-success">Hoạt động (1)</span>'
+                : '<span class="badge bg-secondary">Ngừng (0)</span>';
+            const roles = [
+                u.FlagSysAdmin === '1' ? 'SysAdmin' : null,
+                u.FlagDLAdmin === '1' ? 'DLAdmin' : null,
+                u.FlagNNTAdmin === '1' ? 'NNTAdmin' : null
+            ].filter(Boolean).join(', ') || 'User';
+            return `<tr>
+                <td class="fw-semibold">${esc(u.UserCode)}</td>
+                <td>${esc(u.UserName)}</td>
+                <td><div>${esc(u.EMail)}</div><small class="text-muted">${esc(u.PhoneNo)}</small></td>
+                <td><div>${esc(u.mdcpo_DLCPCode || u.OrgID)}</div><small class="text-muted">MST: ${esc(u.MST)}</small></td>
+                <td><span class="badge bg-light text-dark border">${esc(roles)}</span></td>
+                <td>${activeBadge}</td>
+                <td><small>${esc(u.CreateDTimeUTC)}</small></td>
+                <td class="text-end">
+                    <button class="btn btn-outline-primary btn-sm" onclick="openEditModal('${esc(u.UserCode)}')">Sửa</button>
+                    <button class="btn btn-outline-danger btn-sm" onclick="deleteUser('${esc(u.UserCode)}')">Xóa</button>
+                </td>
+            </tr>`;
+        }).join('');
+}
+
+function openCreateModal() {
+    document.getElementById('uMode').value = 'create';
+    document.getElementById('userModalTitle').textContent = 'Thêm tài khoản Sys_User';
+    document.getElementById('uUserCode').disabled = false;
+    document.getElementById('uUserCode').value = '';
+    document.getElementById('uUserName').value = '';
+    document.getElementById('uPhoneNo').value = '';
+    document.getElementById('uFlagActive').checked = true;
+    document.getElementById('uFlagDLAdmin').checked = false;
+    document.getElementById('uFlagSysAdmin').checked = false;
+    modalInst ??= new bootstrap.Modal(document.getElementById('userModal'));
+    modalInst.show();
+}
+
+async function openEditModal(code) {
+    const res = await fetch('/api/sys-user/by-code?UserCode=' + encodeURIComponent(code));
+    const json = await res.json();
+    if (!json.Success) { showAlert(json.Message || 'Không tải được tài khoản', 'danger'); return; }
+    const u = json.Data;
+    document.getElementById('uMode').value = 'update';
+    document.getElementById('userModalTitle').textContent = 'Cập nhật Sys_User: ' + code;
+    document.getElementById('uUserCode').value = u.UserCode || '';
+    document.getElementById('uUserCode').disabled = true;
+    document.getElementById('uUserName').value = u.UserName || '';
+    document.getElementById('uPhoneNo').value = u.PhoneNo || '';
+    document.getElementById('uOrgID').value = u.OrgID || '';
+    document.getElementById('uDLCPCode').value = u.mdcpo_DLCPCode || '';
+    document.getElementById('uMST').value = u.MST || '';
+    document.getElementById('uDepartmentCode').value = u.DepartmentCode || '';
+    document.getElementById('uPosition').value = u.Position || '';
+    document.getElementById('uFlagActive').checked = u.FlagActive === '1';
+    document.getElementById('uFlagDLAdmin').checked = u.FlagDLAdmin === '1';
+    document.getElementById('uFlagSysAdmin').checked = u.FlagSysAdmin === '1';
+    modalInst ??= new bootstrap.Modal(document.getElementById('userModal'));
+    modalInst.show();
+}
+
+async function submitUser() {
+    const mode = document.getElementById('uMode').value;
+    const payload = {
+        UserCode: document.getElementById('uUserCode').value.trim(),
+        EMail: document.getElementById('uUserCode').value.trim(),
+        UserName: document.getElementById('uUserName').value.trim(),
+        PhoneNo: document.getElementById('uPhoneNo').value.trim(),
+        OrgID: document.getElementById('uOrgID').value.trim(),
+        mdcpo_DLCPCode: document.getElementById('uDLCPCode').value.trim(),
+        MST: document.getElementById('uMST').value.trim(),
+        DepartmentCode: document.getElementById('uDepartmentCode').value.trim(),
+        Position: document.getElementById('uPosition').value.trim(),
+        FlagActive: document.getElementById('uFlagActive').checked ? '1' : '0',
+        FlagDLAdmin: document.getElementById('uFlagDLAdmin').checked ? '1' : '0',
+        FlagSysAdmin: document.getElementById('uFlagSysAdmin').checked ? '1' : '0'
+    };
+    const url = mode === 'create' ? '/api/sys-user/create' : '/api/sys-user/update';
+    const method = mode === 'create' ? 'POST' : 'PUT';
+    const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (!res.ok || !data.Success) { showAlert(data.Message || data.ErrorCode || 'Lỗi lưu tài khoản', 'danger'); return; }
+    modalInst.hide();
+    showAlert(mode === 'create' ? 'Đã tạo tài khoản mới!' : 'Đã cập nhật tài khoản!');
+    loadUsers();
+}
+
+async function deleteUser(code) {
+    if (!confirm(`Xóa tài khoản ${code}?`)) return;
+    const res = await fetch('/api/sys-user/delete?UserCode=' + encodeURIComponent(code), { method: 'DELETE' });
+    const data = await res.json();
+    if (!res.ok || !data.Success) { showAlert(data.Message || 'Không xóa được', 'danger'); return; }
+    showAlert(`Đã xóa tài khoản ${code}`);
+    loadUsers();
+}
+
+function exportUsers() {
+    window.location.href = '/api/sys-user/export?' + buildQs();
+}
+
+document.addEventListener('DOMContentLoaded', loadUsers);
+</script>
+}

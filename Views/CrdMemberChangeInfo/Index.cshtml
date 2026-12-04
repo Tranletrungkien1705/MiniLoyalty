@@ -1,0 +1,240 @@
+@{
+    ViewData["Title"] = "Yêu cầu đổi thông tin hội viên (Crd_MemberChangeInfo)";
+}
+<!-- port 1:1 Crd_MemberChangeInfoController.cs — Crd_MemberChangeInfo -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Yêu cầu thay đổi thông tin hội viên &amp; xe
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 Crd_MemberChangeInfoController.cs — Crd_MemberChangeInfo</span>
+        </h1>
+        <div class="text-muted small">Bảng <code>Crd_MemberChangeInfo</code> · Chi tiết <code>Crd_MemberChangeInfoDtl</code> · Quy trình <code>PENDING → APPROVE → FINISH</code> (tự đồng bộ sang <code>Crd_Member</code>)</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <span class="badge bg-info text-dark" id="newReqBadge">Đề nghị mới (30 ngày): ...</span>
+        <button class="btn btn-outline-success btn-sm" onclick="exportRequests()"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Xuất CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="openAddModal()"><i class="bi bi-plus-circle me-1"></i>Tạo đề nghị</button>
+    </div>
+</div>
+
+<div id="ciAlert" class="alert d-none"></div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-2"><label class="form-label small mb-1">Đại lý ĐN (=)</label><input id="fDLCPCode" class="form-control form-control-sm" placeholder="DL001"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Số đề nghị (LIKE)</label><input id="fRequestNo" class="form-control form-control-sm" placeholder="YCDT-..."></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Mã hội viên (LIKE)</label><input id="fMemberNo" class="form-control form-control-sm" placeholder="HV000001"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Biển số xe (LIKE)</label><input id="fCarNo" class="form-control form-control-sm" placeholder="30A-..."></div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Trạng thái</label>
+            <select id="fStatus" class="form-select form-select-sm">
+                <option value="">-- Tất cả --</option>
+                <option value="PENDING">PENDING</option>
+                <option value="APPROVE">APPROVE</option>
+                <option value="FINISH">FINISH</option>
+                <option value="CANCEL">CANCEL</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button class="btn btn-outline-secondary btn-sm" onclick="resetFilter()">Xóa</button>
+            <button class="btn btn-primary btn-sm flex-fill" onclick="loadRequests()"><i class="bi bi-search me-1"></i>Tìm</button>
+        </div>
+        <div class="col-md-3"><label class="form-label small mb-1">Ngày tạo từ</label><input id="fFrom" type="date" class="form-control form-control-sm"></div>
+        <div class="col-md-3"><label class="form-label small mb-1">Ngày tạo đến</label><input id="fTo" type="date" class="form-control form-control-sm"></div>
+    </div>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Số yêu cầu</th>
+                    <th>Mã HV / Tên</th>
+                    <th>Biển số xe</th>
+                    <th>ĐL đề nghị</th>
+                    <th>Loại ĐN</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tạo / Hoàn thành</th>
+                    <th class="text-end">Hành động</th>
+                </tr>
+            </thead>
+            <tbody id="ciRows"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Tạo đề nghị -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title fw-bold">Tạo đề nghị đổi thông tin</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="row g-2">
+                    <div class="col-md-6"><label class="form-label small">Mã hội viên *</label><input id="aMemberNo" class="form-control form-control-sm" value="HV000001"></div>
+                    <div class="col-md-6"><label class="form-label small">Đại lý đề nghị *</label><input id="aDLCode" class="form-control form-control-sm" value="DL001"></div>
+                    <div class="col-md-6"><label class="form-label small">Trường thay đổi *</label>
+                        <select id="aColumnCode" class="form-select form-select-sm"></select>
+                    </div>
+                    <div class="col-md-6"><label class="form-label small">Giá trị mới *</label><input id="aNewVal" class="form-control form-control-sm" placeholder="Giá trị mới"></div>
+                    <div class="col-md-12"><label class="form-label small">Ghi chú / Lý do</label><input id="aRemark" class="form-control form-control-sm" value="Khách hàng yêu cầu cập nhật"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                <button class="btn btn-primary btn-sm" onclick="submitAdd()">Gửi đề nghị</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Chi tiết đề nghị -->
+<div class="modal fade" id="dtlModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title fw-bold" id="dtlTitle">Chi tiết đề nghị</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body" id="dtlBody"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+let addModal, dtlModal;
+
+function showAlert(msg, type = 'success') {
+    const el = document.getElementById('ciAlert');
+    el.className = `alert alert-${type} alert-dismissible fade show`;
+    el.innerHTML = `${esc(msg)}<button type="button" class="btn-close" onclick="this.parentElement.classList.add('d-none')"></button>`;
+}
+
+function buildQs() {
+    const p = new URLSearchParams();
+    const dl = document.getElementById('fDLCPCode').value.trim();
+    const rn = document.getElementById('fRequestNo').value.trim();
+    const mn = document.getElementById('fMemberNo').value.trim();
+    const cn = document.getElementById('fCarNo').value.trim();
+    const st = document.getElementById('fStatus').value;
+    const fr = document.getElementById('fFrom').value;
+    const to = document.getElementById('fTo').value;
+    if (dl) p.set('DLCPCode', dl);
+    if (rn) p.set('RequestNo', rn);
+    if (mn) p.set('MemberNo', mn);
+    if (cn) p.set('CarNo', cn);
+    if (st) p.set('RequestStatus', st);
+    if (fr) p.set('CreateDTimeUTCFrom', fr);
+    if (to) p.set('CreateDTimeUTCTo', to);
+    return p.toString();
+}
+
+function resetFilter() {
+    ['fDLCPCode','fRequestNo','fMemberNo','fCarNo','fFrom','fTo'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('fStatus').value = '';
+    loadRequests();
+}
+
+async function loadMeta() {
+    const [cntRes, colRes] = await Promise.all([
+        fetch('/api/crd-member-change-info/count-new').then(r => r.json()),
+        fetch('/api/crd-member-change-info/columns').then(r => r.json())
+    ]);
+    document.getElementById('newReqBadge').textContent = `Đề nghị mới (30 ngày): ${cntRes?.Data?.Count ?? 0}`;
+    const cols = colRes?.Data?.Lst_Crd_MemberColumnChange ?? [];
+    document.getElementById('aColumnCode').innerHTML = cols.map(c => `<option value="${esc(c.ColumnCode)}">${esc(c.ColumnName)} (${esc(c.ColumnCode)})</option>`).join('');
+}
+
+async function loadRequests() {
+    const res = await fetch('/api/crd-member-change-info/search?' + buildQs());
+    const json = await res.json();
+    const list = json?.Data?.Lst_Crd_MemberChangeInfo ?? [];
+    document.getElementById('ciRows').innerHTML = list.length === 0
+        ? '<tr><td colspan="8" class="text-center text-muted py-3">Không có đề nghị nào</td></tr>'
+        : list.map(r => {
+            const cls = r.RequestStatus === 'FINISH' ? 'bg-success'
+                : r.RequestStatus === 'APPROVE' ? 'bg-primary'
+                : r.RequestStatus === 'CANCEL' ? 'bg-danger' : 'bg-warning text-dark';
+            const btns = [];
+            btns.push(`<button class="btn btn-outline-secondary btn-sm" onclick="viewDetail('${esc(r.RequestNo)}')">Chi tiết</button>`);
+            if (r.RequestStatus === 'PENDING')
+                btns.push(`<button class="btn btn-outline-primary btn-sm" onclick="doAction('approve','${esc(r.RequestNo)}')">Duyệt A</button>`);
+            if (r.RequestStatus === 'APPROVE')
+                btns.push(`<button class="btn btn-outline-success btn-sm" onclick="doAction('finish','${esc(r.RequestNo)}')">Hoàn tất</button>`);
+            if (r.RequestStatus === 'PENDING' || r.RequestStatus === 'APPROVE')
+                btns.push(`<button class="btn btn-outline-danger btn-sm" onclick="doAction('reject','${esc(r.RequestNo)}')">Từ chối</button>`);
+            return `<tr>
+                <td class="fw-semibold">${esc(r.RequestNo)}</td>
+                <td><div>${esc(r.MemberNo)}</div><small class="text-muted">${esc(r.cm_MemberName)}</small></td>
+                <td>${esc(r.cm_CarNo)}</td>
+                <td>${esc(r.DLCodeRequest)}</td>
+                <td><span class="badge bg-light text-dark border">${esc(r.RequestType)}</span></td>
+                <td><span class="badge ${cls}">${esc(r.RequestStatus)}</span></td>
+                <td><div><small>${esc(r.CreateDTimeUTC)}</small></div><small class="text-muted">${esc(r.FinishDTimeUTC || '-')}</small></td>
+                <td class="text-end d-flex justify-content-end gap-1">${btns.join('')}</td>
+            </tr>`;
+        }).join('');
+}
+
+function openAddModal() {
+    addModal ??= new bootstrap.Modal(document.getElementById('addModal'));
+    addModal.show();
+}
+
+async function submitAdd() {
+    const payload = {
+        MemberNo: document.getElementById('aMemberNo').value.trim(),
+        DLCodeRequest: document.getElementById('aDLCode').value.trim(),
+        RequestType: 'CHANGEINFO',
+        Remark: document.getElementById('aRemark').value.trim(),
+        Lst_Crd_MemberChangeInfoDtl: [{
+            ColumnCode: document.getElementById('aColumnCode').value,
+            ColumnValueNew: document.getElementById('aNewVal').value.trim(),
+            Remark: document.getElementById('aRemark').value.trim()
+        }]
+    };
+    const res = await fetch('/api/crd-member-change-info/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (!res.ok || !data.Success) { showAlert(data.Message || data.ErrorCode || 'Lỗi tạo đề nghị', 'danger'); return; }
+    addModal.hide();
+    showAlert(`Đã tạo đề nghị ${data.Data.Crd_MemberChangeInfo.RequestNo}`);
+    await loadMeta();
+    await loadRequests();
+}
+
+async function doAction(act, reqNo) {
+    const res = await fetch(`/api/crd-member-change-info/${act}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ RequestNo: reqNo, RemarkHTV: `Xử lý ${act} từ UI` })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.Success) { showAlert(data.Message || data.ErrorCode || 'Lỗi xử lý', 'danger'); return; }
+    showAlert(`Đã thực hiện ${act} cho ${reqNo}`);
+    await loadMeta();
+    await loadRequests();
+}
+
+async function viewDetail(reqNo) {
+    const res = await fetch('/api/crd-member-change-info/by-request?RequestNo=' + encodeURIComponent(reqNo));
+    const json = await res.json();
+    if (!json.Success) { showAlert(json.Message || 'Lỗi tải chi tiết', 'danger'); return; }
+    const h = json.Data.Crd_MemberChangeInfo;
+    const dtls = json.Data.Lst_Crd_MemberChangeInfoDtl ?? [];
+    document.getElementById('dtlTitle').textContent = `Chi tiết đề nghị ${h.RequestNo} (${h.RequestStatus})`;
+    document.getElementById('dtlBody').innerHTML = `
+        <div class="mb-2 small">Hội viên: <b>${esc(h.MemberNo)} — ${esc(h.cm_MemberName)}</b> · Biển số: <b>${esc(h.cm_CarNo)}</b> · Đơn vị duyệt: <b>${esc(h.ApproveDLCode)}</b></div>
+        <table class="table table-sm table-bordered mb-0">
+            <thead><tr><th>Trường</th><th>Giá trị cũ</th><th>Giá trị mới</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead>
+            <tbody>${dtls.map(d => `<tr><td>${esc(d.ColumnCode)}</td><td>${esc(d.ColumnValueOld)}</td><td class="fw-bold text-primary">${esc(d.ColumnValueNew)}</td><td>${esc(d.RequestDtlStatus)}</td><td>${esc(d.Remark)}</td></tr>`).join('')}</tbody>
+        </table>`;
+    dtlModal ??= new bootstrap.Modal(document.getElementById('dtlModal'));
+    dtlModal.show();
+}
+
+function exportRequests() {
+    window.location.href = '/api/crd-member-change-info/export?' + buildQs();
+}
+
+document.addEventListener('DOMContentLoaded', async () => { await loadMeta(); await loadRequests(); });
+</script>
+}
