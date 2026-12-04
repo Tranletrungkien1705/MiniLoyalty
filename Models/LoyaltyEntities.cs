@@ -225,6 +225,53 @@ public static class LoyaltyErrors
     public const string Crd_CardTransaction_InvalidDealPointType = "ErridnLoyalty.Crd_CardTransaction_InvalidDealPointType";
     public const string Crd_CardTransaction_InsufficientPoint = "ErridnLoyalty.Crd_CardTransaction_InsufficientPoint";
     public const string Crd_CardTransaction_InvalidAmountOrPoint = "ErridnLoyalty.Crd_CardTransaction_InvalidAmountOrPoint";
+
+    // Crd_MemberVoucher & Crd_MemberVoucherTransaction (Wave 3)
+    public const string WAS_OSCarSv_Crd_MemberVoucher_Get = "ErridnLoyalty.WAS_OSCarSv_Crd_MemberVoucher_Get";
+    public const string OSCarSv_Crd_MemberVoucher_Get = "ErridnLoyalty.OSCarSv_Crd_MemberVoucher_Get";
+    public const string Crd_MemberVoucher_CheckDB_MemberVoucherNotFound = "ErridnLoyalty.Crd_MemberVoucher_CheckDB_MemberVoucherNotFound";
+    public const string Crd_MemberVoucher_CheckDB_MemberVoucherExist = "ErridnLoyalty.Crd_MemberVoucher_CheckDB_MemberVoucherExist";
+    public const string Crd_MemberVoucher_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Crd_MemberVoucher_CheckDB_FlagActiveNotMatched";
+    public const string Crd_MemberVoucherTransaction_Perform_QtyChangeOverThreshold = "ErridnLoyalty.Crd_MemberVoucherTransaction_Perform_QtyChangeOverThreshold";
+    public const string Crd_MemberVoucherTransaction_Perform_InvalidPointUseOrVoucherExpire = "ErridnLoyalty.Crd_MemberVoucherTransaction_Perform_InvalidPointUseOrVoucherExpire";
+    public const string Crd_MemberVoucherTransaction_Perform_InvalidPointUseOrInvalidQtyUseOrVoucherExpire = "ErridnLoyalty.Crd_MemberVoucherTransaction_Perform_InvalidPointUseOrInvalidQtyUseOrVoucherExpire";
+    public const string WAS_Crd_MemberVoucherTransaction_Get = "ErridnLoyalty.WAS_Crd_MemberVoucherTransaction_Get";
+    public const string Crd_MemberVoucherTransaction_Get = "ErridnLoyalty.Crd_MemberVoucherTransaction_Get";
+    public const string WAS_Crd_MemberVoucherTransaction_Rpt = "ErridnLoyalty.WAS_Crd_MemberVoucherTransaction_Rpt";
+    public const string Crd_MemberVoucherTransaction_Rpt = "ErridnLoyalty.Crd_MemberVoucherTransaction_Rpt";
+
+    // Crd_DealUsePromotion (Wave 3)
+    public const string Crd_DealUsePromotion_CheckDB_DealUsePrmNoNotFound = "ErridnLoyalty.Crd_DealUsePromotion_CheckDB_DealUsePrmNoNotFound";
+    public const string Crd_DealUsePromotion_CheckDB_DealUsePrmNoExist = "ErridnLoyalty.Crd_DealUsePromotion_CheckDB_DealUsePrmNoExist";
+    public const string Crd_DealUsePromotion_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Crd_DealUsePromotion_CheckDB_FlagActiveNotMatched";
+    public const string Crd_DealUsePromotion_SaveX_Input_Crd_DealUsePromotionDtlTblNotFound = "ErridnLoyalty.Crd_DealUsePromotion_SaveX_Input_Crd_DealUsePromotionDtlTblNotFound";
+    public const string Crd_DealUsePromotion_Save = "ErridnLoyalty.Crd_DealUsePromotion_Save";
+    public const string WAS_Crd_DealUsePromotion_Save = "ErridnLoyalty.WAS_Crd_DealUsePromotion_Save";
+    public const string WAS_Crd_DealUsePromotion_Get = "ErridnLoyalty.WAS_Crd_DealUsePromotion_Get";
+    public const string Crd_DealUsePromotion_Get = "ErridnLoyalty.Crd_DealUsePromotion_Get";
+    public const string WAS_Crd_Card_GetForPromotion = "ErridnLoyalty.WAS_Crd_Card_GetForPromotion";
+    public const string Crd_Card_GetForPromotion = "ErridnLoyalty.Crd_Card_GetForPromotion";
+    public const string Crd_DealUsePromotion_Save_Input_InvalidQtyPrChTotal = "ErridnLoyalty.Crd_DealUsePromotion_Save_Input_InvalidQtyPrChTotal";
+    public const string WAS_Crd_DealUsePromotion_GetForPromotion = "ErridnLoyalty.WAS_Crd_DealUsePromotion_GetForPromotion";
+    public const string Crd_DealUsePromotion_GetForPromotion = "ErridnLoyalty.Crd_DealUsePromotion_GetForPromotion";
+    public const string Crd_DealUsePromotion_Get_MemberNotFound = "ErridnLoyalty.Crd_DealUsePromotion_Get_MemberNotFound";
+    public const string Crd_DealUsePromotion_Save_Input_QtyProgramOver = "ErridnLoyalty.Crd_DealUsePromotion_Save_Input_QtyProgramOver";
+    public const string Crd_DealUsePromotion_Save_Input_QtyPrChTotalOver = "ErridnLoyalty.Crd_DealUsePromotion_Save_Input_QtyPrChTotalOver";
+    public const string Mst_PromotionProgram_NotFound = "ErridnLoyalty.Mst_PromotionProgram_CheckDB_NotFound";
+
+    // OS_Inos (Wave 3)
+    public const string OS_Inos_Package_Get = "ErridnLoyalty.OS_Inos_Package_Get";
+    public const string WAS_OS_Inos_Package_Get = "ErridnLoyalty.WAS_OS_Inos_Package_Get";
+    public const string OS_Inos_Org_GetMyOrgList = "ErridnLoyalty.OS_Inos_Org_GetMyOrgList";
+    public const string OS_Inos_Org_Create = "ErridnLoyalty.OS_Inos_Org_Create";
+    public const string OS_Inos_OrgLicense_GetAndSave = "ErridnLoyalty.OS_Inos_OrgLicense_GetAndSave";
+    public const string OS_Inos_OrgSolution_GetAndSave = "ErridnLoyalty.OS_Inos_OrgSolution_GetAndSave";
+    public const string Inos_AccountService_SendEmailVerificationEmail = "ErridnLoyalty.Inos_AccountService_SendEmailVerificationEmail";
+    public const string Inos_AccountService_VerifyEmail = "ErridnLoyalty.Inos_AccountService_VerifyEmail";
+    public const string OS_Inos_User_Create = "ErridnLoyalty.OS_Inos_User_Create";
+    public const string Inos_OrderService_GetDiscountCode = "ErridnLoyalty.Inos_OrderService_GetDiscountCode";
+    public const string Inos_OrderService_CreateOrder = "ErridnLoyalty.Inos_OrderService_CreateOrder";
+    public const string Inos_OrderService_CheckOrderStatus = "ErridnLoyalty.Inos_OrderService_CheckOrderStatus";
 }
 
 /// <summary>
@@ -727,4 +774,360 @@ public class CrdCardDealerUseExceptionEntity
     [MaxLength(400)] public string? Remark { get; set; }            // Ghi chú — DDL:15
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }      // Thời điểm cập nhật cuối — DDL:16
     [MaxLength(50)] public string? LogLUBy { get; set; }            // Người cập nhật cuối — DDL:17
+}
+
+// =============================================================================
+// WAVE 3 ENTITIES: Crd_MemberVoucher, Crd_MemberVoucherTransaction,
+// RptPE_MemberVoucherDeCreaseInst, Mst_PromotionProgram*, Crd_DealUsePromotion*, OS_Inos_*
+// =============================================================================
+
+/// <summary>
+/// Bảng Crd_MemberVoucher (18 cột DB) — Danh sách voucher hiện có của hội viên.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Crd_MemberVoucher.cs và DDL 20250918.z11.Crd_MemberVoucherTransaction.sql:141-162.
+/// </summary>
+[Table("Crd_MemberVoucher")]
+public class CrdMemberVoucherEntity
+{
+    [MaxLength(50)] public string MemberNo { get; set; } = "";        // Mã hội viên (PK1) — Crd_MemberVoucher.cs:11
+    [MaxLength(50)] public string VoucherNo { get; set; } = "";       // Mã voucher (PK2) — Crd_MemberVoucher.cs:12
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới — DDL:144
+    public double? PointVCTotal { get; set; }                         // Điểm voucher ban đầu (hạng sử dụng) — Crd_MemberVoucher.cs:13
+    public double? PointActualVCTotal { get; set; }                   // Điểm voucher ban đầu (hạng thực) — Crd_MemberVoucher.cs:14
+    public double? PointVCRemain { get; set; }                        // Điểm voucher còn lại (hạng sử dụng) — Crd_MemberVoucher.cs:15
+    public double? PointActualVCRemain { get; set; }                  // Điểm voucher còn lại (hạng thực) — Crd_MemberVoucher.cs:16
+    public double? PointVCLimit { get; set; }                         // Điểm voucher giới hạn mỗi lần sử dụng — Crd_MemberVoucher.cs:17
+    [MaxLength(30)] public string? PointExpireDate { get; set; }      // Ngày hết hạn điểm voucher — Crd_MemberVoucher.cs:18
+    public double? QtyUseVCLimit { get; set; }                        // Giới hạn số lần sử dụng voucher — Crd_MemberVoucher.cs:19
+    public double? QtyUseVCRemain { get; set; }                       // Số lần sử dụng voucher còn lại — Crd_MemberVoucher.cs:20
+    [MaxLength(10)] public string? FlagActive { get; set; }           // Cờ hoạt động ('1'/'0') — Crd_MemberVoucher.cs:21
+    [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";  // Thời điểm tạo (UTC) — Crd_MemberVoucher.cs:22
+    [MaxLength(50)] public string CreateBy { get; set; } = "";        // Người tạo — Crd_MemberVoucher.cs:23
+    [MaxLength(30)] public string? LUDTimeUTC { get; set; }           // Thời điểm cập nhật (UTC) — DDL:152
+    [MaxLength(50)] public string? LUBy { get; set; }                 // Người cập nhật — DDL:153
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối — DDL:154
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối — DDL:155
+}
+
+/// <summary>
+/// Bảng Crd_MemberVoucherTransaction (37 cột DB) — Sổ cái giao dịch tích/sử dụng voucher của hội viên.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Crd_MemberVoucherTransaction.cs và DDL 20250918.z11.Crd_MemberVoucherTransaction.sql:57-96.
+/// </summary>
+[Table("Crd_MemberVoucherTransaction")]
+public class CrdMemberVoucherTransactionEntity
+{
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public long AutoId { get; set; }                                  // Số giao dịch tự tăng (PK) — Crd_MemberVoucherTransaction.cs:11
+    [MaxLength(100)] public string RefNo { get; set; } = "";          // Mã giao dịch / Mã voucher (VOUCHERXM) — Crd_MemberVoucherTransaction.cs:12
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới — Crd_MemberVoucherTransaction.cs:13
+    [MaxLength(50)] public string OrgID { get; set; } = "";           // Mã tổ chức/đơn vị — Crd_MemberVoucherTransaction.cs:14
+    [MaxLength(50)] public string DLCode { get; set; } = "";          // Đại lý giao dịch — Crd_MemberVoucherTransaction.cs:15
+    [MaxLength(50)] public string MemberNo { get; set; } = "";        // Mã hội viên — Crd_MemberVoucherTransaction.cs:16
+    [MaxLength(50)] public string CardNo { get; set; } = "";          // Mã thẻ hội viên — Crd_MemberVoucherTransaction.cs:17
+    [MaxLength(50)] public string CardTypeUse { get; set; } = "I";    // Hạng thẻ sử dụng — Crd_MemberVoucherTransaction.cs:18
+    [MaxLength(50)] public string CardTypeInit { get; set; } = "I";   // Hạng thẻ thực — Crd_MemberVoucherTransaction.cs:19
+    [MaxLength(50)] public string DealPointType { get; set; } = "";   // Loại giao dịch (VOUCHERXM/VOUCHERSD) — Crd_MemberVoucherTransaction.cs:20
+    [MaxLength(50)] public string PrmVoucherCode { get; set; } = "";  // Mã chương trình voucher — Crd_MemberVoucherTransaction.cs:21
+    [MaxLength(30)] public string EffDateStart { get; set; } = "";    // Ngày hiệu lực CT voucher từ — Crd_MemberVoucherTransaction.cs:22
+    [MaxLength(30)] public string EffDateEnd { get; set; } = "";      // Ngày hiệu lực CT voucher đến — Crd_MemberVoucherTransaction.cs:23
+    public double? PointChTotal { get; set; }                         // Điểm voucher tích/tiêu (hạng sử dụng) — Crd_MemberVoucherTransaction.cs:24
+    public double? PointActualChTotal { get; set; }                   // Điểm voucher tích/tiêu (hạng thực) — Crd_MemberVoucherTransaction.cs:25
+    public double? PointVCRemain { get; set; }                        // Điểm còn lại của voucher (hạng sử dụng) — Crd_MemberVoucherTransaction.cs:26
+    public double? PointActualVCRemain { get; set; }                  // Điểm còn lại của voucher (hạng thực) — Crd_MemberVoucherTransaction.cs:27
+    public double? PointVCLimit { get; set; }                         // Điểm sử dụng tối đa mỗi lần — Crd_MemberVoucherTransaction.cs:28
+    [MaxLength(30)] public string? PointExpiryDate { get; set; }      // Ngày hết hạn sử dụng điểm voucher — Crd_MemberVoucherTransaction.cs:29
+    public double? PointVCMemberRemain { get; set; }                  // Tổng điểm voucher còn lại của hội viên (hạng sử dụng) — Crd_MemberVoucherTransaction.cs:30
+    public double? PointActualVCMemberRM { get; set; }                // Tổng điểm voucher còn lại của hội viên (hạng thực) — Crd_MemberVoucherTransaction.cs:31
+    public double? PointVCRO { get; set; }                            // Tổng điểm voucher sử dụng của báo giá (hạng sử dụng) — Crd_MemberVoucherTransaction.cs:32
+    public double? PointActualVCRO { get; set; }                      // Tổng điểm voucher sử dụng của báo giá (hạng thực) — Crd_MemberVoucherTransaction.cs:33
+    public double? QtyUseVCLimit { get; set; }                        // Max số lần sử dụng voucher — Crd_MemberVoucherTransaction.cs:34
+    public double? QtyUseVCRemain { get; set; }                       // Số lần sử dụng voucher còn lại — Crd_MemberVoucherTransaction.cs:35
+    [MaxLength(100)] public string? RefCode00 { get; set; }           // Số tham chiếu 00 — Crd_MemberVoucherTransaction.cs:36
+    [MaxLength(100)] public string? RefCode01 { get; set; }           // Mã Voucher sử dụng (khi VOUCHERSD) — Crd_MemberVoucherTransaction.cs:37
+    [MaxLength(100)] public string? RefCode02 { get; set; }           // Tham chiếu 02 — Crd_MemberVoucherTransaction.cs:38
+    [MaxLength(100)] public string? RefCode03 { get; set; }           // Tham chiếu 03 — Crd_MemberVoucherTransaction.cs:39
+    [MaxLength(100)] public string? RefCode04 { get; set; }           // Tham chiếu 04 — Crd_MemberVoucherTransaction.cs:40
+    [MaxLength(100)] public string? RefCode05 { get; set; }           // Tham chiếu 05 — Crd_MemberVoucherTransaction.cs:41
+    [MaxLength(30)] public string CreateDate { get; set; } = "";      // Ngày thực hiện — Crd_MemberVoucherTransaction.cs:42
+    [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";  // Thời điểm tạo (UTC) — Crd_MemberVoucherTransaction.cs:43
+    [MaxLength(50)] public string CreateBy { get; set; } = "";        // Người tạo — Crd_MemberVoucherTransaction.cs:44
+    [MaxLength(30)] public string? LUDTimeUTC { get; set; }           // Thời điểm cập nhật (UTC) — Crd_MemberVoucherTransaction.cs:45
+    [MaxLength(50)] public string? LUBy { get; set; }                 // Người cập nhật — Crd_MemberVoucherTransaction.cs:46
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối — Crd_MemberVoucherTransaction.cs:47
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối — Crd_MemberVoucherTransaction.cs:48
+}
+
+/// <summary>
+/// Bảng RptPE_MemberVoucherDeCreaseInst (11 cột DB) — Phân bổ tiêu điểm voucher (liên kết giao dịch tích -> tiêu).
+/// Port 1:1 từ DDL 20250918.z11.Crd_MemberVoucherTransaction.sql:115-166.
+/// </summary>
+[Table("RptPE_MemberVoucherDeCreaseInst")]
+public class RptPeMemberVoucherDeCreaseInstEntity
+{
+    [MaxLength(50)] public string RptPEPDCInstNo { get; set; } = "";  // Mã phân bổ (PK1)
+    [MaxLength(50)] public string MemberNo { get; set; } = "";        // Mã hội viên (PK2)
+    [MaxLength(50)] public string CardNo { get; set; } = "";          // Mã thẻ (PK3)
+    public long RefNoIC { get; set; }                                 // AutoId giao dịch tích voucher (PK4)
+    public long RefNoDC { get; set; }                                 // AutoId giao dịch tiêu voucher (PK5)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
+    [MaxLength(50)] public string? VoucherNo { get; set; }            // Mã voucher sử dụng
+    public double? PointDeCrease { get; set; }                        // Số điểm giảm trừ
+    [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";  // Thời điểm tạo (UTC)
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_PromotionProgram (14 cột DB) — Chương trình ưu đãi dịch vụ theo hạng thẻ.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Mst_PromotionProgram.cs.
+/// </summary>
+[Table("Mst_PromotionProgram")]
+public class MstPromotionProgramEntity
+{
+    [Key, MaxLength(50)] public string PrProgramCode { get; set; } = ""; // Mã chương trình ưu đãi (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";           // Mã tổ chức
+    [MaxLength(300)] public string PrProgramName { get; set; } = "";  // Tên chương trình ưu đãi
+    [MaxLength(30)] public string EffDateStart { get; set; } = "";    // Hiệu lực từ ngày
+    [MaxLength(30)] public string EffDateEnd { get; set; } = "";      // Hiệu lực đến ngày
+    [MaxLength(30)] public string? LUDTime { get; set; }              // Thời điểm cập nhật
+    [MaxLength(50)] public string? LUBy { get; set; }                 // Người cập nhật
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";     // Cờ hiệu lực ('1'/'0')
+    [MaxLength(500)] public string? ListDealer { get; set; }          // Danh sách đại lý áp dụng
+    [MaxLength(10)] public string FlagAllDL { get; set; } = "1";      // Áp dụng tất cả đại lý ('1'/'0')
+    [MaxLength(400)] public string? Remark { get; set; }              // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật
+}
+
+/// <summary>
+/// Bảng Mst_PromotionProgramDtl (12 cột DB) — Hạn mức ưu đãi theo từng hạng thẻ của chương trình.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Mst_PromotionProgramDtl.cs.
+/// </summary>
+[Table("Mst_PromotionProgramDtl")]
+public class MstPromotionProgramDtlEntity
+{
+    [MaxLength(50)] public string PrProgramCode { get; set; } = "";   // Mã chương trình ưu đãi (PK1)
+    [MaxLength(50)] public string CardType { get; set; } = "";        // Mã hạng thẻ (PK2): I/N/S/G/P
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";           // Mã tổ chức
+    public double Qty { get; set; }                                   // Số lượng ưu đãi tối đa trong kỳ
+    [MaxLength(50)] public string? Unit { get; set; }                 // Đơn vị tính (Lần/Gói/Lượt)
+    [MaxLength(30)] public string? LUDTime { get; set; }              // Thời điểm cập nhật
+    [MaxLength(50)] public string? LUBy { get; set; }                 // Người cập nhật
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";     // Cờ hiệu lực ('1'/'0')
+    [MaxLength(400)] public string? Remark { get; set; }              // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật
+}
+
+/// <summary>
+/// Bảng Mst_PromotionProgramSpec (8 cột DB) — Phạm vi đại lý áp dụng chương trình ưu đãi khi FlagAllDL='0'.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Mst_PromotionProgramSpec.cs.
+/// </summary>
+[Table("Mst_PromotionProgramSpec")]
+public class MstPromotionProgramSpecEntity
+{
+    [MaxLength(50)] public string PrProgramCode { get; set; } = "";   // Mã chương trình ưu đãi (PK1)
+    [MaxLength(50)] public string DLCode { get; set; } = "";          // Mã đại lý (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";           // Mã tổ chức
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";     // Cờ hiệu lực ('1'/'0')
+    [MaxLength(400)] public string? Remark { get; set; }              // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật
+}
+
+/// <summary>
+/// Bảng Crd_DealUsePromotion (10 cột DB) — Phiếu ghi nhận sử dụng ưu đãi dịch vụ của hội viên.
+/// Port 1:1 từ 12.Dev.Common/Models/Crd_DealUsePromotion.cs và Master.Loyalty.cs:15792-15815.
+/// </summary>
+[Table("Crd_DealUsePromotion")]
+public class CrdDealUsePromotionEntity
+{
+    [Key, MaxLength(50)] public string DealUsePrmNo { get; set; } = ""; // Mã lần giao dịch ưu đãi (PK) — Crd_DealUsePromotion.cs:11
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";           // Mã tổ chức
+    [MaxLength(50)] public string DLCPCode { get; set; } = "";        // Mã đại lý thực hiện — Crd_DealUsePromotion.cs:12
+    [MaxLength(30)] public string UsePrmDTime { get; set; } = "";     // Thời gian sử dụng dịch vụ — Crd_DealUsePromotion.cs:13
+    [MaxLength(50)] public string CardNo { get; set; } = "";          // Số thẻ (mã kỳ xét hạng) — Crd_DealUsePromotion.cs:14
+    [MaxLength(50)] public string CardType { get; set; } = "";        // Mã hạng thẻ — Crd_DealUsePromotion.cs:15
+    [MaxLength(400)] public string? Remark { get; set; }              // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Crd_DealUsePromotionDtl (8 cột DB) — Chi tiết chương trình ưu đãi trong phiếu sử dụng ưu đãi.
+/// Port 1:1 từ 12.Dev.Common/Models/Crd_DealUsePromotionDtl.cs và Master.Loyalty.cs:15821-15838.
+/// </summary>
+[Table("Crd_DealUsePromotionDtl")]
+public class CrdDealUsePromotionDtlEntity
+{
+    [MaxLength(50)] public string DealUsePrmNo { get; set; } = "";    // Mã giao dịch ưu đãi (PK1) — Crd_DealUsePromotionDtl.cs:14
+    [MaxLength(50)] public string PrProgramCode { get; set; } = "";   // Mã chương trình ưu đãi (PK2) — Crd_DealUsePromotionDtl.cs:15
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";           // Mã tổ chức
+    public double QtyPrChTotal { get; set; }                          // Số lượng ưu đãi sử dụng — Crd_DealUsePromotionDtl.cs:32
+    public double? QtyPrUsed { get; set; }                            // Số lượng ưu đãi đã sử dụng trước đó — Crd_DealUsePromotionDtl.cs:28
+    [MaxLength(400)] public string? Remark { get; set; }              // Ghi chú — Crd_DealUsePromotionDtl.cs:26
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng OS_Inos_Package (14 cột DB) — Gói dịch vụ / bản quyền Inos.
+/// Port 1:1 từ 12.Dev.Common/Models/OS_Inos_Package.cs.
+/// </summary>
+[Table("OS_Inos_Package")]
+public class OsInosPackageEntity
+{
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public long Id { get; set; }                                      // ID gói dịch vụ (PK) — OS_Inos_Package.cs:12
+    [MaxLength(50)] public string? OrgID { get; set; }                // Mã OrgID — OS_Inos_Package.cs:11
+    [MaxLength(200)] public string Name { get; set; } = "";           // Tên gói — OS_Inos_Package.cs:13
+    [MaxLength(50)] public string? LicenseType { get; set; }          // Loại bản quyền — OS_Inos_Package.cs:14
+    [MaxLength(50)] public string? Subscription { get; set; }         // Chu kỳ thuê bao — OS_Inos_Package.cs:15
+    public double Price { get; set; }                                 // Đơn giá — OS_Inos_Package.cs:16
+    [MaxLength(300)] public string? ImageUrl { get; set; }            // URL ảnh — OS_Inos_Package.cs:17
+    [MaxLength(300)] public string? IntroUrl { get; set; }            // URL giới thiệu — OS_Inos_Package.cs:18
+    [MaxLength(500)] public string? Description { get; set; }         // Mô tả ngắn — OS_Inos_Package.cs:19
+    [MaxLength(2000)] public string? Detail { get; set; }             // Chi tiết gói — OS_Inos_Package.cs:20
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";     // Cờ hiệu lực — OS_Inos_Package.cs:21
+    public bool IsDiscountable { get; set; } = true;                  // Cho phép áp mã giảm giá — OS_Inos_Package.cs:24
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật — OS_Inos_Package.cs:22
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật — OS_Inos_Package.cs:23
+}
+
+/// <summary>
+/// Bảng OS_Inos_Org (16 cột DB) — Danh sách tổ chức trên nền tảng Inos.
+/// Port 1:1 từ 12.Dev.Common/Models/OS_Inos_Org.cs.
+/// </summary>
+[Table("OS_Inos_Org")]
+public class OsInosOrgEntity
+{
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public long Id { get; set; }                                      // ID tổ chức Inos (PK) — OS_Inos_Org.cs:11
+    public long? ParentId { get; set; }                               // ID tổ chức cha — OS_Inos_Org.cs:13
+    [MaxLength(300)] public string Name { get; set; } = "";           // Tên tổ chức — OS_Inos_Org.cs:15
+    [MaxLength(50)] public string? BizType { get; set; }              // Loại hình DN — OS_Inos_Org.cs:17
+    [MaxLength(50)] public string? BizField { get; set; }             // Lĩnh vực KD — OS_Inos_Org.cs:19
+    [MaxLength(50)] public string? OrgSize { get; set; }              // Quy mô DN — OS_Inos_Org.cs:21
+    [MaxLength(200)] public string? ContactName { get; set; }         // Người liên hệ — OS_Inos_Org.cs:23
+    [MaxLength(150)] public string? Email { get; set; }               // Email — OS_Inos_Org.cs:25
+    [MaxLength(50)] public string? PhoneNo { get; set; }              // SĐT — OS_Inos_Org.cs:27
+    [MaxLength(500)] public string? Description { get; set; }         // Mô tả — OS_Inos_Org.cs:29
+    public bool Enable { get; set; } = true;                          // Kích hoạt — OS_Inos_Org.cs:31
+    [MaxLength(50)] public string? CurrentUserRole { get; set; }      // Vai trò user hiện tại — OS_Inos_Org.cs:33
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";     // Cờ hiệu lực — OS_Inos_Org.cs:35
+    [MaxLength(10)] public string? FlagNetworkExist { get; set; }     // Cờ tồn tại network — OS_Inos_Org.cs:41
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật — OS_Inos_Org.cs:37
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật — OS_Inos_Org.cs:39
+}
+
+/// <summary>
+/// Bảng OS_Inos_OrgLicense (8 cột DB) — Bản quyền gói dịch vụ của tổ chức.
+/// Port 1:1 từ 12.Dev.Common/Models/OS_Inos_OrgLicense.cs.
+/// </summary>
+[Table("OS_Inos_OrgLicense")]
+public class OsInosOrgLicenseEntity
+{
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public long Id { get; set; }                                      // ID bản quyền (PK) — OS_Inos_OrgLicense.cs:11
+    [MaxLength(50)] public string OrgID { get; set; } = "";           // Mã OrgID — OS_Inos_OrgLicense.cs:12
+    public long PackageId { get; set; }                               // ID gói dịch vụ — OS_Inos_OrgLicense.cs:13
+    [MaxLength(30)] public string StartDate { get; set; } = "";       // Ngày bắt đầu — OS_Inos_OrgLicense.cs:14
+    [MaxLength(30)] public string EndDate { get; set; } = "";         // Ngày hết hạn — OS_Inos_OrgLicense.cs:15
+    [MaxLength(50)] public string LicStatus { get; set; } = "Active"; // Trạng thái bản quyền — OS_Inos_OrgLicense.cs:16
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật — OS_Inos_OrgLicense.cs:17
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật — OS_Inos_OrgLicense.cs:18
+}
+
+/// <summary>
+/// Bảng OS_Inos_OrgSolution (10 cột DB) — Giải pháp Inos đã kích hoạt cho tổ chức.
+/// Port 1:1 từ 12.Dev.Common/Models/OS_Inos_OrgSolution.cs.
+/// </summary>
+[Table("OS_Inos_OrgSolution")]
+public class OsInosOrgSolutionEntity
+{
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public long Id { get; set; }                                      // ID giải pháp (PK) — OS_Inos_OrgSolution.cs:11
+    [MaxLength(50)] public string? OrgID { get; set; }                // Mã OrgID
+    [MaxLength(200)] public string Name { get; set; } = "";           // Tên giải pháp — OS_Inos_OrgSolution.cs:12
+    public double Price { get; set; }                                 // Giá giải pháp — OS_Inos_OrgSolution.cs:13
+    [MaxLength(300)] public string? ImageUrl { get; set; }            // URL ảnh — OS_Inos_OrgSolution.cs:14
+    [MaxLength(300)] public string? IntroUrl { get; set; }            // URL giới thiệu — OS_Inos_OrgSolution.cs:15
+    [MaxLength(500)] public string? Description { get; set; }         // Mô tả — OS_Inos_OrgSolution.cs:16
+    [MaxLength(2000)] public string? Detail { get; set; }             // Chi tiết — OS_Inos_OrgSolution.cs:17
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";     // Cờ hiệu lực
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật
+}
+
+/// <summary>
+/// Bảng OS_Inos_Order (15 cột DB) — Đơn hàng mua/gia hạn bản quyền Inos.
+/// Port 1:1 từ 12.Dev.Common/Models/OS_Inos_Order.cs và Inos_LicOrder.cs.
+/// </summary>
+[Table("OS_Inos_Order")]
+public class OsInosOrderEntity
+{
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public long Id { get; set; }                                      // ID đơn hàng (PK) — OS_Inos_Order.cs:11
+    public long OrgId { get; set; }                                   // ID tổ chức — OS_Inos_Order.cs:12
+    public long? PackageId { get; set; }                              // ID gói dịch vụ — Inos_LicOrderDetail.cs
+    [MaxLength(50)] public string? DiscountCode { get; set; }         // Mã giảm giá — OS_Inos_Order.cs:13
+    public double TotalCost { get; set; }                             // Tổng tiền thanh toán — OS_Inos_Order.cs:14
+    public double DiscountAmount { get; set; }                        // Số tiền giảm — Inos_DiscountCode.cs:14
+    [MaxLength(100)] public string? PaymentCode { get; set; }         // Mã thanh toán — OS_Inos_Order.cs:15
+    [MaxLength(200)] public string? PaymentStatusDesc { get; set; }   // Mô tả trạng thái TT — OS_Inos_Order.cs:16
+    [MaxLength(50)] public string Status { get; set; } = "Pending";   // Pending/Approved/Cancelled — OS_Inos_Order.cs:17
+    [MaxLength(30)] public string CreateDTime { get; set; } = "";     // Thời điểm tạo — OS_Inos_Order.cs:18
+    [MaxLength(30)] public string? ApproveDTime { get; set; }         // Thời điểm duyệt — OS_Inos_Order.cs:19
+    [MaxLength(50)] public string? CreateUserId { get; set; }         // Người tạo — OS_Inos_Order.cs:20
+    [MaxLength(400)] public string? Remark { get; set; }              // Ghi chú — OS_Inos_Order.cs:21
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật
+}
+
+/// <summary>
+/// Bảng OS_Inos_User (10 cột DB) — Tài khoản người dùng Inos và xác thực email.
+/// Port 1:1 từ 12.Dev.Common/Models/OS_Inos_User.cs.
+/// </summary>
+[Table("OS_Inos_User")]
+public class OsInosUserEntity
+{
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public long Id { get; set; }                                      // ID người dùng (PK) — OS_Inos_User.cs:11
+    [MaxLength(200)] public string Name { get; set; } = "";           // Họ tên — OS_Inos_User.cs:12
+    [MaxLength(150)] public string Email { get; set; } = "";          // Email (Unique) — OS_Inos_User.cs:13
+    [MaxLength(20)] public string Language { get; set; } = "vi";      // Ngôn ngữ — OS_Inos_User.cs:14
+    [MaxLength(20)] public string TimeZone { get; set; } = "7";       // Múi giờ — OS_Inos_User.cs:15
+    [MaxLength(300)] public string? Avatar { get; set; }              // Ảnh đại diện — OS_Inos_User.cs:16
+    public bool EmailVerified { get; set; }                           // Đã xác thực email
+    [MaxLength(50)] public string? VerificationCode { get; set; }     // Mã xác thực email — OS_Inos_User.cs:23
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật — OS_Inos_User.cs:17
+    [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật — OS_Inos_User.cs:18
+}
+
+/// <summary>
+/// Bảng OS_Inos_DiscountCode (8 cột DB) — Mã khuyến mại đơn hàng bản quyền Inos.
+/// Port 1:1 từ 12.Dev.Common/Models/Inos_DiscountCode.cs.
+/// </summary>
+[Table("OS_Inos_DiscountCode")]
+public class OsInosDiscountCodeEntity
+{
+    [Key, MaxLength(50)] public string Code { get; set; } = "";       // Mã giảm giá (PK) — Inos_DiscountCode.cs:11
+    public int RemainQty { get; set; }                                // Số lượng còn lại — Inos_DiscountCode.cs:12
+    [MaxLength(30)] public string DiscountType { get; set; } = "Amount"; // Amount / Percent — Inos_DiscountCode.cs:13
+    public double DiscountAmount { get; set; }                        // Giá trị giảm — Inos_DiscountCode.cs:14
+    [MaxLength(400)] public string? Description { get; set; }         // Mô tả — Inos_DiscountCode.cs:15
+    public bool Enabled { get; set; } = true;                         // Kích hoạt — Inos_DiscountCode.cs:16
+    [MaxLength(30)] public string? EffectDateFrom { get; set; }       // Hiệu lực từ — Inos_DiscountCode.cs:17
+    [MaxLength(30)] public string? EffectDateTo { get; set; }         // Hiệu lực đến — Inos_DiscountCode.cs:18
 }

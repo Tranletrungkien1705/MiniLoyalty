@@ -176,8 +176,8 @@ public class CrdCardController(AppDbContext db) : Controller
         }
         if (!string.IsNullOrWhiteSpace(req.MemberNo))
         {
-            var p = LikePat(req.MemberNo);
-            q = q.Where(c => EF.Functions.Like(c.MemberNo.ToLower(), p, "\\"));
+            var mNo = req.MemberNo.Trim().ToLowerInvariant();
+            q = q.Where(c => c.MemberNo.ToLower() == mNo);
         }
         if (!string.IsNullOrWhiteSpace(req.CardSourceCode))
         {
@@ -211,12 +211,13 @@ public class CrdCardController(AppDbContext db) : Controller
         if (!string.IsNullOrWhiteSpace(req.EffDateStartFrom))
         {
             var d = req.EffDateStartFrom.Trim();
-            q = q.Where(c => c.EffDateStart != null && string.Compare(c.EffDateStart, d) >= 0);
+            q = q.Where(c => c.ApproveDTimeUTC != null && string.Compare(c.ApproveDTimeUTC, d) >= 0);
         }
         if (!string.IsNullOrWhiteSpace(req.EffDateStartTo))
         {
             var d = req.EffDateStartTo.Trim();
-            q = q.Where(c => c.EffDateStart != null && string.Compare(c.EffDateStart, d) <= 0);
+            if (d.Length == 10) d += " 23:59:59";
+            q = q.Where(c => c.ApproveDTimeUTC != null && string.Compare(c.ApproveDTimeUTC, d) <= 0);
         }
 
         // Các filter nằm trên bảng Crd_Member / Map_QueryDealer_Member (join qua MemberNo)
@@ -236,18 +237,18 @@ public class CrdCardController(AppDbContext db) : Controller
             var mq = db.CrdMembers.AsNoTracking();
             if (!string.IsNullOrWhiteSpace(req.VIN))
             {
-                var p = LikePat(req.VIN);
-                mq = mq.Where(m => EF.Functions.Like(m.VIN.ToLower(), p, "\\"));
+                var vin = req.VIN.Trim().ToLowerInvariant();
+                mq = mq.Where(m => m.VIN.ToLower() == vin);
             }
             if (!string.IsNullOrWhiteSpace(req.CarNo))
             {
-                var p = LikePat(req.CarNo);
-                mq = mq.Where(m => EF.Functions.Like(m.CarNo.ToLower(), p, "\\"));
+                var carNo = req.CarNo.Trim().ToLowerInvariant();
+                mq = mq.Where(m => m.CarNo.ToLower() == carNo);
             }
             if (!string.IsNullOrWhiteSpace(req.PhoneNo))
             {
-                var p = LikePat(req.PhoneNo);
-                mq = mq.Where(m => EF.Functions.Like(m.PhoneNo.ToLower(), p, "\\"));
+                var phone = req.PhoneNo.Trim().ToLowerInvariant();
+                mq = mq.Where(m => m.PhoneNo.ToLower() == phone);
             }
             if (!string.IsNullOrWhiteSpace(req.DLCodeRegis))
             {
@@ -298,7 +299,7 @@ public class CrdCardController(AppDbContext db) : Controller
         {
             var dlcp = req.DLCPCode.Trim().ToLowerInvariant();
             var allowed = db.MapQueryDealerMembers.AsNoTracking()
-                .Where(mp => EF.Functions.Like(mp.DLCPCode.ToLower(), dlcp, "\\"))
+                .Where(mp => mp.DLCPCode.ToLower() == dlcp)
                 .Select(mp => mp.MemberNo);
             q = q.Where(c => allowed.Contains(c.MemberNo));
         }
@@ -736,6 +737,10 @@ public class CrdCardController(AppDbContext db) : Controller
         var member = await db.CrdMembers.FirstOrDefaultAsync(m => m.MemberNo == newCard.MemberNo);
         if (member == null)
             return NotFound(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_CheckDB_MemberNotFound, Message = "Không tìm thấy hội viên." });
+        if (!string.Equals(member.RegisStatus, LoyaltyConst.RegisStatus.Finish, StringComparison.OrdinalIgnoreCase))
+            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_CheckDB_RegisStatusNotMatched, Message = $"Hội viên {member.MemberNo} chưa FINISH đăng ký ({member.RegisStatus})." });
+        if (!string.Equals(member.MemberStatus, LoyaltyConst.MemberStatus.Approve, StringComparison.OrdinalIgnoreCase))
+            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_CheckDB_MemberStatusNotMatched, Message = $"Hội viên {member.MemberNo} chưa APPROVE ({member.MemberStatus})." });
 
         var now = NowUtc();
         var today = TodayStr();
@@ -800,20 +805,44 @@ public class CrdCardController(AppDbContext db) : Controller
             return BadRequest(new { Success = false, Message = "Không có dữ liệu" });
 
         var memberNos = rows.Select(r => r.MemberNo).Distinct().ToList();
+        var cardNos = rows.Select(r => r.CardNo).Distinct().ToList();
         var members = await db.CrdMembers.AsNoTracking().Where(m => memberNos.Contains(m.MemberNo))
             .ToDictionaryAsync(m => m.MemberNo, StringComparer.OrdinalIgnoreCase);
+        var dlcpMap = await db.MapQueryDealerMembers.AsNoTracking()
+            .Where(mp => memberNos.Contains(mp.MemberNo) && mp.FlagActive == "1")
+            .GroupBy(mp => mp.MemberNo)
+            .ToDictionaryAsync(g => g.Key, g => g.First().DLCPCode, StringComparer.OrdinalIgnoreCase);
+        var txRows = await db.CrdCardTransactions.AsNoTracking()
+            .Where(t => cardNos.Contains(t.CardNo))
+            .ToListAsync();
+        var txByCard = txRows.GroupBy(t => t.CardNo)
+            .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
 
         static string Csv(string? v) => "\"" + (v ?? "").Replace("\"", "\"\"") + "\"";
         var sb = new StringBuilder();
-        sb.AppendLine("Mã hội viên,Mã kỳ xét hạng,Hạng sử dụng,Hạng thực,Loại kỳ thẻ,Trạng thái thẻ,Ngày bắt đầu,Ngày hết hạn,Điểm xét hạng,Điểm khả dụng,Lượt DV,Tên khách hàng,SĐT,Biển số xe,Số khung VIN,Đại lý phát hành,Đại lý YC đặc cách");
+        sb.AppendLine("Mã hội viên,Hạng sử dụng,Hạng thực,Loại kỳ thẻ,Điểm tiêu dùng tích lũy (lũy kế),Điểm tiêu dùng còn lại(lũy kế),Điểm xét hạng T.kỳ hiện tại,Điểm tích tiêu dùng T.kỳ hiện tại,Điểm tiêu T.kỳ hiện tại,Lượt DV trong kỳ hiện tại,Tên khách hàng,Giới tính,Ngày sinh nhật,Số điện thoại,Tỉnh/TP,Biển số xe,Số khung,Hiệu xe,Model,Mã kỳ xét hạng,Ngày bắt đầu kỳ xét hạng,Ngày hết hạn xét hạng,Ngày kích hoạt HV,Ngày hủy hội viên,TT kỳ xét hạng,Đại lý phát hành,Đại lý YC đặc cách,TT hội viên,Mã đại lý hủy hội viên,Ngày hết hạn bảo hành,Ngày hóa đơn");
         foreach (var c in rows)
         {
             members.TryGetValue(c.MemberNo, out var m);
+            dlcpMap.TryGetValue(c.MemberNo, out var dlcp);
+            txByCard.TryGetValue(c.CardNo, out var cardTxs);
+            var pointAcc = cardTxs?.Where(t => t.DealPointType is "INTRODUCTION" or "POINTINCREASE" or "CONSUMPTION" or "BIRTHDAY" or "SALES" or "KMBH")
+                .Sum(t => t.PointChTotal ?? 0) ?? 0;
+            var pointUse = cardTxs?.Where(t => t.DealPointType == LoyaltyConst.DealPointType.PointUse)
+                .Sum(t => Math.Abs(t.PointChTotal ?? 0)) ?? 0;
+            var genderText = (m?.MemberGender is "1" or "M" or "m") ? "Nam" : "Nữ";
+            var flagShowText = LoyaltyConst.FlagShow(m?.MemberStatus) switch { 1 => "Active", 0 => "Inactive", _ => "None" };
+
             sb.AppendLine(string.Join(",",
-                Csv(c.MemberNo), Csv(c.CardNo), Csv(c.CardTypeUse), Csv(c.CardTypeInit), Csv(c.CardSourceCode), Csv(c.CardStatus),
-                Csv(c.EffDateStart), Csv(c.EffDateEnd), Csv((c.PointCardRank ?? 0).ToString("0.##")),
-                Csv((c.PointAvail ?? 0).ToString("0.##")), Csv((c.QtyVisitAvail ?? 0).ToString("0.##")),
-                Csv(m?.MemberName), Csv(m?.PhoneNo), Csv(m?.CarNo), Csv(m?.VIN), Csv(m?.DLCodeRegis), Csv(c.DLCodeExceptionally)));
+                Csv(c.MemberNo), Csv(c.CardTypeUse), Csv(c.CardTypeInit), Csv(c.CardSourceCode),
+                Csv((m?.PointEnd ?? 0).ToString("0.##")), Csv((m?.AmountEnd ?? 0).ToString("0.##")),
+                Csv((c.PointCardRank ?? 0).ToString("0.##")), Csv(pointAcc.ToString("0.##")), Csv(pointUse.ToString("0.##")),
+                Csv((c.QtyVisitAvail ?? 0).ToString("0.##")),
+                Csv(m?.MemberName), Csv(genderText), Csv(m?.DateOfBirth), Csv(m?.PhoneNo), Csv(m?.ProvinceCode),
+                Csv(m?.CarNo), Csv(m?.VIN), Csv(m?.TradeMarkCode), Csv(m?.ModelName), Csv(c.CardNo),
+                Csv(c.EffDateStart), Csv(c.EffDateEnd), Csv(m?.MemberActiveDate), Csv(m?.InactiveDTimeUTC),
+                Csv(c.CardStatus), Csv(dlcp ?? m?.DLCodeRegis), Csv(c.DLCodeExceptionally), Csv(flagShowText),
+                Csv(m?.DLCodeRequest), Csv(m?.WarrantyExpiryDate), Csv(m?.InvoiceDate)));
         }
 
         var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();

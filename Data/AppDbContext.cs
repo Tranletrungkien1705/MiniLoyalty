@@ -29,6 +29,23 @@ public class AppDbContext : DbContext
     public DbSet<CrdCardAfterEntity> CrdCardAfters => Set<CrdCardAfterEntity>();
     public DbSet<CrdCardDealerUseExceptionEntity> CrdCardDealerUseExceptions => Set<CrdCardDealerUseExceptionEntity>();
 
+    // Port 1:1 2022.7.Loyalty (Wave 3)
+    public DbSet<CrdMemberVoucherEntity> CrdMemberVouchers => Set<CrdMemberVoucherEntity>();
+    public DbSet<CrdMemberVoucherTransactionEntity> CrdMemberVoucherTransactions => Set<CrdMemberVoucherTransactionEntity>();
+    public DbSet<RptPeMemberVoucherDeCreaseInstEntity> RptPeMemberVoucherDeCreaseInsts => Set<RptPeMemberVoucherDeCreaseInstEntity>();
+    public DbSet<MstPromotionProgramEntity> MstPromotionPrograms => Set<MstPromotionProgramEntity>();
+    public DbSet<MstPromotionProgramDtlEntity> MstPromotionProgramDtls => Set<MstPromotionProgramDtlEntity>();
+    public DbSet<MstPromotionProgramSpecEntity> MstPromotionProgramSpecs => Set<MstPromotionProgramSpecEntity>();
+    public DbSet<CrdDealUsePromotionEntity> CrdDealUsePromotions => Set<CrdDealUsePromotionEntity>();
+    public DbSet<CrdDealUsePromotionDtlEntity> CrdDealUsePromotionDtls => Set<CrdDealUsePromotionDtlEntity>();
+    public DbSet<OsInosPackageEntity> OsInosPackages => Set<OsInosPackageEntity>();
+    public DbSet<OsInosOrgEntity> OsInosOrgs => Set<OsInosOrgEntity>();
+    public DbSet<OsInosOrgLicenseEntity> OsInosOrgLicenses => Set<OsInosOrgLicenseEntity>();
+    public DbSet<OsInosOrgSolutionEntity> OsInosOrgSolutions => Set<OsInosOrgSolutionEntity>();
+    public DbSet<OsInosOrderEntity> OsInosOrders => Set<OsInosOrderEntity>();
+    public DbSet<OsInosUserEntity> OsInosUsers => Set<OsInosUserEntity>();
+    public DbSet<OsInosDiscountCodeEntity> OsInosDiscountCodes => Set<OsInosDiscountCodeEntity>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         if (Database.IsNpgsql()) b.HasDefaultSchema("miniloyalty");
@@ -114,6 +131,63 @@ public class AppDbContext : DbContext
             e.ToTable("Crd_CardDealerUseException");
             e.HasKey(x => new { x.CardNo, x.DealerCode });
         });
+
+        // --- Wave 3 ---
+        b.Entity<CrdMemberVoucherEntity>(e =>
+        {
+            e.ToTable("Crd_MemberVoucher");
+            e.HasKey(x => new { x.MemberNo, x.VoucherNo });
+            e.HasIndex(x => x.FlagActive);
+        });
+        b.Entity<CrdMemberVoucherTransactionEntity>(e =>
+        {
+            e.ToTable("Crd_MemberVoucherTransaction");
+            e.HasKey(x => x.AutoId);
+            e.HasIndex(x => new { x.MemberNo, x.DealPointType });
+            e.HasIndex(x => x.RefNo);
+            e.HasIndex(x => x.CreateDate);
+        });
+        b.Entity<RptPeMemberVoucherDeCreaseInstEntity>(e =>
+        {
+            e.ToTable("RptPE_MemberVoucherDeCreaseInst");
+            e.HasKey(x => new { x.RptPEPDCInstNo, x.MemberNo, x.CardNo, x.RefNoIC, x.RefNoDC });
+            e.HasIndex(x => x.RefNoDC);
+            e.HasIndex(x => x.VoucherNo);
+        });
+        b.Entity<MstPromotionProgramEntity>(e =>
+        {
+            e.ToTable("Mst_PromotionProgram");
+            e.HasKey(x => x.PrProgramCode);
+        });
+        b.Entity<MstPromotionProgramDtlEntity>(e =>
+        {
+            e.ToTable("Mst_PromotionProgramDtl");
+            e.HasKey(x => new { x.PrProgramCode, x.CardType });
+        });
+        b.Entity<MstPromotionProgramSpecEntity>(e =>
+        {
+            e.ToTable("Mst_PromotionProgramSpec");
+            e.HasKey(x => new { x.PrProgramCode, x.DLCode });
+        });
+        b.Entity<CrdDealUsePromotionEntity>(e =>
+        {
+            e.ToTable("Crd_DealUsePromotion");
+            e.HasKey(x => x.DealUsePrmNo);
+            e.HasIndex(x => x.CardNo);
+            e.HasIndex(x => x.UsePrmDTime);
+        });
+        b.Entity<CrdDealUsePromotionDtlEntity>(e =>
+        {
+            e.ToTable("Crd_DealUsePromotionDtl");
+            e.HasKey(x => new { x.DealUsePrmNo, x.PrProgramCode });
+        });
+        b.Entity<OsInosPackageEntity>(e => { e.ToTable("OS_Inos_Package"); e.HasKey(x => x.Id); });
+        b.Entity<OsInosOrgEntity>(e => { e.ToTable("OS_Inos_Org"); e.HasKey(x => x.Id); });
+        b.Entity<OsInosOrgLicenseEntity>(e => { e.ToTable("OS_Inos_OrgLicense"); e.HasKey(x => x.Id); e.HasIndex(x => x.OrgID); });
+        b.Entity<OsInosOrgSolutionEntity>(e => { e.ToTable("OS_Inos_OrgSolution"); e.HasKey(x => x.Id); });
+        b.Entity<OsInosOrderEntity>(e => { e.ToTable("OS_Inos_Order"); e.HasKey(x => x.Id); e.HasIndex(x => x.OrgId); });
+        b.Entity<OsInosUserEntity>(e => { e.ToTable("OS_Inos_User"); e.HasKey(x => x.Id); e.HasIndex(x => x.Email).IsUnique(); });
+        b.Entity<OsInosDiscountCodeEntity>(e => { e.ToTable("OS_Inos_DiscountCode"); e.HasKey(x => x.Code); });
     }
 
     // Tự đóng dấu OrgId cho mọi bản ghi mới thuộc tenant hiện tại (khỏi sửa từng service).

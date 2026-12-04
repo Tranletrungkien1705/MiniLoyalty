@@ -1,0 +1,279 @@
+@{
+    ViewData["Title"] = "Voucher hội viên (Crd_MemberVoucher)";
+}
+<!-- port 1:1 Crd_MemberVoucherTransactionController.cs — Crd_MemberVoucher -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Quản lý Voucher &amp; Giao dịch Voucher
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 Crd_MemberVoucherTransactionController.cs — Crd_MemberVoucher</span>
+        </h1>
+        <div class="text-muted small">Bảng <code>Crd_MemberVoucher</code> · Sổ cái <code>Crd_MemberVoucherTransaction</code> · Phân bổ <code>RptPE_MemberVoucherDeCreaseInst</code></div>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-success btn-sm" onclick="exportVoucherRpt()"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Xuất CSV Báo cáo</button>
+        <button class="btn btn-primary btn-sm" onclick="openIssueModal()"><i class="bi bi-ticket-perforated me-1"></i>Phát hành Voucher</button>
+    </div>
+</div>
+
+<div id="vcAlert" class="alert d-none"></div>
+
+<!-- Tab 1: Danh sách Voucher hiện có -->
+<div class="card p-3 mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div class="row g-2 flex-fill">
+            <div class="col-md-3"><label class="form-label small mb-1">Mã hội viên (MemberNo)</label><input id="fMemberNo" class="form-control form-control-sm" placeholder="HV000001"></div>
+            <div class="col-md-3"><label class="form-label small mb-1">Mã Voucher</label><input id="fVoucherNo" class="form-control form-control-sm" placeholder="VC-XM-2026-0001"></div>
+            <div class="col-md-3">
+                <label class="form-label small mb-1">Trạng thái</label>
+                <select id="fFlagActive" class="form-select form-select-sm">
+                    <option value="">-- Tất cả --</option>
+                    <option value="1">Còn hiệu lực (1)</option>
+                    <option value="0">Hết hiệu lực (0)</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end gap-1">
+                <button class="btn btn-outline-secondary btn-sm" onclick="resetVcFilter()">Xóa lọc</button>
+                <button class="btn btn-primary btn-sm flex-fill" onclick="loadVouchers()"><i class="bi bi-search me-1"></i>Tra cứu Voucher</button>
+            </div>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Mã Voucher</th>
+                    <th>Hội viên</th>
+                    <th>Tổng điểm</th>
+                    <th>Còn lại</th>
+                    <th>Giới hạn/lần</th>
+                    <th>Lượt còn lại</th>
+                    <th>Hết hạn</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Hành động</th>
+                </tr>
+            </thead>
+            <tbody id="vcRows"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Tab 2: Sổ cái Crd_MemberVoucherTransaction -->
+<div class="card p-3">
+    <div class="row g-2 align-items-end mb-3">
+        <div class="col-md-2"><label class="form-label small mb-1">Mã giao dịch / RefNo</label><input id="tRefNo" class="form-control form-control-sm" placeholder="RO-VC-..."></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Mã hội viên</label><input id="tMemberNo" class="form-control form-control-sm" placeholder="HV000001"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Loại điểm</label>
+            <select id="tDealPointType" class="form-select form-select-sm">
+                <option value="">-- Tất cả --</option>
+                <option value="VOUCHERXM">VOUCHERXM (Tặng)</option>
+                <option value="VOUCHERSD">VOUCHERSD (Sử dụng)</option>
+            </select>
+        </div>
+        <div class="col-md-2"><label class="form-label small mb-1">Từ ngày</label><input id="tDateFrom" type="date" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Đến ngày</label><input id="tDateTo" type="date" class="form-control form-control-sm"></div>
+        <div class="col-md-2 d-flex gap-1">
+            <button class="btn btn-outline-primary btn-sm flex-fill" onclick="loadVoucherTx()"><i class="bi bi-journal-text me-1"></i>Lọc GD</button>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>AutoId</th>
+                    <th>RefNo</th>
+                    <th>Hội viên</th>
+                    <th>Số thẻ / BSX</th>
+                    <th>Loại GD</th>
+                    <th>Biến động</th>
+                    <th>Còn lại</th>
+                    <th>Voucher SD</th>
+                    <th>Ngày GD</th>
+                </tr>
+            </thead>
+            <tbody id="txRows"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Phát hành Voucher -->
+<div class="modal fade" id="issueModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title fw-bold">Phát hành Voucher (VOUCHERXM)</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="row g-2">
+                    <div class="col-md-6"><label class="form-label small">Mã hội viên *</label><input id="iMemberNo" class="form-control form-control-sm" value="HV000007"></div>
+                    <div class="col-md-6"><label class="form-label small">Mã Voucher (tùy chọn)</label><input id="iVoucherNo" class="form-control form-control-sm" placeholder="Tự sinh nếu trống"></div>
+                    <div class="col-md-4"><label class="form-label small">Tổng điểm *</label><input id="iPointTotal" type="number" class="form-control form-control-sm" value="1000"></div>
+                    <div class="col-md-4"><label class="form-label small">Giới hạn/lần</label><input id="iPointLimit" type="number" class="form-control form-control-sm" value="500"></div>
+                    <div class="col-md-4"><label class="form-label small">Số lượt SD</label><input id="iQtyLimit" type="number" class="form-control form-control-sm" value="3"></div>
+                    <div class="col-md-6"><label class="form-label small">Ngày hết hạn</label><input id="iExpireDate" type="date" class="form-control form-control-sm"></div>
+                    <div class="col-md-6"><label class="form-label small">Đại lý</label><input id="iDLCode" class="form-control form-control-sm" value="DL001"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                <button class="btn btn-primary btn-sm" onclick="submitIssue()">Phát hành</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Sử dụng Voucher -->
+<div class="modal fade" id="useModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title fw-bold">Sử dụng Voucher (VOUCHERSD)</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <input type="hidden" id="uMemberNo" /><input type="hidden" id="uVoucherNo" />
+                <div class="mb-2 small text-muted" id="uInfo"></div>
+                <div class="mb-2"><label class="form-label small">Số điểm sử dụng *</label><input id="uPointUse" type="number" class="form-control form-control-sm" value="200"></div>
+                <div class="mb-2"><label class="form-label small">Số báo giá (RefNo)</label><input id="uRefNo" class="form-control form-control-sm" placeholder="RO-VC-..."></div>
+                <div class="mb-2"><label class="form-label small">Đại lý thực hiện</label><input id="uDLCode" class="form-control form-control-sm" value="DL001"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                <button class="btn btn-primary btn-sm" onclick="submitUse()">Xác nhận sử dụng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function showVcAlert(msg, type = 'success') {
+    const el = document.getElementById('vcAlert');
+    el.className = `alert alert-${type} alert-dismissible fade show`;
+    el.innerHTML = `${esc(msg)}<button type="button" class="btn-close" onclick="this.parentElement.classList.add('d-none')"></button>`;
+}
+
+function resetVcFilter() {
+    document.getElementById('fMemberNo').value = '';
+    document.getElementById('fVoucherNo').value = '';
+    document.getElementById('fFlagActive').value = '';
+    loadVouchers();
+}
+
+async function loadVouchers() {
+    const p = new URLSearchParams();
+    const m = document.getElementById('fMemberNo').value.trim();
+    const v = document.getElementById('fVoucherNo').value.trim();
+    const fa = document.getElementById('fFlagActive').value;
+    if (m) p.append('MemberNo', m);
+    if (v) p.append('VoucherNo', v);
+    if (fa) p.append('FlagActive', fa);
+
+    const r = await fetch(`/api/crd-member-voucher/list?${p.toString()}`);
+    const j = await r.json();
+    const list = j.data?.dataList || [];
+    const tbody = document.getElementById('vcRows');
+    if (list.length === 0) { tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-3">Không có voucher</td></tr>'; return; }
+
+    tbody.innerHTML = list.map(x => `<tr>
+        <td class="fw-semibold">${esc(x.voucherNo)}</td>
+        <td><div>${esc(x.memberNo)}</div><div class="small text-muted">${esc(x.memberName || '')}</div></td>
+        <td>${Number(x.pointVCTotal ?? 0).toLocaleString('vi-VN')}</td>
+        <td class="fw-bold text-primary">${Number(x.pointVCRemain ?? 0).toLocaleString('vi-VN')}</td>
+        <td>${Number(x.pointVCLimit ?? 0).toLocaleString('vi-VN')}</td>
+        <td>${esc(x.qtyUseVCRemain ?? '-')} / ${esc(x.qtyUseVCLimit ?? '-')}</td>
+        <td>${esc(x.pointExpireDate || '')}</td>
+        <td>${x.flagActive === '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>'}</td>
+        <td class="text-end">${x.flagActive === '1' ? `<button class="btn btn-sm btn-outline-primary" onclick="openUseModal('${esc(x.memberNo)}','${esc(x.voucherNo)}',${x.pointVCRemain ?? 0},${x.pointVCLimit ?? 0})">Sử dụng</button>` : ''}</td>
+    </tr>`).join('');
+}
+
+async function loadVoucherTx() {
+    const p = new URLSearchParams();
+    const ref = document.getElementById('tRefNo').value.trim();
+    const m = document.getElementById('tMemberNo').value.trim();
+    const dt = document.getElementById('tDealPointType').value;
+    const df = document.getElementById('tDateFrom').value;
+    const dTo = document.getElementById('tDateTo').value;
+    if (ref) p.append('TransactionNo', ref);
+    if (m) p.append('MemberNo', m);
+    if (dt) p.append('DealPointType', dt);
+    if (df) p.append('CreateDateFrom', df);
+    if (dTo) p.append('CreateDateTo', dTo);
+
+    const r = await fetch(`/api/crd-member-voucher-tx/search?${p.toString()}`);
+    const j = await r.json();
+    const list = j.data?.dataList || [];
+    const tbody = document.getElementById('txRows');
+    if (list.length === 0) { tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-3">Không có giao dịch</td></tr>'; return; }
+
+    tbody.innerHTML = list.map(t => `<tr>
+        <td>${t.autoId}</td>
+        <td class="fw-semibold">${esc(t.refNo)}</td>
+        <td>${esc(t.memberNo)} · <span class="text-muted">${esc(t.cm_MemberName || '')}</span></td>
+        <td>${esc(t.cardNo)} <span class="text-muted">${esc(t.cm_CarNo || '')}</span></td>
+        <td><span class="badge ${t.dealPointType === 'VOUCHERXM' ? 'bg-success' : 'bg-warning text-dark'}">${esc(t.dealPointType)}</span></td>
+        <td class="fw-bold ${Number(t.pointChTotal) >= 0 ? 'text-success' : 'text-danger'}">${Number(t.pointChTotal ?? 0).toLocaleString('vi-VN')}</td>
+        <td>${Number(t.pointVCRemain ?? 0).toLocaleString('vi-VN')}</td>
+        <td>${esc(t.ic_VoucherNo || '')}</td>
+        <td>${esc(t.createDate)}</td>
+    </tr>`).join('');
+}
+
+function openIssueModal() {
+    const nextYr = new Date(); nextYr.setFullYear(nextYr.getFullYear() + 1);
+    document.getElementById('iExpireDate').value = nextYr.toISOString().slice(0, 10);
+    new bootstrap.Modal(document.getElementById('issueModal')).show();
+}
+
+async function submitIssue() {
+    const payload = {
+        MemberNo: document.getElementById('iMemberNo').value.trim(),
+        VoucherNo: document.getElementById('iVoucherNo').value.trim() || null,
+        PointVCTotal: Number(document.getElementById('iPointTotal').value),
+        PointVCLimit: Number(document.getElementById('iPointLimit').value),
+        QtyUseVCLimit: Number(document.getElementById('iQtyLimit').value),
+        PointExpireDate: document.getElementById('iExpireDate').value,
+        DLCode: document.getElementById('iDLCode').value.trim()
+    };
+    const r = await fetch('/api/crd-member-voucher/issue', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const j = await r.json();
+    if (!r.ok || !j.success) { showVcAlert(`${j.errorCode || r.status}: ${j.message}`, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('issueModal')).hide();
+    showVcAlert(`Đã phát hành voucher ${j.voucherNo}`, 'success');
+    loadVouchers(); loadVoucherTx();
+}
+
+function openUseModal(memberNo, voucherNo, remain, limit) {
+    document.getElementById('uMemberNo').value = memberNo;
+    document.getElementById('uVoucherNo').value = voucherNo;
+    document.getElementById('uInfo').textContent = `Hội viên ${memberNo} · Voucher ${voucherNo} · Còn lại: ${remain} · Giới hạn/lần: ${limit}`;
+    document.getElementById('uPointUse').value = Math.min(remain, limit || remain);
+    new bootstrap.Modal(document.getElementById('useModal')).show();
+}
+
+async function submitUse() {
+    const payload = {
+        MemberNo: document.getElementById('uMemberNo').value,
+        VoucherNo: document.getElementById('uVoucherNo').value,
+        PointUse: Number(document.getElementById('uPointUse').value),
+        RefNo: document.getElementById('uRefNo').value.trim() || null,
+        DLCode: document.getElementById('uDLCode').value.trim()
+    };
+    const r = await fetch('/api/crd-member-voucher/use', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const j = await r.json();
+    if (!r.ok || !j.success) { showVcAlert(`${j.errorCode || r.status}: ${j.message}`, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('useModal')).hide();
+    showVcAlert(`Sử dụng voucher thành công — Còn lại ${j.pointVCRemain} điểm`, 'success');
+    loadVouchers(); loadVoucherTx();
+}
+
+function exportVoucherRpt() {
+    const df = document.getElementById('tDateFrom').value || '2020-01-01';
+    const dt = document.getElementById('tDateTo').value || new Date().toISOString().slice(0, 10);
+    const p = new URLSearchParams({ CreateDTimeUTCFrom: df, CreateDTimeUTCTo: dt });
+    const dpt = document.getElementById('tDealPointType').value;
+    if (dpt) p.append('DealPointType', dpt);
+    window.location.href = `/api/crd-member-voucher-tx/export-rpt?${p.toString()}`;
+}
+
+loadVouchers();
+loadVoucherTx();
+</script>
+}

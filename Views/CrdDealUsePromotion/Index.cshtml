@@ -1,0 +1,195 @@
+@{
+    ViewData["Title"] = "Sử dụng ưu đãi (Crd_DealUsePromotion)";
+}
+<!-- port 1:1 Crd_DealUsePromotionController.cs — Crd_DealUsePromotion -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Ghi nhận Sử dụng Ưu đãi Dịch vụ
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 Crd_DealUsePromotionController.cs — Crd_DealUsePromotion</span>
+        </h1>
+        <div class="text-muted small"><code>Crd_DealUsePromotion</code> + <code>Crd_DealUsePromotionDtl</code> + <code>Mst_PromotionProgram</code> · Guard hạn mức &amp; 1 lần/ngày</div>
+    </div>
+    <div>
+        <button class="btn btn-primary btn-sm" onclick="openPromoModal()"><i class="bi bi-stars me-1"></i>Ghi nhận sử dụng ưu đãi</button>
+    </div>
+</div>
+
+<div id="promoAlert" class="alert d-none"></div>
+
+<!-- Bộ lọc 1:1 Crd_DealUsePromotion -->
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-2"><label class="form-label small mb-1">Mã phiếu (DealCode)</label><input id="fDealCode" class="form-control form-control-sm" placeholder="PRM-2026-..."></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Mã thẻ (CardNo)</label><input id="fCardNo" class="form-control form-control-sm" placeholder="HV000008-01"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Mã hội viên</label><input id="fMemberNo" class="form-control form-control-sm" placeholder="HV000008"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">SĐT (PhoneNo)</label><input id="fPhoneNo" class="form-control form-control-sm" placeholder="090..."></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Số khung (VIN)</label><input id="fVIN" class="form-control form-control-sm" placeholder="RLHJF..."></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Đại lý (DLCode)</label><input id="fDLCode" class="form-control form-control-sm" placeholder="DL002"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Từ ngày</label><input id="fFrom" type="date" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Đến ngày</label><input id="fTo" type="date" class="form-control form-control-sm"></div>
+        <div class="col-md-8 d-flex justify-content-end gap-1">
+            <button class="btn btn-outline-secondary btn-sm" onclick="resetPromoFilter()">Xóa lọc</button>
+            <button class="btn btn-primary btn-sm px-4" onclick="loadDeals()"><i class="bi bi-search me-1"></i>Tìm kiếm phiếu ưu đãi</button>
+        </div>
+    </div>
+</div>
+
+<!-- Grid danh sách phiếu ưu đãi -->
+<div class="card p-3 mb-3">
+    <h6 class="fw-bold mb-2">Danh sách phiếu sử dụng ưu đãi</h6>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Mã phiếu (DealCode)</th>
+                    <th>Số thẻ (CardNo)</th>
+                    <th>Hội viên</th>
+                    <th>SĐT</th>
+                    <th>VIN / BSX</th>
+                    <th>Đại lý</th>
+                    <th>Thời gian SD</th>
+                    <th>Chi tiết CT</th>
+                </tr>
+            </thead>
+            <tbody id="dealRows"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Tra cứu ưu đãi khả dụng theo MemberNo / PhoneNo -->
+<div class="card p-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h6 class="fw-bold mb-0">Tra cứu CT Ưu đãi khả dụng của hội viên</h6>
+        <div class="d-flex gap-2">
+            <input id="qMemberNo" class="form-control form-control-sm" style="width:160px" placeholder="MemberNo (VD: HV000007)">
+            <button class="btn btn-outline-primary btn-sm" onclick="lookupEligible()">Kiểm tra ưu đãi</button>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Mã CT</th>
+                    <th>Tên chương trình</th>
+                    <th>Đơn vị</th>
+                    <th>Hạn mức</th>
+                    <th>Đã dùng</th>
+                    <th>Còn lại</th>
+                    <th>Phạm vi ĐL</th>
+                </tr>
+            </thead>
+            <tbody id="eligibleRows"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Ghi nhận sử dụng ưu đãi -->
+<div class="modal fade" id="promoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title fw-bold">Ghi nhận sử dụng ưu đãi (Save)</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="row g-2">
+                    <div class="col-md-6"><label class="form-label small">Số thẻ (CardNo) *</label><input id="pCardNo" class="form-control form-control-sm" value="HV000007-01"></div>
+                    <div class="col-md-6"><label class="form-label small">Đại lý (DLCPCode) *</label><input id="pDLCPCode" class="form-control form-control-sm" value="DL001"></div>
+                    <div class="col-md-8"><label class="form-label small">Mã chương trình ưu đãi *</label><input id="pPrProgramCode" class="form-control form-control-sm" value="PRM-OIL-2026"></div>
+                    <div class="col-md-4"><label class="form-label small">Số lượng *</label><input id="pQty" type="number" class="form-control form-control-sm" value="1"></div>
+                    <div class="col-md-12"><label class="form-label small">Ghi chú</label><input id="pRemark" class="form-control form-control-sm" value="Sử dụng ưu đãi dịch vụ"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                <button class="btn btn-primary btn-sm" onclick="submitPromoSave()">Lưu phiếu ưu đãi</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function showPromoAlert(msg, type = 'success') {
+    const el = document.getElementById('promoAlert');
+    el.className = `alert alert-${type} alert-dismissible fade show`;
+    el.innerHTML = `${esc(msg)}<button type="button" class="btn-close" onclick="this.parentElement.classList.add('d-none')"></button>`;
+}
+
+function resetPromoFilter() {
+    ['fDealCode','fCardNo','fMemberNo','fPhoneNo','fVIN','fDLCode','fFrom','fTo'].forEach(id => document.getElementById(id).value = '');
+    loadDeals();
+}
+
+async function loadDeals() {
+    const p = new URLSearchParams();
+    const map = { DealCode:'fDealCode', CardNo:'fCardNo', MemberNo:'fMemberNo', PhoneNo:'fPhoneNo', VIN:'fVIN', DLCode:'fDLCode', UsePrmDTimeFrom:'fFrom', UsePrmDTimeTo:'fTo' };
+    Object.entries(map).forEach(([k, id]) => { const v = document.getElementById(id).value.trim(); if (v) p.append(k, v); });
+
+    const r = await fetch(`/api/crd-deal-use-promotion/deals?${p.toString()}`);
+    const j = await r.json();
+    const list = j.data?.dataList || [];
+    const tbody = document.getElementById('dealRows');
+    if (list.length === 0) { tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Không có dữ liệu</td></tr>'; return; }
+
+    tbody.innerHTML = list.map(d => {
+        const dtls = (d.details || []).map(x => `${esc(x.prProgramCode)} (${x.qtyPrChTotal})`).join(', ');
+        return `<tr>
+            <td class="fw-semibold">${esc(d.dealCode)}</td>
+            <td>${esc(d.cardNo)} <span class="badge bg-info text-dark">${esc(d.cardType)}</span></td>
+            <td><div>${esc(d.memberNo || '')}</div><div class="small text-muted">${esc(d.memberName || '')}</div></td>
+            <td>${esc(d.phoneNo || '')}</td>
+            <td><div class="small">${esc(d.vin || '')}</div><div class="small text-muted">${esc(d.carNo || '')}</div></td>
+            <td>${esc(d.dlCode)}</td>
+            <td>${esc(d.usePrmDTime)}</td>
+            <td class="small">${dtls}</td>
+        </tr>`;
+    }).join('');
+}
+
+async function lookupEligible() {
+    const m = document.getElementById('qMemberNo').value.trim() || 'HV000007';
+    const r = await fetch(`/api/crd-deal-use-promotion/get-by-member?MemberNo=${encodeURIComponent(m)}`);
+    const j = await r.json();
+    const tbody = document.getElementById('eligibleRows');
+    if (!r.ok || !j.success) { tbody.innerHTML = `<tr><td colspan="7" class="text-danger">${esc(j.message)}</td></tr>`; return; }
+    const list = j.data?.lst_Crd_DealUsePromotionDtl || [];
+    if (list.length === 0) { tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Không còn ưu đãi khả dụng</td></tr>'; return; }
+    tbody.innerHTML = list.map(p => `<tr>
+        <td class="fw-semibold">${esc(p.prProgramCode)}</td>
+        <td>${esc(p.prProgramName)}</td>
+        <td>${esc(p.unit)}</td>
+        <td>${p.qtyPr}</td>
+        <td>${p.qtyPrUsed}</td>
+        <td class="fw-bold text-success">${p.qtyRemain}</td>
+        <td>${esc(p.listDealer)}</td>
+    </tr>`).join('');
+}
+
+function openPromoModal() {
+    new bootstrap.Modal(document.getElementById('promoModal')).show();
+}
+
+async function submitPromoSave() {
+    const payload = {
+        CardNo: document.getElementById('pCardNo').value.trim(),
+        DLCPCode: document.getElementById('pDLCPCode').value.trim(),
+        Remark: document.getElementById('pRemark').value.trim(),
+        Lst_Crd_DealUsePromotionDtl: [{
+            PrProgramCode: document.getElementById('pPrProgramCode').value.trim(),
+            QtyPrChTotal: Number(document.getElementById('pQty').value),
+            Remark: document.getElementById('pRemark').value.trim()
+        }]
+    };
+    const r = await fetch('/api/crd-deal-use-promotion/save', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const j = await r.json();
+    if (!r.ok || !j.success) { showPromoAlert(`${j.errorCode || r.status}: ${j.message}`, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('promoModal')).hide();
+    showPromoAlert(`Đã ghi nhận phiếu ưu đãi ${j.dealUsePrmNo}`, 'success');
+    loadDeals();
+    lookupEligible();
+}
+
+loadDeals();
+lookupEligible();
+</script>
+}

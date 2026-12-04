@@ -1,0 +1,196 @@
+@{
+    ViewData["Title"] = "Quản trị gói & Tổ chức Inos (OSInos)";
+}
+<!-- port 1:1 OSInosController.cs — OS_Inos_Package -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Quản trị Tổ chức, Gói Bản quyền &amp; Đơn hàng Inos
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 OSInosController.cs — OS_Inos_Package</span>
+        </h1>
+        <div class="text-muted small"><code>OS_Inos_Package</code> · <code>OS_Inos_Org</code> · <code>OS_Inos_OrgLicense</code> · <code>OS_Inos_Order</code> · <code>OS_Inos_User</code></div>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary btn-sm" onclick="openOrgModal()"><i class="bi bi-building-add me-1"></i>Tạo Tổ chức</button>
+        <button class="btn btn-primary btn-sm" onclick="openOrderModal()"><i class="bi bi-cart-plus me-1"></i>Tạo Đơn hàng</button>
+    </div>
+</div>
+
+<div id="inosAlert" class="alert d-none"></div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <h6 class="fw-bold mb-2">Gói dịch vụ (OS_Inos_Package)</h6>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead><tr><th>Id</th><th>Tên gói</th><th>Loại</th><th>Chu kỳ</th><th class="text-end">Đơn giá</th></tr></thead>
+                    <tbody id="pkgRows"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <h6 class="fw-bold mb-2">Tổ chức Inos (OS_Inos_Org)</h6>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead><tr><th>Id</th><th>Tên tổ chức</th><th>Liên hệ</th><th>Email</th><th>Trạng thái</th></tr></thead>
+                    <tbody id="orgRows"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3">
+    <h6 class="fw-bold mb-2">Đơn hàng bản quyền (OS_Inos_Order)</h6>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>OrgId</th>
+                    <th>Gói</th>
+                    <th>Mã giảm giá</th>
+                    <th>Giảm</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Hành động</th>
+                </tr>
+            </thead>
+            <tbody id="orderRows"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Tạo Tổ chức -->
+<div class="modal fade" id="orgModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title fw-bold">Tạo Tổ chức Inos (WA_OS_Inos_Org_Create)</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="mb-2"><label class="form-label small">Tên tổ chức *</label><input id="oName" class="form-control form-control-sm" placeholder="Hyundai Mỹ Đình"></div>
+                <div class="row g-2">
+                    <div class="col-md-6"><label class="form-label small">Người liên hệ</label><input id="oContact" class="form-control form-control-sm" value="Nguyễn Văn A"></div>
+                    <div class="col-md-6"><label class="form-label small">Email</label><input id="oEmail" class="form-control form-control-sm" value="contact@dealer.vn"></div>
+                    <div class="col-md-6"><label class="form-label small">SĐT</label><input id="oPhone" class="form-control form-control-sm" value="0909888777"></div>
+                    <div class="col-md-6"><label class="form-label small">Quy mô</label><input id="oSize" class="form-control form-control-sm" value="Medium"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                <button class="btn btn-primary btn-sm" onclick="submitOrg()">Tạo tổ chức</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tạo Đơn hàng -->
+<div class="modal fade" id="orderModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title fw-bold">Tạo Đơn hàng Bản quyền</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="row g-2">
+                    <div class="col-md-6"><label class="form-label small">OrgId *</label><input id="ordOrgId" type="number" class="form-control form-control-sm" value="1"></div>
+                    <div class="col-md-6"><label class="form-label small">PackageId *</label><input id="ordPkgId" type="number" class="form-control form-control-sm" value="1"></div>
+                    <div class="col-md-6"><label class="form-label small">Mã giảm giá</label><input id="ordDiscount" class="form-control form-control-sm" value="HTV2026"></div>
+                    <div class="col-md-6"><label class="form-label small">Ghi chú</label><input id="ordRemark" class="form-control form-control-sm" value="Gia hạn bản quyền"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                <button class="btn btn-primary btn-sm" onclick="submitOrder()">Đặt hàng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function showInosAlert(msg, type = 'success') {
+    const el = document.getElementById('inosAlert');
+    el.className = `alert alert-${type} alert-dismissible fade show`;
+    el.innerHTML = `${esc(msg)}<button type="button" class="btn-close" onclick="this.parentElement.classList.add('d-none')"></button>`;
+}
+
+async function loadAll() {
+    const [rPkg, rOrg, rOrd] = await Promise.all([
+        fetch('/api/os-inos/packages'),
+        fetch('/api/os-inos/orgs'),
+        fetch('/api/os-inos/orders')
+    ]);
+    const [jPkg, jOrg, jOrd] = await Promise.all([rPkg.json(), rOrg.json(), rOrd.json()]);
+
+    const pkgs = jPkg.data?.lst_OS_Inos_Package || [];
+    document.getElementById('pkgRows').innerHTML = pkgs.map(p => `<tr>
+        <td>${p.id}</td><td class="fw-semibold">${esc(p.name)}</td><td>${esc(p.licenseType)}</td><td>${esc(p.subscription)}</td>
+        <td class="text-end">${Number(p.price ?? 0).toLocaleString('vi-VN')}đ</td>
+    </tr>`).join('');
+
+    const orgs = jOrg.data?.lst_OS_Inos_Org || [];
+    document.getElementById('orgRows').innerHTML = orgs.map(o => `<tr>
+        <td>${o.id}</td><td class="fw-semibold">${esc(o.name)}</td><td>${esc(o.contactName || '')}</td><td>${esc(o.email || '')}</td>
+        <td>${o.enable ? '<span class="badge bg-success">Enable</span>' : '<span class="badge bg-secondary">Disabled</span>'}</td>
+    </tr>`).join('');
+
+    const orders = jOrd.data?.lst_OS_Inos_Order || [];
+    document.getElementById('orderRows').innerHTML = orders.map(o => `<tr>
+        <td>#${o.id}</td><td>${o.orgId}</td><td>${o.packageId ?? ''}</td><td>${esc(o.discountCode || '-')}</td>
+        <td>${Number(o.discountAmount ?? 0).toLocaleString('vi-VN')}đ</td>
+        <td class="fw-bold text-primary">${Number(o.totalCost ?? 0).toLocaleString('vi-VN')}đ</td>
+        <td><span class="badge ${o.status === 'Approved' ? 'bg-success' : 'bg-warning text-dark'}">${esc(o.status)}</span></td>
+        <td class="text-end">${o.status !== 'Approved' ? `<button class="btn btn-sm btn-outline-success" onclick="approveOrder(${o.id})">Duyệt TT</button>` : ''}</td>
+    </tr>`).join('');
+}
+
+function openOrgModal() { new bootstrap.Modal(document.getElementById('orgModal')).show(); }
+function openOrderModal() { new bootstrap.Modal(document.getElementById('orderModal')).show(); }
+
+async function submitOrg() {
+    const payload = {
+        Name: document.getElementById('oName').value.trim(),
+        ContactName: document.getElementById('oContact').value.trim(),
+        Email: document.getElementById('oEmail').value.trim(),
+        PhoneNo: document.getElementById('oPhone').value.trim(),
+        OrgSize: document.getElementById('oSize').value.trim()
+    };
+    const r = await fetch('/api/os-inos/orgs', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const j = await r.json();
+    if (!r.ok || !j.success) { showInosAlert(`${j.errorCode || r.status}: ${j.message}`, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('orgModal')).hide();
+    showInosAlert('Tạo tổ chức Inos thành công', 'success');
+    loadAll();
+}
+
+async function submitOrder() {
+    const payload = {
+        OrgId: Number(document.getElementById('ordOrgId').value),
+        PackageId: Number(document.getElementById('ordPkgId').value),
+        DiscountCode: document.getElementById('ordDiscount').value.trim() || null,
+        Remark: document.getElementById('ordRemark').value.trim()
+    };
+    const r = await fetch('/api/os-inos/orders', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const j = await r.json();
+    if (!r.ok || !j.success) { showInosAlert(`${j.errorCode || r.status}: ${j.message}`, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('orderModal')).hide();
+    showInosAlert(`Tạo đơn hàng #${j.inos_LicOrder?.id} thành công`, 'success');
+    loadAll();
+}
+
+async function approveOrder(id) {
+    const r = await fetch('/api/os-inos/orders/check-status', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ Id: id, ApproveStatus: 'Approved' })
+    });
+    const j = await r.json();
+    if (!r.ok || !j.success) { showInosAlert(`${j.errorCode || r.status}: ${j.message}`, 'danger'); return; }
+    showInosAlert(`Đơn hàng #${id} đã chuyển trạng thái Approved`, 'success');
+    loadAll();
+}
+
+loadAll();
+</script>
+}

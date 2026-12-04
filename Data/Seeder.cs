@@ -69,6 +69,7 @@ public static class Seeder
 
         await SeedWave1Async(db);
         await SeedWave2Async(db);
+        await SeedWave3Async(db);
     }
 
     private static readonly Type[] PortedEntityTypes =
@@ -82,7 +83,23 @@ public static class Seeder
         typeof(CrdCardRankEntity),
         typeof(CrdCardBeforeEntity),
         typeof(CrdCardAfterEntity),
-        typeof(CrdCardDealerUseExceptionEntity)
+        typeof(CrdCardDealerUseExceptionEntity),
+        // Wave 3
+        typeof(CrdMemberVoucherEntity),
+        typeof(CrdMemberVoucherTransactionEntity),
+        typeof(RptPeMemberVoucherDeCreaseInstEntity),
+        typeof(MstPromotionProgramEntity),
+        typeof(MstPromotionProgramDtlEntity),
+        typeof(MstPromotionProgramSpecEntity),
+        typeof(CrdDealUsePromotionEntity),
+        typeof(CrdDealUsePromotionDtlEntity),
+        typeof(OsInosPackageEntity),
+        typeof(OsInosOrgEntity),
+        typeof(OsInosOrgLicenseEntity),
+        typeof(OsInosOrgSolutionEntity),
+        typeof(OsInosOrderEntity),
+        typeof(OsInosUserEntity),
+        typeof(OsInosDiscountCodeEntity)
     ];
 
     /// <summary>
@@ -647,6 +664,280 @@ public static class Seeder
                 CardTypeUse = "P", CardTypeInit = "P", CardTypeUsePrev = "G", CardTypeInitPrev = "G",
                 CardStatus = LoyaltyConst.CardStatus.Approve, CreateDTimeUTC = nowUtc, CreateBy = "SYSTEM",
                 LUDTimeUTC = nowUtc, LUBy = "SYSTEM", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+            });
+            await db.SaveChangesAsync();
+        }
+    }
+
+    private static async Task SeedWave3Async(AppDbContext db)
+    {
+        var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+        var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var past10 = DateTime.UtcNow.AddDays(-10).ToString("yyyy-MM-dd");
+        var expireNextYear = DateTime.UtcNow.AddYears(1).ToString("yyyy-MM-dd");
+        var effStart = DateTime.UtcNow.AddDays(-30).ToString("yyyy-MM-dd");
+
+        // 1. Seed Crd_MemberVoucher + Crd_MemberVoucherTransaction + RptPE_MemberVoucherDeCreaseInst
+        if (!await db.CrdMemberVouchers.AnyAsync())
+        {
+            db.CrdMemberVouchers.AddRange(
+                new CrdMemberVoucherEntity
+                {
+                    MemberNo = "HV000001", VoucherNo = "VC-XM-2026-0001", NetworkID = "3253935000",
+                    PointVCTotal = 1000, PointActualVCTotal = 1000,
+                    PointVCRemain = 700, PointActualVCRemain = 700,
+                    PointVCLimit = 500, PointExpireDate = expireNextYear,
+                    QtyUseVCLimit = 5, QtyUseVCRemain = 4, FlagActive = "1",
+                    CreateDTimeUTC = nowUtc, CreateBy = "admin@htv.vn", LUDTimeUTC = nowUtc, LUBy = "admin@htv.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
+                },
+                new CrdMemberVoucherEntity
+                {
+                    MemberNo = "HV000007", VoucherNo = "VC-XM-2026-0007", NetworkID = "3253935000",
+                    PointVCTotal = 1500, PointActualVCTotal = 1500,
+                    PointVCRemain = 1500, PointActualVCRemain = 1500,
+                    PointVCLimit = 500, PointExpireDate = expireNextYear,
+                    QtyUseVCLimit = 3, QtyUseVCRemain = 3, FlagActive = "1",
+                    CreateDTimeUTC = nowUtc, CreateBy = "admin@htv.vn", LUDTimeUTC = nowUtc, LUBy = "admin@htv.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
+                },
+                new CrdMemberVoucherEntity
+                {
+                    MemberNo = "HV000008", VoucherNo = "VC-XM-2026-0008", NetworkID = "3253935000",
+                    PointVCTotal = 800, PointActualVCTotal = 800,
+                    PointVCRemain = 800, PointActualVCRemain = 800,
+                    PointVCLimit = 400, PointExpireDate = expireNextYear,
+                    QtyUseVCLimit = 2, QtyUseVCRemain = 2, FlagActive = "1",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@hyundaigiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@hyundaigiadinh.vn"
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.CrdMemberVoucherTransactions.AnyAsync())
+        {
+            var txXm1 = new CrdMemberVoucherTransactionEntity
+            {
+                RefNo = "VC-XM-2026-0001", NetworkID = "3253935000", OrgID = "3253935001", DLCode = "DL001",
+                MemberNo = "HV000001", CardNo = "HV000001-01", CardTypeUse = "P", CardTypeInit = "P",
+                DealPointType = LoyaltyConst.DealPointType.VoucherXM, PrmVoucherCode = "PRM-VC-NEWCAR",
+                EffDateStart = effStart, EffDateEnd = expireNextYear,
+                PointChTotal = 1000, PointActualChTotal = 1000, PointVCRemain = 1000, PointActualVCRemain = 1000,
+                PointVCLimit = 500, PointExpiryDate = expireNextYear, PointVCMemberRemain = 1000, PointActualVCMemberRM = 1000,
+                QtyUseVCLimit = 5, QtyUseVCRemain = 5,
+                RefCode00 = "HDXM-2026-01", CreateDate = past10, CreateDTimeUTC = nowUtc, CreateBy = "admin@htv.vn",
+                LUDTimeUTC = nowUtc, LUBy = "admin@htv.vn", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
+            };
+            var txXm7 = new CrdMemberVoucherTransactionEntity
+            {
+                RefNo = "VC-XM-2026-0007", NetworkID = "3253935000", OrgID = "3253935001", DLCode = "DL001",
+                MemberNo = "HV000007", CardNo = "HV000007-01", CardTypeUse = "G", CardTypeInit = "G",
+                DealPointType = LoyaltyConst.DealPointType.VoucherXM, PrmVoucherCode = "PRM-VC-NEWCAR",
+                EffDateStart = effStart, EffDateEnd = expireNextYear,
+                PointChTotal = 1500, PointActualChTotal = 1500, PointVCRemain = 1500, PointActualVCRemain = 1500,
+                PointVCLimit = 500, PointExpiryDate = expireNextYear, PointVCMemberRemain = 1500, PointActualVCMemberRM = 1500,
+                QtyUseVCLimit = 3, QtyUseVCRemain = 3,
+                RefCode00 = "HDXM-2026-07", CreateDate = past10, CreateDTimeUTC = nowUtc, CreateBy = "admin@htv.vn",
+                LUDTimeUTC = nowUtc, LUBy = "admin@htv.vn", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
+            };
+            db.CrdMemberVoucherTransactions.AddRange(txXm1, txXm7);
+            await db.SaveChangesAsync();
+
+            var txSd1 = new CrdMemberVoucherTransactionEntity
+            {
+                RefNo = "RO-VC-2026-0001", NetworkID = "3253935000", OrgID = "3253935001", DLCode = "DL001",
+                MemberNo = "HV000001", CardNo = "HV000001-01", CardTypeUse = "P", CardTypeInit = "P",
+                DealPointType = LoyaltyConst.DealPointType.VoucherSD, PrmVoucherCode = "PRM-VC-NEWCAR",
+                EffDateStart = effStart, EffDateEnd = expireNextYear,
+                PointChTotal = -300, PointActualChTotal = -300, PointVCRemain = 700, PointActualVCRemain = 700,
+                PointVCLimit = 500, PointExpiryDate = expireNextYear, PointVCMemberRemain = 700, PointActualVCMemberRM = 700,
+                PointVCRO = 300, PointActualVCRO = 300, QtyUseVCLimit = 5, QtyUseVCRemain = 4,
+                RefCode00 = "RO-2026-8801", RefCode01 = "VC-XM-2026-0001",
+                CreateDate = today, CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn",
+                LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn", LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn"
+            };
+            db.CrdMemberVoucherTransactions.Add(txSd1);
+            await db.SaveChangesAsync();
+
+            db.RptPeMemberVoucherDeCreaseInsts.Add(new RptPeMemberVoucherDeCreaseInstEntity
+            {
+                RptPEPDCInstNo = "DTBVC.20260101.000001",
+                MemberNo = "HV000001", CardNo = "HV000001-01",
+                RefNoIC = txXm1.AutoId, RefNoDC = txSd1.AutoId,
+                NetworkID = "3253935000", VoucherNo = "VC-XM-2026-0001", PointDeCrease = -300,
+                CreateDTimeUTC = nowUtc, LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn"
+            });
+            await db.SaveChangesAsync();
+        }
+
+        // 2. Seed Mst_PromotionProgram + Dtl + Spec + Crd_DealUsePromotion + Dtl
+        if (!await db.MstPromotionPrograms.AnyAsync())
+        {
+            db.MstPromotionPrograms.AddRange(
+                new MstPromotionProgramEntity
+                {
+                    PrProgramCode = "PRM-OIL-2026", NetworkID = "3253935000", OrgID = "3253935000",
+                    PrProgramName = "Miễn phí thay dầu định kỳ", EffDateStart = effStart, EffDateEnd = expireNextYear,
+                    FlagActive = "1", FlagAllDL = "1", ListDealer = "Tất cả",
+                    Remark = "Ưu đãi toàn quốc theo hạng thẻ S/G/P",
+                    LUDTime = nowUtc, LUBy = "admin@htv.vn", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
+                },
+                new MstPromotionProgramEntity
+                {
+                    PrProgramCode = "PRM-WASH-2026", NetworkID = "3253935000", OrgID = "3253935000",
+                    PrProgramName = "Miễn phí rửa xe & khử khuẩn nội thất", EffDateStart = effStart, EffDateEnd = expireNextYear,
+                    FlagActive = "1", FlagAllDL = "0", ListDealer = "DL001,DL002",
+                    Remark = "Áp dụng tại đại lý DL001, DL002",
+                    LUDTime = nowUtc, LUBy = "admin@htv.vn", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
+                },
+                new MstPromotionProgramEntity
+                {
+                    PrProgramCode = "PRM-CHECK-2026", NetworkID = "3253935000", OrgID = "3253935000",
+                    PrProgramName = "Kiểm tra xe tổng quát 18 hạng mục", EffDateStart = effStart, EffDateEnd = expireNextYear,
+                    FlagActive = "1", FlagAllDL = "1", ListDealer = "Tất cả",
+                    Remark = "Áp dụng cho mọi hạng thẻ I/N/S/G/P",
+                    LUDTime = nowUtc, LUBy = "admin@htv.vn", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
+                }
+            );
+
+            var dtlList = new List<MstPromotionProgramDtlEntity>();
+            foreach (var ct in new[] { "S", "G", "P" })
+                dtlList.Add(new MstPromotionProgramDtlEntity { PrProgramCode = "PRM-OIL-2026", CardType = ct, NetworkID = "3253935000", OrgID = "3253935000", Qty = ct == "P" ? 4 : (ct == "G" ? 3 : 2), Unit = "Lần", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn" });
+            foreach (var ct in new[] { "N", "S", "G", "P" })
+                dtlList.Add(new MstPromotionProgramDtlEntity { PrProgramCode = "PRM-WASH-2026", CardType = ct, NetworkID = "3253935000", OrgID = "3253935000", Qty = ct == "P" ? 6 : 4, Unit = "Lượt", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn" });
+            foreach (var ct in LoyaltyConst.CardType.Valid)
+                dtlList.Add(new MstPromotionProgramDtlEntity { PrProgramCode = "PRM-CHECK-2026", CardType = ct, NetworkID = "3253935000", OrgID = "3253935000", Qty = 3, Unit = "Lần", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn" });
+            db.MstPromotionProgramDtls.AddRange(dtlList);
+
+            db.MstPromotionProgramSpecs.AddRange(
+                new MstPromotionProgramSpecEntity { PrProgramCode = "PRM-WASH-2026", DLCode = "DL001", NetworkID = "3253935000", OrgID = "3253935001", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn" },
+                new MstPromotionProgramSpecEntity { PrProgramCode = "PRM-WASH-2026", DLCode = "DL002", NetworkID = "3253935000", OrgID = "3253935002", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.CrdDealUsePromotions.AnyAsync())
+        {
+            db.CrdDealUsePromotions.Add(new CrdDealUsePromotionEntity
+            {
+                DealUsePrmNo = "PRM-2026-0001", NetworkID = "3253935000", OrgID = "3253935002",
+                DLCPCode = "DL002", UsePrmDTime = past10 + " 09:30:00", CardNo = "HV000008-01", CardType = "S",
+                Remark = "Sử dụng ưu đãi thay dầu miễn phí", LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@hyundaigiadinh.vn"
+            });
+            db.CrdDealUsePromotionDtls.Add(new CrdDealUsePromotionDtlEntity
+            {
+                DealUsePrmNo = "PRM-2026-0001", PrProgramCode = "PRM-OIL-2026",
+                NetworkID = "3253935000", OrgID = "3253935002", QtyPrChTotal = 1, QtyPrUsed = 0,
+                Remark = "Thay dầu định kỳ lần 1", LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@hyundaigiadinh.vn"
+            });
+            await db.SaveChangesAsync();
+        }
+
+        // 3. Seed OS_Inos_*
+        if (!await db.OsInosPackages.AnyAsync())
+        {
+            db.OsInosPackages.AddRange(
+                new OsInosPackageEntity
+                {
+                    OrgID = "3253935000", Name = "Loyalty Standard", LicenseType = "Org", Subscription = "Yearly",
+                    Price = 12000000, Description = "Gói tiêu chuẩn cho 1 đại lý 3S", Detail = "Quản lý hội viên, thẻ, tích/tiêu điểm",
+                    FlagActive = "1", IsDiscountable = true, LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new OsInosPackageEntity
+                {
+                    OrgID = "3253935000", Name = "Loyalty Enterprise", LicenseType = "Network", Subscription = "Yearly",
+                    Price = 48000000, Description = "Gói toàn mạng lưới đại lý HTV", Detail = "Full Loyalty + Voucher + Promotion + DMS Sync",
+                    FlagActive = "1", IsDiscountable = true, LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.OsInosOrgs.AnyAsync())
+        {
+            db.OsInosOrgs.AddRange(
+                new OsInosOrgEntity
+                {
+                    ParentId = 0, Name = "Hyundai Thành Công Việt Nam (HTV)", BizType = "1", BizField = "10",
+                    OrgSize = "Large", ContactName = "Trần Minh Quân", Email = "admin@htv.vn", PhoneNo = "0901000001",
+                    Description = "Tổng công ty vận hành Loyalty", Enable = true, CurrentUserRole = "Admin",
+                    FlagActive = "1", FlagNetworkExist = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new OsInosOrgEntity
+                {
+                    ParentId = 1, Name = "Hyundai Đông Đô (DL001)", BizType = "2", BizField = "10",
+                    OrgSize = "Medium", ContactName = "Nguyễn Thu Hà", Email = "dl001@hyundaidongdo.vn", PhoneNo = "0912000111",
+                    Description = "Đại lý 3S Hà Nội", Enable = true, CurrentUserRole = "Member",
+                    FlagActive = "1", FlagNetworkExist = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.OsInosOrgLicenses.AnyAsync())
+        {
+            var pkgId = await db.OsInosPackages.OrderByDescending(p => p.Id).Select(p => p.Id).FirstOrDefaultAsync();
+            db.OsInosOrgLicenses.Add(new OsInosOrgLicenseEntity
+            {
+                OrgID = "3253935000", PackageId = pkgId > 0 ? pkgId : 1,
+                StartDate = effStart, EndDate = expireNextYear, LicStatus = "Active",
+                LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+            });
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.OsInosOrgSolutions.AnyAsync())
+        {
+            db.OsInosOrgSolutions.Add(new OsInosOrgSolutionEntity
+            {
+                OrgID = "3253935000", Name = "idn.Loyalty V10", Price = 48000000,
+                Description = "Giải pháp Loyalty & CSKH Ô tô", Detail = "Module LOYALTYBASE + OSCarSv + DMS Integration",
+                FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+            });
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.OsInosDiscountCodes.AnyAsync())
+        {
+            db.OsInosDiscountCodes.AddRange(
+                new OsInosDiscountCodeEntity
+                {
+                    Code = "HTV2026", RemainQty = 50, DiscountType = "Percent", DiscountAmount = 10,
+                    Description = "Giảm 10% gói bản quyền năm 2026", Enabled = true,
+                    EffectDateFrom = effStart, EffectDateTo = expireNextYear
+                },
+                new OsInosDiscountCodeEntity
+                {
+                    Code = "LOYALTY2M", RemainQty = 20, DiscountType = "Amount", DiscountAmount = 2000000,
+                    Description = "Giảm trực tiếp 2.000.000đ", Enabled = true,
+                    EffectDateFrom = effStart, EffectDateTo = expireNextYear
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.OsInosUsers.AnyAsync())
+        {
+            db.OsInosUsers.Add(new OsInosUserEntity
+            {
+                Name = "Admin HTV", Email = "admin@htv.vn", Language = "vi", TimeZone = "7",
+                EmailVerified = true, LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+            });
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.OsInosOrders.AnyAsync())
+        {
+            var pkg = await db.OsInosPackages.OrderBy(p => p.Id).FirstOrDefaultAsync();
+            var org = await db.OsInosOrgs.OrderBy(o => o.Id).FirstOrDefaultAsync();
+            db.OsInosOrders.Add(new OsInosOrderEntity
+            {
+                OrgId = org?.Id ?? 1, PackageId = pkg?.Id ?? 1, DiscountCode = "HTV2026",
+                TotalCost = (pkg?.Price ?? 12000000) * 0.9, DiscountAmount = (pkg?.Price ?? 12000000) * 0.1,
+                PaymentCode = "PAY-2026-0001", PaymentStatusDesc = "Đã thanh toán", Status = "Approved",
+                CreateDTime = nowUtc, ApproveDTime = nowUtc, CreateUserId = "admin@htv.vn",
+                Remark = "Đơn hàng khởi tạo hệ thống", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
             });
             await db.SaveChangesAsync();
         }

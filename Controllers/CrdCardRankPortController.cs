@@ -123,17 +123,17 @@ public class CrdCardRankController(AppDbContext db) : Controller
 
             if (!string.IsNullOrWhiteSpace(req.EffDateEnd) && !string.Equals(cc.EffDateEnd, req.EffDateEnd.Trim(), StringComparison.Ordinal))
                 continue;
-            if (!string.IsNullOrWhiteSpace(req.MemberNo) && !cc.MemberNo.Contains(req.MemberNo.Trim(), StringComparison.OrdinalIgnoreCase))
+            if (!string.IsNullOrWhiteSpace(req.MemberNo) && !string.Equals(cc.MemberNo, req.MemberNo.Trim(), StringComparison.OrdinalIgnoreCase))
                 continue;
-            if (!string.IsNullOrWhiteSpace(req.CardNo) && !cc.CardNo.Contains(req.CardNo.Trim(), StringComparison.OrdinalIgnoreCase))
+            if (!string.IsNullOrWhiteSpace(req.CardNo) && !string.Equals(cc.CardNo, req.CardNo.Trim(), StringComparison.OrdinalIgnoreCase))
                 continue;
             if (!string.IsNullOrWhiteSpace(req.CardTypeUse) && !string.Equals(cc.CardTypeUse, req.CardTypeUse.Trim(), StringComparison.OrdinalIgnoreCase))
                 continue;
-            if (!string.IsNullOrWhiteSpace(req.CarNo) && !cm.CarNo.Contains(req.CarNo.Trim(), StringComparison.OrdinalIgnoreCase))
+            if (!string.IsNullOrWhiteSpace(req.CarNo) && !string.Equals(cm.CarNo, req.CarNo.Trim(), StringComparison.OrdinalIgnoreCase))
                 continue;
-            if (!string.IsNullOrWhiteSpace(req.VIN) && !cm.VIN.Contains(req.VIN.Trim(), StringComparison.OrdinalIgnoreCase))
+            if (!string.IsNullOrWhiteSpace(req.VIN) && !string.Equals(cm.VIN, req.VIN.Trim(), StringComparison.OrdinalIgnoreCase))
                 continue;
-            if (!string.IsNullOrWhiteSpace(req.PhoneNo) && !cm.PhoneNo.Contains(req.PhoneNo.Trim(), StringComparison.OrdinalIgnoreCase))
+            if (!string.IsNullOrWhiteSpace(req.PhoneNo) && !string.Equals(cm.PhoneNo, req.PhoneNo.Trim(), StringComparison.OrdinalIgnoreCase))
                 continue;
             if (!string.IsNullOrWhiteSpace(req.FlagExceptionally) && !string.Equals(cm.FlagExceptionally ?? "0", req.FlagExceptionally.Trim(), StringComparison.Ordinal))
                 continue;
@@ -206,12 +206,12 @@ public class CrdCardRankController(AppDbContext db) : Controller
 
         if (!string.IsNullOrWhiteSpace(req.CardNo))
         {
-            var p = LikePat(req.CardNo);
+            var cardNo = req.CardNo.Trim().ToLowerInvariant();
             var matchedNos = await db.CrdCardBefores.AsNoTracking()
-                .Where(b => EF.Functions.Like(b.CardNo.ToLower(), p, "\\"))
+                .Where(b => b.CardNo.ToLower() == cardNo)
                 .Select(b => b.CardRankNo)
                 .Union(db.CrdCardAfters.AsNoTracking()
-                    .Where(a => EF.Functions.Like(a.CardNo.ToLower(), p, "\\"))
+                    .Where(a => a.CardNo.ToLower() == cardNo)
                     .Select(a => a.CardRankNo))
                 .ToListAsync();
             bq = bq.Where(b => matchedNos.Contains(b.CardRankNo));
@@ -220,9 +220,9 @@ public class CrdCardRankController(AppDbContext db) : Controller
 
         if (!string.IsNullOrWhiteSpace(req.MemberNo))
         {
-            var p = LikePat(req.MemberNo);
-            bq = bq.Where(b => EF.Functions.Like(b.MemberNo.ToLower(), p, "\\"));
-            aq = aq.Where(a => EF.Functions.Like(a.MemberNo.ToLower(), p, "\\"));
+            var mNo = req.MemberNo.Trim().ToLowerInvariant();
+            bq = bq.Where(b => b.MemberNo.ToLower() == mNo);
+            aq = aq.Where(a => a.MemberNo.ToLower() == mNo);
         }
 
         if (!string.IsNullOrWhiteSpace(req.IDCardNo) || !string.IsNullOrWhiteSpace(req.DLCode))
@@ -230,8 +230,8 @@ public class CrdCardRankController(AppDbContext db) : Controller
             var mq = db.CrdMembers.AsNoTracking();
             if (!string.IsNullOrWhiteSpace(req.IDCardNo))
             {
-                var p = LikePat(req.IDCardNo);
-                mq = mq.Where(m => EF.Functions.Like(m.IDCardNo.ToLower(), p, "\\"));
+                var idCard = req.IDCardNo.Trim().ToLowerInvariant();
+                mq = mq.Where(m => m.IDCardNo.ToLower() == idCard);
             }
             if (!string.IsNullOrWhiteSpace(req.DLCode))
             {
@@ -347,6 +347,8 @@ public class CrdCardRankController(AppDbContext db) : Controller
         var policies = await db.MstRankPolicies.AsNoTracking().Where(p => p.FlagActive == "1").ToListAsync();
         var processed = new List<object>();
 
+        await using var tx = await db.Database.BeginTransactionAsync();
+
         foreach (var item in items)
         {
             if (string.IsNullOrWhiteSpace(item.CardNo))
@@ -361,6 +363,10 @@ public class CrdCardRankController(AppDbContext db) : Controller
             var member = await db.CrdMembers.FirstOrDefaultAsync(m => m.MemberNo == card.MemberNo);
             if (member == null)
                 return NotFound(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_CheckDB_MemberNotFound, Message = $"Không tìm thấy hội viên {card.MemberNo}." });
+            if (!string.Equals(member.RegisStatus, LoyaltyConst.RegisStatus.Finish, StringComparison.OrdinalIgnoreCase))
+                return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_CheckDB_RegisStatusNotMatched, Message = $"Hội viên {member.MemberNo} chưa FINISH đăng ký ({member.RegisStatus})." });
+            if (!string.Equals(member.MemberStatus, LoyaltyConst.MemberStatus.Approve, StringComparison.OrdinalIgnoreCase))
+                return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_CheckDB_MemberStatusNotMatched, Message = $"Hội viên {member.MemberNo} chưa APPROVE ({member.MemberStatus})." });
 
             // Guard CardRank.cs:9043 / 10027: chỉ xét giữ/xuống hạng khi đã tới/qua ngày hết hạn kỳ (SysDate >= EffDateEnd)
             if (!string.IsNullOrWhiteSpace(card.EffDateEnd) && string.Compare(today, card.EffDateEnd, StringComparison.Ordinal) < 0)
@@ -485,6 +491,7 @@ public class CrdCardRankController(AppDbContext db) : Controller
             processed.Add(new { CardRankNo = newRankNo, OldCardNo = card.CardNo, NewCardNo = newCardNo, CardTypeUse = useExpect, CardTypeInit = initExpect, Action = cardSource });
         }
 
+        await tx.CommitAsync();
         return Ok(new { Success = true, ProcessedCount = processed.Count, Data = processed });
     }
 

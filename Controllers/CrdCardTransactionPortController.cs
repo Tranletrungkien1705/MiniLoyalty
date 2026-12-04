@@ -124,13 +124,18 @@ public class CrdCardTransactionController(AppDbContext db) : Controller
 
         if (!string.IsNullOrWhiteSpace(req.CardNo))
         {
-            var p = LikePat(req.CardNo);
-            q = q.Where(x => EF.Functions.Like(x.CardNo.ToLower(), p, "\\"));
+            var cardNo = req.CardNo.Trim().ToLowerInvariant();
+            q = q.Where(x => x.CardNo.ToLower() == cardNo);
         }
         if (!string.IsNullOrWhiteSpace(req.MemberNo))
         {
-            var p = LikePat(req.MemberNo);
-            q = q.Where(x => EF.Functions.Like(x.MemberNo.ToLower(), p, "\\"));
+            var mNo = req.MemberNo.Trim().ToLowerInvariant();
+            q = q.Where(x => x.MemberNo.ToLower() == mNo);
+        }
+        if (!string.IsNullOrWhiteSpace(req.FlagPoint))
+        {
+            var fp = req.FlagPoint.Trim();
+            q = q.Where(x => x.FlagPoint == fp);
         }
         if (!string.IsNullOrWhiteSpace(req.DLCode))
         {
@@ -204,13 +209,13 @@ public class CrdCardTransactionController(AppDbContext db) : Controller
             var mq = db.CrdMembers.AsNoTracking();
             if (!string.IsNullOrWhiteSpace(req.IDCardNo))
             {
-                var p = LikePat(req.IDCardNo);
-                mq = mq.Where(m => EF.Functions.Like(m.IDCardNo.ToLower(), p, "\\"));
+                var idCard = req.IDCardNo.Trim().ToLowerInvariant();
+                mq = mq.Where(m => m.IDCardNo.ToLower() == idCard);
             }
             if (!string.IsNullOrWhiteSpace(req.PhoneNo))
             {
-                var p = LikePat(req.PhoneNo);
-                mq = mq.Where(m => EF.Functions.Like(m.PhoneNo.ToLower(), p, "\\"));
+                var phone = req.PhoneNo.Trim().ToLowerInvariant();
+                mq = mq.Where(m => m.PhoneNo.ToLower() == phone);
             }
             var mNos = mq.Select(m => m.MemberNo);
             q = q.Where(t => mNos.Contains(t.MemberNo));
@@ -284,6 +289,12 @@ public class CrdCardTransactionController(AppDbContext db) : Controller
             return NotFound(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Card_CheckDB_CardNotFound, Message = $"Không tìm thấy thẻ {req.CardNo}." });
         if (!string.Equals(card.CardStatus, LoyaltyConst.CardStatus.Approve, StringComparison.OrdinalIgnoreCase))
             return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Card_CheckDB_CardStatusNotMatched, Message = $"Thẻ {card.CardNo} chưa APPROVE ({card.CardStatus})." });
+
+        var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        if (!string.IsNullOrWhiteSpace(card.EffDateStart) && string.Compare(today, card.EffDateStart, StringComparison.Ordinal) < 0)
+            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Card_CheckDB_InvalidEffDateStartAfterSysDate, Message = $"Thẻ {card.CardNo} chưa tới ngày hiệu lực ({card.EffDateStart})." });
+        if (!string.IsNullOrWhiteSpace(card.EffDateEnd) && string.Compare(today, card.EffDateEnd, StringComparison.Ordinal) > 0)
+            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Card_CheckDB_InvalidEffDateEndBeforeSysDate, Message = $"Thẻ {card.CardNo} đã hết hạn ({card.EffDateEnd})." });
 
         var member = await db.CrdMembers.FirstOrDefaultAsync(m => m.MemberNo == card.MemberNo);
         if (member == null)
@@ -467,6 +478,7 @@ public class CrdCardTxSearchReq
     public double? AmountChTotalFrom { get; set; }
     public double? AmountChTotalTo { get; set; }
     public string? DealPointType { get; set; }
+    public string? FlagPoint { get; set; }
     public string? DLCode { get; set; }
     public int Ft_PageIndex { get; set; } = 0;
     public int Ft_PageSize { get; set; } = 50;
