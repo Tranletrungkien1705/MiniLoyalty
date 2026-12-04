@@ -1,0 +1,341 @@
+@{
+    ViewData["Title"] = "Danh mục Doanh nghiệp / Đại lý (Mst_NNT)";
+}
+<!-- port 1:1 MstNNTController.cs — Mst_NNT -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Danh mục Doanh nghiệp / Đại lý (MST)
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 MstNNTController.cs — Mst_NNT</span>
+        </h1>
+        <div class="text-muted small">53 cột DB <code>Mst_NNT</code> · Đủ 18 Biz actions · Tự động tính cây phân cấp BU (<code>MSTBUCode</code> / <code>MSTBUPattern</code> / <code>MSTLevel</code>)</div>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-secondary btn-sm" onclick="openNntModal('child-registry')"><i class="bi bi-diagram-3 me-1"></i>ĐK Đơn vị con</button>
+        <button class="btn btn-outline-primary btn-sm" onclick="openNntModal('create-for-network-cp')"><i class="bi bi-building-add me-1"></i>Tạo Đại lý CP</button>
+        <button class="btn btn-primary btn-sm" onclick="openNntModal('create')"><i class="bi bi-plus-lg me-1"></i>Thêm MST mới</button>
+    </div>
+</div>
+
+<div id="nntAlert" class="alert d-none"></div>
+
+<!-- Bộ lọc tìm kiếm Mst_NNT -->
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-2"><label class="form-label small mb-1">Mã số thuế (MST)</label><input id="fMst" class="form-control form-control-sm" placeholder="0100100001"></div>
+        <div class="col-md-3"><label class="form-label small mb-1">Tên doanh nghiệp</label><input id="fName" class="form-control form-control-sm" placeholder="Hyundai..."></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Mã đại lý (DLCode)</label><input id="fDl" class="form-control form-control-sm" placeholder="DL001"></div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Trạng thái ĐK</label>
+            <select id="fStatus" class="form-select form-select-sm">
+                <option value="">-- Tất cả --</option>
+                <option value="PENDING">PENDING</option>
+                <option value="APPROVE">APPROVE</option>
+                <option value="INSERTMQ">INSERTMQ</option>
+                <option value="FINISH">FINISH</option>
+                <option value="CANCEL">CANCEL</option>
+                <option value="ERROR">ERROR</option>
+            </select>
+        </div>
+        <div class="col-md-1">
+            <label class="form-label small mb-1">Hiệu lực</label>
+            <select id="fActive" class="form-select form-select-sm">
+                <option value="">Tất cả</option>
+                <option value="1">1</option>
+                <option value="0">0</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary btn-sm w-100" onclick="loadNnts()"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        </div>
+    </div>
+</div>
+
+<!-- Bảng danh sách Mst_NNT -->
+<div class="card p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small text-muted" id="nntSummary">Đang tải...</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>MST / Đơn vị cha</th>
+                    <th>Tên doanh nghiệp &amp; Đại lý</th>
+                    <th>Phân cấp BU (Level)</th>
+                    <th>Liên hệ</th>
+                    <th>Tổ chức / Vùng</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="nntRows"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Tạo / Sửa Mst_NNT -->
+<div class="modal fade" id="nntModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="nntModalTitle">Thông tin Doanh nghiệp (Mst_NNT)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="mAction" value="create" />
+                <div class="row g-2">
+                    <div class="col-md-3"><label class="form-label small">Mã số thuế (MST) *</label><input id="mMST" class="form-control form-control-sm"></div>
+                    <div class="col-md-5"><label class="form-label small">Tên đầy đủ (NNTFullName) *</label><input id="mNNTFullName" class="form-control form-control-sm"></div>
+                    <div class="col-md-2"><label class="form-label small">Tên viết tắt</label><input id="mNNTShortName" class="form-control form-control-sm"></div>
+                    <div class="col-md-2"><label class="form-label small">MST Cha</label><input id="mMSTParent" class="form-control form-control-sm" value="0100100001"></div>
+
+                    <div class="col-md-2"><label class="form-label small">Mã Đại lý (DLCode)</label><input id="mDLCode" class="form-control form-control-sm"></div>
+                    <div class="col-md-2"><label class="form-label small">Loại ĐL (DealerType)</label><input id="mDealerType" class="form-control form-control-sm" value="DEALER"></div>
+                    <div class="col-md-2"><label class="form-label small">Vùng (AreaCode)</label><input id="mAreaCode" class="form-control form-control-sm" value="NORTH"></div>
+                    <div class="col-md-2"><label class="form-label small">Tỉnh/TP</label><input id="mProvinceCode" class="form-control form-control-sm" value="01"></div>
+                    <div class="col-md-2"><label class="form-label small">Quận/Huyện</label><input id="mDistrictCode" class="form-control form-control-sm" value="001"></div>
+                    <div class="col-md-2"><label class="form-label small">CQT quản lý</label><input id="mGovTaxID" class="form-control form-control-sm"></div>
+
+                    <div class="col-md-6"><label class="form-label small">Địa chỉ</label><input id="mNNTAddress" class="form-control form-control-sm"></div>
+                    <div class="col-md-2"><label class="form-label small">ĐT Cố định</label><input id="mNNTPhone" class="form-control form-control-sm"></div>
+                    <div class="col-md-2"><label class="form-label small">ĐT Di động</label><input id="mNNTMobile" class="form-control form-control-sm"></div>
+                    <div class="col-md-2"><label class="form-label small">Fax</label><input id="mNNTFax" class="form-control form-control-sm"></div>
+
+                    <div class="col-md-3"><label class="form-label small">Người đại diện</label><input id="mPresentBy" class="form-control form-control-sm"></div>
+                    <div class="col-md-2"><label class="form-label small">Chức vụ</label><input id="mNNTPosition" class="form-control form-control-sm"></div>
+                    <div class="col-md-2"><label class="form-label small">Giấy phép KD</label><input id="mBusinessRegNo" class="form-control form-control-sm"></div>
+                    <div class="col-md-2"><label class="form-label small">Người liên hệ</label><input id="mContactName" class="form-control form-control-sm"></div>
+                    <div class="col-md-3"><label class="form-label small">Email liên hệ *</label><input id="mContactEmail" class="form-control form-control-sm"></div>
+
+                    <div class="col-md-2"><label class="form-label small">ĐT Liên hệ</label><input id="mContactPhone" class="form-control form-control-sm"></div>
+                    <div class="col-md-2"><label class="form-label small">Website</label><input id="mWebsite" class="form-control form-control-sm"></div>
+                    <div class="col-md-2"><label class="form-label small">Số TK Ngân hàng</label><input id="mAccNo" class="form-control form-control-sm"></div>
+                    <div class="col-md-3"><label class="form-label small">Chủ tài khoản</label><input id="mAccHolder" class="form-control form-control-sm"></div>
+                    <div class="col-md-3"><label class="form-label small">Ngân hàng</label><input id="mBankName" class="form-control form-control-sm"></div>
+
+                    <div class="col-md-2"><label class="form-label small">Số CTS (CANumber)</label><input id="mCANumber" class="form-control form-control-sm"></div>
+                    <div class="col-md-2"><label class="form-label small">Tổ chức CTS</label><input id="mCAOrg" class="form-control form-control-sm"></div>
+                    <div class="col-md-2"><label class="form-label small">Gói DV</label><input id="mPackageCode" class="form-control form-control-sm" value="STANDARD"></div>
+                    <div class="col-md-2"><label class="form-label small">Số License</label><input id="mQtyLicense" type="number" class="form-control form-control-sm" value="10"></div>
+                    <div class="col-md-2"><label class="form-label small">FlagActive</label><select id="mFlagActive" class="form-select form-select-sm"><option value="1">1 (Hoạt động)</option><option value="0">0 (Ngưng)</option></select></div>
+                    <div class="col-md-2"><label class="form-label small">Ghi chú</label><input id="mRemark" class="form-control form-control-sm"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                <button class="btn btn-outline-info btn-sm" id="btnCalcPreview" onclick="submitNnt(true)">Tính thử (RptSv_Calc)</button>
+                <button class="btn btn-primary btn-sm" onclick="submitNnt(false)">Lưu Mst_NNT</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Chi tiết JSON -->
+<div class="modal fade" id="nntDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="nntDetailTitle">Chi tiết Mst_NNT</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <pre id="nntDetailJson" class="bg-light p-3 rounded small mb-0" style="max-height:70vh;overflow:auto"></pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+let nntList = [];
+
+function showNntAlert(msg, type = 'success') {
+    const el = document.getElementById('nntAlert');
+    el.className = `alert alert-${type}`;
+    el.textContent = msg;
+    el.classList.remove('d-none');
+    setTimeout(() => el.classList.add('d-none'), 6000);
+}
+
+async function loadNnts() {
+    const payload = {
+        MST: document.getElementById('fMst').value.trim() || null,
+        NNTFullName: document.getElementById('fName').value.trim() || null,
+        DLCode: document.getElementById('fDl').value.trim() || null,
+        RegisterStatus: document.getElementById('fStatus').value || null,
+        FlagActive: document.getElementById('fActive').value || null,
+        Ft_PageIndex: 0, Ft_PageSize: 100
+    };
+    const r = await fetch('/api/mst-nnt/get', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const j = await r.json();
+    if (!r.ok || !j.success) { showNntAlert(`${j.errorCode || r.status}: ${j.message}`, 'danger'); return; }
+
+    nntList = j.lst_Mst_NNT || [];
+    document.getElementById('nntSummary').textContent = `Tổng ${j.myCount ?? nntList.length} doanh nghiệp / đại lý`;
+
+    const tb = document.getElementById('nntRows');
+    if (nntList.length === 0) {
+        tb.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Không có bản ghi phù hợp</td></tr>';
+        return;
+    }
+
+    tb.innerHTML = nntList.map(x => {
+        const stBadge = { PENDING:'bg-warning text-dark', APPROVE:'bg-success', FINISH:'bg-primary', CANCEL:'bg-secondary', ERROR:'bg-danger', INSERTMQ:'bg-info text-dark' }[x.registerStatus] || 'bg-light text-dark';
+        const actBadge = x.flagActive === '1' ? 'bg-success' : 'bg-secondary';
+        return `<tr>
+            <td><div class="fw-bold">${esc(x.mst)}</div><div class="small text-muted">Cha: ${esc(x.mstParent || 'ROOT')}</div></td>
+            <td><div class="fw-semibold">${esc(x.nntFullName)}</div><div class="small text-muted">DL: ${esc(x.dlCode || '—')} · ${esc(x.nntShortName || '')}</div></td>
+            <td><span class="badge bg-dark">L${x.mstLevel}</span> <code class="small">${esc(x.mstbuCode || '')}</code></td>
+            <td class="small"><div>${esc(x.contactName || '—')}</div><div class="text-muted">${esc(x.contactEmail || '')} · ${esc(x.contactPhone || '')}</div></td>
+            <td class="small"><div>${esc(x.dealerType || '—')} / ${esc(x.areaCode || '—')}</div><div class="text-muted">Tỉnh: ${esc(x.provinceCode || '—')} · Lic: ${x.qtyLicense ?? 0}</div></td>
+            <td><span class="badge ${stBadge}">${esc(x.registerStatus)}</span> <span class="badge ${actBadge}">Act=${esc(x.flagActive)}</span></td>
+            <td class="text-end text-nowrap">
+                <button class="btn btn-outline-secondary btn-sm py-0 px-1" title="Xem đủ 53 cột" onclick="viewNnt('${esc(x.mst)}')"><i class="bi bi-eye"></i></button>
+                <button class="btn btn-outline-primary btn-sm py-0 px-1" title="Sửa (WA_Mst_NNT_Update)" onclick="openEditNnt('${esc(x.mst)}')"><i class="bi bi-pencil"></i></button>
+                <button class="btn btn-outline-info btn-sm py-0 px-1" title="Đổi RegisterStatus" onclick="changeStatus('${esc(x.mst)}','${esc(x.registerStatus)}')">Status</button>
+                <button class="btn btn-outline-warning btn-sm py-0 px-1" title="RptSv Delete (Guard PENDING)" onclick="deleteNnt('${esc(x.mst)}', true)">RDel</button>
+                <button class="btn btn-outline-danger btn-sm py-0 px-1" title="Xóa (WA_Mst_NNT_Delete)" onclick="deleteNnt('${esc(x.mst)}', false)"><i class="bi bi-trash"></i></button>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+function openNntModal(action) {
+    document.getElementById('mAction').value = action;
+    document.getElementById('mMST').readOnly = false;
+    document.getElementById('mMST').value = '';
+    document.getElementById('mNNTFullName').value = '';
+    document.getElementById('mNNTShortName').value = '';
+    document.getElementById('mMSTParent').value = '0100100001';
+    document.getElementById('mDLCode').value = '';
+    document.getElementById('mContactName').value = '';
+    document.getElementById('mContactEmail').value = '';
+    document.getElementById('mRemark').value = '';
+    document.getElementById('btnCalcPreview').classList.remove('d-none');
+    document.getElementById('nntModalTitle').textContent = `Thêm Mst_NNT (${action})`;
+    new bootstrap.Modal(document.getElementById('nntModal')).show();
+}
+
+function openEditNnt(mst) {
+    const x = nntList.find(i => i.mst === mst);
+    if (!x) return;
+    document.getElementById('mAction').value = 'update';
+    document.getElementById('mMST').value = x.mst;
+    document.getElementById('mMST').readOnly = true;
+    document.getElementById('mNNTFullName').value = x.nntFullName || '';
+    document.getElementById('mNNTShortName').value = x.nntShortName || '';
+    document.getElementById('mMSTParent').value = x.mstParent || '';
+    document.getElementById('mDLCode').value = x.dlCode || '';
+    document.getElementById('mDealerType').value = x.dealerType || '';
+    document.getElementById('mAreaCode').value = x.areaCode || '';
+    document.getElementById('mProvinceCode').value = x.provinceCode || '';
+    document.getElementById('mDistrictCode').value = x.districtCode || '';
+    document.getElementById('mGovTaxID').value = x.govTaxID || '';
+    document.getElementById('mNNTAddress').value = x.nntAddress || '';
+    document.getElementById('mNNTPhone').value = x.nntPhone || '';
+    document.getElementById('mNNTMobile').value = x.nntMobile || '';
+    document.getElementById('mNNTFax').value = x.nntFax || '';
+    document.getElementById('mPresentBy').value = x.presentBy || '';
+    document.getElementById('mNNTPosition').value = x.nntPosition || '';
+    document.getElementById('mBusinessRegNo').value = x.businessRegNo || '';
+    document.getElementById('mContactName').value = x.contactName || '';
+    document.getElementById('mContactEmail').value = x.contactEmail || '';
+    document.getElementById('mContactPhone').value = x.contactPhone || '';
+    document.getElementById('mWebsite').value = x.website || '';
+    document.getElementById('mAccNo').value = x.accNo || '';
+    document.getElementById('mAccHolder').value = x.accHolder || '';
+    document.getElementById('mBankName').value = x.bankName || '';
+    document.getElementById('mCANumber').value = x.caNumber || '';
+    document.getElementById('mCAOrg').value = x.caOrg || '';
+    document.getElementById('mPackageCode').value = x.packageCode || '';
+    document.getElementById('mQtyLicense').value = x.qtyLicense ?? 0;
+    document.getElementById('mFlagActive').value = x.flagActive || '1';
+    document.getElementById('mRemark').value = x.remark || '';
+    document.getElementById('btnCalcPreview').classList.add('d-none');
+    document.getElementById('nntModalTitle').textContent = `Cập nhật Mst_NNT — ${mst}`;
+    new bootstrap.Modal(document.getElementById('nntModal')).show();
+}
+
+async function submitNnt(dryRun) {
+    const action = dryRun ? 'rptsv-calc' : document.getElementById('mAction').value;
+    const payload = {
+        MST: document.getElementById('mMST').value.trim(),
+        NNTFullName: document.getElementById('mNNTFullName').value.trim(),
+        NNTShortName: document.getElementById('mNNTShortName').value.trim() || null,
+        MSTParent: document.getElementById('mMSTParent').value.trim() || null,
+        DLCode: document.getElementById('mDLCode').value.trim() || null,
+        DealerType: document.getElementById('mDealerType').value.trim() || null,
+        AreaCode: document.getElementById('mAreaCode').value.trim() || null,
+        ProvinceCode: document.getElementById('mProvinceCode').value.trim() || null,
+        DistrictCode: document.getElementById('mDistrictCode').value.trim() || null,
+        GovTaxID: document.getElementById('mGovTaxID').value.trim() || null,
+        NNTAddress: document.getElementById('mNNTAddress').value.trim() || null,
+        NNTPhone: document.getElementById('mNNTPhone').value.trim() || null,
+        NNTMobile: document.getElementById('mNNTMobile').value.trim() || null,
+        NNTFax: document.getElementById('mNNTFax').value.trim() || null,
+        PresentBy: document.getElementById('mPresentBy').value.trim() || null,
+        NNTPosition: document.getElementById('mNNTPosition').value.trim() || null,
+        BusinessRegNo: document.getElementById('mBusinessRegNo').value.trim() || null,
+        ContactName: document.getElementById('mContactName').value.trim() || null,
+        ContactEmail: document.getElementById('mContactEmail').value.trim(),
+        ContactPhone: document.getElementById('mContactPhone').value.trim() || null,
+        Website: document.getElementById('mWebsite').value.trim() || null,
+        AccNo: document.getElementById('mAccNo').value.trim() || null,
+        AccHolder: document.getElementById('mAccHolder').value.trim() || null,
+        BankName: document.getElementById('mBankName').value.trim() || null,
+        CANumber: document.getElementById('mCANumber').value.trim() || null,
+        CAOrg: document.getElementById('mCAOrg').value.trim() || null,
+        PackageCode: document.getElementById('mPackageCode').value.trim() || null,
+        QtyLicense: Number(document.getElementById('mQtyLicense').value || 0),
+        FlagActive: document.getElementById('mFlagActive').value,
+        Remark: document.getElementById('mRemark').value.trim() || null
+    };
+    const r = await fetch(`/api/mst-nnt/${action}`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const j = await r.json();
+    if (!r.ok || !j.success) { showNntAlert(`${j.errorCode || r.status}: ${j.message}`, 'danger'); return; }
+    if (dryRun) {
+        showNntAlert(`RptSv_Calc hợp lệ! MSTBUCode=${j.data?.mstbuCode}, MSTLevel=${j.data?.mstLevel}`, 'info');
+        return;
+    }
+    bootstrap.Modal.getInstance(document.getElementById('nntModal')).hide();
+    showNntAlert(`Lưu thành công MST ${j.data?.mst} (Level=${j.data?.mstLevel}, BU=${j.data?.mstbuCode})`, 'success');
+    loadNnts();
+}
+
+async function changeStatus(mst, cur) {
+    const next = prompt(`Trạng thái mới cho ${mst} (PENDING / APPROVE / INSERTMQ / FINISH / CANCEL / ERROR):`, cur === 'PENDING' ? 'APPROVE' : 'FINISH');
+    if (!next) return;
+    const remark = prompt('Ghi chú (Remark):', `Chuyển sang ${next}`) || '';
+    const r = await fetch('/api/mst-nnt/update-register-status', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ MST: mst, RegisterStatus: next, Remark: remark })
+    });
+    const j = await r.json();
+    if (!r.ok || !j.success) { showNntAlert(`${j.errorCode || r.status}: ${j.message}`, 'danger'); return; }
+    showNntAlert(`Đã chuyển trạng thái ${mst} → ${j.data?.registerStatus}`, 'success');
+    loadNnts();
+}
+
+async function deleteNnt(mst, rptSv) {
+    if (!confirm(`Xác nhận ${rptSv ? 'RptSv_Delete (yêu cầu PENDING)' : 'Delete'} MST ${mst}?`)) return;
+    const url = rptSv ? '/api/mst-nnt/rptsv-delete' : '/api/mst-nnt/delete';
+    const r = await fetch(url, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ MST: mst }) });
+    const j = await r.json();
+    if (!r.ok || !j.success) { showNntAlert(`${j.errorCode || r.status}: ${j.message}`, 'danger'); return; }
+    showNntAlert(`Đã xóa MST ${mst}`, 'success');
+    loadNnts();
+}
+
+async function viewNnt(mst) {
+    const r = await fetch(`/api/mst-nnt/${encodeURIComponent(mst)}`);
+    const j = await r.json();
+    document.getElementById('nntDetailTitle').textContent = `Chi tiết 53 cột Mst_NNT — ${mst}`;
+    document.getElementById('nntDetailJson').textContent = JSON.stringify(j, null, 2);
+    new bootstrap.Modal(document.getElementById('nntDetailModal')).show();
+}
+
+loadNnts();
+</script>
+}

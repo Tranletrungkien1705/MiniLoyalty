@@ -17,6 +17,13 @@ public class AppDbContext : DbContext
     public DbSet<PointTransaction> PointTransactions => Set<PointTransaction>();
     public DbSet<Reward> Rewards => Set<Reward>();
 
+    // Port 1:1 2022.7.Loyalty (Wave 1: Crd_MemberController.cs + CrdMemberController.cs + MstNNTController.cs)
+    public DbSet<CrdMemberEntity> CrdMembers => Set<CrdMemberEntity>();
+    public DbSet<CrdCardEntity> CrdCards => Set<CrdCardEntity>();
+    public DbSet<CrdCardTransactionEntity> CrdCardTransactions => Set<CrdCardTransactionEntity>();
+    public DbSet<MapQueryDealerMemberEntity> MapQueryDealerMembers => Set<MapQueryDealerMemberEntity>();
+    public DbSet<MstNntEntity> MstNnts => Set<MstNntEntity>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         if (Database.IsNpgsql()) b.HasDefaultSchema("miniloyalty");
@@ -34,6 +41,44 @@ public class AppDbContext : DbContext
             e.HasQueryFilter(x => x.OrgId == _orgId);
         });
         b.Entity<Reward>().HasQueryFilter(x => x.OrgId == _orgId);
+
+        // --- Port 1:1 2022.7.Loyalty ---
+        b.Entity<CrdMemberEntity>(e =>
+        {
+            e.ToTable("Crd_Member");
+            e.HasKey(x => x.MemberNo);
+            e.HasIndex(x => x.PhoneNo);
+            e.HasIndex(x => x.CarNo);
+            e.HasIndex(x => x.VIN);
+            e.HasIndex(x => new { x.MemberStatus, x.RegisStatus });
+            e.HasIndex(x => x.DLCodeRegis);
+        });
+        b.Entity<CrdCardEntity>(e =>
+        {
+            e.ToTable("Crd_Card");
+            e.HasKey(x => x.CardNo);
+            e.HasIndex(x => new { x.MemberNo, x.CreateDTimeUTC });
+        });
+        b.Entity<CrdCardTransactionEntity>(e =>
+        {
+            e.ToTable("Crd_CardTransaction");
+            e.HasKey(x => x.AutoId);
+            e.HasIndex(x => new { x.MemberNo, x.DealPointType });
+            e.HasIndex(x => x.CardNo);
+        });
+        b.Entity<MapQueryDealerMemberEntity>(e =>
+        {
+            e.ToTable("Map_QueryDealer_Member");
+            e.HasKey(x => new { x.DLCPCode, x.MemberNo });
+        });
+        b.Entity<MstNntEntity>(e =>
+        {
+            e.ToTable("Mst_NNT");
+            e.HasKey(x => x.MST);
+            e.HasIndex(x => x.MSTParent);
+            e.HasIndex(x => x.DLCode);
+            e.HasIndex(x => x.RegisterStatus);
+        });
     }
 
     // Tự đóng dấu OrgId cho mọi bản ghi mới thuộc tenant hiện tại (khỏi sửa từng service).
