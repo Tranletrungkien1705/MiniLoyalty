@@ -125,6 +125,7 @@ public class CrdMemberController(AppDbContext db) : Controller
                 m.MemberFilePath, m.MemberFileName,
                 m.SourceRegisType, m.ReqMemberRegisterCodeSys, m.ReqMemberRegisterCodeOS,
                 m.PurchaseType, m.WarrantyExpiryDate, m.InvoiceDate,
+                m.DLCodeRequest, m.CalcDTimeUTC, m.PointOpenCard,
                 // Enrich chuẩn nguồn
                 cc_CardNo = cc?.CardNo,
                 cm_FlagShow = LoyaltyConst.FlagShow(m.MemberStatus),
@@ -141,8 +142,8 @@ public class CrdMemberController(AppDbContext db) : Controller
     {
         if (!string.IsNullOrWhiteSpace(req.OrgID))
         {
-            var p = LikePat(req.OrgID);
-            q = q.Where(x => EF.Functions.Like(x.OrgID.ToLower(), p, "\\"));
+            var exactOrg = req.OrgID.Trim().ToLowerInvariant();
+            q = q.Where(x => x.OrgID.ToLower() == exactOrg);
         }
         if (!string.IsNullOrWhiteSpace(req.MemberNo))
         {
@@ -535,23 +536,23 @@ public class CrdMemberController(AppDbContext db) : Controller
         if (!LoyaltyConst.SourceRegisType.Valid.Contains(sourceRegis))
             return (false, 400, LoyaltyErrors.Crd_Member_SaveX_InvalidSourceRegisType, "SourceRegisType phải là ON hoặc OFF.", null, null);
 
-        // Guard 5: VIN bắt buộc — Card.cs:9544
-        if (string.IsNullOrWhiteSpace(req.VIN))
-            return (false, 400, LoyaltyErrors.Crd_Member_SaveX_InvalidVIN, "Số khung (VIN) không được rỗng.", null, null);
+        // Guard 5: VIN bắt buộc đủ 17 ký tự — Card.cs:9538-9549
+        if (string.IsNullOrWhiteSpace(req.VIN) || req.VIN.Trim().Length != 17)
+            return (false, 400, LoyaltyErrors.Crd_Member_SaveX_InvalidVIN, "Số khung (VIN) phải đủ 17 ký tự.", null, null);
 
-        // Guard 6: MemberName, PhoneNo, CarNo, IDCardNo bắt buộc
+        // Guard 6: MemberName, PhoneNo, CarNo bắt buộc
         if (string.IsNullOrWhiteSpace(req.MemberName) || string.IsNullOrWhiteSpace(req.PhoneNo) || string.IsNullOrWhiteSpace(req.CarNo))
             return (false, 400, LoyaltyErrors.Crd_Member_SaveX_InvalidValues, "Cần đủ MemberName, PhoneNo, CarNo.", null, null);
 
-        // Guard 7: Các điểm không được âm — Card.cs:9661-9739
-        if ((req.PointBuyCar ?? 0) < 0 || (req.PointIntro ?? 0) < 0 || (req.PointBuyCreta ?? 0) < 0)
-            return (false, 400, LoyaltyErrors.Crd_Member_SaveX_InvalidValues, "PointBuyCar / PointIntro / PointBuyCreta không được < 0.", null, null);
-        if ((req.PointVoucherNewCar ?? 0) < 0)
-            return (false, 400, LoyaltyErrors.Crd_Member_SaveX_InvalidPointVoucherNewCar, "PointVoucherNewCar không được < 0.", null, null);
+        // Guard 7: Các điểm không được âm — Card.cs:9661-9746
+        if ((req.PointBuyCar ?? 0) < 0 || (req.PointIntro ?? 0) < 0 || (req.PointBuyCreta ?? 0) < 0 || (req.PointVoucherNewCar ?? 0) < 0)
+            return (false, 400, LoyaltyErrors.Crd_Member_SaveX_InvalidValues, "PointBuyCar / PointIntro / PointBuyCreta / PointVoucherNewCar không được < 0.", null, null);
 
-        // Guard 8: Nếu đặc cách (FlagExceptionally == "1" hoặc CardTypeUse != CardTypeInit) thì bắt buộc có Remark
+        // Guard 8: Nếu đặc cách (FlagExceptionally == "1" hoặc CardTypeUse != CardTypeInit) thì bắt buộc có Remark + MemberFilePath
         if ((flagExcep == "1" || cardTypeUse != cardTypeInit) && string.IsNullOrWhiteSpace(req.Remark))
             return (false, 400, LoyaltyErrors.Crd_Member_SaveX_RemarkNotAllowNull, "Đăng ký đặc cách bắt buộc nhập Remark.", null, null);
+        if ((flagExcep == "1" || cardTypeUse != cardTypeInit) && string.IsNullOrWhiteSpace(req.MemberFilePath))
+            return (false, 400, LoyaltyErrors.Crd_Member_SaveX_MemberFilePathNotAllowNull, "Đăng ký đặc cách bắt buộc đính kèm hồ sơ (MemberFilePath).", null, null);
 
         var memberNo = string.IsNullOrWhiteSpace(req.MemberNo) ? await GenMemberNoAsync() : req.MemberNo.Trim();
         var carNoLower = req.CarNo.Trim().ToLowerInvariant();
@@ -591,13 +592,68 @@ public class CrdMemberController(AppDbContext db) : Controller
                 return (false, 400, LoyaltyErrors.Crd_Member_SaveX_IDCardNoIntroAndIDCardNoIsDuplicate, "CMT/CCCD của hội viên mới trùng với hội viên giới thiệu.", null, null);
         }
 
-        // Guard 11: Kiểm tra tồn tại MemberNo (nếu cập nhật bản nháp phải đang PENDING)
+        // Guard 11: Nếu MemberNo đã tồn tại: chỉ cho UPSERT khi đang PENDING (giữ CreateDTimeUTC/CreateBy)
         var existing = await db.CrdMembers.FirstOrDefaultAsync(x => x.MemberNo == memberNo);
         if (existing != null)
         {
             if (!string.Equals(existing.RegisStatus, LoyaltyConst.RegisStatus.Pending, StringComparison.OrdinalIgnoreCase))
                 return (false, 400, LoyaltyErrors.Crd_Member_SaveX_InvalidRegisStatus, $"Hồ sơ {memberNo} có RegisStatus={existing.RegisStatus}, chỉ cho lưu khi PENDING.", null, null);
-            return (false, 400, LoyaltyErrors.Crd_Member_CheckDB_MemberExist, $"MemberNo {memberNo} đã tồn tại.", null, null);
+
+            existing.NetworkID = networkId;
+            existing.OrgID = orgId;
+            existing.DLCodeRegis = (req.DLCodeRegis ?? existing.DLCodeRegis).Trim();
+            existing.DLCodeExceptionally = string.IsNullOrWhiteSpace(req.DLCodeExceptionally) ? (flagExcep == "1" ? existing.DLCodeRegis : null) : req.DLCodeExceptionally.Trim();
+            existing.MemberName = req.MemberName.Trim();
+            if (!string.IsNullOrWhiteSpace(req.MemberGender)) existing.MemberGender = req.MemberGender.Trim();
+            if (req.IDCardNo != null) existing.IDCardNo = req.IDCardNo.Trim();
+            existing.PhoneNo = req.PhoneNo.Trim();
+            if (!string.IsNullOrWhiteSpace(req.DateOfBirth)) existing.DateOfBirth = req.DateOfBirth.Trim();
+            if (req.MemAddress != null) existing.MemAddress = req.MemAddress.Trim();
+            existing.CarNo = req.CarNo.Trim();
+            existing.VIN = req.VIN.Trim().ToUpperInvariant();
+            if (!string.IsNullOrWhiteSpace(req.ModelCode)) existing.ModelCode = req.ModelCode.Trim();
+            if (req.ModelName != null) existing.ModelName = req.ModelName.Trim();
+            if (!string.IsNullOrWhiteSpace(req.TradeMarkCode)) existing.TradeMarkCode = req.TradeMarkCode.Trim();
+            existing.CardTypeUse = cardTypeUse;
+            existing.CardTypeInit = cardTypeInit;
+            existing.FlagExceptionally = flagExcep;
+            existing.FlagExceptionCard = flagExcep;
+            existing.MemberNoIntro = req.MemberNoIntro?.Trim();
+            existing.CarNoIntro = req.CarNoIntro?.Trim();
+            existing.PointIntro = req.PointIntro ?? 0;
+            existing.PointBuyCar = req.PointBuyCar ?? 0;
+            existing.PointBuyCreta = req.PointBuyCreta ?? 0;
+            existing.PointVoucherNewCar = req.PointVoucherNewCar ?? 0;
+            existing.PointActualVCNewCar = req.PointActualVCNewCar ?? 0;
+            existing.MemberFilePath = req.MemberFilePath?.Trim() ?? existing.MemberFilePath;
+            existing.MemberFileName = req.MemberFileName?.Trim() ?? existing.MemberFileName;
+            existing.SourceRegisType = sourceRegis;
+            existing.PurchaseType = purchaseType;
+            existing.WarrantyExpiryDate = req.WarrantyExpiryDate?.Trim() ?? existing.WarrantyExpiryDate;
+            existing.InvoiceDate = req.InvoiceDate?.Trim() ?? existing.InvoiceDate;
+            existing.Remark = req.Remark?.Trim();
+            existing.LUDTimeUTC = now;
+            existing.LUBy = actor;
+            existing.LogLUDTimeUTC = now;
+            existing.LogLUBy = actor;
+
+            var existingCard = await db.CrdCards.Where(c => c.MemberNo == existing.MemberNo && c.CardStatus == LoyaltyConst.CardStatus.Pending)
+                .OrderByDescending(c => c.CreateDTimeUTC).FirstOrDefaultAsync();
+            if (existingCard != null)
+            {
+                existingCard.CardTypeUse = existing.CardTypeUse;
+                existingCard.CardTypeInit = existing.CardTypeInit;
+                existingCard.FlagExceptionally = existing.FlagExceptionally;
+                existingCard.DLCodeExceptionally = existing.DLCodeExceptionally;
+                existingCard.PointPurchaseAddCar = existing.PointBuyCar ?? 0;
+                existingCard.Remark = existing.Remark;
+                existingCard.LUDTimeUTC = now;
+                existingCard.LUBy = actor;
+                existingCard.LogLUDTimeUTC = now;
+                existingCard.LogLUBy = actor;
+            }
+            await db.SaveChangesAsync();
+            return (true, 200, null, null, existing, existingCard);
         }
 
         var entity = new CrdMemberEntity
@@ -771,12 +827,12 @@ public class CrdMemberController(AppDbContext db) : Controller
             });
         }
 
-        // 4. Side-effect giao dịch điểm khi Finish (Card.cs:18189-18280): BuyNewCar, Intro, BuyCreta, VoucherNewCar
+        // 4. Side-effect giao dịch điểm khi Finish (Card.cs:18189-18280 + Transaction.AddPoint.cs:738-785, 2865-3016)
+        entity.CalcDTimeUTC = now;
         double addedPoints = 0;
-        void AddTx(string dealPointType, double pts, string refPrefix, string funcRemark)
+        void AddTx(string dealPointType, double pts, string refPrefix, string funcRemark, string targetMemberNo, string targetCardNo, string targetCardSource, string targetUse, string targetInit, string flagPoint = "1")
         {
             if (pts <= 0) return;
-            addedPoints += pts;
             db.CrdCardTransactions.Add(new CrdCardTransactionEntity
             {
                 RefNo = $"{refPrefix}-{entity.MemberNo}",
@@ -784,19 +840,20 @@ public class CrdMemberController(AppDbContext db) : Controller
                 NetworkID = entity.NetworkID,
                 OrgID = entity.OrgID,
                 DLCode = entity.DLCodeRegis,
-                MemberNo = entity.MemberNo,
-                CardNo = pendingCard.CardNo,
-                CardSourceCode = pendingCard.CardSourceCode,
-                CardTypeUse = entity.CardTypeUse,
-                CardTypeInit = entity.CardTypeInit,
+                MemberNo = targetMemberNo,
+                CardNo = targetCardNo,
+                CardSourceCode = targetCardSource,
+                CardTypeUse = targetUse,
+                CardTypeInit = targetInit,
                 DealPointType = dealPointType,
                 EffDateStart = effStart,
                 EffDateEnd = effEnd,
                 PointChTotal = pts,
+                PointRef = pts,
                 AmountChTotal = 0,
                 QtyVisitChTotal = 0,
                 FlagViewUI = "1",
-                FlagPoint = "1",
+                FlagPoint = flagPoint,
                 FlagAmount = "0",
                 FunctionName = "Crd_Member_FinishX_New20250918",
                 FunctionActionType = "FINISH",
@@ -807,14 +864,59 @@ public class CrdMemberController(AppDbContext db) : Controller
             });
         }
 
-        AddTx(LoyaltyConst.DealPointType.Sales, entity.PointBuyCar ?? 0, "BUYCAR", "Crd_Member_PerformBuyNewCarX: Tặng điểm mua xe mới");
-        AddTx(LoyaltyConst.DealPointType.Introduction, entity.PointIntro ?? 0, "INTRO", "Crd_Member_PerformIntroX: Tặng điểm giới thiệu mua xe");
-        if (!isNormal)
-            AddTx(LoyaltyConst.DealPointType.KMBH, entity.PointBuyCreta ?? 0, "CRETA", "Crd_Member_PerformBuyCretaX: Tặng điểm KM bán hàng");
+        // 4a. PointBuyCar & PointBuyCreta cộng cho chính hội viên mới
+        if ((entity.PointBuyCar ?? 0) > 0)
+        {
+            addedPoints += entity.PointBuyCar!.Value;
+            AddTx(LoyaltyConst.DealPointType.Sales, entity.PointBuyCar.Value, "BUYCAR", "Crd_Member_PerformBuyNewCarX: Tặng điểm mua xe mới",
+                entity.MemberNo, pendingCard.CardNo, pendingCard.CardSourceCode, entity.CardTypeUse, entity.CardTypeInit);
+        }
+        if (!isNormal && (entity.PointBuyCreta ?? 0) > 0)
+        {
+            addedPoints += entity.PointBuyCreta!.Value;
+            AddTx(LoyaltyConst.DealPointType.KMBH, entity.PointBuyCreta.Value, "CRETA", "Crd_Member_PerformBuyCretaX: Tặng điểm KM bán hàng",
+                entity.MemberNo, pendingCard.CardNo, pendingCard.CardSourceCode, entity.CardTypeUse, entity.CardTypeInit);
+        }
+
+        // 4b. PointIntro cộng cho NGƯỜI GIỚI THIỆU (MemberNoIntro) & thẻ APPROVE của họ (Transaction.AddPoint.cs:738-785)
+        if ((entity.PointIntro ?? 0) > 0 && !string.IsNullOrWhiteSpace(entity.MemberNoIntro))
+        {
+            var introKey = entity.MemberNoIntro.Trim().ToLowerInvariant();
+            var introMember = await db.CrdMembers.FirstOrDefaultAsync(x => x.MemberNo.ToLower() == introKey);
+            if (introMember != null)
+            {
+                var introCard = await db.CrdCards
+                    .Where(c => c.MemberNo == introMember.MemberNo && c.CardStatus == LoyaltyConst.CardStatus.Approve)
+                    .OrderByDescending(c => c.CreateDTimeUTC)
+                    .FirstOrDefaultAsync();
+                var ptsIntro = entity.PointIntro!.Value;
+                introMember.PointTotal = (introMember.PointTotal ?? 0) + ptsIntro;
+                introMember.PointAvail = (introMember.PointAvail ?? 0) + ptsIntro;
+                introMember.PointEnd = (introMember.PointEnd ?? 0) + ptsIntro;
+                introMember.LUDTimeUTC = now; introMember.LUBy = actor;
+                introMember.LogLUDTimeUTC = now; introMember.LogLUBy = actor;
+                if (introCard != null)
+                {
+                    introCard.PointTotal = (introCard.PointTotal ?? 0) + ptsIntro;
+                    introCard.PointAvail = (introCard.PointAvail ?? 0) + ptsIntro;
+                    introCard.LUDTimeUTC = now; introCard.LUBy = actor;
+                    introCard.LogLUDTimeUTC = now; introCard.LogLUBy = actor;
+                }
+                AddTx(LoyaltyConst.DealPointType.Introduction, ptsIntro, "INTRO",
+                    $"Crd_Member_PerformIntroX: Tặng điểm giới thiệu HV {entity.MemberNo}",
+                    introMember.MemberNo, introCard?.CardNo ?? "", introCard?.CardSourceCode ?? LoyaltyConst.CardSourceCode.New,
+                    introCard?.CardTypeUse ?? introMember.CardTypeUse, introCard?.CardTypeInit ?? introMember.CardTypeInit);
+            }
+        }
+
+        // 4c. PointVoucherNewCar tách riêng vào sổ voucher (PointVoucher / PointActualVoucher), KHÔNG cộng vào PointTotal/PointAvail/PointEnd (Transaction.AddPoint.cs:2865-3016)
         if ((entity.PointVoucherNewCar ?? 0) > 0)
         {
-            entity.PointVoucher = (entity.PointVoucher ?? 0) + entity.PointVoucherNewCar!.Value;
-            AddTx(LoyaltyConst.DealPointType.VoucherXM, entity.PointVoucherNewCar.Value, "VOUCHERXM", "Crd_Member_PerformVoucherNewCarX: Tặng điểm Voucher xe mới");
+            var vcPts = entity.PointVoucherNewCar!.Value;
+            entity.PointVoucher = (entity.PointVoucher ?? 0) + vcPts;
+            entity.PointActualVoucher = (entity.PointActualVoucher ?? 0) + (entity.PointActualVCNewCar ?? vcPts);
+            AddTx(LoyaltyConst.DealPointType.VoucherXM, vcPts, "VOUCHERXM", "Crd_Member_PerformVoucherNewCarX: Tặng điểm Voucher xe mới (sổ riêng)",
+                entity.MemberNo, pendingCard.CardNo, pendingCard.CardSourceCode, entity.CardTypeUse, entity.CardTypeInit, flagPoint: "0");
         }
 
         if (addedPoints > 0)
@@ -856,8 +958,34 @@ public class CrdMemberController(AppDbContext db) : Controller
         if (req == null)
             return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_SaveX_InvalidValues, Message = "Body JSON rỗng." });
 
-        // Nếu đổi xe (EXCHANGE) có MemberNoOld → InActive hội viên cũ (Card.cs:19708)
-        if (string.Equals(req.PurchaseType?.Trim(), LoyaltyConst.PurchaseType.Exchange, StringComparison.OrdinalIgnoreCase)
+        // Nếu mua lại xe (BUYUSED) theo VIN (Card.cs:19676-19724) hoặc EXCHANGE theo OldMemberNo → InActive hội viên cũ
+        if (string.Equals(req.PurchaseType?.Trim(), LoyaltyConst.PurchaseType.BuyUsed, StringComparison.OrdinalIgnoreCase)
+            && !string.IsNullOrWhiteSpace(req.VIN))
+        {
+            var vinLower = req.VIN.Trim().ToLowerInvariant();
+            var oldByVin = await db.CrdMembers.Where(x => x.VIN.ToLower() == vinLower
+                && x.RegisStatus == LoyaltyConst.RegisStatus.Finish && x.MemberStatus == LoyaltyConst.MemberStatus.Approve).ToListAsync();
+            foreach (var oldM in oldByVin)
+            {
+                var now = NowUtc();
+                var actorName = Actor(req.Actor);
+                oldM.MemberStatus = LoyaltyConst.MemberStatus.Cancel;
+                oldM.InactiveDTimeUTC = now;
+                oldM.InactiveBy = actorName;
+                oldM.DLCodeRequest = req.DLCodeRegis?.Trim();
+                oldM.LUDTimeUTC = now; oldM.LUBy = actorName;
+                oldM.LogLUDTimeUTC = now; oldM.LogLUBy = actorName;
+                var activeCards = await db.CrdCards.Where(c => c.MemberNo == oldM.MemberNo && c.CardStatus == LoyaltyConst.CardStatus.Approve).ToListAsync();
+                foreach (var c in activeCards)
+                {
+                    c.CardStatus = LoyaltyConst.CardStatus.Cancel;
+                    c.CancelDTimeUTC = now; c.CancelBy = actorName;
+                    c.LUDTimeUTC = now; c.LUBy = actorName;
+                }
+            }
+            if (oldByVin.Count > 0) await db.SaveChangesAsync();
+        }
+        else if (string.Equals(req.PurchaseType?.Trim(), LoyaltyConst.PurchaseType.Exchange, StringComparison.OrdinalIgnoreCase)
             && !string.IsNullOrWhiteSpace(req.OldMemberNo))
         {
             var oldM = await db.CrdMembers.FirstOrDefaultAsync(x => x.MemberNo == req.OldMemberNo.Trim()
@@ -868,6 +996,7 @@ public class CrdMemberController(AppDbContext db) : Controller
                 oldM.MemberStatus = LoyaltyConst.MemberStatus.Cancel;
                 oldM.InactiveDTimeUTC = now;
                 oldM.InactiveBy = Actor(req.Actor);
+                oldM.DLCodeRequest = req.DLCodeRegis?.Trim();
                 oldM.LUDTimeUTC = now;
                 oldM.LUBy = Actor(req.Actor);
                 var activeCards = await db.CrdCards.Where(c => c.MemberNo == oldM.MemberNo && c.CardStatus == LoyaltyConst.CardStatus.Approve).ToListAsync();
@@ -928,17 +1057,17 @@ public class CrdMemberController(AppDbContext db) : Controller
         if (!string.Equals(entity.MemberStatus, LoyaltyConst.MemberStatus.Pending, StringComparison.OrdinalIgnoreCase))
             return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_CheckDB_MemberStatusNotMatched, Message = $"Chỉ được sửa hồ sơ khi MemberStatus=PENDING (hiện: {entity.MemberStatus})." });
 
-        // 12 cột chuẩn trong Crd_MemberController.cs:967-978
-        if (req.MemberName != null) entity.MemberName = req.MemberName.Trim();
-        if (req.MemberGender != null) entity.MemberGender = req.MemberGender.Trim();
-        if (req.IDCardNo != null) entity.IDCardNo = req.IDCardNo.Trim();
-        if (req.PhoneNo != null) entity.PhoneNo = req.PhoneNo.Trim();
-        if (req.DateOfBirth != null) entity.DateOfBirth = req.DateOfBirth.Trim();
-        if (req.MemAddress != null) entity.MemAddress = req.MemAddress.Trim();
-        if (req.ProvinceCode != null) entity.ProvinceCode = req.ProvinceCode.Trim();
-        if (req.DistrictCode != null) entity.DistrictCode = req.DistrictCode.Trim();
-        if (req.MemberNoIntro != null) entity.MemberNoIntro = req.MemberNoIntro.Trim();
-        if (req.CarNoIntro != null) entity.CarNoIntro = req.CarNoIntro.Trim();
+        // 12 cột chuẩn trong Crd_MemberController.cs:967-978 (chặn chuỗi rỗng ghi đè NOT NULL)
+        if (!string.IsNullOrWhiteSpace(req.MemberName)) entity.MemberName = req.MemberName.Trim();
+        if (!string.IsNullOrWhiteSpace(req.MemberGender)) entity.MemberGender = req.MemberGender.Trim();
+        if (!string.IsNullOrWhiteSpace(req.IDCardNo)) entity.IDCardNo = req.IDCardNo.Trim();
+        if (!string.IsNullOrWhiteSpace(req.PhoneNo)) entity.PhoneNo = req.PhoneNo.Trim();
+        if (!string.IsNullOrWhiteSpace(req.DateOfBirth)) entity.DateOfBirth = req.DateOfBirth.Trim();
+        if (!string.IsNullOrWhiteSpace(req.MemAddress)) entity.MemAddress = req.MemAddress.Trim();
+        if (!string.IsNullOrWhiteSpace(req.ProvinceCode)) entity.ProvinceCode = req.ProvinceCode.Trim();
+        if (!string.IsNullOrWhiteSpace(req.DistrictCode)) entity.DistrictCode = req.DistrictCode.Trim();
+        if (req.MemberNoIntro != null) entity.MemberNoIntro = string.IsNullOrWhiteSpace(req.MemberNoIntro) ? null : req.MemberNoIntro.Trim();
+        if (req.CarNoIntro != null) entity.CarNoIntro = string.IsNullOrWhiteSpace(req.CarNoIntro) ? null : req.CarNoIntro.Trim();
         if (req.PointIntro.HasValue)
         {
             if (req.PointIntro.Value < 0)
@@ -1217,42 +1346,60 @@ public class CrdMemberController(AppDbContext db) : Controller
     {
         if (req == null || string.IsNullOrWhiteSpace(req.DLCodeRegis))
             return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_AddAndApprByDMSX_InvalidDLCodeRegis, Message = "Thiếu DLCodeRegis." });
-        if (string.IsNullOrWhiteSpace(req.VIN))
-            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_AddAndApprByDMSX_InvalidVIN, Message = "Thiếu VIN." });
+        if (string.IsNullOrWhiteSpace(req.VIN) || req.VIN.Trim().Length != 17)
+            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_AddAndApprByDMSX_InvalidVIN, Message = "VIN phải đủ 17 ký tự." });
         if (string.IsNullOrWhiteSpace(req.MemberActiveDate) || !DateTime.TryParse(req.MemberActiveDate, out var activeDt))
             return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_AddAndApprByDMSX_InvalidMemberActiveDate, Message = "MemberActiveDate không hợp lệ." });
 
         var vinLower = req.VIN.Trim().ToLowerInvariant();
         var carLower = (req.CarNo ?? "").Trim().ToLowerInvariant();
+        var idLower = (req.IDCardNo ?? "").Trim().ToLowerInvariant();
 
-        // Guard trùng VIN/CarNo active — Card.cs:33142
-        var existsCar = await db.CrdMembers.AnyAsync(x =>
-            x.MemberStatus == LoyaltyConst.MemberStatus.Approve && x.RegisStatus == LoyaltyConst.RegisStatus.Finish
-            && (EF.Functions.Like(x.VIN.ToLower(), vinLower, "\\")
-                || (!string.IsNullOrEmpty(carLower) && EF.Functions.Like(x.CarNo.ToLower(), carLower, "\\"))));
-        if (existsCar)
-            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_AddAndApprByDMSX_ExistCarInfo, Message = "Xe (VIN/CarNo) đã tồn tại hội viên đang hoạt động." });
+        var activeMembers = await db.CrdMembers
+            .Where(x => x.MemberStatus == LoyaltyConst.MemberStatus.Approve && x.RegisStatus == LoyaltyConst.RegisStatus.Finish)
+            .ToListAsync();
 
-        // Xác định PurchaseType & kế thừa hạng từ CCCD (Card.cs:33152-33176)
+        var prevByCccd = string.IsNullOrEmpty(idLower) ? [] : activeMembers.Where(x => x.IDCardNo.Trim().ToLowerInvariant() == idLower).ToList();
+        var prevByCarNo = string.IsNullOrEmpty(carLower) ? [] : activeMembers.Where(x => x.CarNo.Trim().ToLowerInvariant() == carLower).ToList();
+        var prevByVin = activeMembers.Where(x => x.VIN.Trim().ToLowerInvariant() == vinLower).ToList();
+
+        // Guard Card.cs:33128 — chỉ ném ExistCarInfo khi CẢ 3 (CCCD + BSX + VIN) cùng tồn tại active
+        if (prevByCccd.Count > 0 && prevByCarNo.Count > 0 && prevByVin.Count > 0)
+            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_AddAndApprByDMSX_ExistCarInfo, Message = "CCCD + Biển số + VIN đều đang tồn tại hội viên hoạt động." });
+
+        // Xác định PurchaseType & kế thừa hạng từ CCCD (Card.cs:33149-33200)
         var cardType = LoyaltyConst.CardType.N;
         var purchaseType = LoyaltyConst.PurchaseType.BuyNew;
-        if (!string.IsNullOrWhiteSpace(req.IDCardNo))
+        void InheritRankFromCccd()
         {
-            var idLower = req.IDCardNo.Trim().ToLowerInvariant();
-            var prevById = await db.CrdMembers.AsNoTracking()
-                .Where(x => EF.Functions.Like(x.IDCardNo.ToLower(), idLower, "\\")
-                    && x.MemberStatus == LoyaltyConst.MemberStatus.Approve
-                    && x.RegisStatus == LoyaltyConst.RegisStatus.Finish)
-                .ToListAsync();
-            if (prevById.Count > 0)
+            if (prevByCccd.Count == 0) return;
+            var bestRank = prevByCccd
+                .OrderByDescending(x => LoyaltyConst.CardType.RankOrder.GetValueOrDefault(x.CardTypeInit, 0))
+                .First().CardTypeInit;
+            if (!string.Equals(bestRank, LoyaltyConst.CardType.I, StringComparison.OrdinalIgnoreCase))
+                cardType = bestRank;
+        }
+
+        if (prevByCarNo.Count > 0)
+        {
+            // BSX đã tồn tại -> EXCHANGE, kế thừa hạng != I và đổi CarNo hội viên cũ thành DLCodeRegis + VIN
+            purchaseType = LoyaltyConst.PurchaseType.Exchange;
+            InheritRankFromCccd();
+            var nowEx = NowUtc();
+            var actorEx = Actor(req.Actor ?? "DMS_SYNC");
+            foreach (var oldM in prevByCarNo)
             {
-                purchaseType = LoyaltyConst.PurchaseType.BuyAdd;
-                var bestRank = prevById
-                    .OrderByDescending(x => LoyaltyConst.CardType.RankOrder.GetValueOrDefault(x.CardTypeInit, 0))
-                    .First().CardTypeInit;
-                if (!string.Equals(bestRank, LoyaltyConst.CardType.I, StringComparison.OrdinalIgnoreCase))
-                    cardType = bestRank;
+                oldM.CarNo = $"{oldM.DLCodeRegis}{oldM.VIN}";
+                oldM.LUDTimeUTC = nowEx;
+                oldM.LUBy = actorEx;
+                oldM.LogLUDTimeUTC = nowEx;
+                oldM.LogLUBy = actorEx;
             }
+        }
+        else if (prevByCccd.Count > 0)
+        {
+            purchaseType = LoyaltyConst.PurchaseType.BuyAdd;
+            InheritRankFromCccd();
         }
 
         var now = NowUtc();

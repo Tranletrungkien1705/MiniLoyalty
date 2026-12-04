@@ -17,12 +17,17 @@ public class AppDbContext : DbContext
     public DbSet<PointTransaction> PointTransactions => Set<PointTransaction>();
     public DbSet<Reward> Rewards => Set<Reward>();
 
-    // Port 1:1 2022.7.Loyalty (Wave 1: Crd_MemberController.cs + CrdMemberController.cs + MstNNTController.cs)
+    // Port 1:1 2022.7.Loyalty (Wave 1 + Wave 2)
     public DbSet<CrdMemberEntity> CrdMembers => Set<CrdMemberEntity>();
     public DbSet<CrdCardEntity> CrdCards => Set<CrdCardEntity>();
     public DbSet<CrdCardTransactionEntity> CrdCardTransactions => Set<CrdCardTransactionEntity>();
     public DbSet<MapQueryDealerMemberEntity> MapQueryDealerMembers => Set<MapQueryDealerMemberEntity>();
     public DbSet<MstNntEntity> MstNnts => Set<MstNntEntity>();
+    public DbSet<MstRankPolicyEntity> MstRankPolicies => Set<MstRankPolicyEntity>();
+    public DbSet<CrdCardRankEntity> CrdCardRanks => Set<CrdCardRankEntity>();
+    public DbSet<CrdCardBeforeEntity> CrdCardBefores => Set<CrdCardBeforeEntity>();
+    public DbSet<CrdCardAfterEntity> CrdCardAfters => Set<CrdCardAfterEntity>();
+    public DbSet<CrdCardDealerUseExceptionEntity> CrdCardDealerUseExceptions => Set<CrdCardDealerUseExceptionEntity>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -78,6 +83,36 @@ public class AppDbContext : DbContext
             e.HasIndex(x => x.MSTParent);
             e.HasIndex(x => x.DLCode);
             e.HasIndex(x => x.RegisterStatus);
+        });
+        b.Entity<MstRankPolicyEntity>(e =>
+        {
+            e.ToTable("Mst_RankPolicy");
+            e.HasKey(x => x.CardType);
+            e.HasIndex(x => x.Value);
+        });
+        b.Entity<CrdCardRankEntity>(e =>
+        {
+            e.ToTable("Crd_CardRank");
+            e.HasKey(x => x.CardRankNo);
+            e.HasIndex(x => x.CreateDTimeUTC);
+            e.HasIndex(x => x.CardSourceCode);
+        });
+        b.Entity<CrdCardBeforeEntity>(e =>
+        {
+            e.ToTable("Crd_CardBefore");
+            e.HasKey(x => new { x.CardRankNo, x.CardNo });
+            e.HasIndex(x => x.MemberNo);
+        });
+        b.Entity<CrdCardAfterEntity>(e =>
+        {
+            e.ToTable("Crd_CardAfter");
+            e.HasKey(x => new { x.CardRankNo, x.CardNo });
+            e.HasIndex(x => x.MemberNo);
+        });
+        b.Entity<CrdCardDealerUseExceptionEntity>(e =>
+        {
+            e.ToTable("Crd_CardDealerUseException");
+            e.HasKey(x => new { x.CardNo, x.DealerCode });
         });
     }
 

@@ -22,9 +22,13 @@
 <!-- Bộ lọc tìm kiếm Mst_NNT -->
 <div class="card p-3 mb-3">
     <div class="row g-2 align-items-end">
-        <div class="col-md-2"><label class="form-label small mb-1">Mã số thuế (MST)</label><input id="fMst" class="form-control form-control-sm" placeholder="0100100001"></div>
-        <div class="col-md-3"><label class="form-label small mb-1">Tên doanh nghiệp</label><input id="fName" class="form-control form-control-sm" placeholder="Hyundai..."></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Mã số thuế (MST =)</label><input id="fMst" class="form-control form-control-sm" placeholder="0100100001"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Tên doanh nghiệp</label><input id="fName" class="form-control form-control-sm" placeholder="Hyundai..."></div>
+        <div class="col-md-2"><label class="form-label small mb-1">MST Cha</label><input id="fParent" class="form-control form-control-sm" placeholder="0100100001"></div>
         <div class="col-md-2"><label class="form-label small mb-1">Mã đại lý (DLCode)</label><input id="fDl" class="form-control form-control-sm" placeholder="DL001"></div>
+        <div class="col-md-1"><label class="form-label small mb-1">Tỉnh/TP</label><input id="fProvince" class="form-control form-control-sm" placeholder="01"></div>
+        <div class="col-md-1"><label class="form-label small mb-1">Loại ĐL</label><input id="fDealerType" class="form-control form-control-sm" placeholder="DEALER"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Vùng (AreaCode)</label><input id="fArea" class="form-control form-control-sm" placeholder="NORTH"></div>
         <div class="col-md-2">
             <label class="form-label small mb-1">Trạng thái ĐK</label>
             <select id="fStatus" class="form-select form-select-sm">
@@ -37,7 +41,7 @@
                 <option value="ERROR">ERROR</option>
             </select>
         </div>
-        <div class="col-md-1">
+        <div class="col-md-2">
             <label class="form-label small mb-1">Hiệu lực</label>
             <select id="fActive" class="form-select form-select-sm">
                 <option value="">Tất cả</option>
@@ -45,8 +49,8 @@
                 <option value="0">0</option>
             </select>
         </div>
-        <div class="col-md-2">
-            <button class="btn btn-primary btn-sm w-100" onclick="loadNnts()"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        <div class="col-md-8 d-flex justify-content-end">
+            <button class="btn btn-primary btn-sm px-4" onclick="loadNnts()"><i class="bi bi-search me-1"></i>Tra cứu</button>
         </div>
     </div>
 </div>
@@ -163,7 +167,11 @@ async function loadNnts() {
     const payload = {
         MST: document.getElementById('fMst').value.trim() || null,
         NNTFullName: document.getElementById('fName').value.trim() || null,
+        MSTParent: document.getElementById('fParent').value.trim() || null,
         DLCode: document.getElementById('fDl').value.trim() || null,
+        ProvinceCode: document.getElementById('fProvince').value.trim() || null,
+        DealerType: document.getElementById('fDealerType').value.trim() || null,
+        AreaCode: document.getElementById('fArea').value.trim() || null,
         RegisterStatus: document.getElementById('fStatus').value || null,
         FlagActive: document.getElementById('fActive').value || null,
         Ft_PageIndex: 0, Ft_PageSize: 100

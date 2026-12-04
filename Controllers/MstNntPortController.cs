@@ -93,30 +93,31 @@ public class MstNNTController(AppDbContext db) : Controller
     };
 
     // =========================================================================
-    // 1. WA_Mst_NNT_Get (MstNNTController.cs:20 → Master.cs:21344)
+    // 1. WA_Mst_NNT_Get & ClientGate Search / GetAllActive / GetByMST
     // =========================================================================
-    [HttpPost("/api/mst-nnt/get"), HttpGet("/api/mst-nnt/get"), HttpPost("/MstNNT/WA_Mst_NNT_Get")]
-    public async Task<IActionResult> Get([FromBody] MstNntSearchReq? body = null, [FromQuery] MstNntSearchReq? query = null)
+    private IQueryable<MstNntEntity> ApplyNntFilter(MstNntSearchReq req)
     {
-        var req = body ?? query ?? new MstNntSearchReq();
-        var pageIndex = Math.Max(0, req.Ft_PageIndex);
-        var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
-
         var q = db.MstNnts.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(req.MST))
         {
-            var p = LikePat(req.MST);
-            q = q.Where(x => EF.Functions.Like(x.MST.ToLower(), p, "\\"));
+            var exactMst = req.MST.Trim().ToLowerInvariant();
+            q = q.Where(x => x.MST.ToLower() == exactMst);
         }
-        if (!string.IsNullOrWhiteSpace(req.NNTFullName))
+        if (!string.IsNullOrWhiteSpace(req.OrgID))
         {
-            var p = LikePat(req.NNTFullName);
+            var exactOrg = req.OrgID.Trim().ToLowerInvariant();
+            q = q.Where(x => x.OrgID.ToLower() == exactOrg);
+        }
+        var kw = !string.IsNullOrWhiteSpace(req.KeyWord) ? req.KeyWord : req.NNTFullName;
+        if (!string.IsNullOrWhiteSpace(kw))
+        {
+            var p = LikePat(kw);
             q = q.Where(x => EF.Functions.Like(x.NNTFullName.ToLower(), p, "\\"));
         }
         if (!string.IsNullOrWhiteSpace(req.MSTParent))
         {
             var p = req.MSTParent.Trim().ToLowerInvariant();
-            q = q.Where(x => x.MSTParent != null && EF.Functions.Like(x.MSTParent.ToLower(), p, "\\"));
+            q = q.Where(x => x.MSTParent != null && x.MSTParent.ToLower() == p);
         }
         if (!string.IsNullOrWhiteSpace(req.DLCode))
         {
@@ -126,7 +127,7 @@ public class MstNNTController(AppDbContext db) : Controller
         if (!string.IsNullOrWhiteSpace(req.ProvinceCode))
         {
             var p = req.ProvinceCode.Trim().ToLowerInvariant();
-            q = q.Where(x => x.ProvinceCode != null && EF.Functions.Like(x.ProvinceCode.ToLower(), p, "\\"));
+            q = q.Where(x => x.ProvinceCode != null && x.ProvinceCode.ToLower() == p);
         }
         if (!string.IsNullOrWhiteSpace(req.DealerType))
         {
@@ -145,10 +146,21 @@ public class MstNNTController(AppDbContext db) : Controller
         }
         if (!string.IsNullOrWhiteSpace(req.FlagActive))
         {
-            var fa = req.FlagActive.Trim();
-            q = q.Where(x => x.FlagActive == fa);
+            var flags = req.FlagActive.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+            if (flags.Count > 0)
+                q = q.Where(x => x.FlagActive != null && flags.Contains(x.FlagActive));
         }
+        return q;
+    }
 
+    [HttpPost("/api/mst-nnt/get"), HttpGet("/api/mst-nnt/get"), HttpPost("/MstNNT/WA_Mst_NNT_Get")]
+    public async Task<IActionResult> Get([FromBody] MstNntSearchReq? body = null, [FromQuery] MstNntSearchReq? query = null)
+    {
+        var req = body ?? query ?? new MstNntSearchReq();
+        var pageIndex = Math.Max(0, req.Ft_PageIndex);
+        var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
+
+        var q = ApplyNntFilter(req);
         var myCount = await q.CountAsync();
         var rows = await q.OrderBy(x => x.MST).Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
 
@@ -159,6 +171,54 @@ public class MstNNTController(AppDbContext db) : Controller
             MyCount = myCount,
             Lst_Mst_NNT = rows.Select(ProjectNnt).ToList()
         });
+    }
+
+    [HttpGet("/Mst_NNT/Search"), HttpPost("/Mst_NNT/Search"), HttpGet("/api/mst-nnt/search"), HttpPost("/api/mst-nnt/search")]
+    public async Task<IActionResult> Search([FromQuery] MstNntSearchReq? query = null, [FromBody] MstNntSearchReq? body = null)
+    {
+        var req = body ?? query ?? new MstNntSearchReq();
+        var pageIndex = Math.Max(0, req.Ft_PageIndex);
+        var pageSize = req.Ft_PageSize <= 0 ? 10 : Math.Min(req.Ft_PageSize, 200);
+
+        var q = ApplyNntFilter(req);
+        var itemCount = await q.CountAsync();
+        var rows = await q.OrderBy(x => x.MST).Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+        var pageCount = pageSize == 0 ? 0 : (itemCount + pageSize - 1) / pageSize;
+
+        return Ok(new
+        {
+            Success = true,
+            Provenance = "port 1:1 Mst_NNTController.cs::Search — Mst_NNT",
+            Data = new { PageIndex = pageIndex, PageSize = pageSize, ItemCount = itemCount, PageCount = pageCount, DataList = rows.Select(ProjectNnt).ToList() }
+        });
+    }
+
+    [HttpGet("/Mst_NNT/GetAllActive"), HttpPost("/Mst_NNT/GetAllActive"), HttpGet("/api/mst-nnt/get-all-active")]
+    public async Task<IActionResult> GetAllActive()
+    {
+        var rows = await db.MstNnts.AsNoTracking()
+            .Where(x => x.FlagActive == "1")
+            .OrderBy(x => x.MST)
+            .ToListAsync();
+        return Ok(new { Success = true, Lst_Mst_NNT = rows.Select(ProjectNnt).ToList() });
+    }
+
+    [HttpGet("/Mst_NNT/GetByMST"), HttpPost("/Mst_NNT/GetByMST"), HttpGet("/api/mst-nnt/get-by-mst")]
+    public async Task<IActionResult> GetByMstQuery([FromQuery] string? mst, [FromQuery] string? orgID)
+    {
+        if (string.IsNullOrWhiteSpace(mst))
+            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Mst_NNT_Create_InvalidMST, Message = "Thiếu MST." });
+        var key = mst.Trim().ToLowerInvariant();
+        var q = db.MstNnts.AsNoTracking().Where(x => x.MST.ToLower() == key);
+        if (!string.IsNullOrWhiteSpace(orgID))
+        {
+            var oKey = orgID.Trim().ToLowerInvariant();
+            q = q.Where(x => x.OrgID.ToLower() == oKey);
+        }
+        var entity = await q.FirstOrDefaultAsync();
+        if (entity == null)
+            return NotFound(new { Success = false, ErrorCode = LoyaltyErrors.Mst_NNT_CheckDB_NNTNotFound, Message = $"Không tìm thấy MST: {mst}" });
+        return Ok(new { Success = true, Data = new { Mst_NNT = ProjectNnt(entity) } });
     }
 
     [HttpGet("/api/mst-nnt/{mst}")]
@@ -177,12 +237,25 @@ public class MstNNTController(AppDbContext db) : Controller
     // CORE CREATE HELPER (port 1:1 Mst_NNT_CreateX_New20200310 — Master.1.cs:2039)
     // =========================================================================
     private async Task<(bool Ok, int Status, string? ErrorCode, string? Message, MstNntEntity? Entity)>
-        CreateCoreAsync(MstNntSaveReq? req, string mode, bool requireParent = false, bool requireContactName = false, bool dryRun = false)
+        CreateCoreAsync(MstNntSaveReq? req, string mode, bool requireParent = false, bool requireContactName = false, bool requireChildRegistryFields = false, bool dryRun = false)
     {
         if (req == null || string.IsNullOrWhiteSpace(req.MST))
             return (false, 400, LoyaltyErrors.Mst_NNT_Create_InvalidMST, "Mã số thuế (MST) không được rỗng.", null);
         if (string.IsNullOrWhiteSpace(req.NNTFullName))
             return (false, 400, LoyaltyErrors.Mst_NNT_Create_InvalidNNTFullName, "Tên doanh nghiệp (NNTFullName) không được rỗng.", null);
+        if (requireChildRegistryFields)
+        {
+            if (string.IsNullOrWhiteSpace(req.NNTAddress))
+                return (false, 400, LoyaltyErrors.Mst_NNT_Create_InvalidNNTAddress, "Địa chỉ (NNTAddress) không được rỗng.", null);
+            if (string.IsNullOrWhiteSpace(req.PresentBy))
+                return (false, 400, LoyaltyErrors.Mst_NNT_Create_InvalidPresentBy, "Người đại diện (PresentBy) không được rỗng.", null);
+            if (string.IsNullOrWhiteSpace(req.NNTPosition))
+                return (false, 400, LoyaltyErrors.Mst_NNT_Create_InvalidNNTPosition, "Chức vụ (NNTPosition) không được rỗng.", null);
+            if (string.IsNullOrWhiteSpace(req.ContactName))
+                return (false, 400, LoyaltyErrors.Mst_NNT_Create_InvalidContactName, "Tên người liên hệ (ContactName) không được rỗng.", null);
+            if (string.IsNullOrWhiteSpace(req.ContactPhone))
+                return (false, 400, LoyaltyErrors.Mst_NNT_Create_InvalidContactPhone, "Điện thoại người liên hệ (ContactPhone) không được rỗng.", null);
+        }
         if (requireContactName && string.IsNullOrWhiteSpace(req.ContactName))
             return (false, 400, LoyaltyErrors.Mst_NNT_Create_InvalidContactName, "Tên người liên hệ (ContactName) không được rỗng.", null);
         if (string.IsNullOrWhiteSpace(req.ContactEmail))
@@ -381,10 +454,18 @@ public class MstNNTController(AppDbContext db) : Controller
         // Guard Master.cs:27071-27188: nếu gửi giá trị rỗng cho trường bắt buộc khi có mặt → báo đúng mã lỗi nguồn
         if (req.NNTFullName != null && string.IsNullOrWhiteSpace(req.NNTFullName))
             return (false, 400, LoyaltyErrors.Mst_NNT_Update_InvalidNNTFullName, "NNTFullName không được để trống.", null);
-        if (req.ContactEmail != null && string.IsNullOrWhiteSpace(req.ContactEmail))
-            return (false, 400, LoyaltyErrors.Mst_NNT_Update_InvalidContactEmail, "ContactEmail không được để trống.", null);
+        if (req.NNTAddress != null && string.IsNullOrWhiteSpace(req.NNTAddress))
+            return (false, 400, LoyaltyErrors.Mst_NNT_Update_InvalidNNTAddress, "NNTAddress không được để trống.", null);
+        if (req.PresentBy != null && string.IsNullOrWhiteSpace(req.PresentBy))
+            return (false, 400, LoyaltyErrors.Mst_NNT_Update_InvalidPresentBy, "PresentBy không được để trống.", null);
+        if (req.NNTPosition != null && string.IsNullOrWhiteSpace(req.NNTPosition))
+            return (false, 400, LoyaltyErrors.Mst_NNT_Update_InvalidNNTPosition, "NNTPosition không được để trống.", null);
         if (req.ContactName != null && string.IsNullOrWhiteSpace(req.ContactName))
             return (false, 400, LoyaltyErrors.Mst_NNT_Update_InvalidContactName, "ContactName không được để trống.", null);
+        if (req.ContactPhone != null && string.IsNullOrWhiteSpace(req.ContactPhone))
+            return (false, 400, LoyaltyErrors.Mst_NNT_Update_InvalidContactPhone, "ContactPhone không được để trống.", null);
+        if (req.ContactEmail != null && string.IsNullOrWhiteSpace(req.ContactEmail))
+            return (false, 400, LoyaltyErrors.Mst_NNT_Update_InvalidContactEmail, "ContactEmail không được để trống.", null);
 
         bool parentChanged = false;
         if (req.MSTParent != null && !string.Equals(req.MSTParent.Trim(), entity.MSTParent ?? "", StringComparison.OrdinalIgnoreCase))
@@ -571,7 +652,7 @@ public class MstNNTController(AppDbContext db) : Controller
     [HttpPost("/api/mst-nnt/child-registry"), HttpPost("/MstNNT/WA_Mst_NNT_MSTChild_Registry")]
     public async Task<IActionResult> ChildRegistry([FromBody] MstNntSaveReq? req)
     {
-        var r = await CreateCoreAsync(req, "WA_Mst_NNT_MSTChild_Registry", requireParent: true);
+        var r = await CreateCoreAsync(req, "WA_Mst_NNT_MSTChild_Registry", requireParent: true, requireContactName: true, requireChildRegistryFields: true);
         return r.Ok ? Ok(new { Success = true, ChildRegistry = true, Data = ProjectNnt(r.Entity!) }) : StatusCode(r.Status, new { Success = false, ErrorCode = r.ErrorCode, Message = r.Message });
     }
 
@@ -610,6 +691,8 @@ public class MstNNTController(AppDbContext db) : Controller
 public class MstNntSearchReq
 {
     public string? MST { get; set; }
+    public string? OrgID { get; set; }
+    public string? KeyWord { get; set; }
     public string? NNTFullName { get; set; }
     public string? MSTParent { get; set; }
     public string? DLCode { get; set; }

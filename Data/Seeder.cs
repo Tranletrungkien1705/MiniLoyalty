@@ -68,6 +68,7 @@ public static class Seeder
         }
 
         await SeedWave1Async(db);
+        await SeedWave2Async(db);
     }
 
     private static readonly Type[] PortedEntityTypes =
@@ -76,7 +77,12 @@ public static class Seeder
         typeof(CrdCardEntity),
         typeof(CrdCardTransactionEntity),
         typeof(MapQueryDealerMemberEntity),
-        typeof(MstNntEntity)
+        typeof(MstNntEntity),
+        typeof(MstRankPolicyEntity),
+        typeof(CrdCardRankEntity),
+        typeof(CrdCardBeforeEntity),
+        typeof(CrdCardAfterEntity),
+        typeof(CrdCardDealerUseExceptionEntity)
     ];
 
     /// <summary>
@@ -426,6 +432,222 @@ public static class Seeder
                     });
                 }
             }
+            await db.SaveChangesAsync();
+        }
+    }
+
+    private static async Task SeedWave2Async(AppDbContext db)
+    {
+        var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+        var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var start30 = DateTime.UtcNow.AddDays(-30).ToString("yyyy-MM-dd");
+        var nextYearEnd = LoyaltyConst.StdDateEndMonthOfNextYear(DateTime.UtcNow);
+
+        // 1. Chính sách xếp hạng Mst_RankPolicy (I=1, N=5, S=10, G=20, P=30 theo MBS_CardRank_KeepDown_New20260810.txt)
+        if (!await db.MstRankPolicies.AnyAsync())
+        {
+            db.MstRankPolicies.AddRange(
+                new MstRankPolicyEntity
+                {
+                    CardType = LoyaltyConst.CardType.I, RankPolicyCode = "RP2022", Value = 1, NetworkID = "3253935000",
+                    PointUpBegin = 100, PointUpEnd = 999999999, QtyVisitUpBegin = 1, QtyVisitUpEnd = 999,
+                    PointKeepBegin = 0, PointKeepEnd = 999999999, QtyVisitKeepBegin = 0, QtyVisitKeepEnd = 999,
+                    QtyMonth = 12, FlagActive = "1", Remark = "Thành viên khởi tạo (lên thẳng S)", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new MstRankPolicyEntity
+                {
+                    CardType = LoyaltyConst.CardType.N, RankPolicyCode = "RP2022", Value = 5, NetworkID = "3253935000",
+                    PointUpBegin = 1500, PointUpEnd = 999999999, QtyVisitUpBegin = 3, QtyVisitUpEnd = 999,
+                    PointKeepBegin = 0, PointKeepEnd = 0, QtyVisitKeepBegin = 0, QtyVisitKeepEnd = 0,
+                    QtyMonth = 12, FlagActive = "1", Remark = "Hạng N xe mới (không duy trì — hết kỳ về I nếu chưa đủ S)", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new MstRankPolicyEntity
+                {
+                    CardType = LoyaltyConst.CardType.S, RankPolicyCode = "RP2022", Value = 10, NetworkID = "3253935000",
+                    PointUpBegin = 1500, PointUpEnd = 4999, QtyVisitUpBegin = 3, QtyVisitUpEnd = 999,
+                    PointKeepBegin = 500, PointKeepEnd = 999999999, QtyVisitKeepBegin = 1, QtyVisitKeepEnd = 999,
+                    QtyMonth = 12, FlagActive = "1", Remark = "Hạng Bạc (Silver)", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new MstRankPolicyEntity
+                {
+                    CardType = LoyaltyConst.CardType.G, RankPolicyCode = "RP2022", Value = 20, NetworkID = "3253935000",
+                    PointUpBegin = 5000, PointUpEnd = 999999999, QtyVisitUpBegin = 4, QtyVisitUpEnd = 999,
+                    PointKeepBegin = 1500, PointKeepEnd = 999999999, QtyVisitKeepBegin = 3, QtyVisitKeepEnd = 999,
+                    QtyMonth = 12, FlagActive = "1", Remark = "Hạng Vàng (Gold)", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new MstRankPolicyEntity
+                {
+                    CardType = LoyaltyConst.CardType.P, RankPolicyCode = "RP2022", Value = 30, NetworkID = "3253935000",
+                    PointUpBegin = 999999999, PointUpEnd = 999999999, QtyVisitUpBegin = 999, QtyVisitUpEnd = 999,
+                    PointKeepBegin = 5000, PointKeepEnd = 999999999, QtyVisitKeepBegin = 4, QtyVisitKeepEnd = 999,
+                    QtyMonth = 12, FlagActive = "1", Remark = "Hạng Bạch kim (Platinum)", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 2. Hội viên & Thẻ còn hiệu lực kỳ hiện tại (phục vụ GetDetailMember_New, RequestException, Tích/Tiêu điểm)
+        if (!await db.CrdMembers.AnyAsync(m => m.MemberNo == "HV000007"))
+        {
+            var activeMembers = new List<CrdMemberEntity>
+            {
+                new()
+                {
+                    MemberNo = "HV000007", NetworkID = "3253935000", OrgID = "3253935001", DLCodeRegis = "DL001",
+                    RegistrationDate = start30, CustomerCode = "CUS007", ProvinceCode = "01", DistrictCode = "009",
+                    MemberName = "Hoàng Quốc Việt", MemberGender = "M", IDCardNo = "001089007777", PhoneNo = "0907777777",
+                    DateOfBirth = "1989-04-12", MemAddress = "88 Kim Mã, Hà Nội", CarNo = "30L-777.77",
+                    VIN = "RLHJF100000000007", ModelCode = "TM-CKD", ModelName = "Hyundai SantaFe Calligraphy", TradeMarkCode = "HYUNDAI",
+                    EffDateStart = start30, EffDateEnd = nextYearEnd,
+                    PointTotal = 6500, PointBlock = 0, PointAvail = 2800, AmountTotal = 48000000, AmountBlock = 0, AmountAvail = 48000000,
+                    QtyVisitTotal = 4, QtyVisitBlock = 0, QtyVisitAvail = 4, PointBegin = 500, PointEnd = 3300, AmountEnd = 48000000,
+                    PointCardRank = 6500, AmountCardRank = 48000000, CardTypeUse = "G", CardTypeInit = "G",
+                    MemberActiveDate = start30, FlagExceptionally = "0",
+                    MemberStatus = LoyaltyConst.MemberStatus.Approve, RegisStatus = LoyaltyConst.RegisStatus.Finish,
+                    CardSourceCode = LoyaltyConst.CardSourceCode.New, CardStatus = LoyaltyConst.CardStatus.Approve,
+                    SourceRegisType = LoyaltyConst.SourceRegisType.Offline, PurchaseType = LoyaltyConst.PurchaseType.BuyNew,
+                    CreateDTimeUTC = nowUtc, CreateBy = "admin@htv.vn", LUDTimeUTC = nowUtc, LUBy = "admin@htv.vn",
+                    RegisFinishDTimeUTC = nowUtc, RegisFinishBy = "admin@htv.vn", ApproveDTimeUTC = nowUtc, ApproveBy = "admin@htv.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn", Remark = "Hội viên Vàng kỳ hiện tại (đủ điều kiện lên P)"
+                },
+                new()
+                {
+                    MemberNo = "HV000008", NetworkID = "3253935000", OrgID = "3253935002", DLCodeRegis = "DL002",
+                    RegistrationDate = start30, CustomerCode = "CUS008", ProvinceCode = "79", DistrictCode = "765",
+                    MemberName = "Ngô Thanh Thảo", MemberGender = "F", IDCardNo = "079093008888", PhoneNo = "0908888888",
+                    DateOfBirth = "1993-07-22", MemAddress = "120 Nguyễn Văn Linh, TP.HCM", CarNo = "51K-888.88",
+                    VIN = "RLHJF100000000008", ModelCode = "SU2ID-CKD", ModelName = "Hyundai Creta", TradeMarkCode = "HYUNDAI",
+                    EffDateStart = start30, EffDateEnd = nextYearEnd,
+                    PointTotal = 2000, PointBlock = 0, PointAvail = 1200, AmountTotal = 16000000, AmountBlock = 0, AmountAvail = 16000000,
+                    QtyVisitTotal = 2, QtyVisitBlock = 0, QtyVisitAvail = 2, PointBegin = 0, PointEnd = 1200, AmountEnd = 16000000,
+                    PointCardRank = 2000, AmountCardRank = 16000000, CardTypeUse = "S", CardTypeInit = "S",
+                    MemberActiveDate = start30, FlagExceptionally = "0",
+                    MemberStatus = LoyaltyConst.MemberStatus.Approve, RegisStatus = LoyaltyConst.RegisStatus.Finish,
+                    CardSourceCode = LoyaltyConst.CardSourceCode.New, CardStatus = LoyaltyConst.CardStatus.Approve,
+                    SourceRegisType = LoyaltyConst.SourceRegisType.Online, PurchaseType = LoyaltyConst.PurchaseType.BuyNew,
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@hyundaigiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
+                    RegisFinishDTimeUTC = nowUtc, RegisFinishBy = "admin@htv.vn", ApproveDTimeUTC = nowUtc, ApproveBy = "admin@htv.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn", Remark = "Hội viên Bạc kỳ hiện tại"
+                }
+            };
+            db.CrdMembers.AddRange(activeMembers);
+
+            foreach (var m in activeMembers)
+            {
+                var cardNo = $"{m.MemberNo}-01";
+                db.CrdCards.Add(new CrdCardEntity
+                {
+                    CardNo = cardNo, NetworkID = m.NetworkID, OrgID = m.OrgID, MemberNo = m.MemberNo,
+                    CardSourceCode = LoyaltyConst.CardSourceCode.New, RankPolicyCode = "RP2022",
+                    EffDateStart = m.EffDateStart, EffDateEnd = m.EffDateEnd,
+                    PointTotal = m.PointTotal ?? 0, PointBlock = 0, PointAvail = m.PointAvail ?? 0,
+                    AmountTotal = m.AmountTotal ?? 0, AmountBlock = 0, AmountAvail = m.AmountAvail ?? 0,
+                    QtyVisitTotal = m.QtyVisitTotal ?? 0, QtyVisitBlock = 0, QtyVisitAvail = m.QtyVisitAvail ?? 0,
+                    PointCardRank = m.PointCardRank ?? 0, TotalAmountPeriod = m.AmountTotal ?? 0,
+                    CardTypeUse = m.CardTypeUse, CardTypeInit = m.CardTypeInit,
+                    CardActiveDate = m.MemberActiveDate, FlagExceptionally = "0",
+                    CardStatus = LoyaltyConst.CardStatus.Approve, RankActionType = "NEW",
+                    CreateDTimeUTC = nowUtc, CreateBy = m.CreateBy, LUDTimeUTC = nowUtc, LUBy = m.LUBy,
+                    ApproveDTimeUTC = m.ApproveDTimeUTC, ApproveBy = m.ApproveBy,
+                    LogLUDTimeUTC = nowUtc, LogLUBy = m.LogLUBy, Remark = m.Remark
+                });
+
+                db.MapQueryDealerMembers.Add(new MapQueryDealerMemberEntity
+                {
+                    DLCPCode = m.DLCodeRegis, MemberNo = m.MemberNo, NetworkID = m.NetworkID,
+                    QueryDate = today, FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM", Remark = "Wave 2 active seed"
+                });
+            }
+            await db.SaveChangesAsync();
+        }
+
+        // 3. Giao dịch điểm bổ sung (POINTINCREASE / POINTUSE / PRPROGRAM)
+        if (!await db.CrdCardTransactions.AnyAsync(t => t.DealPointType == LoyaltyConst.DealPointType.PointIncrease))
+        {
+            db.CrdCardTransactions.AddRange(
+                new CrdCardTransactionEntity
+                {
+                    RefNo = "RO-2026-0001", ProjectCode = "LOYALTY", NetworkID = "3253935000", OrgID = "3253935001",
+                    DLCode = "DL001", MemberNo = "HV000007", CardNo = "HV000007-01",
+                    CardSourceCode = LoyaltyConst.CardSourceCode.New, CardTypeUse = "G", CardTypeInit = "G",
+                    DealPointType = LoyaltyConst.DealPointType.PointIncrease, EffDateStart = start30, EffDateEnd = nextYearEnd,
+                    PointChTotal = 2000, AmountChTotal = 15000000, QtyVisitChTotal = 1,
+                    PointRef = 2000, AmountRef = 15000000, PointChRankTotal = 2000,
+                    PolicyPointUnit = 1, PolicyAmountUnit = 1000, PolicyCode = "UNITPOINTTOMONEY",
+                    ParamPointUnit = 1, ParamAmountUnit = 1000, ParamCode = "UNITPOINTTOMONEY",
+                    FlagViewUI = "1", FlagPoint = "1", FlagAmount = "1",
+                    FunctionName = "Crd_DealSerRO_Add", FunctionActionType = "ADD",
+                    FunctionRemark = "Tích điểm sửa chữa bảo dưỡng 40.000km",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn"
+                },
+                new CrdCardTransactionEntity
+                {
+                    RefNo = "USE-2026-0001", ProjectCode = "LOYALTY", NetworkID = "3253935000", OrgID = "3253935001",
+                    DLCode = "DL001", MemberNo = "HV000007", CardNo = "HV000007-01",
+                    CardSourceCode = LoyaltyConst.CardSourceCode.New, CardTypeUse = "G", CardTypeInit = "G",
+                    DealPointType = LoyaltyConst.DealPointType.PointUse, EffDateStart = start30, EffDateEnd = nextYearEnd,
+                    PointChTotal = -500, AmountChTotal = -500000, QtyVisitChTotal = 0,
+                    PointRef = 500, AmountRef = 500000, PointChRankTotal = 0, AmountAvailPrevious = 3300,
+                    FlagViewUI = "1", FlagPoint = "1", FlagAmount = "1",
+                    FunctionName = "Crd_CardTransaction_Use", FunctionActionType = "USE",
+                    FunctionRemark = "Tiêu điểm thanh toán dịch vụ",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn"
+                },
+                new CrdCardTransactionEntity
+                {
+                    RefNo = "PRM-2026-0001", ProjectCode = "LOYALTY", NetworkID = "3253935000", OrgID = "3253935002",
+                    DLCode = "DL002", MemberNo = "HV000008", CardNo = "HV000008-01",
+                    CardSourceCode = LoyaltyConst.CardSourceCode.New, CardTypeUse = "S", CardTypeInit = "S",
+                    DealPointType = LoyaltyConst.DealPointType.PrProgram, PrProgramCode = "PRM-OIL-2026",
+                    UsePrmDTime = nowUtc, EffDateStart = start30, EffDateEnd = nextYearEnd,
+                    QtyPrChTotal = 1, QtyPrUsed = 1, PointRef = 0, AmountRef = 0,
+                    FlagViewUI = "1", FlagPr = "1",
+                    FunctionName = "Crd_DealUsePromotion_Save", FunctionActionType = "USE",
+                    FunctionRemark = "Sử dụng ưu đãi thay dầu miễn phí",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@hyundaigiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@hyundaigiadinh.vn"
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 4. Nhật ký xét hạng mẫu Crd_CardRank + Crd_CardBefore + Crd_CardAfter
+        if (!await db.CrdCardRanks.AnyAsync())
+        {
+            db.CrdCardRanks.Add(new CrdCardRankEntity
+            {
+                CardRankNo = "CR20250001", NetworkID = "3253935000", OrgID = "3253935001",
+                RankPolicyCode = "RP2022", CardSourceCode = LoyaltyConst.CardSourceCode.Up,
+                DealPointType = LoyaltyConst.DealPointType.Loyalty,
+                FunctionName = "Crd_Card_RankUpX", FunctionActionType = "UP",
+                FunctionRemark = "Nâng hạng tự động từ G lên P", RefType = "ADD",
+                RefCode00 = "HV000001-01", CreateDTimeUTC = nowUtc, CreateBy = "SYSTEM",
+                LUDTimeUTC = nowUtc, LUBy = "SYSTEM", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+            });
+            db.CrdCardBefores.Add(new CrdCardBeforeEntity
+            {
+                CardRankNo = "CR20250001", CardNo = "HV000001-00", NetworkID = "3253935000",
+                MemberNo = "HV000001", CardSourceCode = LoyaltyConst.CardSourceCode.New, RankPolicyCode = "RP2022",
+                EffDateStart = "2024-01-10", EffDateEnd = "2025-01-31",
+                PointTotal = 12500, PointAvail = 3200, AmountTotal = 85000000, AmountAvail = 85000000,
+                QtyVisitTotal = 6, QtyVisitAvail = 6, PointCardRank = 12500, TotalAmountPeriod = 85000000,
+                CardTypeUse = "G", CardTypeInit = "G", CardTypeUseExpect = "P", CardTypeInitExpect = "P",
+                CardStatus = LoyaltyConst.CardStatus.Cancel, CreateDTimeUTC = nowUtc, CreateBy = "SYSTEM",
+                LUDTimeUTC = nowUtc, LUBy = "SYSTEM", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+            });
+            db.CrdCardAfters.Add(new CrdCardAfterEntity
+            {
+                CardRankNo = "CR20250001", CardNo = "HV000001-01", NetworkID = "3253935000",
+                CardNoPrev = "HV000001-00", MemberNo = "HV000001", CardSourceCode = LoyaltyConst.CardSourceCode.Up,
+                RankPolicyCode = "RP2022", EffDateStart = "2025-01-10", EffDateEnd = "2026-01-31",
+                PointTotal = 0, PointAvail = 0, AmountTotal = 0, AmountAvail = 0,
+                QtyVisitTotal = 0, QtyVisitAvail = 0, PointCardRank = 0, TotalAmountPeriod = 0,
+                CardTypeUse = "P", CardTypeInit = "P", CardTypeUsePrev = "G", CardTypeInitPrev = "G",
+                CardStatus = LoyaltyConst.CardStatus.Approve, CreateDTimeUTC = nowUtc, CreateBy = "SYSTEM",
+                LUDTimeUTC = nowUtc, LUBy = "SYSTEM", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+            });
             await db.SaveChangesAsync();
         }
     }

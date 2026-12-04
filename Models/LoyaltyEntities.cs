@@ -160,6 +160,7 @@ public static class LoyaltyErrors
     public const string Crd_Member_SaveX_InvalidPointVoucherNewCar = "ErridnLoyalty.Crd_Member_SaveX_InvalidPointVoucherNewCar";
     public const string Crd_Member_SaveX_InvalidCardType = "ErridnLoyalty.Crd_Member_SaveX_InvalidCardType";
     public const string Crd_Member_SaveX_InvalidPurchaseType = "ErridnLoyalty.Crd_Member_SaveX_InvalidPurchaseType";
+    public const string Crd_Member_SaveX_MemberFilePathNotAllowNull = "ErridnLoyalty.Crd_Member_SaveX_MemberFilePathNotAllowNull";
 
     // Crd_Member_Delete / Cancel / Finish / GetByListVIN / AddAndApprByDMS
     public const string Crd_Member_Delete_InvalidMemberNo = "ErridnLoyalty.Crd_Member_Delete_InvalidMemberNo";
@@ -180,7 +181,11 @@ public static class LoyaltyErrors
     public const string Mst_NNT_CheckDB_RegisterStatusNotMatched = "ErridnLoyalty.Mst_NNT_CheckDB_RegisterStatusNotMatched";
     public const string Mst_NNT_Create_InvalidMST = "ErridnLoyalty.Mst_NNT_Create_InvalidNNTCode";
     public const string Mst_NNT_Create_InvalidNNTFullName = "ErridnLoyalty.Mst_NNT_Create_InvalidNNTFullName";
+    public const string Mst_NNT_Create_InvalidNNTAddress = "ErridnLoyalty.Mst_NNT_Create_InvalidNNTAddress";
+    public const string Mst_NNT_Create_InvalidPresentBy = "ErridnLoyalty.Mst_NNT_Create_InvalidPresentBy";
+    public const string Mst_NNT_Create_InvalidNNTPosition = "ErridnLoyalty.Mst_NNT_Create_InvalidNNTPosition";
     public const string Mst_NNT_Create_InvalidContactName = "ErridnLoyalty.Mst_NNT_Create_InvalidContactName";
+    public const string Mst_NNT_Create_InvalidContactPhone = "ErridnLoyalty.Mst_NNT_Create_InvalidContactPhone";
     public const string Mst_NNT_Create_InvalidContactEmail = "ErridnLoyalty.Mst_NNT_CMst_NNT_Create_InvalidContactEmailreate_Invalid";
     public const string Mst_NNT_Create_InvalidTotalNetworkID = "ErridnLoyalty.Mst_NNT_Create_InvalidTotalNetworkID";
     public const string Mst_NNT_Update_InvalidNNTFullName = "ErridnLoyalty.Mst_NNT_Update_InvalidNNTFullName";
@@ -190,6 +195,36 @@ public static class LoyaltyErrors
     public const string Mst_NNT_Update_InvalidContactName = "ErridnLoyalty.Mst_NNT_Update_InvalidContactName";
     public const string Mst_NNT_Update_InvalidContactPhone = "ErridnLoyalty.Mst_NNT_Update_InvalidContactPhone";
     public const string Mst_NNT_Update_InvalidContactEmail = "ErridnLoyalty.Mst_NNT_CMst_NNT_Update_InvalidContactEmailreate_Invalid";
+
+    // Crd_Card (Wave 2: Crd_CardController.cs + Card.cs)
+    public const string Crd_Card_CheckDB_CardNotFound = "ErridnLoyalty.Crd_Card_CheckDB_CardNotFound";
+    public const string Crd_Card_CheckDB_CardExist = "ErridnLoyalty.Crd_Card_CheckDB_CardExist";
+    public const string Crd_Card_CheckDB_CardStatusNotMatched = "ErridnLoyalty.Crd_Card_CheckDB_CardStatusNotMatched";
+    public const string Crd_Card_CheckDB_InvalidEffDateStartAfterSysDate = "ErridnLoyalty.Crd_Card_CheckDB_InvalidEffDateStartAfterSysDate";
+    public const string Crd_Card_CheckDB_InvalidEffDateEndBeforeSysDate = "ErridnLoyalty.Crd_Card_CheckDB_InvalidEffDateEndBeforeSysDate";
+    public const string Crd_Card_AddX_InvalidCardNo = "ErridnLoyalty.Crd_Card_AddX_InvalidCardNo";
+    public const string Crd_Card_InvalidMemberNo = "invalid_MemberNo";
+    public const string Crd_Card_InvalidCardNo = "invalid_CardNo";
+    public const string Crd_Card_RequestException_CardDealerUseExceptionTblNotFound = "ErridnLoyalty.Crd_Card_RequestException_CardDealerUseExceptionTblNotFound";
+    public const string Crd_Card_RequestException_CardDealerUseExceptionTblInvalid = "ErridnLoyalty.Crd_Card_RequestException_CardDealerUseExceptionTblInvalid";
+    public const string Crd_Card_RequestException_ExistedCardNoException = "ErridnLoyalty.Crd_Card_RequestException_ExistedCardNoException";
+    public const string Crd_Card_ApprException_CardNoExceptionInvalid = "ErridnLoyalty.Crd_Card_ApprException_CardNoExceptionInvalid";
+    public const string Crd_Card_ApprException_CardNoActiveInvalid = "ErridnLoyalty.Crd_Card_ApprException_CardNoActiveInvalid";
+
+    // Crd_CardRank (Wave 2: Crd_CardRankController.cs + CardRank.cs)
+    public const string Crd_CardRank_CheckDB_CardRankNotFound = "ErridnLoyalty.Crd_CardRank_CheckDB_CardRankNotFound";
+    public const string Crd_CardRank_CheckDB_CardRankExist = "ErridnLoyalty.Crd_CardRank_CheckDB_CardRankExist";
+    public const string Crd_CardRank_Add_Input_InvalidValue = "ErridnLoyalty.Crd_CardRank_Add_Input_InvalidValue";
+    public const string Crd_Card_RankKeep_Input_Crd_CardTblNotFound = "ErridnLoyalty.Crd_Card_RankKeep_Input_Crd_CardTblNotFound";
+    public const string Crd_Card_RankKeep_Input_InvalidIEffDateEndBeforeSysDate = "ErridnLoyalty.Crd_Card_RankKeep_Input_InvalidIEffDateEndBeforeSysDate";
+    public const string Crd_Card_RankDown_Input_Crd_CardTblNotFound = "ErridnLoyalty.Crd_Card_RankDown_Input_Crd_CardTblNotFound";
+    public const string Crd_Card_RankDown_Input_InvalidIEffDateEndBeforeSysDate = "ErridnLoyalty.Crd_Card_RankDown_Input_InvalidIEffDateEndBeforeSysDate";
+    public const string Crd_CardRankPolicy_Perform_InvalidRankCardTypeUse = "ErridnLoyalty.Crd_CardRankPolicy_Perform_InvalidRankCardTypeUse";
+
+    // Crd_CardTransaction (Wave 2)
+    public const string Crd_CardTransaction_InvalidDealPointType = "ErridnLoyalty.Crd_CardTransaction_InvalidDealPointType";
+    public const string Crd_CardTransaction_InsufficientPoint = "ErridnLoyalty.Crd_CardTransaction_InsufficientPoint";
+    public const string Crd_CardTransaction_InvalidAmountOrPoint = "ErridnLoyalty.Crd_CardTransaction_InvalidAmountOrPoint";
 }
 
 /// <summary>
@@ -303,6 +338,9 @@ public class CrdMemberEntity
     [MaxLength(30)] public string? PurchaseType { get; set; }       // Loại thẻ: BUYNEW/BUYADD/BUYUSED/EXCHANGE — Crd_Member.cs:117
     [MaxLength(30)] public string? WarrantyExpiryDate { get; set; } // Ngày hết hạn bảo hành — Crd_Member.cs:119
     [MaxLength(30)] public string? InvoiceDate { get; set; }        // Ngày hóa đơn — Crd_Member.cs:120
+    [MaxLength(50)] public string? DLCodeRequest { get; set; }      // Đại lý yêu cầu hủy/thay đổi — Card.cs:14547
+    [MaxLength(30)] public string? CalcDTimeUTC { get; set; }       // Thời điểm tính toán/kích hoạt điểm — Card.cs
+    public double? PointOpenCard { get; set; }                      // Điểm tặng mở thẻ mới — Card.cs:16715
 }
 
 /// <summary>
@@ -355,6 +393,8 @@ public class CrdCardEntity
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }      // Log thời điểm cập nhật
     [MaxLength(50)] public string? LogLUBy { get; set; }            // Log người cập nhật
     [MaxLength(30)] public string? RankActionType { get; set; }     // Hành động xét hạng (NEW/UP/DOWN/KEEP/RENEW)
+    [MaxLength(50)] public string? OrgID { get; set; }              // Mã tổ chức/đơn vị (SPEC Wave 2)
+    [MaxLength(50)] public string? ObjectCode { get; set; }         // Mã đối tượng (SPEC Wave 2)
 }
 
 /// <summary>
@@ -511,4 +551,180 @@ public class MstNntEntity
     public int? QtyLicense { get; set; }                            // Số lượng bản quyền — Mst_NNT.cs:129
     [MaxLength(300)] public string? CTSPath { get; set; }           // Đường dẫn file CTS — Mst_NNT.cs:131
     [MaxLength(100)] public string? OrgIDSln { get; set; }          // Mã OrgID solution — Mst_NNT.cs:139
+}
+
+/// <summary>
+/// Bảng Mst_RankPolicy (17 cột DB) — Chính sách ngưỡng lên hạng / duy trì hạng theo từng hạng thẻ (I/N/S/G/P).
+/// Port 1:1 từ 12.Dev.Common/idn.Loyalty.Common/Models/Loyalty/Mst_RankPolicy.cs.
+/// </summary>
+[Table("Mst_RankPolicy")]
+public class MstRankPolicyEntity
+{
+    [Key, MaxLength(50)] public string CardType { get; set; } = ""; // Mã hạng thẻ (PK): I/N/S/G/P — Mst_RankPolicy.cs:11
+    [MaxLength(50)] public string RankPolicyCode { get; set; } = "RP2022"; // Mã chính sách xếp hạng — Mst_RankPolicy.cs:12
+    public int Value { get; set; }                                  // Thứ tự bậc hạng (I=1, N=5, S=10, G=20, P=30) — Mst_RankPolicy.cs:13
+    [MaxLength(50)] public string NetworkID { get; set; } = "";     // Mã mạng lưới — Mst_RankPolicy.cs:14
+    public double PointUpBegin { get; set; }                        // Điểm xét hạng tối thiểu để nâng hạng — Mst_RankPolicy.cs:15
+    public double PointUpEnd { get; set; }                          // Điểm xét hạng tối đa nâng hạng — Mst_RankPolicy.cs:16
+    public double QtyVisitUpBegin { get; set; }                     // Số lượt dịch vụ tối thiểu để nâng hạng — Mst_RankPolicy.cs:17
+    public double QtyVisitUpEnd { get; set; }                       // Số lượt dịch vụ tối đa nâng hạng — Mst_RankPolicy.cs:18
+    public double PointKeepBegin { get; set; }                      // Điểm xét hạng tối thiểu để duy trì hạng — Mst_RankPolicy.cs:19
+    public double PointKeepEnd { get; set; }                        // Điểm xét hạng tối đa duy trì hạng — Mst_RankPolicy.cs:20
+    public double QtyVisitKeepBegin { get; set; }                   // Số lượt dịch vụ tối thiểu để duy trì hạng — Mst_RankPolicy.cs:21
+    public double QtyVisitKeepEnd { get; set; }                     // Số lượt dịch vụ tối đa duy trì hạng — Mst_RankPolicy.cs:22
+    public int QtyMonth { get; set; } = 12;                         // Thời gian duy trì kỳ (tháng) — Mst_RankPolicy.cs:23
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";   // Cờ kích hoạt ('1'/'0') — Mst_RankPolicy.cs:24
+    [MaxLength(400)] public string? Remark { get; set; }            // Ghi chú — Mst_RankPolicy.cs:25
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }      // Thời điểm cập nhật cuối — Mst_RankPolicy.cs:26
+    [MaxLength(50)] public string? LogLUBy { get; set; }            // Người cập nhật cuối — Mst_RankPolicy.cs:27
+}
+
+/// <summary>
+/// Bảng Crd_CardRank (22 cột DB) — Nhật ký xét/thay đổi hạng thẻ (UP/KEEP/DOWN).
+/// Port 1:1 từ Crd_CardRank.cs và DDL 20221026.z11.UpdDB.51.CardRank.Loyalty.sql:294-317.
+/// </summary>
+[Table("Crd_CardRank")]
+public class CrdCardRankEntity
+{
+    [Key, MaxLength(50)] public string CardRankNo { get; set; } = ""; // Mã phiếu xét hạng (PK) — Crd_CardRank.cs:11
+    [MaxLength(50)] public string NetworkID { get; set; } = "";     // Mã mạng lưới — Crd_CardRank.cs:12
+    [MaxLength(50)] public string OrgID { get; set; } = "";         // Mã tổ chức — Crd_CardRank.cs:13
+    [MaxLength(50)] public string? RankPolicyCode { get; set; }     // Mã chính sách xếp hạng — Crd_CardRank.cs:14
+    [MaxLength(50)] public string CardSourceCode { get; set; } = ""; // UP/KEEP/DOWN/NEW — Crd_CardRank.cs:15
+    [MaxLength(50)] public string DealPointType { get; set; } = "LOYALTY"; // Loại giao dịch — Crd_CardRank.cs:16
+    [MaxLength(200)] public string FunctionName { get; set; } = ""; // Tên hàm thực thi — Crd_CardRank.cs:17
+    [MaxLength(200)] public string FunctionActionType { get; set; } = ""; // Hành động — Crd_CardRank.cs:18
+    [MaxLength(200)] public string? FunctionRemark { get; set; }    // Diễn giải / ms thực thi — Crd_CardRank.cs:19
+    [MaxLength(100)] public string RefType { get; set; } = "ADD";   // Loại tham chiếu — Crd_CardRank.cs:20
+    [MaxLength(100)] public string? RefCode00 { get; set; }         // Mã tham chiếu 00 — Crd_CardRank.cs:21
+    [MaxLength(100)] public string? RefCode01 { get; set; }         // Mã tham chiếu 01 — Crd_CardRank.cs:22
+    [MaxLength(100)] public string? RefCode02 { get; set; }         // Mã tham chiếu 02 — Crd_CardRank.cs:23
+    [MaxLength(100)] public string? RefCode03 { get; set; }         // Mã tham chiếu 03 — Crd_CardRank.cs:24
+    [MaxLength(100)] public string? RefCode04 { get; set; }         // Mã tham chiếu 04 — Crd_CardRank.cs:25
+    [MaxLength(100)] public string? RefCode05 { get; set; }         // Mã tham chiếu 05 — Crd_CardRank.cs:26
+    [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";// Thời điểm tạo (UTC) — Crd_CardRank.cs:27
+    [MaxLength(50)] public string CreateBy { get; set; } = "";      // Người tạo — Crd_CardRank.cs:28
+    [MaxLength(30)] public string LUDTimeUTC { get; set; } = "";    // Thời điểm cập nhật (UTC) — Crd_CardRank.cs:29
+    [MaxLength(50)] public string LUBy { get; set; } = "";          // Người cập nhật — Crd_CardRank.cs:30
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }      // Log thời điểm cập nhật — Crd_CardRank.cs:31
+    [MaxLength(50)] public string? LogLUBy { get; set; }            // Log người cập nhật — Crd_CardRank.cs:32
+}
+
+/// <summary>
+/// Bảng Crd_CardBefore (43 cột DB) — Snapshot trạng thái thẻ TRƯỚC khi xét hạng.
+/// Port 1:1 từ Crd_CardBefore.cs và DDL 20221026.z11.UpdDB.51.CardRank.Loyalty.sql:150-194.
+/// </summary>
+[Table("Crd_CardBefore")]
+public class CrdCardBeforeEntity
+{
+    [MaxLength(50)] public string CardRankNo { get; set; } = "";    // Mã phiếu xét hạng (PK1)
+    [MaxLength(50)] public string CardNo { get; set; } = "";        // Mã thẻ (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";     // Mã mạng lưới
+    [MaxLength(50)] public string? CardNoPrev { get; set; }         // Mã thẻ kỳ trước
+    [MaxLength(50)] public string MemberNo { get; set; } = "";      // Mã hội viên
+    [MaxLength(50)] public string CardSourceCode { get; set; } = "";// Loại kỳ thẻ
+    [MaxLength(50)] public string? RankPolicyCode { get; set; }     // Mã chính sách xếp hạng
+    [MaxLength(50)] public string? DLCodeExceptionally { get; set; }// Đại lý đặc cách
+    public double? PointBonus { get; set; }                         // Điểm thưởng
+    public double? PointPurchaseAddCar { get; set; }                // Điểm thưởng mua thêm xe
+    [MaxLength(30)] public string? EffDateStart { get; set; }       // Ngày bắt đầu hiệu lực
+    [MaxLength(30)] public string? EffDateEnd { get; set; }         // Ngày kết thúc hiệu lực
+    public double? PointTotal { get; set; }                         // Điểm tiêu dùng trong kỳ
+    public double? PointBlock { get; set; }                         // Điểm phong tỏa
+    public double? PointAvail { get; set; }                         // Điểm khả dụng
+    public double? AmountTotal { get; set; }                        // Giá trị tích lũy
+    public double? AmountBlock { get; set; }                        // Tiền phong tỏa
+    public double? AmountAvail { get; set; }                        // Doanh thu xét hạng
+    public double? QtyVisitTotal { get; set; }                      // Số lượt dịch vụ
+    public double? QtyVisitBlock { get; set; }                      // Số lượt phong tỏa
+    public double? QtyVisitAvail { get; set; }                      // Số lượt khả dụng
+    public double? PointCardRank { get; set; }                      // Điểm xét hạng
+    public double? TotalAmountPeriod { get; set; }                  // Tổng doanh thu kỳ
+    [MaxLength(50)] public string CardTypeUse { get; set; } = "I";  // Hạng sử dụng
+    [MaxLength(50)] public string CardTypeInit { get; set; } = "I"; // Hạng thực
+    [MaxLength(50)] public string? CardTypeUsePrev { get; set; }    // Hạng sử dụng kỳ trước
+    [MaxLength(50)] public string? CardTypeInitPrev { get; set; }   // Hạng thực kỳ trước
+    [MaxLength(30)] public string? CardActiveDate { get; set; }     // Ngày kích hoạt thẻ
+    [MaxLength(10)] public string? FlagExceptionally { get; set; }  // Cờ đặc cách
+    [MaxLength(50)] public string? CardTypeUseExpect { get; set; }  // Hạng sử dụng dự kiến
+    [MaxLength(50)] public string? CardTypeInitExpect { get; set; } // Hạng thực dự kiến
+    [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";// Thời điểm tạo
+    [MaxLength(50)] public string? CreateBy { get; set; }           // Người tạo
+    [MaxLength(30)] public string LUDTimeUTC { get; set; } = "";    // Thời điểm cập nhật
+    [MaxLength(50)] public string LUBy { get; set; } = "";          // Người cập nhật
+    [MaxLength(30)] public string? ApproveDTimeUTC { get; set; }    // Thời điểm duyệt
+    [MaxLength(50)] public string? ApproveBy { get; set; }          // Người duyệt
+    [MaxLength(30)] public string? CancelDTimeUTC { get; set; }     // Thời điểm hủy
+    [MaxLength(50)] public string? CancelBy { get; set; }           // Người hủy
+    [MaxLength(30)] public string? CardStatus { get; set; }         // Trạng thái thẻ
+    [MaxLength(400)] public string? Remark { get; set; }            // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }      // Log thời điểm cập nhật
+    [MaxLength(50)] public string? LogLUBy { get; set; }            // Log người cập nhật
+}
+
+/// <summary>
+/// Bảng Crd_CardAfter (43 cột DB) — Snapshot trạng thái thẻ SAU khi xét hạng.
+/// Port 1:1 từ Crd_CardAfter.cs và DDL 20221026.z11.UpdDB.51.CardRank.Loyalty.sql:6-50.
+/// </summary>
+[Table("Crd_CardAfter")]
+public class CrdCardAfterEntity
+{
+    [MaxLength(50)] public string CardRankNo { get; set; } = "";    // Mã phiếu xét hạng (PK1)
+    [MaxLength(50)] public string CardNo { get; set; } = "";        // Mã thẻ (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";     // Mã mạng lưới
+    [MaxLength(50)] public string? CardNoPrev { get; set; }         // Mã thẻ kỳ trước
+    [MaxLength(50)] public string MemberNo { get; set; } = "";      // Mã hội viên
+    [MaxLength(50)] public string CardSourceCode { get; set; } = "";// Loại kỳ thẻ
+    [MaxLength(50)] public string? RankPolicyCode { get; set; }     // Mã chính sách xếp hạng
+    [MaxLength(50)] public string? DLCodeExceptionally { get; set; }// Đại lý đặc cách
+    public double? PointBonus { get; set; }                         // Điểm thưởng
+    public double? PointPurchaseAddCar { get; set; }                // Điểm thưởng mua thêm xe
+    [MaxLength(30)] public string? EffDateStart { get; set; }       // Ngày bắt đầu hiệu lực
+    [MaxLength(30)] public string? EffDateEnd { get; set; }         // Ngày kết thúc hiệu lực
+    public double? PointTotal { get; set; }                         // Điểm tiêu dùng trong kỳ
+    public double? PointBlock { get; set; }                         // Điểm phong tỏa
+    public double? PointAvail { get; set; }                         // Điểm khả dụng
+    public double? AmountTotal { get; set; }                        // Giá trị tích lũy
+    public double? AmountBlock { get; set; }                        // Tiền phong tỏa
+    public double? AmountAvail { get; set; }                        // Doanh thu xét hạng
+    public double? QtyVisitTotal { get; set; }                      // Số lượt dịch vụ
+    public double? QtyVisitBlock { get; set; }                      // Số lượt phong tỏa
+    public double? QtyVisitAvail { get; set; }                      // Số lượt khả dụng
+    public double? PointCardRank { get; set; }                      // Điểm xét hạng
+    public double? TotalAmountPeriod { get; set; }                  // Tổng doanh thu kỳ
+    [MaxLength(50)] public string CardTypeUse { get; set; } = "I";  // Hạng sử dụng
+    [MaxLength(50)] public string CardTypeInit { get; set; } = "I"; // Hạng thực
+    [MaxLength(50)] public string? CardTypeUsePrev { get; set; }    // Hạng sử dụng kỳ trước
+    [MaxLength(50)] public string? CardTypeInitPrev { get; set; }   // Hạng thực kỳ trước
+    [MaxLength(30)] public string? CardActiveDate { get; set; }     // Ngày kích hoạt thẻ
+    [MaxLength(10)] public string? FlagExceptionally { get; set; }  // Cờ đặc cách
+    [MaxLength(50)] public string? CardTypeUseExpect { get; set; }  // Hạng sử dụng dự kiến
+    [MaxLength(50)] public string? CardTypeInitExpect { get; set; } // Hạng thực dự kiến
+    [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";// Thời điểm tạo
+    [MaxLength(50)] public string? CreateBy { get; set; }           // Người tạo
+    [MaxLength(30)] public string LUDTimeUTC { get; set; } = "";    // Thời điểm cập nhật
+    [MaxLength(50)] public string LUBy { get; set; } = "";          // Người cập nhật
+    [MaxLength(30)] public string? ApproveDTimeUTC { get; set; }    // Thời điểm duyệt
+    [MaxLength(50)] public string? ApproveBy { get; set; }          // Người duyệt
+    [MaxLength(30)] public string? CancelDTimeUTC { get; set; }     // Thời điểm hủy
+    [MaxLength(50)] public string? CancelBy { get; set; }           // Người hủy
+    [MaxLength(30)] public string? CardStatus { get; set; }         // Trạng thái thẻ
+    [MaxLength(400)] public string? Remark { get; set; }            // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }      // Log thời điểm cập nhật
+    [MaxLength(50)] public string? LogLUBy { get; set; }            // Log người cập nhật
+}
+
+/// <summary>
+/// Bảng Crd_CardDealerUseException (6 cột DB) — Danh sách đại lý được phép sử dụng đặc cách theo kỳ thẻ.
+/// Port 1:1 từ Crd_CardDealerUseException.cs và DDL 20260810.CreTb.Crd_CardDealerUseException.sql:11-18.
+/// </summary>
+[Table("Crd_CardDealerUseException")]
+public class CrdCardDealerUseExceptionEntity
+{
+    [MaxLength(50)] public string CardNo { get; set; } = "";        // Mã kỳ thẻ (PK1) — Crd_CardDealerUseException.cs:11
+    [MaxLength(50)] public string DealerCode { get; set; } = "";    // Mã đại lý sử dụng đặc cách (PK2) — Crd_CardDealerUseException.cs:12
+    [MaxLength(50)] public string NetworkID { get; set; } = "";     // Mã mạng lưới — DDL:14
+    [MaxLength(400)] public string? Remark { get; set; }            // Ghi chú — DDL:15
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }      // Thời điểm cập nhật cuối — DDL:16
+    [MaxLength(50)] public string? LogLUBy { get; set; }            // Người cập nhật cuối — DDL:17
 }

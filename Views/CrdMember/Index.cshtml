@@ -59,8 +59,11 @@
         </div>
         <div class="col-md-2"><label class="form-label small mb-1">Ngày ĐK từ</label><input id="fRegFrom" type="date" class="form-control form-control-sm"></div>
         <div class="col-md-2"><label class="form-label small mb-1">Ngày ĐK đến</label><input id="fRegTo" type="date" class="form-control form-control-sm"></div>
-        <div class="col-md-2 d-flex gap-1">
-            <button class="btn btn-primary btn-sm flex-fill" onclick="loadMembers(false)"><i class="bi bi-search"></i> Tìm ĐK</button>
+        <div class="col-md-2"><label class="form-label small mb-1">OrgID (=)</label><input id="fOrgID" class="form-control form-control-sm" placeholder="3253935001"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Kích hoạt từ</label><input id="fActiveFrom" type="date" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Kích hoạt đến</label><input id="fActiveTo" type="date" class="form-control form-control-sm"></div>
+        <div class="col-md-6 d-flex gap-1 justify-content-end">
+            <button class="btn btn-primary btn-sm" onclick="loadMembers(false)"><i class="bi bi-search"></i> Tìm ĐK</button>
             <button class="btn btn-outline-info btn-sm" title="WA_Crd_Member_Get (chỉ APPROVE)" onclick="loadMembers(true)">Active</button>
         </div>
     </div>
@@ -130,7 +133,8 @@
                     <div class="col-md-4"><label class="form-label small">Địa chỉ</label><input id="cMemAddress" class="form-control form-control-sm" value="Hà Nội"></div>
                     <div class="col-md-2"><label class="form-label small">Tỉnh/TP</label><input id="cProvinceCode" class="form-control form-control-sm" value="01"></div>
                     <div class="col-md-2"><label class="form-label small">Quận/Huyện</label><input id="cDistrictCode" class="form-control form-control-sm" value="001"></div>
-                    <div class="col-md-4"><label class="form-label small">Ghi chú (Bắt buộc nếu đặc cách Use != Init)</label><input id="cRemark" class="form-control form-control-sm"></div>
+                    <div class="col-md-2"><label class="form-label small">Hồ sơ ĐK (Bắt buộc nếu đặc cách)</label><input id="cMemberFilePath" class="form-control form-control-sm" placeholder="/uploads/hs.pdf"></div>
+                    <div class="col-md-2"><label class="form-label small">Ghi chú (Bắt buộc nếu đặc cách)</label><input id="cRemark" class="form-control form-control-sm"></div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -212,6 +216,9 @@ function collectFilter() {
         SourceRegisType: document.getElementById('fSourceRegisType').value || null,
         RegistrationDateFrom: document.getElementById('fRegFrom').value || null,
         RegistrationDateTo: document.getElementById('fRegTo').value || null,
+        OrgID: document.getElementById('fOrgID').value.trim() || null,
+        MemberActiveDateFrom: document.getElementById('fActiveFrom').value || null,
+        MemberActiveDateTo: document.getElementById('fActiveTo').value || null,
         Ft_PageIndex: 0, Ft_PageSize: 100
     };
 }
@@ -325,6 +332,7 @@ async function submitCreate(andApprove) {
         MemAddress: document.getElementById('cMemAddress').value.trim(),
         ProvinceCode: document.getElementById('cProvinceCode').value.trim(),
         DistrictCode: document.getElementById('cDistrictCode').value.trim(),
+        MemberFilePath: document.getElementById('cMemberFilePath').value.trim() || null,
         Remark: document.getElementById('cRemark').value.trim() || null
     };
     const url = andApprove ? '/api/crd-member/save-and-approve' : '/api/crd-member/save';
