@@ -822,6 +822,120 @@ public static class LoyaltyErrors
     public const string Sys_Object_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Sys_Object_CheckDB_FlagActiveNotMatched";
     public const string Sys_Object_Get = "ErridnLoyalty.Sys_Object_Get";
     public const string WAS_Sys_Object_Get = "ErridnLoyalty.WAS_Sys_Object_Get";
+
+    // Wave 12: Sys_UserInGroup (Error.DMS.Chain.cs:4166-4178)
+    public const string Sys_User_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Sys_User_CheckDB_FlagActiveNotMatched";
+    public const string Sys_UserInGroup_Save = "ErridnLoyalty.Sys_UserInGroup_Save";
+    public const string Sys_UserInGroup_Save_InputTblDtlNotFound = "ErridnLoyalty.Sys_UserInGroup_Save_InputTblDtlNotFound";
+    public const string WAS_Sys_UserInGroup_Save = "ErridnLoyalty.WAS_Sys_UserInGroup_Save";
+
+    // Wave 12: Mst_Ward (Error.DMS.Chain.cs:1242-1278)
+    public const string Mst_Ward_CheckDB_WardNotFound = "ErridnLoyalty.Mst_Ward_CheckDB_WardNotFound";
+    public const string Mst_Ward_CheckDB_WardExist = "ErridnLoyalty.Mst_Ward_CheckDB_WardExist";
+    public const string Mst_Ward_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_Ward_CheckDB_FlagActiveNotMatched";
+    public const string Mst_Ward_Get = "ErridnLoyalty.Mst_Ward_Get";
+    public const string WAS_Mst_Ward_Get = "ErridnLoyalty.WAS_Mst_Ward_Get";
+    public const string WAS_Mst_Ward_Create = "ErridnLoyalty.WAS_Mst_Ward_Create";
+    public const string Mst_Ward_Create = "ErridnLoyalty.Mst_Ward_Create";
+    public const string Mst_Ward_Create_InvalidWardCode = "ErridnLoyalty.Mst_Ward_Create_InvalidWardCode";
+    public const string Mst_Ward_Create_InvalidWardName = "ErridnLoyalty.Mst_Ward_Create_InvalidWardName";
+    public const string Mst_Ward_Update = "ErridnLoyalty.Mst_Ward_Update";
+    public const string WAS_Mst_Ward_Update = "ErridnLoyalty.WAS_Mst_Ward_Update";
+    public const string Mst_Ward_UpdateX = "ErridnLoyalty.Mst_Ward_UpdateX";
+    public const string Mst_Ward_UpdateX_InvalidWardName = "ErridnLoyalty.Mst_Ward_UpdateX_InvalidWardName";
+    public const string WAS_Mst_Ward_Delete = "ErridnLoyalty.WAS_Mst_Ward_Delete";
+    public const string Mst_Ward_Delete = "ErridnLoyalty.Mst_Ward_Delete";
+
+    // Wave 12: Mst_Org (Error.DMS.Chain.cs & Error.idN.TVAN.cs)
+    public const string Mst_Org_CheckDB_OrgNotFound = "ErridnLoyalty.Mst_Org_CheckDB_OrgNotFound";
+    public const string Mst_Org_CheckDB_OrgExist = "ErridnLoyalty.Mst_Org_CheckDB_OrgExist";
+    public const string Mst_Org_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_Org_CheckDB_FlagActiveNotMatched";
+    public const string Mst_Org_Get = "ErridnLoyalty.Mst_Org_Get";
+    public const string WAS_Mst_Org_Get = "ErridnLoyalty.WAS_Mst_Org_Get";
+    public const string Mst_Org_Create = "ErridnLoyalty.Mst_Org_Create";
+    public const string Mst_Org_Create_InvalidOrgID = "ErridnLoyalty.Mst_Org_Create_InvalidOrgID";
+
+    // Wave 12: Mst_Department (Error.idN.TVAN.cs:813-845 & Error.HRM.cs)
+    public const string Mst_Department_CheckDB_DepartmentNotFound = "ErridnLoyalty.Mst_Department_CheckDB_DepartmentNotFound";
+    public const string Mst_Department_CheckDB_DepartmentExist = "ErridnLoyalty.Mst_Department_CheckDB_DepartmentExist";
+    public const string Mst_Department_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_Department_CheckDB_FlagActiveNotMatched";
+    public const string Mst_Department_CheckDB_DepartmentNameNotFound = "ErridnLoyalty.Mst_Department_CheckDB_DepartmentNameNotFound";
+    public const string Mst_Department_CheckDB_DepartmentNameExist = "ErridnLoyalty.Mst_Department_CheckDB_DepartmentNameExist";
+    public const string Mst_Department_Get = "ErridnLoyalty.Mst_Department_Get";
+    public const string WAS_Mst_Department_Get = "ErridnLoyalty.WAS_Mst_Department_Get";
+    public const string WAS_Mst_Department_Create = "ErridnLoyalty.WAS_Mst_Department_Create";
+    public const string Mst_Department_Create = "ErridnLoyalty.Mst_Department_Create";
+    public const string Mst_Department_Create_InvalidDepartmentCode = "ErridnLoyalty.Mst_Department_Create_InvalidDepartmentCode";
+    public const string Mst_Department_Create_InvalidDepartmentName = "ErridnLoyalty.Mst_Department_Create_InvalidDepartmentName";
+    public const string Mst_Department_Create_InvalidOrganCode = "ErridnLoyalty.Mst_Department_Create_InvalidOrganCode";
+    public const string WAS_Mst_Department_Update = "ErridnLoyalty.WAS_Mst_Department_Update";
+    public const string Mst_Department_Update = "ErridnLoyalty.Mst_Department_Update";
+    public const string WAS_Mst_Department_Delete = "ErridnLoyalty.WAS_Mst_Department_Delete";
+    public const string Mst_Department_Delete = "ErridnLoyalty.Mst_Department_Delete";
+    public const string Mst_Department_UpdateX = "ErridnLoyalty.Mst_Department_UpdateX";
+    public const string Mst_Department_UpdateX_InvalidDepartmentName = "ErridnLoyalty.Mst_Department_UpdateX_InvalidDepartmentName";
+    public const string Mst_Department_UpdateX_InvalidOrganCode = "ErridnLoyalty.Mst_Department_UpdateX_InvalidOrganCode";
+    public const string Mst_Department_DeleteX_ExistStaff_MapDepartment = "ErridnLoyalty.Mst_Department_DeleteX_ExistStaff_MapDepartment";
+
+    // Wave 12: Mst_Position (Error.HRM.cs)
+    public const string Mst_Position_CheckDB_PositionCodeNotFound = "ErridnLoyalty.Mst_Position_CheckDB_PositionCodeNotFound";
+    public const string Mst_Position_CheckDB_PositionCodeExist = "ErridnLoyalty.Mst_Position_CheckDB_PositionCodeExist";
+    public const string Mst_Position_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_Position_CheckDB_FlagActiveNotMatched";
+    public const string Mst_Position_CheckDB_PositionNameNotFound = "ErridnLoyalty.Mst_Position_CheckDB_PositionNameNotFound";
+    public const string Mst_Position_CheckDB_PositionNameExist = "ErridnLoyalty.Mst_Position_CheckDB_PositionNameExist";
+    public const string Mst_Position_Get = "ErridnLoyalty.Mst_Position_Get";
+    public const string WAS_Mst_Position_Get = "ErridnLoyalty.WAS_Mst_Position_Get";
+    public const string WAS_Mst_Position_Create = "ErridnLoyalty.WAS_Mst_Position_Create";
+    public const string Mst_Position_Create = "ErridnLoyalty.Mst_Position_Create";
+    public const string Mst_Position_CreateX_InvalidOrgID = "ErridnLoyalty.Mst_Position_CreateX_InvalidOrgID";
+    public const string Mst_Position_CreateX_InvalidPositionCode = "ErridnLoyalty.Mst_Position_CreateX_InvalidPositionCode";
+    public const string Mst_Position_CreateX_InvalidPositionName = "ErridnLoyalty.Mst_Position_CreateX_InvalidPositionName";
+    public const string Mst_Position_Update = "ErridnLoyalty.Mst_Position_Update";
+    public const string WAS_Mst_Position_Update = "ErridnLoyalty.WAS_Mst_Position_Update";
+    public const string Mst_Position_UpdateX_InvalidPositionName = "ErridnLoyalty.Mst_Position_UpdateX_InvalidPositionName";
+    public const string WAS_Mst_Position_Delete = "ErridnLoyalty.WAS_Mst_Position_Delete";
+    public const string Mst_Position_Delete = "ErridnLoyalty.Mst_Position_Delete";
+    public const string Mst_Position_DeleteX_ExistStaff_MapDepartment_PositionCode = "ErridnLoyalty.Mst_Position_DeleteX_ExistStaff_MapDepartment_PositionCode";
+
+    // Wave 12: Mst_Gender (Error.HRM.cs)
+    public const string Mst_Gender_Get = "ErridnLoyalty.Mst_Gender_Get";
+    public const string WAS_Mst_Gender_Get = "ErridnLoyalty.WAS_Mst_Gender_Get";
+
+    // Wave 12: Mst_Grade (Error.HRM.cs)
+    public const string Mst_Grade_CheckDB_GradeCodeNotFound = "ErridnLoyalty.Mst_Grade_CheckDB_GradeCodeNotFound";
+    public const string Mst_Grade_CheckDB_GradeCodeExist = "ErridnLoyalty.Mst_Grade_CheckDB_GradeCodeExist";
+    public const string Mst_Grade_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_Grade_CheckDB_FlagActiveNotMatched";
+    public const string Mst_Grade_Get = "ErridnLoyalty.Mst_Grade_Get";
+    public const string WAS_Mst_Grade_Get = "ErridnLoyalty.WAS_Mst_Grade_Get";
+    public const string WAS_Mst_Grade_Create = "ErridnLoyalty.WAS_Mst_Grade_Create";
+    public const string Mst_Grade_Create = "ErridnLoyalty.Mst_Grade_Create";
+    public const string Mst_Grade_CreateX_InvalidGradeCode = "ErridnLoyalty.Mst_Grade_CreateX_InvalidGradeCode";
+    public const string Mst_Grade_CreateX_InvalidGradeName = "ErridnLoyalty.Mst_Grade_CreateX_InvalidGradeName";
+    public const string Mst_Grade_Update = "ErridnLoyalty.Mst_Grade_Update";
+    public const string WAS_Mst_Grade_Update = "ErridnLoyalty.WAS_Mst_Grade_Update";
+    public const string Mst_Grade_UpdateX_InvalidGradeName = "ErridnLoyalty.Mst_Grade_UpdateX_InvalidGradeName";
+    public const string WAS_Mst_Grade_Delete = "ErridnLoyalty.WAS_Mst_Grade_Delete";
+    public const string Mst_Grade_Delete = "ErridnLoyalty.Mst_Grade_Delete";
+
+    // Wave 12: Mst_LeaveType (Error.HRM.cs)
+    public const string Mst_LeaveType_CheckDB_LeaveTypeCodeNotFound = "ErridnLoyalty.Mst_LeaveType_CheckDB_LeaveTypeCodeNotFound";
+    public const string Mst_LeaveType_CheckDB_LeaveTypeCodeExist = "ErridnLoyalty.Mst_LeaveType_CheckDB_LeaveTypeCodeExist";
+    public const string Mst_LeaveType_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_LeaveType_CheckDB_FlagActiveNotMatched";
+    public const string Mst_LeaveType_Get = "ErridnLoyalty.Mst_LeaveType_Get";
+    public const string WAS_Mst_LeaveType_Get = "ErridnLoyalty.WAS_Mst_LeaveType_Get";
+    public const string WAS_Mst_LeaveType_Create = "ErridnLoyalty.WAS_Mst_LeaveType_Create";
+    public const string Mst_LeaveType_Create = "ErridnLoyalty.Mst_LeaveType_Create";
+    public const string Mst_LeaveType_CreateX_InvalidLeaveTypeCode = "ErridnLoyalty.Mst_LeaveType_CreateX_InvalidLeaveTypeCode";
+    public const string Mst_LeaveType_CreateX_InvalidLeaveType = "ErridnLoyalty.Mst_LeaveType_CreateX_InvalidLeaveType";
+    public const string Mst_LeaveType_CreateX_InvalidFlagUnPaid = "ErridnLoyalty.Mst_LeaveType_CreateX_InvalidFlagUnPaid";
+    public const string Mst_LeaveType_CreateX_InvalidFlagInsurance = "ErridnLoyalty.Mst_LeaveType_CreateX_InvalidFlagInsurance";
+    public const string Mst_LeaveType_Update = "ErridnLoyalty.Mst_LeaveType_Update";
+    public const string WAS_Mst_LeaveType_Update = "ErridnLoyalty.WAS_Mst_LeaveType_Update";
+    public const string Mst_LeaveType_UpdateX_InvalidLeaveType = "ErridnLoyalty.Mst_LeaveType_UpdateX_InvalidLeaveType";
+    public const string Mst_LeaveType_UpdateX_InvalidFlagUnPaid = "ErridnLoyalty.Mst_LeaveType_UpdateX_InvalidFlagUnPaid";
+    public const string Mst_LeaveType_UpdateX_InvalidFlagInsurance = "ErridnLoyalty.Mst_LeaveType_UpdateX_InvalidFlagInsurance";
+    public const string WAS_Mst_LeaveType_Delete = "ErridnLoyalty.WAS_Mst_LeaveType_Delete";
+    public const string Mst_LeaveType_Delete = "ErridnLoyalty.Mst_LeaveType_Delete";
 }
 
 /// <summary>
@@ -1944,14 +2058,15 @@ public class SysUserEntity
 }
 
 /// <summary>
-/// Bảng Sys_UserInGroup (5 cột DB) — Phân nhóm quyền người dùng.
-/// Port 1:1 từ 12.Dev.Common/Models/Sys_UserInGroup.cs.
+/// Bảng Sys_UserInGroup (6 cột DB) — Phân nhóm quyền người dùng.
+/// Port 1:1 từ 12.Dev.Common/Models/Sys_UserInGroup.cs &amp; zTemp.cs:1412-1419.
 /// </summary>
 [Table("Sys_UserInGroup")]
 public class SysUserInGroupEntity
 {
     [MaxLength(50)] public string GroupCode { get; set; } = "";       // Mã nhóm quyền (PK1)
     [MaxLength(100)] public string UserCode { get; set; } = "";       // Mã người dùng (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
     [MaxLength(50)] public string? MST { get; set; }                  // Mã số thuế
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật
     [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật
@@ -3383,13 +3498,14 @@ public class SysGroupEntity
 }
 
 /// <summary>
-/// Bảng Sys_Object (8 cột DB) — Danh mục Đối tượng phân quyền (MENU / BUTTON / FUNC).
-/// Port 1:1 từ 12.Dev.Common/Models/Sys_Object.cs &amp; System.cs:14832-15260.
+/// Bảng Sys_Object (9 cột DB) — Danh mục Đối tượng phân quyền (MENU / BUTTON / FUNC).
+/// Port 1:1 từ 12.Dev.Common/Models/Sys_Object.cs, RptSv_Sys_Object.cs &amp; 20230731.z11.Insert.Sys_Object.sql.
 /// </summary>
 [Table("Sys_Object")]
 public class SysObjectEntity
 {
     [Key, MaxLength(100)] public string ObjectCode { get; set; } = "";       // Mã đối tượng phân quyền (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
     [MaxLength(200)] public string ObjectName { get; set; } = "";            // Tên đối tượng
     [MaxLength(50)] public string ServiceCode { get; set; } = "";            // Mã dịch vụ/module
     [MaxLength(50)] public string ObjectType { get; set; } = "";             // Loại đối tượng (MENU / BUTTON / FUNC)
@@ -3409,6 +3525,138 @@ public class SysAccessEntity
     [MaxLength(50)] public string GroupCode { get; set; } = "";              // Mã nhóm quyền (PK1)
     [MaxLength(100)] public string ObjectCode { get; set; } = "";            // Mã đối tượng (PK2)
     [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+// ============================================================================
+// Wave 12 Entities (Mst_Ward, Mst_Org, Mst_Department, Mst_Position,
+// Mst_Gender, Mst_Grade, Mst_LeaveType; cộng Sys_UserInGroup mở rộng NetworkID)
+// ============================================================================
+
+/// <summary>
+/// Bảng Mst_Ward (8 cột DB) — Danh mục Phường/Xã theo Tỉnh/Thành và Quận/Huyện.
+/// Port 1:1 từ 12.Dev.Common/Models/CustomerCentrer/Mst_Ward.cs &amp; Master.1.cs:5689-6155.
+/// </summary>
+[Table("Mst_Ward")]
+public class MstWardEntity
+{
+    [Key, MaxLength(50)] public string WardCode { get; set; } = "";          // Mã phường/xã (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string ProvinceCode { get; set; } = "";           // Mã tỉnh/thành phố
+    [MaxLength(50)] public string DistrictCode { get; set; } = "";           // Mã quận/huyện
+    [MaxLength(200)] public string WardName { get; set; } = "";              // Tên phường/xã
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_Org (11 cột DB) — Danh mục Tổ chức / Đơn vị phân cấp theo cây OrgParent.
+/// Port 1:1 từ 12.Dev.Common/Models/Mst_Org.cs &amp; MasterData.Org.cs:29-1055.
+/// </summary>
+[Table("Mst_Org")]
+public class MstOrgEntity
+{
+    [Key, MaxLength(50)] public string OrgID { get; set; } = "";             // Mã tổ chức (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string? OrgParent { get; set; }                   // Mã tổ chức cấp cha
+    [MaxLength(200)] public string? OrgBUCode { get; set; }                  // Mã đường dẫn cây tổ chức
+    [MaxLength(250)] public string? OrgBUPattern { get; set; }               // Mẫu tìm kiếm cây tổ chức
+    public int OrgLevel { get; set; } = 1;                                   // Cấp độ tổ chức trên cây
+    [MaxLength(50)] public string? MST { get; set; }                         // Mã số thuế liên kết Mst_NNT
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_Department (13 cột DB) — Danh mục Phòng ban phân cấp theo OrgID &amp; DepartmentCodeParent.
+/// Port 1:1 từ 12.Dev.Common/Models/Mst_Department.cs &amp; Master.cs:29275-30970.
+/// </summary>
+[Table("Mst_Department")]
+public class MstDepartmentEntity
+{
+    [Key, MaxLength(50)] public string DepartmentCode { get; set; } = "";    // Mã phòng ban (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    [MaxLength(50)] public string? DepartmentCodeParent { get; set; }        // Mã phòng ban cấp trên
+    [MaxLength(200)] public string? DepartmentBUCode { get; set; }           // Mã đường dẫn cây phòng ban
+    [MaxLength(250)] public string? DepartmentBUPattern { get; set; }        // Mẫu tìm kiếm cây phòng ban
+    public int DepartmentLevel { get; set; } = 1;                            // Cấp phòng ban
+    [MaxLength(50)] public string? MST { get; set; }                         // Mã số thuế
+    [MaxLength(200)] public string DepartmentName { get; set; } = "";        // Tên phòng ban
+    [MaxLength(400)] public string? DepartmentDesc { get; set; }             // Mô tả phòng ban
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_Position (9 cột DB) — Danh mục Chức danh theo Tổ chức (OrgID, PositionCode).
+/// Port 1:1 từ 12.Dev.Common/Models/HRM/Mst_Position.cs &amp; MasterData.cs:22912-24450.
+/// </summary>
+[Table("Mst_Position")]
+public class MstPositionEntity
+{
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức (PK1)
+    [MaxLength(50)] public string PositionCode { get; set; } = "";           // Mã chức danh (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string PositionName { get; set; } = "";          // Tên chức danh
+    [MaxLength(400)] public string? PositionDesc { get; set; }               // Mô tả chức danh
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_Gender (7 cột DB) — Danh mục Giới tính.
+/// Port 1:1 từ 12.Dev.Common/Models/HRM/Mst_Gender.cs &amp; MasterData.cs:29670-30110.
+/// </summary>
+[Table("Mst_Gender")]
+public class MstGenderEntity
+{
+    [Key, MaxLength(50)] public string GenderCode { get; set; } = "";        // Mã giới tính (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    [MaxLength(100)] public string Gender { get; set; } = "";                // Tên giới tính
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_Grade (7 cột DB) — Danh mục Trình độ chuyên môn / Ngạch bậc.
+/// Port 1:1 từ 12.Dev.Common/Models/HRM/Mst_Grade.cs &amp; MasterData.cs:35191-36380.
+/// </summary>
+[Table("Mst_Grade")]
+public class MstGradeEntity
+{
+    [Key, MaxLength(50)] public string GradeCode { get; set; } = "";         // Mã trình độ / ngạch bậc (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string GradeName { get; set; } = "";             // Tên trình độ / ngạch bậc
+    [MaxLength(400)] public string? GradeDesc { get; set; }                  // Mô tả
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_LeaveType (9 cột DB) — Danh mục Loại nghỉ phép.
+/// Port 1:1 từ 12.Dev.Common/Models/HRM/Mst_LeaveType.cs &amp; MasterData.cs:31525-32785.
+/// </summary>
+[Table("Mst_LeaveType")]
+public class MstLeaveTypeEntity
+{
+    [Key, MaxLength(50)] public string LeaveTypeCode { get; set; } = "";     // Mã loại nghỉ phép (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string LeaveType { get; set; } = "";             // Tên loại nghỉ phép
+    [MaxLength(400)] public string? LeaveTypeDesc { get; set; }              // Mô tả loại nghỉ phép
+    [MaxLength(10)] public string FlagUnPaid { get; set; } = "0";            // Cờ nghỉ không lương ('1'/'0')
+    [MaxLength(10)] public string FlagInsurance { get; set; } = "0";         // Cờ bảo hiểm chi trả ('1'/'0')
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
     [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
 }

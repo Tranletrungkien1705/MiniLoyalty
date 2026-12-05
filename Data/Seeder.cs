@@ -78,6 +78,7 @@ public static class Seeder
         await SeedWave9Async(db);
         await SeedWave10Async(db);
         await SeedWave11Async(db);
+        await SeedWave12Async(db);
     }
 
     private static readonly Type[] PortedEntityTypes =
@@ -187,7 +188,15 @@ public static class Seeder
         typeof(RptMasterDataSpecEntity),
         typeof(SysGroupEntity),
         typeof(SysObjectEntity),
-        typeof(SysAccessEntity)
+        typeof(SysAccessEntity),
+        // Wave 12
+        typeof(MstWardEntity),
+        typeof(MstOrgEntity),
+        typeof(MstDepartmentEntity),
+        typeof(MstPositionEntity),
+        typeof(MstGenderEntity),
+        typeof(MstGradeEntity),
+        typeof(MstLeaveTypeEntity)
     ];
 
     /// <summary>
@@ -2337,14 +2346,20 @@ public static class Seeder
             await db.SaveChangesAsync();
         }
 
+        var soNoNet = await db.SysObjects.Where(x => x.NetworkID == "").ToListAsync();
+        if (soNoNet.Count > 0)
+        {
+            foreach (var r in soNoNet) r.NetworkID = "3253935000";
+            await db.SaveChangesAsync();
+        }
         if (!await db.SysObjects.AnyAsync())
         {
             db.SysObjects.AddRange(
-                new SysObjectEntity { ObjectCode = "MENU_LOYALTY_MEMBER", ObjectName = "Quản lý Hội viên", ServiceCode = "LOYALTY", ObjectType = "MENU", FlagExecModal = "0", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new SysObjectEntity { ObjectCode = "BTN_MEMBER_APPROVE", ObjectName = "Duyệt hội viên", ServiceCode = "LOYALTY", ObjectType = "BUTTON", FlagExecModal = "1", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new SysObjectEntity { ObjectCode = "MENU_RPT_MASTERDATA", ObjectName = "Báo cáo tổng hợp MasterData", ServiceCode = "LOYALTY", ObjectType = "MENU", FlagExecModal = "0", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new SysObjectEntity { ObjectCode = "FUNC_CRD_CARD_RANK", ObjectName = "Xét hạng thẻ định kỳ", ServiceCode = "LOYALTY", ObjectType = "FUNC", FlagExecModal = "0", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new SysObjectEntity { ObjectCode = "MENU_SYS_ACCESS", ObjectName = "Phân quyền Nhóm người dùng", ServiceCode = "SYS", ObjectType = "MENU", FlagExecModal = "0", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+                new SysObjectEntity { ObjectCode = "MENU_LOYALTY_MEMBER", NetworkID = "3253935000", ObjectName = "Quản lý Hội viên", ServiceCode = "LOYALTY", ObjectType = "MENU", FlagExecModal = "0", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysObjectEntity { ObjectCode = "BTN_MEMBER_APPROVE", NetworkID = "3253935000", ObjectName = "Duyệt hội viên", ServiceCode = "LOYALTY", ObjectType = "BUTTON", FlagExecModal = "1", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysObjectEntity { ObjectCode = "MENU_RPT_MASTERDATA", NetworkID = "3253935000", ObjectName = "Báo cáo tổng hợp MasterData", ServiceCode = "LOYALTY", ObjectType = "MENU", FlagExecModal = "0", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysObjectEntity { ObjectCode = "FUNC_CRD_CARD_RANK", NetworkID = "3253935000", ObjectName = "Xét hạng thẻ định kỳ", ServiceCode = "LOYALTY", ObjectType = "FUNC", FlagExecModal = "0", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysObjectEntity { ObjectCode = "MENU_SYS_ACCESS", NetworkID = "3253935000", ObjectName = "Phân quyền Nhóm người dùng", ServiceCode = "SYS", ObjectType = "MENU", FlagExecModal = "0", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
             await db.SaveChangesAsync();
         }
@@ -2360,6 +2375,99 @@ public static class Seeder
                 new SysAccessEntity { GroupCode = "HTV_OP", ObjectCode = "MENU_LOYALTY_MEMBER", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new SysAccessEntity { GroupCode = "HTV_OP", ObjectCode = "MENU_RPT_MASTERDATA", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new SysAccessEntity { GroupCode = "DEALER_MGR", ObjectCode = "MENU_LOYALTY_MEMBER", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+    }
+
+    private static async Task SeedWave12Async(AppDbContext db)
+    {
+        var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+
+        // Bổ sung NetworkID nếu Sys_UserInGroup được seed từ bản cũ
+        var suigNoNet = await db.SysUserInGroups.Where(x => x.NetworkID == "").ToListAsync();
+        if (suigNoNet.Count > 0)
+        {
+            foreach (var r in suigNoNet) r.NetworkID = "3253935000";
+            await db.SaveChangesAsync();
+        }
+        if (!await db.SysUserInGroups.AnyAsync())
+        {
+            db.SysUserInGroups.AddRange(
+                new SysUserInGroupEntity { GroupCode = "ADMIN", UserCode = "admin@htv.vn", NetworkID = "3253935000", MST = "0100100001", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysUserInGroupEntity { GroupCode = "HTV_OP", UserCode = "admin@htv.vn", NetworkID = "3253935000", MST = "0100100001", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysUserInGroupEntity { GroupCode = "DEALER_MGR", UserCode = "dl001@hyundaidongdo.vn", NetworkID = "3253935000", MST = "0100100001-001", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstWards.AnyAsync())
+        {
+            db.MstWards.AddRange(
+                new MstWardEntity { WardCode = "00166", NetworkID = "3253935000", ProvinceCode = "01", DistrictCode = "005", WardName = "Phường Dịch Vọng Hậu", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstWardEntity { WardCode = "00169", NetworkID = "3253935000", ProvinceCode = "01", DistrictCode = "005", WardName = "Phường Quan Hoa", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstWardEntity { WardCode = "00343", NetworkID = "3253935000", ProvinceCode = "01", DistrictCode = "009", WardName = "Phường Nhân Chính", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstWardEntity { WardCode = "26734", NetworkID = "3253935000", ProvinceCode = "79", DistrictCode = "760", WardName = "Phường Tân Định", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstOrgs.AnyAsync())
+        {
+            db.MstOrgs.AddRange(
+                new MstOrgEntity { OrgID = "3253935000", NetworkID = "3253935000", OrgParent = null, OrgBUCode = "3253935000", OrgBUPattern = "3253935000%", OrgLevel = 1, MST = "ALL", Remark = "Tổ chức gốc HTV", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstOrgEntity { OrgID = "3253935001", NetworkID = "3253935000", OrgParent = "3253935000", OrgBUCode = "3253935000.3253935001", OrgBUPattern = "3253935000.3253935001%", OrgLevel = 2, MST = "0100100001-001", Remark = "Chi nhánh Hyundai Đông Đô", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstOrgEntity { OrgID = "3253935002", NetworkID = "3253935000", OrgParent = "3253935000", OrgBUCode = "3253935000.3253935002", OrgBUPattern = "3253935000.3253935002%", OrgLevel = 2, MST = "0100100001-002", Remark = "Chi nhánh Hyundai Giải Phóng", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstDepartments.AnyAsync())
+        {
+            db.MstDepartments.AddRange(
+                new MstDepartmentEntity { DepartmentCode = "HO", NetworkID = "3253935000", OrgID = "3253935000", DepartmentCodeParent = null, DepartmentBUCode = "HO", DepartmentBUPattern = "HO%", DepartmentLevel = 1, MST = "0100100001", DepartmentName = "Trụ sở chính HTV", DepartmentDesc = "Khối điều hành trung tâm", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstDepartmentEntity { DepartmentCode = "CSKH", NetworkID = "3253935000", OrgID = "3253935000", DepartmentCodeParent = "HO", DepartmentBUCode = "HO.CSKH", DepartmentBUPattern = "HO.CSKH%", DepartmentLevel = 2, MST = "0100100001", DepartmentName = "Phòng Chăm sóc Khách hàng", DepartmentDesc = "Vận hành Loyalty & CSKH", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstDepartmentEntity { DepartmentCode = "IT", NetworkID = "3253935000", OrgID = "3253935000", DepartmentCodeParent = "HO", DepartmentBUCode = "HO.IT", DepartmentBUPattern = "HO.IT%", DepartmentLevel = 2, MST = "0100100001", DepartmentName = "Phòng Công nghệ Thông tin", DepartmentDesc = "Hạ tầng & phần mềm", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstPositions.AnyAsync())
+        {
+            db.MstPositions.AddRange(
+                new MstPositionEntity { OrgID = "3253935000", PositionCode = "DIR", NetworkID = "3253935000", PositionName = "Giám đốc khối", PositionDesc = "Quản lý cấp cao", FlagActive = "1", Remark = "Khối điều hành", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstPositionEntity { OrgID = "3253935000", PositionCode = "MGR", NetworkID = "3253935000", PositionName = "Trưởng phòng", PositionDesc = "Quản lý phòng ban", FlagActive = "1", Remark = "Cấp trưởng phòng", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstPositionEntity { OrgID = "3253935001", PositionCode = "TVBH", NetworkID = "3253935000", PositionName = "Tư vấn bán hàng", PositionDesc = "Tư vấn khách hàng tại đại lý", FlagActive = "1", Remark = "Đại lý", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstGenders.AnyAsync())
+        {
+            db.MstGenders.AddRange(
+                new MstGenderEntity { GenderCode = "MALE", NetworkID = "3253935000", OrgID = "3253935000", Gender = "Nam", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstGenderEntity { GenderCode = "FEMALE", NetworkID = "3253935000", OrgID = "3253935000", Gender = "Nữ", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstGenderEntity { GenderCode = "OTHER", NetworkID = "3253935000", OrgID = "3253935000", Gender = "Khác", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstGrades.AnyAsync())
+        {
+            db.MstGrades.AddRange(
+                new MstGradeEntity { GradeCode = "LV1", NetworkID = "3253935000", GradeName = "Chuyên viên Bậc 1", GradeDesc = "Bậc khởi điểm", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstGradeEntity { GradeCode = "LV2", NetworkID = "3253935000", GradeName = "Chuyên viên Bậc 2", GradeDesc = "Chuyên viên chính", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstGradeEntity { GradeCode = "LV3", NetworkID = "3253935000", GradeName = "Chuyên gia / Trưởng nhóm", GradeDesc = "Cấp cao", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstLeaveTypes.AnyAsync())
+        {
+            db.MstLeaveTypes.AddRange(
+                new MstLeaveTypeEntity { LeaveTypeCode = "ANNUAL", NetworkID = "3253935000", LeaveType = "Nghỉ phép năm", LeaveTypeDesc = "Nghỉ hưởng nguyên lương theo phép năm", FlagUnPaid = "0", FlagInsurance = "0", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstLeaveTypeEntity { LeaveTypeCode = "UNPAID", NetworkID = "3253935000", LeaveType = "Nghỉ không lương", LeaveTypeDesc = "Nghỉ việc riêng không hưởng lương", FlagUnPaid = "1", FlagInsurance = "0", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstLeaveTypeEntity { LeaveTypeCode = "SICK", NetworkID = "3253935000", LeaveType = "Nghỉ ốm hưởng BHXH", LeaveTypeDesc = "Nghỉ ốm có giấy xác nhận y tế", FlagUnPaid = "0", FlagInsurance = "1", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
             await db.SaveChangesAsync();
         }

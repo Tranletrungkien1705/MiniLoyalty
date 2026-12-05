@@ -132,6 +132,15 @@ public class AppDbContext : DbContext
     public DbSet<SysObjectEntity> SysObjects => Set<SysObjectEntity>();
     public DbSet<SysAccessEntity> SysAccesses => Set<SysAccessEntity>();
 
+    // Port 1:1 2022.7.Loyalty (Wave 12)
+    public DbSet<MstWardEntity> MstWards => Set<MstWardEntity>();
+    public DbSet<MstOrgEntity> MstOrgs => Set<MstOrgEntity>();
+    public DbSet<MstDepartmentEntity> MstDepartments => Set<MstDepartmentEntity>();
+    public DbSet<MstPositionEntity> MstPositions => Set<MstPositionEntity>();
+    public DbSet<MstGenderEntity> MstGenders => Set<MstGenderEntity>();
+    public DbSet<MstGradeEntity> MstGrades => Set<MstGradeEntity>();
+    public DbSet<MstLeaveTypeEntity> MstLeaveTypes => Set<MstLeaveTypeEntity>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         if (Database.IsNpgsql()) b.HasDefaultSchema("miniloyalty");
@@ -707,6 +716,46 @@ public class AppDbContext : DbContext
             e.ToTable("Sys_Access");
             e.HasKey(x => new { x.GroupCode, x.ObjectCode });
             e.HasIndex(x => x.ObjectCode);
+        });
+
+        // --- Wave 12 ---
+        b.Entity<MstWardEntity>(e =>
+        {
+            e.ToTable("Mst_Ward");
+            e.HasKey(x => x.WardCode);
+            e.HasIndex(x => new { x.ProvinceCode, x.DistrictCode });
+        });
+        b.Entity<MstOrgEntity>(e =>
+        {
+            e.ToTable("Mst_Org");
+            e.HasKey(x => x.OrgID);
+            e.HasIndex(x => x.OrgParent);
+        });
+        b.Entity<MstDepartmentEntity>(e =>
+        {
+            e.ToTable("Mst_Department");
+            e.HasKey(x => x.DepartmentCode);
+            e.HasIndex(x => x.OrgID);
+        });
+        b.Entity<MstPositionEntity>(e =>
+        {
+            e.ToTable("Mst_Position");
+            e.HasKey(x => new { x.OrgID, x.PositionCode });
+        });
+        b.Entity<MstGenderEntity>(e =>
+        {
+            e.ToTable("Mst_Gender");
+            e.HasKey(x => x.GenderCode);
+        });
+        b.Entity<MstGradeEntity>(e =>
+        {
+            e.ToTable("Mst_Grade");
+            e.HasKey(x => x.GradeCode);
+        });
+        b.Entity<MstLeaveTypeEntity>(e =>
+        {
+            e.ToTable("Mst_LeaveType");
+            e.HasKey(x => x.LeaveTypeCode);
         });
     }
 

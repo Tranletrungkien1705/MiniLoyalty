@@ -28,6 +28,7 @@ public class SysObjectController(AppDbContext db) : Controller
     private static object Project(SysObjectEntity x) => new
     {
         x.ObjectCode,
+        x.NetworkID,
         x.ObjectName,
         x.ServiceCode,
         x.ObjectType,
@@ -55,6 +56,11 @@ public class SysObjectController(AppDbContext db) : Controller
         {
             var oc = req.ObjectCode.Trim();
             q = q.Where(x => x.ObjectCode == oc);
+        }
+        if (!string.IsNullOrWhiteSpace(req.NetworkID))
+        {
+            var nid = req.NetworkID.Trim();
+            q = q.Where(x => x.NetworkID == nid);
         }
         if (!string.IsNullOrWhiteSpace(req.ServiceCode))
         {
@@ -104,6 +110,7 @@ public class SysObjectController(AppDbContext db) : Controller
 public class SysObjectSearchReq
 {
     public string? ObjectCode { get; set; }
+    public string? NetworkID { get; set; }
     public string? ObjectName { get; set; }
     public string? ServiceCode { get; set; }
     public string? ObjectType { get; set; }

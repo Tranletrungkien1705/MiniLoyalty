@@ -315,22 +315,28 @@ public class RptMasterDataController(AppDbContext db) : Controller
      HttpPost("/RptMasterData/WA_Rpt_MasterData_Perform")]
     public async Task<IActionResult> Perform([FromBody] RptMasterDataPerformReq? req)
     {
-        DateTime targetDate;
+        DateTime refDate;
         if (string.IsNullOrWhiteSpace(req?.TDate))
         {
-            var now = DateTime.UtcNow;
-            targetDate = new DateTime(now.Year, now.Month, 1).AddMonths(-1);
+            refDate = DateTime.UtcNow;
         }
-        else if (!DateTime.TryParseExact(req.TDate.Trim(), ["yyyy-MM-dd", "yyyy-MM"], CultureInfo.InvariantCulture, DateTimeStyles.None, out targetDate))
+        else if (!DateTime.TryParseExact(req.TDate.Trim(), ["yyyy-MM-dd", "yyyy-MM"], CultureInfo.InvariantCulture, DateTimeStyles.None, out refDate))
         {
             return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Rpt_MasterData, Message = "TDate phải theo định dạng yyyy-MM-dd hoặc yyyy-MM." });
         }
 
-        var periodStart = new DateTime(targetDate.Year, targetDate.Month, 1);
-        var periodEnd = periodStart.AddMonths(1);
+        // Report.cs:8101 — dtimePeriodMonth = dtimeTDate.AddMonths(-1)
+        var dtimePeriodMonth = refDate.AddMonths(-1);
+        var periodStart = new DateTime(dtimePeriodMonth.Year, dtimePeriodMonth.Month, 1);
+        var periodEnd = periodStart.AddMonths(1).AddDays(-1);
         var periodMonth = periodStart.ToString("yyyy-MM-01");
-        var dFrom = periodStart.ToString("yyyy-MM-dd 00:00:00");
-        var dTo = periodEnd.AddSeconds(-1).ToString("yyyy-MM-dd 23:59:59");
+        var periodMonthPrev = periodStart.AddMonths(-1).ToString("yyyy-MM-01");
+        var firstDay = periodStart.ToString("yyyy-MM-dd");
+        var lastDay = periodEnd.ToString("yyyy-MM-dd");
+        var dFrom = $"{firstDay} 00:00:00";
+        var dTo = $"{lastDay} 23:59:59";
+        var sixMonthsAgo = periodStart.AddMonths(-5).ToString("yyyy-MM-01 00:00:00");
+        var oneYearAgo = periodStart.AddMonths(-11).ToString("yyyy-MM-01 00:00:00");
         var nowUtc = NowUtc();
         var actor = Actor(req?.WAUserCode);
         var networkId = string.IsNullOrWhiteSpace(req?.NetworkID) ? "3253935000" : req!.NetworkID!.Trim();
@@ -338,41 +344,133 @@ public class RptMasterDataController(AppDbContext db) : Controller
 
         var cards = await db.CrdCards.AsNoTracking().ToListAsync();
         var members = await db.CrdMembers.AsNoTracking().ToListAsync();
-        var txs = await db.CrdCardTransactions.AsNoTracking()
-            .Where(t => string.Compare(t.CreateDTimeUTC, dFrom) >= 0 && string.Compare(t.CreateDTimeUTC, dTo) <= 0)
+        var memberMap = members.ToDictionary(m => m.MemberNo);
+        var allTxs = await db.CrdCardTransactions.AsNoTracking().ToListAsync();
+        var dealers = await db.MstDealerCps.AsNoTracking()
+            .Where(d => d.FlagActive == "1" && d.FlagRoot == "0")
             .ToListAsync();
-        var dealers = await db.MstDealerCps.AsNoTracking().Where(d => d.FlagActive == "1").ToListAsync();
+
+        static bool InPeriod(string? dtime, string from, string to) =>
+            !string.IsNullOrWhiteSpace(dtime) && string.CompareOrdinal(dtime, from) >= 0 && string.CompareOrdinal(dtime, to) <= 0;
+        static bool InDateRange(string? dateStr, string fromDate, string toDate) =>
+            !string.IsNullOrWhiteSpace(dateStr) && string.CompareOrdinal(dateStr, fromDate) >= 0 && string.CompareOrdinal(dateStr, toDate) <= 0;
+
+        // Report.cs:8184-8195 — Lọc giao dịch phát sinh trong kỳ & hết hạn/hủy cuối kỳ
+        var txs = allTxs.Where(t =>
+            (InPeriod(t.CreateDTimeUTC, dFrom, dTo) &&
+             t.DealPointType is "BIRTHDAY" or "INTRODUCTION" or "SALES" or "CONSUMPTION" or "POINTUSE" or "POINTINCREASE" or "PRPROGRAM" or "SERVICETURN")
+            ||
+            ((t.DealPointType is "POINTEXPIRY" or "POINTCANCEL") &&
+             (t.PointExpiryDTime == lastDay || InPeriod(t.CreateDTimeUTC, dFrom, dTo)))
+        ).ToList();
+
+        // Report.cs:8204-8216 — Kỳ thẻ hiệu lực tại thời điểm chạy báo cáo
+        var activePeriodCards = cards
+            .Where(c => !string.IsNullOrWhiteSpace(c.EffDateEnd) && string.CompareOrdinal(c.EffDateEnd, lastDay) >= 0 &&
+                        !string.IsNullOrWhiteSpace(c.ApproveDTimeUTC) && string.CompareOrdinal(c.ApproveDTimeUTC, dTo) <= 0)
+            .GroupBy(c => c.MemberNo)
+            .Select(g => g.OrderByDescending(c => c.EffDateStart).First())
+            .ToList();
+        if (activePeriodCards.Count == 0)
+            activePeriodCards = cards.Where(c => c.CardStatus == "ACTIVE").ToList();
+
+        var prevMaster = await db.RptMasterDatas.AsNoTracking().FirstOrDefaultAsync(x => x.PeriodMonth == periodMonthPrev);
+        var prevSpecs = await db.RptMasterDataSpecs.AsNoTracking()
+            .Where(x => x.PeriodMonth == periodMonthPrev)
+            .ToDictionaryAsync(x => x.DLCPCode);
+
+        // Report.cs:8228-8246 — Thẻ phát hành mới trong kỳ (join Crd_Member & Crd_Card)
+        var newRegCards = (from c in cards
+                           join m in members on c.MemberNo equals m.MemberNo
+                           where c.CardSourceCode == "NEW" && InDateRange(m.MemberActiveDate, firstDay, lastDay)
+                           select new { m.DLCodeRegis, c.CardTypeUse }).ToList();
+
+        // Report.cs:9008-9175 — Lượt DV 6M / 12M
+        var stBack6M = allTxs.Where(t => t.DealPointType == "SERVICETURN" && InPeriod(t.CreateDTimeUTC, sixMonthsAgo, dTo))
+            .Select(t => t.MemberNo).ToHashSet();
+        var st6To12M = allTxs.Where(t => t.DealPointType == "SERVICETURN" &&
+                                         !string.IsNullOrWhiteSpace(t.CreateDTimeUTC) &&
+                                         string.CompareOrdinal(t.CreateDTimeUTC, sixMonthsAgo) < 0 &&
+                                         string.CompareOrdinal(t.CreateDTimeUTC, oneYearAgo) > 0)
+            .Select(t => t.MemberNo).ToHashSet();
+        var stBack12M = allTxs.Where(t => t.DealPointType == "SERVICETURN" && InPeriod(t.CreateDTimeUTC, oneYearAgo, dTo))
+            .Select(t => t.MemberNo).ToHashSet();
+        var stBefore12M = allTxs.Where(t => t.DealPointType == "SERVICETURN" &&
+                                            !string.IsNullOrWhiteSpace(t.CreateDTimeUTC) &&
+                                            string.CompareOrdinal(t.CreateDTimeUTC, oneYearAgo) < 0)
+            .Select(t => t.MemberNo).ToHashSet();
+        var st12MTxs = allTxs.Where(t => t.DealPointType == "SERVICETURN" && InPeriod(t.CreateDTimeUTC, oneYearAgo, dTo)).ToList();
+
+        static double TxUseAmount(CrdCardTransactionEntity t) =>
+            Math.Abs((t.AmountChTotal ?? 0) != 0 ? t.AmountChTotal!.Value : (t.AmountRef ?? 0));
+        static double TxUsePoint(CrdCardTransactionEntity t) =>
+            Math.Abs((t.PointChTotal ?? 0) != 0 ? t.PointChTotal!.Value : (t.AmountChTotal ?? 0));
+
+        bool IsExpiryTx(CrdCardTransactionEntity t)
+        {
+            if (t.DealPointType != "POINTEXPIRY") return false;
+            if (!memberMap.TryGetValue(t.MemberNo, out var m) || string.IsNullOrWhiteSpace(m.InactiveDTimeUTC)) return true;
+            return string.CompareOrdinal(t.CreateDTimeUTC, m.InactiveDTimeUTC) < 0;
+        }
+        bool IsCancelTx(CrdCardTransactionEntity t)
+        {
+            if (t.DealPointType == "POINTCANCEL") return true;
+            if (t.DealPointType != "POINTEXPIRY") return false;
+            return memberMap.TryGetValue(t.MemberNo, out var m) && !string.IsNullOrWhiteSpace(m.InactiveDTimeUTC) &&
+                   string.CompareOrdinal(m.InactiveDTimeUTC, t.CreateDTimeUTC) < 0;
+        }
+
+        var pointExpiryMaster = txs.Where(IsExpiryTx).Sum(TxUsePoint);
+        var pointCancelMaster = txs.Where(IsCancelTx).Sum(TxUsePoint);
+        var pointConsAllMaster = allTxs
+            .Where(t => t.DealPointType == "CONSUMPTION" && !string.IsNullOrWhiteSpace(t.CreateDTimeUTC) && string.CompareOrdinal(t.CreateDTimeUTC, dTo) <= 0)
+            .Sum(t => (t.AmountChTotal ?? 0) != 0 ? t.AmountChTotal!.Value : (t.PointChTotal ?? 0));
 
         var master = new RptMasterDataEntity
         {
             PeriodMonth = periodMonth,
             NetworkID = networkId,
             OrgID = orgId,
-            QtyRegistrationCardS = cards.Count(c => c.CardTypeUse == "S" && string.Compare(c.CreateDTimeUTC, dFrom) >= 0 && string.Compare(c.CreateDTimeUTC, dTo) <= 0),
-            QtyRegistrationCardG = cards.Count(c => c.CardTypeUse == "G" && c.FlagExceptionally == "1" && string.Compare(c.CreateDTimeUTC, dFrom) >= 0 && string.Compare(c.CreateDTimeUTC, dTo) <= 0),
-            QtyRegistrationCardP = cards.Count(c => c.CardTypeUse == "P" && c.FlagExceptionally == "1" && string.Compare(c.CreateDTimeUTC, dFrom) >= 0 && string.Compare(c.CreateDTimeUTC, dTo) <= 0),
-            QtyCardS = cards.Count(c => c.CardStatus == "ACTIVE" && c.CardTypeUse == "S"),
-            QtyCardG = cards.Count(c => c.CardStatus == "ACTIVE" && c.CardTypeUse == "G"),
-            QtyCardP = cards.Count(c => c.CardStatus == "ACTIVE" && c.CardTypeUse == "P"),
-            QtyCardExceptionG = cards.Count(c => c.CardStatus == "ACTIVE" && c.CardTypeUse == "G" && c.FlagExceptionally == "1"),
-            QtyCardExceptionP = cards.Count(c => c.CardStatus == "ACTIVE" && c.CardTypeUse == "P" && c.FlagExceptionally == "1"),
-            QtyMemberCancel = members.Count(m => m.MemberStatus == "CANCEL"),
+            QtyRegistrationCardS = newRegCards.Count(x => x.CardTypeUse == "S"),
+            QtyRegistrationCardG = newRegCards.Count(x => x.CardTypeUse == "G"),
+            QtyRegistrationCardP = newRegCards.Count(x => x.CardTypeUse == "P"),
+            QtyCardUp = cards.Count(c => c.CardSourceCode == "UP" && InDateRange(c.EffDateStart, firstDay, lastDay)),
+            QtyCardDown = cards.Count(c => c.CardSourceCode == "DOWN" && InDateRange(c.EffDateStart, firstDay, lastDay)),
+            QtyCardKeep = cards.Count(c => c.CardSourceCode == "KEEP" && InDateRange(c.EffDateStart, firstDay, lastDay)),
+            QtyMemberCancel = members.Count(m => m.CardStatus == "CANCEL" && InPeriod(m.InactiveDTimeUTC, dFrom, dTo)),
+            QtyCardS = activePeriodCards.Count(c => c.CardTypeUse == "S"),
+            QtyCardG = activePeriodCards.Count(c => c.CardTypeUse == "G"),
+            QtyCardP = activePeriodCards.Count(c => c.CardTypeUse == "P"),
+            QtyCardExceptionG = activePeriodCards.Count(c => c.CardTypeUse == "G" && c.FlagExceptionally == "1"),
+            QtyCardExceptionP = activePeriodCards.Count(c => c.CardTypeUse == "P" && c.FlagExceptionally == "1"),
             QtyConsumption = txs.Count(t => t.DealPointType == "CONSUMPTION"),
             QtyInCrease = txs.Count(t => t.DealPointType == "POINTINCREASE"),
-            QtyServiceTurn = txs.Count(t => t.DealPointType == "SERVICETURN"),
+            QtyServiceTurn = txs.Count(t => t.DealPointType == "SERVICETURN" && (t.AmountAvailPrevious ?? 0) == 0),
             AmountPointInCrease = txs.Where(t => t.DealPointType == "POINTINCREASE").Sum(t => t.AmountRef ?? 0),
-            AmountPointUse = txs.Where(t => t.DealPointType == "POINTUSE").Sum(t => t.AmountRef ?? 0),
+            AmountPointUse = txs.Where(t => t.DealPointType == "POINTUSE").Sum(TxUseAmount),
             QtyPointUse = txs.Count(t => t.DealPointType == "POINTUSE"),
             QtyMemberPointUse = txs.Where(t => t.DealPointType == "POINTUSE").Select(t => t.MemberNo).Distinct().Count(),
             QtyMemberUsePromotion = txs.Where(t => t.DealPointType == "PRPROGRAM").Select(t => t.MemberNo).Distinct().Count(),
+            AmountConsumptionS = txs.Where(t => t.DealPointType == "CONSUMPTION" && t.CardTypeUse == "S").Sum(t => t.AmountRef ?? 0),
+            AmountConsumptionG = txs.Where(t => t.DealPointType == "CONSUMPTION" && t.CardTypeUse == "G").Sum(t => t.AmountRef ?? 0),
+            AmountConsumptionP = txs.Where(t => t.DealPointType == "CONSUMPTION" && t.CardTypeUse == "P").Sum(t => t.AmountRef ?? 0),
+            AmountPointInCreaseS = txs.Where(t => t.DealPointType == "POINTINCREASE" && t.CardTypeUse == "S").Sum(t => t.AmountRef ?? 0),
+            AmountPointInCreaseG = txs.Where(t => t.DealPointType == "POINTINCREASE" && t.CardTypeUse == "G").Sum(t => t.AmountRef ?? 0),
+            AmountPointInCreaseP = txs.Where(t => t.DealPointType == "POINTINCREASE" && t.CardTypeUse == "P").Sum(t => t.AmountRef ?? 0),
             PointConsumption = txs.Where(t => t.DealPointType == "CONSUMPTION").Sum(t => t.PointChTotal ?? 0),
-            PointSales = txs.Where(t => t.DealPointType == "BUYCAR" || t.DealPointType == "POINTBUYCAR").Sum(t => t.PointChTotal ?? 0),
-            PointIntroduction = txs.Where(t => t.DealPointType == "INTRO" || t.DealPointType == "POINTINTRO").Sum(t => t.PointChTotal ?? 0),
+            PointSales = txs.Where(t => t.DealPointType == "SALES").Sum(t => t.PointChTotal ?? 0),
+            PointIntroduction = txs.Where(t => t.DealPointType == "INTRODUCTION").Sum(t => t.PointChTotal ?? 0),
             PointBirthday = txs.Where(t => t.DealPointType == "BIRTHDAY").Sum(t => t.PointChTotal ?? 0),
-            PointUse = txs.Where(t => t.DealPointType == "POINTUSE").Sum(t => Math.Abs(t.PointChTotal ?? 0)),
-            PointExpiry = txs.Where(t => t.DealPointType == "POINTEXPIRY").Sum(t => Math.Abs(t.PointChTotal ?? 0)),
-            PointCancel = txs.Where(t => t.DealPointType == "CANCEL").Sum(t => Math.Abs(t.PointChTotal ?? 0)),
-            QtyService = txs.Count,
+            PointUse = txs.Where(t => t.DealPointType == "POINTUSE").Sum(TxUsePoint),
+            PointExpiry = pointExpiryMaster,
+            PointExpiryAll = pointExpiryMaster + (prevMaster?.PointExpiryAll ?? 0),
+            PointConsumptionAll = pointConsAllMaster,
+            QtyMemberNotBack6M = st6To12M.Count(m => !stBack6M.Contains(m)),
+            QtyMemberNotBack12M = stBefore12M.Count(m => !stBack12M.Contains(m)),
+            QtyMemberBack6M = stBack6M.Count,
+            QtyService = st12MTxs.Count,
+            PointCancel = pointCancelMaster,
+            PointCancelAll = pointCancelMaster + (prevMaster?.PointCancelAll ?? 0),
             LogLUDTimeUTC = nowUtc,
             LogLUBy = actor
         };
@@ -380,23 +478,47 @@ public class RptMasterDataController(AppDbContext db) : Controller
         var specs = dealers.Select(dl =>
         {
             var dTxs = txs.Where(t => t.DLCode == dl.DLCPCode).ToList();
+            var dExp = dTxs.Where(IsExpiryTx).Sum(TxUsePoint);
+            var dCan = dTxs.Where(IsCancelTx).Sum(TxUsePoint);
+            var dConsAll = allTxs
+                .Where(t => t.DLCode == dl.DLCPCode && t.DealPointType == "CONSUMPTION" && !string.IsNullOrWhiteSpace(t.CreateDTimeUTC) && string.CompareOrdinal(t.CreateDTimeUTC, dTo) <= 0)
+                .Sum(t => (t.AmountChTotal ?? 0) != 0 ? t.AmountChTotal!.Value : (t.PointChTotal ?? 0));
+            prevSpecs.TryGetValue(dl.DLCPCode, out var prevS);
+
             return new RptMasterDataSpecEntity
             {
                 PeriodMonth = periodMonth,
                 DLCPCode = dl.DLCPCode,
                 NetworkID = networkId,
                 OrgID = orgId,
+                QtyRegistrationCardS = newRegCards.Count(x => x.DLCodeRegis == dl.DLCPCode && x.CardTypeUse == "S"),
+                QtyRegistrationCardG = newRegCards.Count(x => x.DLCodeRegis == dl.DLCPCode && x.CardTypeUse == "G"),
+                QtyRegistrationCardP = newRegCards.Count(x => x.DLCodeRegis == dl.DLCPCode && x.CardTypeUse == "P"),
                 QtyConsumption = dTxs.Count(t => t.DealPointType == "CONSUMPTION"),
                 QtyInCrease = dTxs.Count(t => t.DealPointType == "POINTINCREASE"),
-                QtyServiceTurn = dTxs.Count(t => t.DealPointType == "SERVICETURN"),
+                QtyServiceTurn = dTxs.Count(t => t.DealPointType == "SERVICETURN" && (t.AmountAvailPrevious ?? 0) == 0),
                 AmountPointInCrease = dTxs.Where(t => t.DealPointType == "POINTINCREASE").Sum(t => t.AmountRef ?? 0),
-                AmountPointUse = dTxs.Where(t => t.DealPointType == "POINTUSE").Sum(t => t.AmountRef ?? 0),
+                AmountPointUse = dTxs.Where(t => t.DealPointType == "POINTUSE").Sum(TxUseAmount),
                 QtyPointUse = dTxs.Count(t => t.DealPointType == "POINTUSE"),
                 QtyMemberPointUse = dTxs.Where(t => t.DealPointType == "POINTUSE").Select(t => t.MemberNo).Distinct().Count(),
                 QtyMemberUsePromotion = dTxs.Where(t => t.DealPointType == "PRPROGRAM").Select(t => t.MemberNo).Distinct().Count(),
+                AmountConsumptionS = dTxs.Where(t => t.DealPointType == "CONSUMPTION" && t.CardTypeUse == "S").Sum(t => t.AmountRef ?? 0),
+                AmountConsumptionG = dTxs.Where(t => t.DealPointType == "CONSUMPTION" && t.CardTypeUse == "G").Sum(t => t.AmountRef ?? 0),
+                AmountConsumptionP = dTxs.Where(t => t.DealPointType == "CONSUMPTION" && t.CardTypeUse == "P").Sum(t => t.AmountRef ?? 0),
+                AmountPointInCreaseS = dTxs.Where(t => t.DealPointType == "POINTINCREASE" && t.CardTypeUse == "S").Sum(t => t.AmountRef ?? 0),
+                AmountPointInCreaseG = dTxs.Where(t => t.DealPointType == "POINTINCREASE" && t.CardTypeUse == "G").Sum(t => t.AmountRef ?? 0),
+                AmountPointInCreaseP = dTxs.Where(t => t.DealPointType == "POINTINCREASE" && t.CardTypeUse == "P").Sum(t => t.AmountRef ?? 0),
                 PointConsumption = dTxs.Where(t => t.DealPointType == "CONSUMPTION").Sum(t => t.PointChTotal ?? 0),
-                PointUse = dTxs.Where(t => t.DealPointType == "POINTUSE").Sum(t => Math.Abs(t.PointChTotal ?? 0)),
-                QtyService = dTxs.Count,
+                PointSales = dTxs.Where(t => t.DealPointType == "SALES").Sum(t => t.PointChTotal ?? 0),
+                PointIntroduction = dTxs.Where(t => t.DealPointType == "INTRODUCTION").Sum(t => t.PointChTotal ?? 0),
+                PointBirthday = dTxs.Where(t => t.DealPointType == "BIRTHDAY").Sum(t => t.PointChTotal ?? 0),
+                PointUse = dTxs.Where(t => t.DealPointType == "POINTUSE").Sum(TxUsePoint),
+                PointExpiry = dExp,
+                PointExpiryAll = dExp + (prevS?.PointExpiryAll ?? 0),
+                PointConsumptionAll = dConsAll,
+                QtyService = st12MTxs.Count(t => t.DLCode == dl.DLCPCode),
+                PointCancel = dCan,
+                PointCancelAll = dCan + (prevS?.PointCancelAll ?? 0),
                 LogLUDTimeUTC = nowUtc,
                 LogLUBy = actor
             };

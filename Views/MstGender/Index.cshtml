@@ -1,0 +1,97 @@
+@{
+    ViewData["Title"] = "Danh mục Giới tính (Mst_Gender)";
+}
+<!-- port 1:1 MstGenderController.cs — Mst_Gender -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Danh mục Giới tính (Mst_Gender)
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 MstGenderController.cs — Mst_Gender</span>
+        </h1>
+        <div class="text-muted small">7 cột DB <code>Mst_Gender</code> · Tra cứu &amp; GetAllActive</div>
+    </div>
+</div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-2"><label class="form-label small mb-1">GenderCode (=)</label><input id="fCode" class="form-control form-control-sm" placeholder="MALE"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">OrgID (=)</label><input id="fOrgID" class="form-control form-control-sm"></div>
+        <div class="col-md-4"><label class="form-label small mb-1">Từ khóa (LIKE)</label><input id="fKeyWord" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">FlagActive</label><select id="fFlag" class="form-select form-select-sm"><option value="">Tất cả</option><option value="1">1</option><option value="0">0</option></select></div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetGd">Xóa</button>
+            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSearchGd"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+            <thead><tr><th>GenderCode</th><th>Gender</th><th>OrgID</th><th>NetworkID</th><th>FlagActive</th><th>LogLUDTimeUTC</th></tr></thead>
+            <tbody id="tbGd"></tbody>
+        </table>
+    </div>
+    <div class="d-flex align-items-center justify-content-between pt-2 mt-2 border-top small">
+        <span id="gdPageInfo" class="text-muted">Trang 1 (0 bản ghi)</span>
+        <div class="d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnPrevGd">Trước</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnNextGd">Sau</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const norm = (o) => { if (!o || typeof o !== 'object') return o; const r = {}; for (const [k, v] of Object.entries(o)) { r[k] = v; r[k[0].toUpperCase() + k.slice(1)] = v; } return r; };
+    let pageIndex = 0;
+    const pageSize = 20;
+    let totalCount = 0;
+
+    async function load() {
+        const payload = {
+            GenderCode: document.getElementById('fCode').value.trim() || null,
+            OrgID: document.getElementById('fOrgID').value.trim() || null,
+            KeyWord: document.getElementById('fKeyWord').value.trim() || null,
+            FlagActive: document.getElementById('fFlag').value || null,
+            Ft_PageIndex: pageIndex,
+            Ft_PageSize: pageSize
+        };
+        const res = await fetch('/api/mst-gender/get', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = norm(await res.json());
+        const rows = (j.Lst_Mst_Gender || []).map(norm);
+        totalCount = (j.MySummaryTable && (j.MySummaryTable.MyCount ?? j.MySummaryTable.myCount)) ?? rows.length;
+        const maxPage = Math.max(0, Math.ceil(totalCount / pageSize) - 1);
+        document.getElementById('gdPageInfo').textContent = `Trang ${pageIndex + 1} / ${maxPage + 1} (${totalCount} bản ghi)`;
+        document.getElementById('btnPrevGd').disabled = pageIndex <= 0;
+        document.getElementById('btnNextGd').disabled = pageIndex >= maxPage;
+
+        document.getElementById('tbGd').innerHTML = rows.length === 0
+            ? '<tr><td colspan="6" class="text-center text-muted py-3">Không có dữ liệu</td></tr>'
+            : rows.map(r => `<tr>
+                <td><code>${esc(r.GenderCode)}</code></td>
+                <td>${esc(r.Gender)}</td>
+                <td><code>${esc(r.OrgID)}</code></td>
+                <td><code>${esc(r.NetworkID)}</code></td>
+                <td><span class="badge ${r.FlagActive === '1' ? 'bg-success' : 'bg-secondary'}">${esc(r.FlagActive)}</span></td>
+                <td class="small text-muted">${esc(r.LogLUDTimeUTC)}</td>
+            </tr>`).join('');
+    }
+
+    document.getElementById('btnSearchGd').addEventListener('click', () => { pageIndex = 0; load(); });
+    document.getElementById('btnPrevGd').addEventListener('click', () => { if (pageIndex > 0) { pageIndex--; load(); } });
+    document.getElementById('btnNextGd').addEventListener('click', () => { if ((pageIndex + 1) * pageSize < totalCount) { pageIndex++; load(); } });
+    document.getElementById('btnResetGd').addEventListener('click', () => {
+        ['fCode','fOrgID','fKeyWord','fFlag'].forEach(id => document.getElementById(id).value = '');
+        pageIndex = 0;
+        load();
+    });
+
+    load();
+})();
+</script>
+}

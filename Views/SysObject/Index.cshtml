@@ -8,7 +8,7 @@
             Danh mục Đối tượng phân quyền (Sys_Object)
             <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 SysObjectController.cs — Sys_Object</span>
         </h1>
-        <div class="text-muted small">8 cột DB <code>Sys_Object</code> · MENU / BUTTON / FUNC</div>
+        <div class="text-muted small">9 cột DB <code>Sys_Object</code> · MENU / BUTTON / FUNC</div>
     </div>
 </div>
 
@@ -31,7 +31,7 @@
 <div class="card p-3">
     <div class="table-responsive">
         <table class="table table-hover table-sm align-middle mb-0">
-            <thead><tr><th>ObjectCode</th><th>ObjectName</th><th>ServiceCode</th><th>ObjectType</th><th>FlagExecModal</th><th>FlagActive</th></tr></thead>
+            <thead><tr><th>ObjectCode</th><th>ObjectName</th><th>NetworkID</th><th>ServiceCode</th><th>ObjectType</th><th>FlagExecModal</th><th>FlagActive</th></tr></thead>
             <tbody id="tbSo"></tbody>
         </table>
     </div>
@@ -74,10 +74,11 @@
         document.getElementById('btnNextSo').disabled = pageIndex >= maxPage;
 
         document.getElementById('tbSo').innerHTML = rows.length === 0
-            ? '<tr><td colspan="6" class="text-center text-muted py-3">Không có dữ liệu</td></tr>'
+            ? '<tr><td colspan="7" class="text-center text-muted py-3">Không có dữ liệu</td></tr>'
             : rows.map(r => `<tr>
                 <td><code>${esc(r.ObjectCode)}</code></td>
                 <td class="fw-semibold">${esc(r.ObjectName)}</td>
+                <td><code>${esc(r.NetworkID)}</code></td>
                 <td><code>${esc(r.ServiceCode)}</code></td>
                 <td><span class="badge bg-info text-dark">${esc(r.ObjectType)}</span></td>
                 <td>${esc(r.FlagExecModal)}</td>

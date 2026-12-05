@@ -169,8 +169,21 @@ public class Wave11PortTests
             var ctrl = new MstTempPrintTypeController(db);
             var all = ReadResult(await ctrl.Get(new MstTempPrintTypeSearchReq()));
             Assert.Equal(200, all.Status);
+            var list = all.Body.GetProperty("Lst_Mst_TempPrintType");
             var count = all.Body.GetProperty("MySummaryTable").GetProperty("MyCount").GetInt32();
             Assert.True(count >= 2);
+            // OrderByDescending(TempPrintType)
+            if (list.GetArrayLength() >= 2)
+            {
+                var first = list[0].GetProperty("TempPrintType").GetString()!;
+                var second = list[1].GetProperty("TempPrintType").GetString()!;
+                Assert.True(string.CompareOrdinal(first, second) >= 0);
+            }
+            // Exact filter & LIKE keyword
+            var byCode = ReadResult(await ctrl.Get(new MstTempPrintTypeSearchReq { TempPrintType = list[0].GetProperty("TempPrintType").GetString() }));
+            Assert.Equal(1, byCode.Body.GetProperty("MySummaryTable").GetProperty("MyCount").GetInt32());
+            var empty = ReadResult(await ctrl.Get(new MstTempPrintTypeSearchReq { KeyWord = "NO_SUCH_PRINT_TYPE_XYZ" }));
+            Assert.Equal(0, empty.Body.GetProperty("MySummaryTable").GetProperty("MyCount").GetInt32());
         }
     }
 
@@ -198,13 +211,46 @@ public class Wave11PortTests
             Assert.Equal(400, badQtr.Status);
             Assert.Equal(LoyaltyErrors.Rpt_MasterData_Get_InvalidRptDateQuarter, badQtr.Body.GetProperty("ErrorCode").GetString());
 
-            // Perform for specific month -> 200, then Get Month -> returns row
-            var perf = ReadResult(await ctrl.Perform(new RptMasterDataPerformReq { TDate = "2026-06-01" }));
+            // Seed transactions in 2026-06 for SALES, INTRODUCTION, POINTCANCEL + Perform(TDate=2026-07-01 -> PeriodMonth=2026-06-01 per Report.cs:8101)
+            db.CrdCardTransactions.AddRange(
+                new CrdCardTransactionEntity
+                {
+                    MemberNo = "MEM001", CardNo = "CARD001", NetworkID = "3253935000", DLCode = "DL001",
+                    DealPointType = "SALES", CardTypeUse = "S", PointChTotal = 350, AmountRef = 0,
+                    CreateDTimeUTC = "2026-06-10 08:00:00", CreateBy = "TEST"
+                },
+                new CrdCardTransactionEntity
+                {
+                    MemberNo = "MEM001", CardNo = "CARD001", NetworkID = "3253935000", DLCode = "DL001",
+                    DealPointType = "INTRODUCTION", CardTypeUse = "S", PointChTotal = 150, AmountRef = 0,
+                    CreateDTimeUTC = "2026-06-12 09:00:00", CreateBy = "TEST"
+                },
+                new CrdCardTransactionEntity
+                {
+                    MemberNo = "MEM001", CardNo = "CARD001", NetworkID = "3253935000", DLCode = "DL001",
+                    DealPointType = "POINTCANCEL", CardTypeUse = "S", PointChTotal = -80, AmountChTotal = -80,
+                    CreateDTimeUTC = "2026-06-20 10:00:00", PointExpiryDTime = "2026-06-30", CreateBy = "TEST"
+                }
+            );
+            await db.SaveChangesAsync();
+
+            // Perform with TDate=2026-07-01 -> computes period 2026-06-01 (Month 6)
+            var perf = ReadResult(await ctrl.Perform(new RptMasterDataPerformReq { TDate = "2026-07-01" }));
             Assert.Equal(200, perf.Status);
+            Assert.Equal("2026-06-01", perf.Body.GetProperty("PeriodMonth").GetString());
+            var perfMaster = perf.Body.GetProperty("Rpt_MasterData");
+            Assert.Equal(350d, perfMaster.GetProperty("PointSales").GetDouble());
+            Assert.Equal(150d, perfMaster.GetProperty("PointIntroduction").GetDouble());
+            Assert.Equal(80d, perfMaster.GetProperty("PointCancel").GetDouble());
+            // FlagRoot == "0" excludes HTV & FlagActive=0 DL003 -> only DL001 & DL002
+            var perfSpecs = perf.Body.GetProperty("Lst_Rpt_MasterDataSpec");
+            for (var i = 0; i < perfSpecs.GetArrayLength(); i++)
+                Assert.NotEqual("HTV", perfSpecs[i].GetProperty("DLCPCode").GetString());
 
             var getM = ReadResult(await ctrl.Get(new RptMasterDataSearchReq { RptDateType = "Month", RptDateYear = "2026", RptDateMonth = "6" }));
             Assert.Equal(200, getM.Status);
             Assert.Equal(1, getM.Body.GetProperty("Lst_Rpt_MasterData").GetArrayLength());
+            Assert.Equal(350d, getM.Body.GetProperty("Lst_Rpt_MasterData")[0].GetProperty("PointSales").GetDouble());
 
             // Get Year -> aggregates
             var getY = ReadResult(await ctrl.Get(new RptMasterDataSearchReq { RptDateType = "Year", RptDateYear = "2026" }));
@@ -259,6 +305,14 @@ public class Wave11PortTests
             Assert.Equal(200, del.Status);
             Assert.False(await db.SysGroups.AnyAsync(x => x.GroupCode == "QA_TEAM"));
             Assert.False(await db.SysAccesses.AnyAsync(x => x.GroupCode == "QA_TEAM"));
+
+            // DeleteMultiple in transaction
+            await ctrl.Create(new SysGroupWriteReq { GroupCode = "QA_M1", GroupName = "Multi 1" });
+            await ctrl.Create(new SysGroupWriteReq { GroupCode = "QA_M2", GroupName = "Multi 2" });
+            var delMulti = ReadResult(await ctrl.DeleteMultiple([new SysGroupItemReq { GroupCode = "QA_M1" }, new SysGroupItemReq { GroupCode = "QA_M2" }]));
+            Assert.Equal(200, delMulti.Status);
+            Assert.Equal(2, delMulti.Body.GetProperty("Deleted").GetArrayLength());
+            Assert.False(await db.SysGroups.AnyAsync(x => x.GroupCode == "QA_M1" || x.GroupCode == "QA_M2"));
         }
     }
 
@@ -322,6 +376,14 @@ public class Wave11PortTests
 
             var fn = ReadResult(await ctrl.Get(new SysObjectSearchReq { ObjectType = "FUNC" }));
             Assert.Equal(1, fn.Body.GetProperty("MySummaryTable").GetProperty("MyCount").GetInt32());
+            Assert.Equal("3253935000", fn.Body.GetProperty("Lst_Sys_Object")[0].GetProperty("NetworkID").GetString());
+
+            // NetworkID exact + KeyWord LIKE + negative empty
+            var byNet = ReadResult(await ctrl.Get(new SysObjectSearchReq { NetworkID = "3253935000", KeyWord = "Hội viên" }));
+            Assert.True(byNet.Body.GetProperty("MySummaryTable").GetProperty("MyCount").GetInt32() >= 1);
+
+            var none = ReadResult(await ctrl.Get(new SysObjectSearchReq { NetworkID = "9999999999" }));
+            Assert.Equal(0, none.Body.GetProperty("MySummaryTable").GetProperty("MyCount").GetInt32());
         }
     }
 }
