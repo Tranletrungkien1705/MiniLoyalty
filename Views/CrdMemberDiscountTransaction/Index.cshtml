@@ -1,0 +1,97 @@
+@{
+    ViewData["Title"] = "Giao dịch chiết khấu hội viên (Crd_MemberDiscountTransaction)";
+}
+<!-- port 1:1 CrdMemberDiscountTransactionController.cs — Crd_MemberDiscountTransaction -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Sổ cái Giao dịch Chiết khấu Dịch vụ (DISCOUNTRO)
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 CrdMemberDiscountTransactionController.cs — Crd_MemberDiscountTransaction</span>
+        </h1>
+        <div class="text-muted small">32 cột DB <code>Crd_MemberDiscountTransaction</code> · Hạng áp dụng đặc cách / thực · Xuất CSV</div>
+    </div>
+    <div>
+        <a id="btnExportDt" href="/api/crd-member-discount-tx/export" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-excel me-1"></i>Xuất CSV</a>
+    </div>
+</div>
+
+<div id="dtAlert" class="alert d-none"></div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-2"><label class="form-label small mb-1">Mã hội viên (=)</label><input id="fMemberNo" class="form-control form-control-sm" placeholder="HV000001"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Đại lý (=)</label><input id="fDLCode" class="form-control form-control-sm" placeholder="DL001"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Số RO (=)</label><input id="fRefNo" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Từ ngày (yyyy-MM-dd)</label><input id="fDateFrom" class="form-control form-control-sm" placeholder="2020-01-01"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Đến ngày (yyyy-MM-dd)</label><input id="fDateTo" class="form-control form-control-sm"></div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetDt">Xóa</button>
+            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSearchDt"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>AutoId</th><th>RefNo</th><th>Đại lý</th><th>Hội viên</th><th>Hạng SD / Thực / Áp</th>
+                    <th>Chính sách (% CK)</th><th class="text-end">DT tính CK</th><th class="text-end">Tiền CK</th><th>Ngày TH</th>
+                </tr>
+            </thead>
+            <tbody id="tbDt"></tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const fmt = (n) => Number(n ?? 0).toLocaleString('vi-VN');
+    const elAlert = document.getElementById('dtAlert');
+
+    async function load() {
+        elAlert.className = 'alert d-none';
+        const payload = {
+            MemberNo: document.getElementById('fMemberNo').value.trim() || null,
+            DLCode: document.getElementById('fDLCode').value.trim() || null,
+            RefNo: document.getElementById('fRefNo').value.trim() || null,
+            CreateDateFrom: document.getElementById('fDateFrom').value.trim() || null,
+            CreateDateTo: document.getElementById('fDateTo').value.trim() || null
+        };
+        const qs = new URLSearchParams();
+        Object.entries(payload).forEach(([k, v]) => { if (v) qs.set(k, v); });
+        document.getElementById('btnExportDt').href = '/api/crd-member-discount-tx/export?' + qs.toString();
+
+        const res = await fetch('/api/crd-member-discount-tx/search', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = await res.json();
+        if (!res.ok || !j.Success) { elAlert.className = 'alert alert-danger py-2 small'; elAlert.textContent = j.ErrorMessage || res.statusText; return; }
+        const rows = j.Data?.Lst_Crd_MemberDiscountTransaction || [];
+        document.getElementById('tbDt').innerHTML = rows.length === 0
+            ? '<tr><td colspan="9" class="text-center text-muted py-3">Không có dữ liệu chiết khấu</td></tr>'
+            : rows.map(r => `<tr>
+                <td><code>${esc(r.AutoId)}</code></td>
+                <td><b>${esc(r.RefNo)}</b></td>
+                <td>${esc(r.DLCode)}</td>
+                <td>${esc(r.MemberNo)} <span class="text-muted small">${esc(r.MemberName)}</span></td>
+                <td><span class="badge bg-secondary">${esc(r.CardTypeUse)}</span> / <span class="badge bg-dark">${esc(r.CardTypeInit)}</span> &rarr; <span class="badge bg-primary">${esc(r.CardTypeApply)}</span></td>
+                <td>${esc(r.PolicyCode)} (${fmt(r.PolicyDiscountRate)}%)</td>
+                <td class="text-end">${fmt(r.AmountForDC)}</td>
+                <td class="text-end fw-bold text-primary">${fmt(r.PointChTotal)}</td>
+                <td class="small text-muted">${esc(r.CreateDate)}</td>
+            </tr>`).join('');
+    }
+
+    document.getElementById('btnSearchDt').addEventListener('click', load);
+    document.getElementById('btnResetDt').addEventListener('click', () => {
+        ['fMemberNo','fDLCode','fRefNo','fDateFrom','fDateTo'].forEach(id => document.getElementById(id).value = '');
+        load();
+    });
+    load();
+})();
+</script>
+}

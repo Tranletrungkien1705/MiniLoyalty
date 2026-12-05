@@ -250,7 +250,7 @@ public class MstDealerCPController(AppDbContext db) : Controller
     public async Task<IActionResult> GetByOrgID([FromQuery] string? OrgID = null)
     {
         if (string.IsNullOrWhiteSpace(OrgID))
-            return BadRequest(new { Success = false, ErrorCode = "invalid_OrgID", Message = "Thiếu OrgID." });
+            return Ok(new { Success = true, Data = (object?)null });
 
         var org = OrgID.Trim();
         var map = await db.MapDealerCpOrgs.AsNoTracking().FirstOrDefaultAsync(m => m.OrgID == org);
@@ -526,7 +526,7 @@ public class MstDealerCPController(AppDbContext db) : Controller
     public async Task<IActionResult> Import([FromBody] List<MstDealerCpCreateReq>? rows)
     {
         if (rows == null || rows.Count == 0)
-            return BadRequest(new { Success = false, ErrorCode = "invalid_import", Message = "Danh sách import trống." });
+            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Mst_DealerCP_Create_InvalidDLCPCode, Message = "Danh sách import trống." });
 
         int imported = 0;
         foreach (var r in rows)

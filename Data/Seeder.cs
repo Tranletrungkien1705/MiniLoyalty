@@ -73,6 +73,7 @@ public static class Seeder
         await SeedWave4Async(db);
         await SeedWave5Async(db);
         await SeedWave6Async(db);
+        await SeedWave7Async(db);
     }
 
     private static readonly Type[] PortedEntityTypes =
@@ -139,7 +140,21 @@ public static class Seeder
         typeof(PrmCarRecommendSpecEntity),
         typeof(PrmCarNewEntity),
         typeof(PrmCarNewDtlEntity),
-        typeof(PrmCarNewSpecEntity)
+        typeof(PrmCarNewSpecEntity),
+        // Wave 7
+        typeof(CrdDealSerRoEntity),
+        typeof(CrdDealSerRoDtlEntity),
+        typeof(CrdDealSerRoVoucherEntity),
+        typeof(CrdMemberDiscountTransactionEntity),
+        typeof(MstParamSysEntity),
+        typeof(MstExpenseTypeEntity),
+        typeof(MstPolicyExpenseTypeEntity),
+        typeof(MstPolicyMoneyToPointServiceEntity),
+        typeof(MstPolicyMoneyToPointServiceDtlEntity),
+        typeof(MstBirthPolicyEntity),
+        typeof(MstBirthPolicyDtlEntity),
+        typeof(RptPeCrdTransationDeCreaseInstEntity),
+        typeof(RptPeCrdTransationInCreaseHistEntity)
     ];
 
     /// <summary>
@@ -1660,6 +1675,203 @@ public static class Seeder
                 new PrmCarNewSpecEntity { PRMCNCodeSys = "PRMCN.2026.0001", Idx = 1, ModelCode = "TUCSON", NetworkID = "3253935000", OrgID = "3253935001", PRMCNStatusSpec = LoyaltyConst.PrmStatus.Finish, LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn" }
             );
             await db.SaveChangesAsync();
+        }
+    }
+
+    private static async Task SeedWave7Async(AppDbContext db)
+    {
+        var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+        var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var monthStart = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1).ToString("yyyy-MM-dd");
+        var effStart = "2023-07-01";
+        var effEnd = LoyaltyConst.DateTimeSpecial.DateMax;
+        var nextYearEnd = LoyaltyConst.StdDateEndMonthOfNextYear(DateTime.UtcNow);
+
+        // 1. Seed Mst_ParamSys (UNITPOINTTOMONEY = 1000 VNĐ/điểm hoặc 1 tùy cấu hình; Transaction.AddPoint.cs:269 nhân PointBuyCar * ParamValue)
+        if (!await db.MstParamSyss.AnyAsync())
+        {
+            db.MstParamSyss.AddRange(
+                new MstParamSysEntity { ParamCode = "UNITPOINTTOMONEY", NetworkID = "3253935000", ParamValue = "1", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstParamSysEntity { ParamCode = "TS01", NetworkID = "3253935000", ParamValue = "1", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 2. Seed Mst_ExpenseType + Mst_PolicyExpenseType
+        if (!await db.MstExpenseTypes.AnyAsync())
+        {
+            db.MstExpenseTypes.AddRange(
+                new MstExpenseTypeEntity { ExpenseType = "ROREPAIR", NetworkID = "3253935000", ExpenseTypeName = "Khách hàng thanh toán sửa chữa (RO)", FlagActive = "1", Remark = "Tính điểm + xét hạng + lượt DV + chiết khấu", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstExpenseTypeEntity { ExpenseType = "INSURANCE", NetworkID = "3253935000", ExpenseTypeName = "Bảo hiểm thanh toán", FlagActive = "1", Remark = "Tính điểm 50% không áp chiết khấu", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstExpenseTypeEntity { ExpenseType = "WARRANTY", NetworkID = "3253935000", ExpenseTypeName = "Bảo hành hãng", FlagActive = "1", Remark = "Không tính điểm", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstPolicyExpenseTypes.AnyAsync())
+        {
+            db.MstPolicyExpenseTypes.AddRange(
+                new MstPolicyExpenseTypeEntity
+                {
+                    PolicyExpenseTypeNo = "PET-2026", ExpenseType = "ROREPAIR", NetworkID = "3253935000",
+                    ExpenseTypeNameActual = "Sửa chữa dịch vụ KH thanh toán", ExpenseTypeName = "Khách hàng thanh toán",
+                    FlagPoint = "1", AmountRate = 1.0, MaxRankReviewPoint = 500000, MaxAccumulationPoint = 500000,
+                    FlagCountService = "1", FlagPointRank = "1", FlagDiscount = "1", DiscountRate = 100.0,
+                    FlagActive = "1", Remark = "Áp dụng toàn phần cho KH thanh toán trực tiếp", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new MstPolicyExpenseTypeEntity
+                {
+                    PolicyExpenseTypeNo = "PET-2026", ExpenseType = "INSURANCE", NetworkID = "3253935000",
+                    ExpenseTypeNameActual = "Bảo hiểm thanh toán", ExpenseTypeName = "Bảo hiểm",
+                    FlagPoint = "1", AmountRate = 0.5, MaxRankReviewPoint = 200000, MaxAccumulationPoint = 200000,
+                    FlagCountService = "0", FlagPointRank = "1", FlagDiscount = "0", DiscountRate = 0.0,
+                    FlagActive = "1", Remark = "Tích điểm 50%, không chiết khấu", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new MstPolicyExpenseTypeEntity
+                {
+                    PolicyExpenseTypeNo = "PET-2026", ExpenseType = "WARRANTY", NetworkID = "3253935000",
+                    ExpenseTypeNameActual = "Bảo hành hãng", ExpenseTypeName = "Bảo hành",
+                    FlagPoint = "0", AmountRate = 0.0, MaxRankReviewPoint = 0, MaxAccumulationPoint = 0,
+                    FlagCountService = "0", FlagPointRank = "0", FlagDiscount = "0", DiscountRate = 0.0,
+                    FlagActive = "1", Remark = "Không tính điểm", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 3. Seed Mst_PolicyMoneyToPointService + Mst_PolicyMoneyToPointServiceDtl
+        if (!await db.MstPolicyMoneyToPointServices.AnyAsync())
+        {
+            db.MstPolicyMoneyToPointServices.Add(new MstPolicyMoneyToPointServiceEntity
+            {
+                PolicyCode = "PMPS-2026", NetworkID = "3253935000", EffDateStart = effStart, EffDateEnd = effEnd,
+                FlagActive = "1", Remark = "Chính sách quy đổi điểm dịch vụ chuẩn 2026", LogLUBy = "SYSTEM", LogLUDTimeUTC = nowUtc
+            });
+            db.MstPolicyMoneyToPointServiceDtls.AddRange(
+                new MstPolicyMoneyToPointServiceDtlEntity { PolicyCode = "PMPS-2026", CardType = "I", NetworkID = "3253935000", ConvertValue = 1000, ConvertPoint = 1, ValueRankCardType = 500000, DiscountRate = 0, FlagActive = "1", Remark = "Hạng I: 1đ/1.000đ, 0% CK", LogLUBy = "SYSTEM", LogLUDTimeUTC = nowUtc },
+                new MstPolicyMoneyToPointServiceDtlEntity { PolicyCode = "PMPS-2026", CardType = "N", NetworkID = "3253935000", ConvertValue = 1000, ConvertPoint = 1, ValueRankCardType = 500000, DiscountRate = 3, FlagActive = "1", Remark = "Hạng N: 1đ/1.000đ, 3% CK", LogLUBy = "SYSTEM", LogLUDTimeUTC = nowUtc },
+                new MstPolicyMoneyToPointServiceDtlEntity { PolicyCode = "PMPS-2026", CardType = "S", NetworkID = "3253935000", ConvertValue = 1000, ConvertPoint = 2, ValueRankCardType = 500000, DiscountRate = 5, FlagActive = "1", Remark = "Hạng S: 2đ/1.000đ, 5% CK", LogLUBy = "SYSTEM", LogLUDTimeUTC = nowUtc },
+                new MstPolicyMoneyToPointServiceDtlEntity { PolicyCode = "PMPS-2026", CardType = "G", NetworkID = "3253935000", ConvertValue = 1000, ConvertPoint = 3, ValueRankCardType = 500000, DiscountRate = 8, FlagActive = "1", Remark = "Hạng G: 3đ/1.000đ, 8% CK", LogLUBy = "SYSTEM", LogLUDTimeUTC = nowUtc },
+                new MstPolicyMoneyToPointServiceDtlEntity { PolicyCode = "PMPS-2026", CardType = "P", NetworkID = "3253935000", ConvertValue = 1000, ConvertPoint = 5, ValueRankCardType = 500000, DiscountRate = 10, FlagActive = "1", Remark = "Hạng P: 5đ/1.000đ, 10% CK", LogLUBy = "SYSTEM", LogLUDTimeUTC = nowUtc }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 4. Seed Mst_BirthPolicy + Mst_BirthPolicyDtl
+        if (!await db.MstBirthPolicies.AnyAsync())
+        {
+            db.MstBirthPolicies.Add(new MstBirthPolicyEntity
+            {
+                BirthPolicyNo = "BP-2026", NetworkID = "3253935000", ParamPrType = "BIRTHDAY",
+                BirthPolicyName = "Chính sách Tặng điểm & Voucher Sinh nhật 2026",
+                EffDateStart = effStart, EffDateEnd = effEnd,
+                FlagActive = "1", FlagPoint = "1", FlagVoucher = "1",
+                Remark = "Tặng điểm + voucher sinh nhật cho hội viên kích hoạt",
+                LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+            });
+            db.MstBirthPolicyDtls.AddRange(
+                new MstBirthPolicyDtlEntity { BirthPolicyNo = "BP-2026", CardType = "I", NetworkID = "3253935000", Point = 200, VoucherValue = 200, VoucherExpireDays = 90, Remark = "Hạng I", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstBirthPolicyDtlEntity { BirthPolicyNo = "BP-2026", CardType = "N", NetworkID = "3253935000", Point = 300, VoucherValue = 300, VoucherExpireDays = 90, Remark = "Hạng N", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstBirthPolicyDtlEntity { BirthPolicyNo = "BP-2026", CardType = "S", NetworkID = "3253935000", Point = 500, VoucherValue = 500, VoucherExpireDays = 90, Remark = "Hạng S", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstBirthPolicyDtlEntity { BirthPolicyNo = "BP-2026", CardType = "G", NetworkID = "3253935000", Point = 1000, VoucherValue = 1000, VoucherExpireDays = 90, Remark = "Hạng G", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstBirthPolicyDtlEntity { BirthPolicyNo = "BP-2026", CardType = "P", NetworkID = "3253935000", Point = 2000, VoucherValue = 2000, VoucherExpireDays = 90, Remark = "Hạng P", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 5. Seed Crd_DealSerRO + Dtl + SERVICETURN + Crd_MemberDiscountTransaction + RptPE_CrdTransationDeCreaseInst
+        if (!await db.CrdDealSerRos.AnyAsync())
+        {
+            db.CrdDealSerRos.Add(new CrdDealSerRoEntity
+            {
+                DealSerRONo = "RO-2026-0001", NetworkID = "3253935000", OrgID = "3253935001", DLCode = "DL001",
+                MemberNo = "HV000007", CardNo = "HV000007-01", DealPointType = LoyaltyConst.DealPointType.Consumption,
+                CardType = "G", CardTypeExpect = "G", PolicyCode = "PMPS-2026", ParamCode = "UNITPOINTTOMONEY",
+                TotalAmountRO = 15000000, AmountRO = 15000000, AmountUse = 500, AmountEnd = 2800, AmountTotal = 45000,
+                PointTotal = 45000, PointAvail = 2800, PointEnd = 3300, PointRankTotal = 45000,
+                PolicyPointUnit = 3, PolicyAmountUnit = 1000, ParamPointUnit = 1, ParamAmountUnit = 1,
+                PointConsumptionPrm = 0, PointVoucher = 0, PointActualVoucher = 0,
+                TotalDiscount = 1200000, TotalAmountForDC = 15000000, EffDateEnd = nextYearEnd,
+                DealSerROStatus = LoyaltyConst.CardStatus.Approve, FlagOnlyPoint = "0",
+                Remark = "Bảo dưỡng định kỳ 40.000km mẫu", CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn",
+                LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn", ApprDTimeUTC = nowUtc, ApprBy = "dl001@hyundaidongdo.vn",
+                LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn", FlagNoServiceTurn = "0"
+            });
+            db.CrdDealSerRoDtls.Add(new CrdDealSerRoDtlEntity
+            {
+                DealSerRONo = "RO-2026-0001", ExpenseType = "ROREPAIR", NetworkID = "3253935000", OrgID = "3253935001",
+                PolicyExpenseTypeNo = "PET-2026", Amount = 15000000, FlagPoint = "1", AmountRate = 1.0,
+                FlagDiscount = "1", DiscountRate = 100.0, AmountForDC = 15000000,
+                FunctionName = "Crd_DealSerRO_Add", FunctionActionType = "ADD", RefType = "CRD_DEALSERRO",
+                DealSerROStatusDtl = LoyaltyConst.CardStatus.Approve, CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn",
+                LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn"
+            });
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.CrdCardTransactions.AnyAsync(t => t.DealPointType == LoyaltyConst.DealPointType.Serviceturn && t.RefNo == "RO-2026-0001"))
+        {
+            db.CrdCardTransactions.Add(new CrdCardTransactionEntity
+            {
+                RefNo = "RO-2026-0001", ProjectCode = "LOYALTY", NetworkID = "3253935000", OrgID = "3253935001",
+                DLCode = "DL001", MemberNo = "HV000007", CardNo = "HV000007-01",
+                CardSourceCode = LoyaltyConst.CardSourceCode.New, CardTypeUse = "G", CardTypeInit = "G",
+                DealPointType = LoyaltyConst.DealPointType.Serviceturn, EffDateStart = today, EffDateEnd = nextYearEnd,
+                PointChTotal = 0, AmountChTotal = 0, QtyVisitChTotal = 1,
+                PointRef = 0, AmountRef = 15000000, AmountAvailPrevious = 3300,
+                PolicyPointUnit = 3, PolicyAmountUnit = 1000, ParamPointUnit = 1, ParamAmountUnit = 1, ParamCode = "UNITPOINTTOMONEY",
+                FlagViewUI = "1", FlagPoint = "0", FlagAmount = "1",
+                FunctionName = "Crd_DealSerRO_Add", FunctionActionType = "ADD", FunctionRemark = "Ghi nhận lượt dịch vụ RO-2026-0001",
+                RefType = "CRD_DEALSERRO", RefCode07 = "RO-2026-0001",
+                CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn",
+                LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn"
+            });
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.CrdMemberDiscountTransactions.AnyAsync())
+        {
+            db.CrdMemberDiscountTransactions.Add(new CrdMemberDiscountTransactionEntity
+            {
+                RefNo = "RO-2026-0001", NetworkID = "3253935000", OrgID = "3253935001", DLCode = "DL001",
+                MemberNo = "HV000007", CardNo = "HV000007-01", CardTypeUse = "G", CardTypeInit = "G", CardTypeApply = "G",
+                DealPointType = LoyaltyConst.DealPointType.DiscountRO, PolicyCode = "PMPS-2026", PolicyDiscountRate = 8.0,
+                FlagExceptionally = "0", EffDateStart = today, EffDateEnd = nextYearEnd,
+                PointChTotal = 1200000, AmountForDC = 15000000, CreateDate = today,
+                CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn",
+                LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn", LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn"
+            });
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.RptPeCrdTransationDeCreaseInsts.AnyAsync())
+        {
+            var icTx = await db.CrdCardTransactions.AsNoTracking()
+                .Where(t => t.MemberNo == "HV000007" && (t.AmountChTotal ?? 0) > 0)
+                .OrderBy(t => t.AutoId)
+                .FirstOrDefaultAsync();
+            var dcTx = await db.CrdCardTransactions.AsNoTracking()
+                .Where(t => t.MemberNo == "HV000007" && t.DealPointType == LoyaltyConst.DealPointType.PointUse)
+                .OrderBy(t => t.AutoId)
+                .FirstOrDefaultAsync();
+            if (icTx != null && dcTx != null)
+            {
+                db.RptPeCrdTransationDeCreaseInsts.Add(new RptPeCrdTransationDeCreaseInstEntity
+                {
+                    RptPEPDCInstNo = "DTB-2026-0001",
+                    MemberNo = "HV000007",
+                    CardNo = "HV000007-01",
+                    RefNoIC = icTx.AutoId.ToString(),
+                    RefNoDC = dcTx.AutoId.ToString(),
+                    NetworkID = "3253935000",
+                    PointDeCrease = Math.Abs(dcTx.AmountChTotal ?? 500),
+                    PeriodMonth = monthStart,
+                    CreateDTimeUTC = nowUtc,
+                    LogLUDTimeUTC = nowUtc,
+                    LogLUBy = "SYSTEM"
+                });
+                await db.SaveChangesAsync();
+            }
         }
     }
 

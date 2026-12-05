@@ -1,0 +1,143 @@
+@{
+    ViewData["Title"] = "Giao dịch tích điểm (Crd_CardTransactionInCrease)";
+}
+<!-- port 1:1 CrdCardTransactionInCreaseController.cs — Crd_CardTransaction -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Tra cứu Giao dịch Tích điểm &amp; Phân bổ Tiêu điểm
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 CrdCardTransactionInCreaseController.cs — Crd_CardTransaction</span>
+        </h1>
+        <div class="text-muted small">Phân bổ tiêu điểm <code>RptPE_CrdTransationDeCreaseInst</code> · Hết hạn <code>RptPE_CrdTransationInCreaseHist</code> · Che đại lý ngoài</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a id="btnExportIc" href="/api/crd-card-tx-increase/export" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-excel me-1"></i>Xuất CSV</a>
+    </div>
+</div>
+
+<div id="icAlert" class="alert d-none"></div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-2"><label class="form-label small mb-1">Kỳ tháng (yyyy-MM-dd)</label><input id="fPeriodMonth" class="form-control form-control-sm" placeholder="2026-12-01"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Mã hội viên (=)</label><input id="fMemberNo" class="form-control form-control-sm" placeholder="HV000001"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Đại lý tích (=)</label><input id="fDLCode" class="form-control form-control-sm" placeholder="DL001"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">ĐL đang xem (che ĐL khác)</label><input id="fViewerDl" class="form-control form-control-sm" placeholder="HTV / DL001"></div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Trạng thái điểm còn lại</label>
+            <select id="fRemainSt" class="form-select form-select-sm">
+                <option value="">Tất cả</option>
+                <option value="REMAIN">Còn điểm (&gt; 0)</option>
+                <option value="USED">Đã tiêu hết (= 0)</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetIc">Xóa</button>
+            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSearchIc"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3 mb-3">
+    <h6 class="fw-bold mb-2">1. Bảng giao dịch tích điểm (<span id="cntMaster">0</span>)</h6>
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>AutoId</th><th>RefNo</th><th>Hội viên</th><th>Đại lý</th><th>Loại GD</th>
+                    <th class="text-end">Tiền tích</th><th class="text-end">Đã tiêu</th><th class="text-end">Hết hạn</th><th class="text-end">Còn lại</th><th>Ngày tạo UTC</th>
+                </tr>
+            </thead>
+            <tbody id="tbMaster"></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card p-3">
+    <h6 class="fw-bold mb-2">2. Chi tiết phân bổ tiêu điểm (<span id="cntDetail">0</span>)</h6>
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Mã phân bổ</th><th>Hội viên</th><th>RefNoIC</th><th>RefNoDC</th><th>ĐL Tiêu</th><th>Chứng từ Tiêu</th><th class="text-end">Điểm giảm trừ</th><th>Kỳ tháng</th>
+                </tr>
+            </thead>
+            <tbody id="tbDetail"></tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const fmt = (n) => Number(n ?? 0).toLocaleString('vi-VN');
+    const elAlert = document.getElementById('icAlert');
+    const showErr = (m) => { elAlert.className = 'alert alert-danger py-2 small'; elAlert.textContent = m; };
+    const clearErr = () => { elAlert.className = 'alert d-none'; };
+
+    const getParams = () => ({
+        PeriodMonth: document.getElementById('fPeriodMonth').value.trim() || null,
+        MemberNo: document.getElementById('fMemberNo').value.trim() || null,
+        DLCode: document.getElementById('fDLCode').value.trim() || null,
+        ViewerDLCode: document.getElementById('fViewerDl').value.trim() || null,
+        StatusPointRemain: document.getElementById('fRemainSt').value || null
+    });
+
+    async function load() {
+        clearErr();
+        const p = getParams();
+        const qs = new URLSearchParams();
+        Object.entries(p).forEach(([k, v]) => { if (v) qs.set(k, v); });
+        document.getElementById('btnExportIc').href = '/api/crd-card-tx-increase/export?' + qs.toString();
+
+        const res = await fetch('/api/crd-card-tx-increase/search', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p)
+        });
+        const j = await res.json();
+        if (!res.ok || !j.Success) { showErr((j.ErrorCode || 'ERR') + ': ' + (j.ErrorMessage || res.statusText)); return; }
+
+        const master = j.Data?.Lst_Crd_CardTransactionInCrease || [];
+        const detail = j.Data?.Lst_Crd_CardTransactionInCreaseInst || [];
+        document.getElementById('cntMaster').textContent = master.length;
+        document.getElementById('cntDetail').textContent = detail.length;
+
+        document.getElementById('tbMaster').innerHTML = master.length === 0
+            ? '<tr><td colspan="10" class="text-center text-muted py-3">Không có dữ liệu</td></tr>'
+            : master.map(r => `<tr>
+                <td><code>${esc(r.AutoId)}</code></td>
+                <td>${esc(r.RefNo)}</td>
+                <td><b>${esc(r.MemberNo)}</b> <span class="text-muted small">${esc(r.MemberName)}</span></td>
+                <td>${esc(r.DLCode)}</td>
+                <td><span class="badge bg-info text-dark">${esc(r.DealPointType)}</span></td>
+                <td class="text-end">${fmt(r.AmountChTotal)}</td>
+                <td class="text-end text-warning">${fmt(r.PointUsed)}</td>
+                <td class="text-end text-danger">${fmt(r.PointExpiry)}</td>
+                <td class="text-end fw-bold text-success">${fmt(r.PointRemain)}</td>
+                <td class="small text-muted">${esc(r.CreateDTimeUTC)}</td>
+            </tr>`).join('');
+
+        document.getElementById('tbDetail').innerHTML = detail.length === 0
+            ? '<tr><td colspan="8" class="text-center text-muted py-3">Không có bản ghi phân bổ</td></tr>'
+            : detail.map(d => `<tr>
+                <td><code>${esc(d.RptPEPDCInstNo)}</code></td>
+                <td>${esc(d.MemberNo)}</td>
+                <td>${esc(d.RefNoIC)}</td>
+                <td>${esc(d.RefNoDC)}</td>
+                <td>${esc(d.DLCode_DC)}</td>
+                <td>${esc(d.RefNo_DC)}</td>
+                <td class="text-end">${fmt(d.PointDeCrease)}</td>
+                <td>${esc(d.PeriodMonth)}</td>
+            </tr>`).join('');
+    }
+
+    document.getElementById('btnSearchIc').addEventListener('click', load);
+    document.getElementById('btnResetIc').addEventListener('click', () => {
+        ['fPeriodMonth','fMemberNo','fDLCode','fViewerDl'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('fRemainSt').value = '';
+        load();
+    });
+    load();
+})();
+</script>
+}

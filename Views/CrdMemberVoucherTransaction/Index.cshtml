@@ -1,0 +1,111 @@
+@{
+    ViewData["Title"] = "Giao dịch Voucher hội viên (Crd_MemberVoucherTransaction)";
+}
+<!-- port 1:1 CrdMemberVoucherTransactionController.cs — Crd_MemberVoucherTransaction -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Tra cứu &amp; Báo cáo Giao dịch Voucher Hội viên
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 CrdMemberVoucherTransactionController.cs — Crd_MemberVoucherTransaction</span>
+        </h1>
+        <div class="text-muted small">37 cột DB <code>Crd_MemberVoucherTransaction</code> · VOUCHERXM / VOUCHERSD / VOUCHERTSN · Kết xuất báo cáo CSV</div>
+    </div>
+    <div>
+        <a id="btnExportVt" href="/api/crd-member-voucher-transaction/export-rpt?CreateDTimeUTCFrom=2020-01-01&CreateDTimeUTCTo=2099-12-31" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-excel me-1"></i>Xuất CSV</a>
+    </div>
+</div>
+
+<div id="vtAlert" class="alert d-none"></div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-2"><label class="form-label small mb-1">Mã hội viên (=)</label><input id="fMemberNo" class="form-control form-control-sm" placeholder="HV000001"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Mã Voucher (=)</label><input id="fVoucherNo" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">Số giao dịch (=)</label><input id="fRefNo" class="form-control form-control-sm"></div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Loại giao dịch</label>
+            <select id="fDealType" class="form-select form-select-sm">
+                <option value="">Tất cả</option>
+                <option value="VOUCHERXM">VOUCHERXM</option>
+                <option value="VOUCHERSD">VOUCHERSD</option>
+                <option value="VOUCHERTSN">VOUCHERTSN</option>
+            </select>
+        </div>
+        <div class="col-md-2"><label class="form-label small mb-1">Từ ngày (CreateDate)</label><input id="fDateFrom" class="form-control form-control-sm" placeholder="2020-01-01"></div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetVt">Xóa</button>
+            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSearchVt"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>AutoId</th><th>RefNo</th><th>Loại GD</th><th>Đại lý</th><th>Hội viên</th><th>Hạng SD/Thực</th>
+                    <th class="text-end">Điểm GD (SD)</th><th class="text-end">Điểm GD (Thực)</th><th class="text-end">Còn lại VC</th><th>Ngày TH</th>
+                </tr>
+            </thead>
+            <tbody id="tbVt"></tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const fmt = (n) => Number(n ?? 0).toLocaleString('vi-VN');
+    const elAlert = document.getElementById('vtAlert');
+
+    async function load() {
+        elAlert.className = 'alert d-none';
+        const payload = {
+            MemberNo: document.getElementById('fMemberNo').value.trim() || null,
+            VoucherNo: document.getElementById('fVoucherNo').value.trim() || null,
+            TransactionNo: document.getElementById('fRefNo').value.trim() || null,
+            DealPointType: document.getElementById('fDealType').value || null,
+            CreateDateFrom: document.getElementById('fDateFrom').value.trim() || null
+        };
+        const expQs = new URLSearchParams({
+            CreateDTimeUTCFrom: payload.CreateDateFrom || '2020-01-01',
+            CreateDTimeUTCTo: '2099-12-31'
+        });
+        if (payload.MemberNo) expQs.set('MemberNo', payload.MemberNo);
+        if (payload.DealPointType) expQs.set('DealPointType', payload.DealPointType);
+        document.getElementById('btnExportVt').href = '/api/crd-member-voucher-transaction/export-rpt?' + expQs.toString();
+
+        const res = await fetch('/api/crd-member-voucher-transaction/search', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = await res.json();
+        if (!res.ok || !j.Success) { elAlert.className = 'alert alert-danger py-2 small'; elAlert.textContent = j.ErrorMessage || res.statusText; return; }
+        const rows = j.Data?.DataList || [];
+        document.getElementById('tbVt').innerHTML = rows.length === 0
+            ? '<tr><td colspan="10" class="text-center text-muted py-3">Không có dữ liệu giao dịch voucher</td></tr>'
+            : rows.map(r => `<tr>
+                <td><code>${esc(r.AutoId)}</code></td>
+                <td><b>${esc(r.RefNo)}</b></td>
+                <td><span class="badge bg-info text-dark">${esc(r.DealPointType)}</span></td>
+                <td>${esc(r.DLCode)}</td>
+                <td>${esc(r.MemberNo)} <span class="text-muted small">${esc(r.MemberName)}</span></td>
+                <td>${esc(r.CardTypeUse)} / ${esc(r.CardTypeInit)}</td>
+                <td class="text-end fw-bold">${fmt(r.PointChTotal)}</td>
+                <td class="text-end">${fmt(r.PointActualChTotal)}</td>
+                <td class="text-end text-success">${fmt(r.PointVCRemain)}</td>
+                <td class="small text-muted">${esc(r.CreateDate)}</td>
+            </tr>`).join('');
+    }
+
+    document.getElementById('btnSearchVt').addEventListener('click', load);
+    document.getElementById('btnResetVt').addEventListener('click', () => {
+        ['fMemberNo','fVoucherNo','fRefNo','fDateFrom'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('fDealType').value = '';
+        load();
+    });
+    load();
+})();
+</script>
+}

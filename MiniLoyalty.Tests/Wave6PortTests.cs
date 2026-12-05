@@ -161,6 +161,15 @@ public class Wave6PortTests
             Assert.NotNull(exp);
             Assert.Contains("DL099", Encoding.UTF8.GetString(exp!.FileContents));
 
+            // 6b. Audit W6 #1: GetByOrgID không có OrgID trả 200 Data=null; Import rỗng trả Mst_DealerCP_Create_InvalidDLCPCode
+            var nfOrg = ReadResult(await ctrl.GetByOrgID(null));
+            Assert.Equal(200, nfOrg.Status);
+            Assert.Equal(System.Text.Json.JsonValueKind.Null, nfOrg.Body.GetProperty("Data").ValueKind);
+
+            var impEmpty = ReadResult(await ctrl.Import([]));
+            Assert.Equal(400, impEmpty.Status);
+            Assert.Equal(LoyaltyErrors.Mst_DealerCP_Create_InvalidDLCPCode, impEmpty.Body.GetProperty("ErrorCode").GetString());
+
             // 7. Delete + Negative 404
             var delOk = ReadResult(await ctrl.Delete(DLCPCode: "DL099"));
             Assert.Equal(200, delOk.Status);
@@ -272,10 +281,15 @@ public class Wave6PortTests
             var rejOk = ReadResult(await ctrl.Reject(new ReqMemberRegisterActionReq
             {
                 ReqMemberRegisterCodeSys = "RMR.TEST.0002",
-                Remark = "Ảnh mờ"
+                Remark = "Ảnh mờ",
+                Lst_Req_MemberRegisterAttachFile =
+                [
+                    new ReqAttachFileInput { FileName = "reject-note.jpg", FilePath = "/uploads/reject-note.jpg", FileType = "jpg" }
+                ]
             }));
             Assert.Equal(200, rejOk.Status);
             Assert.Equal("REJECT", rejOk.Body.GetProperty("Data").GetProperty("ReqMemberRegisterStatus").GetString());
+            Assert.True(await db.ReqMemberRegisterAttachFiles.AnyAsync(a => a.ReqMemberRegisterCodeSys == "RMR.TEST.0002" && a.FileName == "reject-note.jpg"));
 
             // 7. Negative Cancel empty Remark on PENDING
             var saveForCancel = ReadResult(await ctrl.Save(new ReqMemberRegisterSaveReq
@@ -380,14 +394,39 @@ public class Wave6PortTests
             Assert.Equal(200, fin.Status);
             Assert.Equal("FINISH", fin.Body.GetProperty("Data").GetProperty("PrmVoucherStatus").GetString());
 
-            // Kiểm tra chương trình seed PRM-VNC-2026-01 đã bị đóng EffDateEnd về tomorrow - 1 ngày
-            var prev = await db.PrmVoucherNewCars.AsNoTracking().FirstAsync(x => x.PrmVoucherCode == "PRM-VNC-2026-01");
-            Assert.Equal(DateTime.UtcNow.ToString("yyyy-MM-dd"), prev.EffDateEnd);
+            // Audit W6 #3: Finish với EffDateStart == tomorrow (> today) KHÔNG được đóng chương trình cũ đang hiệu lực
+            var prevAfterFuture = await db.PrmVoucherNewCars.AsNoTracking().FirstAsync(x => x.PrmVoucherCode == "PRM-VNC-2026-01");
+            Assert.Equal(LoyaltyConst.DateTimeSpecial.DateMax, prevAfterFuture.EffDateEnd);
+
+            // Audit W6 #3: Search theo PrmVoucherName dùng exact == (chuỗi con không khớp, đúng tên mới khớp)
+            var searchPartial = ReadResult(await ctrl.Search(new PrmVoucherNewCarSearchReq { PrmVoucherName = "Voucher Test" }));
+            Assert.Equal(0, searchPartial.Body.GetProperty("Data").GetProperty("ItemCount").GetInt32());
+            var searchExact = ReadResult(await ctrl.Search(new PrmVoucherNewCarSearchReq { PrmVoucherName = "Voucher Test 2026" }));
+            Assert.Equal(1, searchExact.Body.GetProperty("Data").GetProperty("ItemCount").GetInt32());
 
             // 4. CalcPrm trên PRM-VNC-2026-01 (đang hiệu lực hôm nay, SANTA-FE = 3000đ)
             var calcMatch = ReadResult(await ctrl.CalcPrm(VIN: "KMH_NEW_TEST_VIN", ModelCode: "SANTA-FE"));
             Assert.Equal(200, calcMatch.Status);
             Assert.Equal(3000d, calcMatch.Body.GetProperty("Data").GetProperty("PointVoucherCalc").GetDouble());
+
+            // Audit W6 #3: Finish CT có EffDateStart == today (<= today) -> tự đóng EffDateEnd của CT trước về yesterday
+            var saveToday = ReadResult(await ctrl.Save(new PrmVoucherNewCarSaveReq
+            {
+                Prm_VoucherNewCar = new PrmVoucherNewCarMasterInput
+                {
+                    PrmVoucherCode = "PRM-VNC-TODAY-01",
+                    PrmVoucherName = "Voucher Hôm Nay",
+                    EffDateStart = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                    FlagAllModel = "1",
+                    PointVoucherAllModel = 2500,
+                    PointUseLimitAllModel = 1000
+                }
+            }));
+            Assert.Equal(200, saveToday.Status);
+            Assert.Equal(200, ReadResult(await ctrl.Approve(new PrmVoucherActionReq { PrmVoucherCode = "PRM-VNC-TODAY-01" })).Status);
+            Assert.Equal(200, ReadResult(await ctrl.Finish(new PrmVoucherActionReq { PrmVoucherCode = "PRM-VNC-TODAY-01" })).Status);
+            var prevClosed = await db.PrmVoucherNewCars.AsNoTracking().FirstAsync(x => x.PrmVoucherCode == "PRM-VNC-2026-01");
+            Assert.Equal(DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd"), prevClosed.EffDateEnd);
 
             // 5. Nếu VIN + DealNo đã nhận voucher xe mới (Crd_Member FINISH + PointVoucherNewCar > 0) -> CalcPrm trả 0
             db.CrdMembers.Add(new CrdMemberEntity

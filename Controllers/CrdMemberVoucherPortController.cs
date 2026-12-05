@@ -13,7 +13,7 @@ namespace MiniLoyalty.Controllers;
 /// </summary>
 public class CrdMemberVoucherController(AppDbContext db) : Controller
 {
-    [HttpGet("/CrdMemberVoucher"), HttpGet("/CrdMemberVoucherTransaction")]
+    [HttpGet("/CrdMemberVoucher")]
     public IActionResult Index()
     {
         ViewData["Title"] = "Voucher hội viên (Crd_MemberVoucher)";
@@ -500,8 +500,7 @@ public class CrdMemberVoucherController(AppDbContext db) : Controller
     // =========================================================================
     // 6. Crd_MemberVoucherTransaction/Search (Crd_MemberVoucherTransactionController.cs:31)
     // =========================================================================
-    [HttpGet("/api/crd-member-voucher-tx/search"), HttpPost("/api/crd-member-voucher-tx/search"),
-     HttpGet("/Crd_MemberVoucherTransaction/Search"), HttpPost("/Crd_MemberVoucherTransaction/Search")]
+    [HttpGet("/api/crd-member-voucher-tx/search"), HttpPost("/api/crd-member-voucher-tx/search")]
     public async Task<IActionResult> Search([FromBody] MemberVoucherTxSearchReq? body = null, [FromQuery] MemberVoucherTxSearchReq? query = null)
     {
         var req = body ?? query ?? new MemberVoucherTxSearchReq();
@@ -562,8 +561,7 @@ public class CrdMemberVoucherController(AppDbContext db) : Controller
     // =========================================================================
     // 7. Crd_MemberVoucherTransaction/Report (Crd_MemberVoucherTransactionController.cs:135)
     // =========================================================================
-    [HttpGet("/api/crd-member-voucher-tx/report"), HttpPost("/api/crd-member-voucher-tx/report"),
-     HttpGet("/Crd_MemberVoucherTransaction/Report"), HttpPost("/Crd_MemberVoucherTransaction/Report")]
+    [HttpGet("/api/crd-member-voucher-tx/report"), HttpPost("/api/crd-member-voucher-tx/report")]
     public async Task<IActionResult> Report([FromBody] MemberVoucherTxReportReq? body = null, [FromQuery] MemberVoucherTxReportReq? query = null)
     {
         var req = body ?? query ?? new MemberVoucherTxReportReq();
@@ -585,7 +583,7 @@ public class CrdMemberVoucherController(AppDbContext db) : Controller
     // =========================================================================
     // 8. Crd_MemberVoucherTransaction/ExportRpt (15 cột chuẩn GetImportDicColums)
     // =========================================================================
-    [HttpGet("/api/crd-member-voucher-tx/export-rpt"), HttpGet("/Crd_MemberVoucherTransaction/ExportRpt")]
+    [HttpGet("/api/crd-member-voucher-tx/export-rpt")]
     public async Task<IActionResult> ExportRpt([FromQuery] MemberVoucherTxReportReq? query = null)
     {
         var req = query ?? new MemberVoucherTxReportReq();

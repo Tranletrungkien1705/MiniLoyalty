@@ -447,6 +447,47 @@ public static class LoyaltyErrors
     public const string Prm_CarNew_Save_InvalidEffDateStartBeforeEffSysDate = "ErridnLoyalty.Prm_CarNew_Save_InvalidEffDateStartBeforeEffSysDate";
     public const string Prm_CarNew_Save_InvalidEffDateStartBeforeEffDateStartPrevious = "ErridnLoyalty.Prm_CarNew_Save_InvalidEffDateStartBeforeEffDateStartPrevious";
     public const string Prm_CarNew_Save_Input_InvalidValue = "ErridnLoyalty.Prm_CarNew_Save_Input_InvalidValue";
+
+    // Wave 7: CrdCardTransactionInCrease, CrdCardTransactionServiceTurn, CrdDealSerRO, CrdMemberColumnChange,
+    // CrdMemberDiscountTransaction, CrdMemberPerformAddPoint, CrdMemberPerformBirhday
+    public const string WAS_Crd_CardTransactionInCrease_Get = "ErridnLoyalty.WAS_Crd_CardTransactionInCrease_Get";
+    public const string Crd_CardTransactionInCrease_Get = "ErridnLoyalty.Crd_CardTransactionInCrease_Get";
+    public const string WAS_Crd_CardTransactionServiceTurn_Get = "ErridnLoyalty.WAS_Crd_CardTransactionServiceTurn_Get";
+    public const string Crd_CardTransactionServiceTurn_Get = "ErridnLoyalty.Crd_CardTransactionServiceTurn_Get";
+
+    public const string Crd_DealSerRO_CheckDB_Crd_DealSerRONotFound = "ErridnLoyalty.Crd_DealSerRO_CheckDB_Crd_DealSerRONotFound";
+    public const string Crd_DealSerRO_CheckDB_Crd_DealSerROExist = "ErridnLoyalty.Crd_DealSerRO_CheckDB_Crd_DealSerROExist";
+    public const string Crd_DealSerRO_CheckDB_DealSerROStatusNotMatched = "ErridnLoyalty.Crd_DealSerRO_CheckDB_DealSerROStatusNotMatched";
+    public const string Crd_DealSerRO_Get = "ErridnLoyalty.Crd_DealSerRO_Get";
+    public const string WAS_Crd_DealSerRO_Get = "ErridnLoyalty.WAS_Crd_DealSerRO_Get";
+    public const string WAS_Crd_DealSerRO_Add = "ErridnLoyalty.WAS_Crd_DealSerRO_Add";
+    public const string Crd_DealSerRO_Add = "ErridnLoyalty.Crd_DealSerRO_Add";
+    public const string Crd_DealSerRO_Add_Input_Crd_DealSerRODtlTblNotFound = "ErridnLoyalty.Crd_DealSerRO_Add_Input_Crd_DealSerRODtlTblNotFound";
+    public const string Crd_DealSerRO_Add_Input_InvalidAmountUse = "ErridnLoyalty.Crd_DealSerRO_Add_Input_InvalidAmountUse";
+    public const string Crd_DealSerRO_Add_PlateNoOrVINNotMatchMember = "ErridnLoyalty.Crd_DealSerRO_Add_PlateNoOrVINNotMatchMember";
+    public const string Crd_DealSerRO_Add_InvalidPointTotalRank = "ErridnLoyalty.Crd_DealSerRO_Add_InvalidPointTotalRank";
+    public const string Crd_DealSerRO_Add_InvalidPointTotal = "ErridnLoyalty.Crd_DealSerRO_Add_InvalidPointTotal";
+    public const string Crd_DealSerRO_Add_Input_Crd_DealSerROVoucherTblNotFound = "ErridnLoyalty.Crd_DealSerRO_Add_Input_Crd_DealSerROVoucherTblNotFound";
+    public const string Crd_DealSerRO_Add_InvalidPointVoucher = "ErridnLoyalty.Crd_DealSerRO_Add_InvalidPointVoucher";
+    public const string Crd_DealSerRO_Add_InvalidTotalDiscount = "ErridnLoyalty.Crd_DealSerRO_Add_InvalidTotalDiscount";
+    public const string WAS_Crd_DealSerRO_Calc = "ErridnLoyalty.WAS_Crd_DealSerRO_Calc";
+    public const string Crd_DealSerRO_Calc = "ErridnLoyalty.Crd_DealSerRO_Calc";
+    public const string Mst_ExpenseType_CheckDB_ExpenseTypeNotFound = "ErridnLoyalty.Mst_ExpenseType_CheckDB_ExpenseTypeNotFound";
+    public const string Mst_ExpenseType_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_ExpenseType_CheckDB_FlagActiveNotMatched";
+
+    public const string Crd_MemberColumnChange_Get = "ErridnLoyalty.Crd_MemberColumnChange_Get";
+    public const string WAS_Crd_MemberColumnChange_Get = "ErridnLoyalty.WAS_Crd_MemberColumnChange_Get";
+    public const string Crd_MemberColumnChange_CheckDB_Crd_MemberColumnChangeExist = "ErridnLoyalty.Crd_MemberColumnChange_CheckDB_Crd_MemberColumnChangeExist";
+
+    public const string Crd_MemberDiscountTransaction_Get = "ErridnLoyalty.Crd_MemberDiscountTransaction_Get";
+    public const string WAS_Crd_MemberDiscountTransaction_Get = "ErridnLoyalty.WAS_Crd_MemberDiscountTransaction_Get";
+
+    public const string Crd_Member_PerformBuyNewCar = "ErridnLoyalty.Crd_Member_PerformBuyNewCar";
+    public const string WAS_Crd_Member_PerformBuyNewCar = "ErridnLoyalty.WAS_Crd_Member_PerformBuyNewCar";
+    public const string WAS_Crd_Member_PerformBirhday = "ErridnLoyalty.WAS_Crd_Member_PerformBirhday";
+    public const string Crd_Member_PerformBirhday = "ErridnLoyalty.Crd_Member_PerformBirhday";
+    public const string Crd_Member_PerformVCBirhday = "ErridnLoyalty.Crd_Member_PerformVCBirhday";
+    public const string WAS_Crd_Member_PerformVCBirhday = "ErridnLoyalty.WAS_Crd_Member_PerformVCBirhday";
 }
 
 /// <summary>
@@ -1997,7 +2038,7 @@ public class ReqMemberRegisterAttachFileEntity
 }
 
 /// <summary>
-/// Bảng Prm_VoucherNewCar (25 cột DB) — Chương trình NPP tặng điểm Voucher xe mới.
+/// Bảng Prm_VoucherNewCar (27 cột DB) — Chương trình NPP tặng điểm Voucher xe mới.
 /// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Prm_VoucherNewCar.cs, DDL 20250912.CreTb.Prm_VoucherNewCar.sql &amp; Promotion.cs:7007-7008.
 /// </summary>
 [Table("Prm_VoucherNewCar")]
@@ -2196,5 +2237,331 @@ public class PrmCarNewSpecEntity
     [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
     [MaxLength(30)] public string PRMCNStatusSpec { get; set; } = "PENDING"; // Trạng thái Spec
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+// =============================================================================
+// WAVE 7: Crd_DealSerRO*, Crd_MemberDiscountTransaction, Mst_BirthPolicy*,
+// Mst_ParamSys, Mst_ExpenseType, Mst_PolicyExpenseType, Mst_PolicyMoneyToPointService*,
+// RptPE_CrdTransationDeCreaseInst, RptPE_CrdTransationInCreaseHist
+// =============================================================================
+
+/// <summary>
+/// Bảng Crd_DealSerRO (42 cột DB) — Giao dịch báo giá / quyết toán dịch vụ sửa chữa RO.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Crd_DealSerRO.cs &amp; Card.Deal.cs:12615-12704.
+/// </summary>
+[Table("Crd_DealSerRO")]
+public class CrdDealSerRoEntity
+{
+    [Key, MaxLength(50)]
+    public string DealSerRONo { get; set; } = "";                            // Số báo giá / RO (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    [MaxLength(50)] public string DLCode { get; set; } = "";                 // Mã đại lý
+    [MaxLength(50)] public string MemberNo { get; set; } = "";               // Mã hội viên
+    [MaxLength(50)] public string CardNo { get; set; } = "";                 // Mã thẻ hội viên
+    [MaxLength(50)] public string DealPointType { get; set; } = "CONSUMPTION"; // Loại giao dịch
+    [MaxLength(50)] public string CardType { get; set; } = "I";              // Hạng thẻ hiện tại
+    [MaxLength(50)] public string? CardTypeExpect { get; set; }             // Hạng thẻ dự kiến sau GD
+    [MaxLength(50)] public string? PolicyCode { get; set; }                 // Mã chính sách quy đổi
+    [MaxLength(50)] public string? ParamCode { get; set; }                  // Mã tham số hệ thống
+    public double? TotalAmountRO { get; set; }                               // Tổng giá trị báo giá RO
+    public double? AmountRO { get; set; }                                    // Giá trị báo giá tích điểm
+    public double? AmountUse { get; set; }                                   // Số tiền/điểm sử dụng từ RO
+    public double? AmountEnd { get; set; }                                   // Giá trị tích lũy trước/sau GD
+    public double? AmountTotal { get; set; }                                 // Tiền tặng từ báo giá
+    public double? PointTotal { get; set; }                                  // Điểm tích tiêu dùng
+    public double? PointAvail { get; set; }                                  // Điểm khả dụng trong kỳ thẻ
+    public double? PointEnd { get; set; }                                    // Điểm tích lũy cuối kỳ
+    public double? PointRankTotal { get; set; }                              // Điểm tích xét hạng
+    public double? PolicyPointUnit { get; set; }                             // Điểm đơn vị theo chính sách
+    public double? PolicyAmountUnit { get; set; }                            // Tiền đơn vị theo chính sách
+    public double? ParamPointUnit { get; set; }                              // Điểm đơn vị theo tham số
+    public double? ParamAmountUnit { get; set; }                             // Tiền đơn vị theo tham số
+    public double? PointConsumptionPrm { get; set; }                         // Điểm tích tiêu dùng khuyến mại
+    public double? PointVoucher { get; set; }                                // Tổng điểm voucher SD (hạng sử dụng)
+    public double? PointActualVoucher { get; set; }                          // Tổng điểm voucher SD (hạng thực)
+    public double? TotalDiscount { get; set; }                               // Tổng giá trị chiết khấu
+    public double? TotalAmountForDC { get; set; }                            // Tổng giá trị RO dùng tính chiết khấu
+    [MaxLength(30)] public string? EffDateEnd { get; set; }                  // Ngày hết hạn kỳ thẻ
+    [MaxLength(30)] public string DealSerROStatus { get; set; } = "PENDING"; // Trạng thái RO
+    [MaxLength(10)] public string? FlagOnlyPoint { get; set; }               // Cờ chỉ tích điểm ('1'/'0')
+    [MaxLength(500)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";         // Thời điểm tạo (UTC)
+    [MaxLength(100)] public string CreateBy { get; set; } = "";              // Người tạo
+    [MaxLength(30)] public string? LUDTimeUTC { get; set; }                  // Thời điểm cập nhật (UTC)
+    [MaxLength(100)] public string? LUBy { get; set; }                       // Người cập nhật
+    [MaxLength(30)] public string? ApprDTimeUTC { get; set; }                // Thời điểm duyệt (UTC)
+    [MaxLength(100)] public string? ApprBy { get; set; }                     // Người duyệt
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+    [MaxLength(10)] public string FlagNoServiceTurn { get; set; } = "0";     // Cờ không tính lượt dịch vụ ('1'/'0')
+}
+
+/// <summary>
+/// Bảng Crd_DealSerRODtl (26 cột DB) — Chi tiết đối tượng thanh toán của báo giá RO.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Crd_DealSerRODtl.cs &amp; Card.Deal.cs:12709-12766.
+/// </summary>
+[Table("Crd_DealSerRODtl")]
+public class CrdDealSerRoDtlEntity
+{
+    [MaxLength(50)] public string DealSerRONo { get; set; } = "";            // Số báo giá / RO (PK1)
+    [MaxLength(50)] public string ExpenseType { get; set; } = "";            // Mã loại đối tượng thanh toán (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    [MaxLength(50)] public string? PolicyExpenseTypeNo { get; set; }        // Mã chính sách đối tượng thanh toán
+    public double? Amount { get; set; }                                      // Số tiền thanh toán
+    [MaxLength(10)] public string FlagPoint { get; set; } = "1";             // Cờ tính điểm ('1'/'0')
+    public double? AmountRate { get; set; }                                  // Tỷ lệ tích điểm
+    [MaxLength(10)] public string? FlagDiscount { get; set; }                // Cờ áp chiết khấu ('1'/'0')
+    public double? DiscountRate { get; set; }                                // Tỷ lệ chiết khấu (0..100)
+    public double? AmountForDC { get; set; }                                 // Giá trị dùng tính chiết khấu
+    [MaxLength(100)] public string? FunctionName { get; set; }               // Tên hàm sinh dòng
+    [MaxLength(50)] public string? FunctionActionType { get; set; }          // Loại hành động
+    [MaxLength(400)] public string? FunctionRemark { get; set; }             // Diễn giải
+    [MaxLength(50)] public string? RefType { get; set; }                     // Loại chứng từ tham chiếu
+    [MaxLength(100)] public string? RefCode00 { get; set; }                  // Tham chiếu 00
+    [MaxLength(100)] public string? RefCode01 { get; set; }                  // Tham chiếu 01
+    [MaxLength(100)] public string? RefCode02 { get; set; }                  // Tham chiếu 02
+    [MaxLength(100)] public string? RefCode03 { get; set; }                  // Tham chiếu 03
+    [MaxLength(100)] public string? RefCode04 { get; set; }                  // Tham chiếu 04
+    [MaxLength(100)] public string? RefCode05 { get; set; }                  // Tham chiếu 05
+    [MaxLength(30)] public string? DealSerROStatusDtl { get; set; }          // Trạng thái chi tiết RO
+    [MaxLength(30)] public string? CreateDTimeUTC { get; set; }              // Thời điểm tạo (UTC)
+    [MaxLength(100)] public string? CreateBy { get; set; }                   // Người tạo
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Crd_DealSerROVoucher (7 cột DB) — Danh sách voucher sử dụng trong báo giá RO.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Crd_DealSerROVoucher.cs &amp; DDL 20250918 + 20260813.
+/// </summary>
+[Table("Crd_DealSerROVoucher")]
+public class CrdDealSerRoVoucherEntity
+{
+    [MaxLength(50)] public string DealSerRONo { get; set; } = "";            // Số báo giá / RO (PK1)
+    [MaxLength(50)] public string VoucherNo { get; set; } = "";              // Mã voucher sử dụng (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    public double? PointVCUse { get; set; }                                  // Điểm voucher sử dụng (hạng sử dụng)
+    public double? PointActualVCUse { get; set; }                            // Điểm voucher sử dụng (hạng thực)
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Crd_MemberDiscountTransaction (32 cột DB) — Sổ cái giao dịch chiết khấu dịch vụ (DISCOUNTRO).
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Crd_MemberDiscountTransaction.cs &amp; DDL 20260817.
+/// </summary>
+[Table("Crd_MemberDiscountTransaction")]
+public class CrdMemberDiscountTransactionEntity
+{
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public long AutoId { get; set; }                                         // Số giao dịch tự tăng (PK)
+    [MaxLength(100)] public string RefNo { get; set; } = "";                 // Số tham chiếu (DealSerRONo)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    [MaxLength(50)] public string DLCode { get; set; } = "";                 // Đại lý giao dịch
+    [MaxLength(50)] public string MemberNo { get; set; } = "";               // Mã hội viên
+    [MaxLength(50)] public string CardNo { get; set; } = "";                 // Mã kỳ xét hạng / thẻ
+    [MaxLength(50)] public string CardTypeUse { get; set; } = "I";           // Hạng sử dụng
+    [MaxLength(50)] public string CardTypeInit { get; set; } = "I";          // Hạng thực
+    [MaxLength(50)] public string CardTypeApply { get; set; } = "I";         // Hạng áp dụng chiết khấu
+    [MaxLength(50)] public string DealPointType { get; set; } = "DISCOUNTRO"; // Loại giao dịch
+    [MaxLength(50)] public string PolicyCode { get; set; } = "";             // Mã chính sách
+    public double? PolicyDiscountRate { get; set; }                          // % chiết khấu theo chính sách
+    [MaxLength(50)] public string? DLCodeExceptionally { get; set; }         // Mã đại lý đặc cách
+    [MaxLength(10)] public string? FlagExceptionally { get; set; }           // Cờ đặc cách ('1'/'0')
+    [MaxLength(30)] public string EffDateStart { get; set; } = "";           // Ngày bắt đầu kỳ xét hạng
+    [MaxLength(30)] public string EffDateEnd { get; set; } = "";             // Ngày kết thúc kỳ xét hạng
+    public double? PointChTotal { get; set; }                                // Tổng tiền chiết khấu
+    public double? AmountForDC { get; set; }                                 // Doanh thu tính chiết khấu
+    [MaxLength(30)] public string CreateDate { get; set; } = "";             // Ngày thực hiện (yyyy-MM-dd)
+    [MaxLength(100)] public string? RefCode00 { get; set; }                  // Tham chiếu 00
+    [MaxLength(100)] public string? RefCode01 { get; set; }                  // Tham chiếu 01
+    [MaxLength(100)] public string? RefCode02 { get; set; }                  // Tham chiếu 02
+    [MaxLength(100)] public string? RefCode03 { get; set; }                  // Tham chiếu 03
+    [MaxLength(100)] public string? RefCode04 { get; set; }                  // Tham chiếu 04
+    [MaxLength(100)] public string? RefCode05 { get; set; }                  // Tham chiếu 05
+    [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";         // Thời điểm tạo (UTC)
+    [MaxLength(100)] public string CreateBy { get; set; } = "";              // Người tạo
+    [MaxLength(30)] public string? LUDTimeUTC { get; set; }                  // Thời điểm cập nhật (UTC)
+    [MaxLength(100)] public string? LUBy { get; set; }                       // Người cập nhật
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_ParamSys (6 cột DB) — Tham số quy đổi điểm toàn hệ thống (UNITPOINTTOMONEY...).
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Mst_ParamSys.cs &amp; Mst_Param.sql.
+/// </summary>
+[Table("Mst_ParamSys")]
+public class MstParamSysEntity
+{
+    [Key, MaxLength(200)] public string ParamCode { get; set; } = "";        // Mã tham số (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(400)] public string? ParamValue { get; set; }                 // Giá trị tham số
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_ExpenseType (7 cột DB) — Danh mục đối tượng thanh toán dịch vụ (ROREPAIR, BAO_HIEM...).
+/// </summary>
+[Table("Mst_ExpenseType")]
+public class MstExpenseTypeEntity
+{
+    [Key, MaxLength(50)] public string ExpenseType { get; set; } = "";       // Mã đối tượng thanh toán (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string ExpenseTypeName { get; set; } = "";       // Tên đối tượng thanh toán
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_PolicyExpenseType (17 cột DB) — Chính sách tỷ lệ tích điểm, giới hạn &amp; chiết khấu theo đối tượng thanh toán.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Mst_PolicyExpenseType.cs &amp; DDL 20221026 + 20260724.
+/// </summary>
+[Table("Mst_PolicyExpenseType")]
+public class MstPolicyExpenseTypeEntity
+{
+    [MaxLength(50)] public string PolicyExpenseTypeNo { get; set; } = "";    // Mã chính sách (PK1)
+    [MaxLength(50)] public string ExpenseType { get; set; } = "";            // Mã đối tượng thanh toán (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string ExpenseTypeNameActual { get; set; } = ""; // Tên đối tượng thực tế
+    [MaxLength(200)] public string? ExpenseTypeName { get; set; }            // Tên hiển thị
+    [MaxLength(10)] public string FlagPoint { get; set; } = "1";             // Cờ tính điểm tiêu dùng ('1'/'0')
+    public double AmountRate { get; set; } = 1;                              // Tỷ lệ tích điểm
+    public double MaxRankReviewPoint { get; set; } = 999999999;              // Điểm xét hạng tối đa
+    public double MaxAccumulationPoint { get; set; } = 999999999;            // Điểm tích lũy tối đa
+    [MaxLength(10)] public string FlagCountService { get; set; } = "1";      // Cờ tính lượt dịch vụ ('1'/'0')
+    [MaxLength(10)] public string FlagPointRank { get; set; } = "1";         // Cờ tính điểm xét hạng ('1'/'0')
+    [MaxLength(10)] public string FlagDiscount { get; set; } = "0";          // Cờ chiết khấu dịch vụ ('1'/'0')
+    public double DiscountRate { get; set; } = 0;                            // Tỷ lệ chiết khấu đối tượng (0..100)
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_PolicyMoneyToPointService (8 cột DB) — Chính sách quy đổi tiền dịch vụ sang điểm theo kỳ.
+/// </summary>
+[Table("Mst_PolicyMoneyToPointService")]
+public class MstPolicyMoneyToPointServiceEntity
+{
+    [Key, MaxLength(50)] public string PolicyCode { get; set; } = "";        // Mã chính sách (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(30)] public string EffDateStart { get; set; } = "";           // Hiệu lực từ (yyyy-MM-dd)
+    [MaxLength(30)] public string EffDateEnd { get; set; } = "";             // Hiệu lực đến (yyyy-MM-dd)
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_PolicyMoneyToPointServiceDtl (11 cột DB) — Chi tiết quy đổi tiền→điểm, mốc lượt DV &amp; % chiết khấu theo hạng thẻ.
+/// </summary>
+[Table("Mst_PolicyMoneyToPointServiceDtl")]
+public class MstPolicyMoneyToPointServiceDtlEntity
+{
+    [MaxLength(50)] public string PolicyCode { get; set; } = "";             // Mã chính sách (PK1)
+    [MaxLength(50)] public string CardType { get; set; } = "";               // Hạng thẻ (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    public double ConvertValue { get; set; }                                 // Giá trị quy đổi (VNĐ)
+    public double ConvertPoint { get; set; }                                 // Điểm quy đổi tương ứng
+    public double ValueRankCardType { get; set; }                            // Mốc doanh thu tính 1 lượt dịch vụ
+    public double DiscountRate { get; set; }                                 // % chiết khấu dịch vụ theo hạng thẻ (0..100)
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_BirthPolicy (12 cột DB) — Chính sách tặng điểm / voucher sinh nhật hội viên.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Mst_BirthPolicy.cs &amp; DDL 20221026 + 20260724.
+/// </summary>
+[Table("Mst_BirthPolicy")]
+public class MstBirthPolicyEntity
+{
+    [Key, MaxLength(50)] public string BirthPolicyNo { get; set; } = "";     // Mã chính sách sinh nhật (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string? ParamPrType { get; set; }                 // Loại ưu đãi
+    [MaxLength(200)] public string? BirthPolicyName { get; set; }            // Tên chương trình sinh nhật
+    [MaxLength(30)] public string EffDateStart { get; set; } = "";           // Ngày hiệu lực từ (yyyy-MM-dd)
+    [MaxLength(30)] public string EffDateEnd { get; set; } = "2100-01-01";   // Ngày hiệu lực đến (yyyy-MM-dd)
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(10)] public string FlagPoint { get; set; } = "1";             // Cờ tặng điểm sinh nhật ('1'/'0')
+    [MaxLength(10)] public string FlagVoucher { get; set; } = "0";           // Cờ tặng voucher sinh nhật ('1'/'0')
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_BirthPolicyDtl (9 cột DB) — Chi tiết điểm &amp; voucher sinh nhật theo hạng thẻ.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Mst_BirthPolicyDtl.cs &amp; DDL 20221026 + 20260724.
+/// </summary>
+[Table("Mst_BirthPolicyDtl")]
+public class MstBirthPolicyDtlEntity
+{
+    [MaxLength(50)] public string BirthPolicyNo { get; set; } = "";          // Mã chính sách sinh nhật (PK1)
+    [MaxLength(50)] public string CardType { get; set; } = "";               // Hạng thẻ (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    public double Point { get; set; }                                        // Điểm tặng sinh nhật
+    public double VoucherValue { get; set; }                                 // Giá trị voucher sinh nhật
+    public double VoucherExpireDays { get; set; }                            // Số ngày hiệu lực voucher
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng RptPE_CrdTransationDeCreaseInst (11 cột DB) — Phân bổ tiêu điểm (liên kết giao dịch tích RefNoIC ↔ tiêu RefNoDC).
+/// Port 1:1 từ DDL 20221207.z11.45.Transaction.PointExpiry.sql:47-58 &amp; 20230311:4.
+/// </summary>
+[Table("RptPE_CrdTransationDeCreaseInst")]
+public class RptPeCrdTransationDeCreaseInstEntity
+{
+    [MaxLength(50)] public string RptPEPDCInstNo { get; set; } = "";         // Mã phân bổ (PK1)
+    [MaxLength(50)] public string MemberNo { get; set; } = "";               // Mã hội viên (PK2)
+    [MaxLength(50)] public string CardNo { get; set; } = "";                 // Mã thẻ (PK3)
+    [MaxLength(50)] public string RefNoIC { get; set; } = "";                // AutoId giao dịch tích điểm (PK4)
+    [MaxLength(50)] public string RefNoDC { get; set; } = "";                // AutoId giao dịch tiêu điểm (PK5)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    public double? PointDeCrease { get; set; }                               // Số điểm tiêu phân bổ
+    [MaxLength(30)] public string? PeriodMonth { get; set; }                 // Tháng kỳ phân bổ (yyyy-MM-01)
+    [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";         // Thời điểm tạo (UTC)
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng RptPE_CrdTransationInCreaseHist (15 cột DB) — Lịch sử chốt điểm hết hạn của giao dịch tích điểm.
+/// Port 1:1 từ DDL 20221207.z11.45.Transaction.PointExpiry.sql:208-224.
+/// </summary>
+[Table("RptPE_CrdTransationInCreaseHist")]
+public class RptPeCrdTransationInCreaseHistEntity
+{
+    [MaxLength(50)] public string RptPEPDCInstNo { get; set; } = "";         // Mã đợt chốt hết hạn (PK1)
+    [MaxLength(50)] public string MemberNo { get; set; } = "";               // Mã hội viên (PK2)
+    [MaxLength(50)] public string CardNo { get; set; } = "";                 // Mã thẻ (PK3)
+    [MaxLength(50)] public string RefNo { get; set; } = "";                  // AutoId giao dịch tích điểm (PK4)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(100)] public string RefType { get; set; } = "";               // Loại chứng từ
+    [MaxLength(50)] public string DealPointType { get; set; } = "";          // Loại giao dịch điểm
+    [MaxLength(50)] public string DLCode { get; set; } = "";                 // Mã đại lý
+    public double? PointInit { get; set; }                                   // Điểm tích ban đầu
+    public double? PointUsed { get; set; }                                   // Điểm đã tiêu
+    public double? PointExpiry { get; set; }                                 // Điểm hết hạn
+    [MaxLength(30)] public string? PointExpiryDTime { get; set; }            // Ngày hết hạn sử dụng điểm
+    [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";         // Thời điểm tạo (UTC)
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
     [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
 }

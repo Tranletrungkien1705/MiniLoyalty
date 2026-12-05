@@ -81,9 +81,8 @@ public class PrmVoucherNewCarController(AppDbContext db) : Controller
         }
         if (!string.IsNullOrWhiteSpace(req.PrmVoucherName))
         {
-            var pat = LikePat(req.PrmVoucherName);
-            var patRaw = $"%{req.PrmVoucherName.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_")}%";
-            q = q.Where(x => EF.Functions.Like(x.PrmVoucherName.ToLower(), pat, "\\") || EF.Functions.Like(x.PrmVoucherName, patRaw, "\\"));
+            var name = req.PrmVoucherName.Trim();
+            q = q.Where(x => x.PrmVoucherName == name);
         }
         if (!string.IsNullOrWhiteSpace(req.KeyWord))
         {
@@ -431,16 +430,14 @@ public class PrmVoucherNewCarController(AppDbContext db) : Controller
         entity.LogLUDTimeUTC = now;
         entity.LogLUBy = actor;
 
-        // Đóng EffDateEnd của chương trình trước đó đang chạy về ngày liền trước EffDateStart mới (Promotion.cs:7811)
-        var prevs = await db.PrmVoucherNewCars
-            .Where(t => t.PrmVoucherCode != code && t.PrmVoucherStatus == LoyaltyConst.PrmStatus.Finish &&
-                        string.Compare(t.EffDateStart, today) <= 0 && string.Compare(today, t.EffDateEnd) <= 0)
-            .ToListAsync();
-        if (prevs.Count > 0 && DateTime.TryParse(entity.EffDateStart, out var dtStart))
+        // Đóng EffDateEnd của chương trình trước đó đang chạy về ngày liền trước today CHỈ khi EffDateStart <= today (Promotion.cs:7811-7832)
+        if (string.Compare(entity.EffDateStart, today, StringComparison.Ordinal) <= 0)
         {
-            var closeDate = string.Compare(entity.EffDateStart, today, StringComparison.Ordinal) <= 0
-                ? DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd")
-                : dtStart.AddDays(-1).ToString("yyyy-MM-dd");
+            var prevs = await db.PrmVoucherNewCars
+                .Where(t => t.PrmVoucherCode != code && t.PrmVoucherStatus == LoyaltyConst.PrmStatus.Finish &&
+                            string.Compare(t.EffDateStart, today) <= 0 && string.Compare(today, t.EffDateEnd) <= 0)
+                .ToListAsync();
+            var closeDate = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd");
             foreach (var p in prevs) p.EffDateEnd = closeDate;
         }
 

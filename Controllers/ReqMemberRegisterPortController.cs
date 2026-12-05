@@ -264,7 +264,17 @@ public class ReqMemberRegisterController(AppDbContext db) : Controller
     {
         var code = (ReqMemberRegisterCode ?? "").Trim();
         if (string.IsNullOrWhiteSpace(code))
-            return BadRequest(new { Success = false, ErrorCode = "invalid_ReqMemberRegisterCode", Message = "Thiếu ReqMemberRegisterCode." });
+            return Ok(new
+            {
+                Success = true,
+                Data = new
+                {
+                    Req_MemberRegister = (object?)null,
+                    Lst_Req_MemberRegisterIDAttachFile = Array.Empty<object>(),
+                    Lst_Req_MemberRegisterVehicleAttachFile = Array.Empty<object>(),
+                    Lst_Req_MemberRegisterAttachFile = Array.Empty<object>()
+                }
+            });
 
         var entity = await db.ReqMemberRegisters.AsNoTracking().FirstOrDefaultAsync(x => x.ReqMemberRegisterCode == code);
         if (entity == null)
@@ -500,28 +510,35 @@ public class ReqMemberRegisterController(AppDbContext db) : Controller
         var remark = body?.Req_MemberRegister?.Remark ?? body?.Remark ?? Remark;
         if (remark != null) entity.Remark = remark.Trim();
 
-        if (body?.Lst_Req_MemberRegisterAttachFile != null)
-        {
-            db.ReqMemberRegisterAttachFiles.RemoveRange(await db.ReqMemberRegisterAttachFiles.Where(f => f.ReqMemberRegisterCodeSys == code).ToListAsync());
-            int idx = 0;
-            foreach (var f in body.Lst_Req_MemberRegisterAttachFile)
-            {
-                idx++;
-                var path = f.FilePath?.Trim() ?? "";
-                db.ReqMemberRegisterAttachFiles.Add(new ReqMemberRegisterAttachFileEntity
-                {
-                    ReqMemberRegisterCodeSys = code, Idx = f.Idx > 0 ? f.Idx : idx,
-                    NetworkID = entity.NetworkID, OrgID = entity.OrgID,
-                    FileType = string.IsNullOrWhiteSpace(f.FileType) ? Path.GetExtension(path).TrimStart('.').ToLowerInvariant() : f.FileType.Trim(),
-                    FileName = string.IsNullOrWhiteSpace(f.FileName) ? Path.GetFileName(path) : f.FileName.Trim(),
-                    FilePath = path, LogLUDTimeUTC = now, LogLUBy = actor
-                });
-            }
-        }
+        await SaveAttachFilesAsync(code, entity, body?.Lst_Req_MemberRegisterAttachFile, now, actor);
 
         await db.SaveChangesAsync();
         var enriched = await EnrichRequestsAsync([entity]);
         return Ok(new { Success = true, Data = enriched[0] });
+    }
+
+    private async Task SaveAttachFilesAsync(string code, ReqMemberRegisterEntity entity, List<ReqAttachFileInput>? files, string now, string actor)
+    {
+        if (files == null) return;
+        db.ReqMemberRegisterAttachFiles.RemoveRange(await db.ReqMemberRegisterAttachFiles.Where(f => f.ReqMemberRegisterCodeSys == code).ToListAsync());
+        int idx = 0;
+        foreach (var f in files)
+        {
+            idx++;
+            var path = f.FilePath?.Trim() ?? "";
+            db.ReqMemberRegisterAttachFiles.Add(new ReqMemberRegisterAttachFileEntity
+            {
+                ReqMemberRegisterCodeSys = code,
+                Idx = f.Idx > 0 ? f.Idx : idx,
+                NetworkID = entity.NetworkID,
+                OrgID = entity.OrgID,
+                FileType = string.IsNullOrWhiteSpace(f.FileType) ? Path.GetExtension(path).TrimStart('.').ToLowerInvariant() : f.FileType.Trim(),
+                FileName = string.IsNullOrWhiteSpace(f.FileName) ? Path.GetFileName(path) : f.FileName.Trim(),
+                FilePath = path,
+                LogLUDTimeUTC = now,
+                LogLUBy = actor
+            });
+        }
     }
 
     // =========================================================================
@@ -553,6 +570,7 @@ public class ReqMemberRegisterController(AppDbContext db) : Controller
         entity.Remark = remark;
         entity.LogLUDTimeUTC = now;
         entity.LogLUBy = actor;
+        await SaveAttachFilesAsync(code, entity, body?.Lst_Req_MemberRegisterAttachFile, now, actor);
         await db.SaveChangesAsync();
 
         var enriched = await EnrichRequestsAsync([entity]);
@@ -588,6 +606,7 @@ public class ReqMemberRegisterController(AppDbContext db) : Controller
         entity.Remark = remark;
         entity.LogLUDTimeUTC = now;
         entity.LogLUBy = actor;
+        await SaveAttachFilesAsync(code, entity, body?.Lst_Req_MemberRegisterAttachFile, now, actor);
         await db.SaveChangesAsync();
 
         var enriched = await EnrichRequestsAsync([entity]);

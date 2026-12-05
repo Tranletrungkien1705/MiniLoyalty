@@ -86,6 +86,21 @@ public class AppDbContext : DbContext
     public DbSet<PrmCarNewDtlEntity> PrmCarNewDtls => Set<PrmCarNewDtlEntity>();
     public DbSet<PrmCarNewSpecEntity> PrmCarNewSpecs => Set<PrmCarNewSpecEntity>();
 
+    // Port 1:1 2022.7.Loyalty (Wave 7)
+    public DbSet<CrdDealSerRoEntity> CrdDealSerRos => Set<CrdDealSerRoEntity>();
+    public DbSet<CrdDealSerRoDtlEntity> CrdDealSerRoDtls => Set<CrdDealSerRoDtlEntity>();
+    public DbSet<CrdDealSerRoVoucherEntity> CrdDealSerRoVouchers => Set<CrdDealSerRoVoucherEntity>();
+    public DbSet<CrdMemberDiscountTransactionEntity> CrdMemberDiscountTransactions => Set<CrdMemberDiscountTransactionEntity>();
+    public DbSet<MstParamSysEntity> MstParamSyss => Set<MstParamSysEntity>();
+    public DbSet<MstExpenseTypeEntity> MstExpenseTypes => Set<MstExpenseTypeEntity>();
+    public DbSet<MstPolicyExpenseTypeEntity> MstPolicyExpenseTypes => Set<MstPolicyExpenseTypeEntity>();
+    public DbSet<MstPolicyMoneyToPointServiceEntity> MstPolicyMoneyToPointServices => Set<MstPolicyMoneyToPointServiceEntity>();
+    public DbSet<MstPolicyMoneyToPointServiceDtlEntity> MstPolicyMoneyToPointServiceDtls => Set<MstPolicyMoneyToPointServiceDtlEntity>();
+    public DbSet<MstBirthPolicyEntity> MstBirthPolicies => Set<MstBirthPolicyEntity>();
+    public DbSet<MstBirthPolicyDtlEntity> MstBirthPolicyDtls => Set<MstBirthPolicyDtlEntity>();
+    public DbSet<RptPeCrdTransationDeCreaseInstEntity> RptPeCrdTransationDeCreaseInsts => Set<RptPeCrdTransationDeCreaseInstEntity>();
+    public DbSet<RptPeCrdTransationInCreaseHistEntity> RptPeCrdTransationInCreaseHists => Set<RptPeCrdTransationInCreaseHistEntity>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         if (Database.IsNpgsql()) b.HasDefaultSchema("miniloyalty");
@@ -442,6 +457,83 @@ public class AppDbContext : DbContext
         {
             e.ToTable("Prm_CarNewSpec");
             e.HasKey(x => new { x.PRMCNCodeSys, x.Idx, x.ModelCode });
+        });
+
+        // --- Wave 7 ---
+        b.Entity<CrdDealSerRoEntity>(e =>
+        {
+            e.ToTable("Crd_DealSerRO");
+            e.HasKey(x => x.DealSerRONo);
+            e.HasIndex(x => x.MemberNo);
+            e.HasIndex(x => x.CardNo);
+            e.HasIndex(x => x.DLCode);
+        });
+        b.Entity<CrdDealSerRoDtlEntity>(e =>
+        {
+            e.ToTable("Crd_DealSerRODtl");
+            e.HasKey(x => new { x.DealSerRONo, x.ExpenseType });
+        });
+        b.Entity<CrdDealSerRoVoucherEntity>(e =>
+        {
+            e.ToTable("Crd_DealSerROVoucher");
+            e.HasKey(x => new { x.DealSerRONo, x.VoucherNo });
+        });
+        b.Entity<CrdMemberDiscountTransactionEntity>(e =>
+        {
+            e.ToTable("Crd_MemberDiscountTransaction");
+            e.HasKey(x => x.AutoId);
+            e.HasIndex(x => new { x.MemberNo, x.DealPointType });
+            e.HasIndex(x => x.CreateDate);
+            e.HasIndex(x => x.RefNo);
+        });
+        b.Entity<MstParamSysEntity>(e =>
+        {
+            e.ToTable("Mst_ParamSys");
+            e.HasKey(x => x.ParamCode);
+        });
+        b.Entity<MstExpenseTypeEntity>(e =>
+        {
+            e.ToTable("Mst_ExpenseType");
+            e.HasKey(x => x.ExpenseType);
+        });
+        b.Entity<MstPolicyExpenseTypeEntity>(e =>
+        {
+            e.ToTable("Mst_PolicyExpenseType");
+            e.HasKey(x => new { x.PolicyExpenseTypeNo, x.ExpenseType });
+            e.HasIndex(x => x.ExpenseType);
+        });
+        b.Entity<MstPolicyMoneyToPointServiceEntity>(e =>
+        {
+            e.ToTable("Mst_PolicyMoneyToPointService");
+            e.HasKey(x => x.PolicyCode);
+        });
+        b.Entity<MstPolicyMoneyToPointServiceDtlEntity>(e =>
+        {
+            e.ToTable("Mst_PolicyMoneyToPointServiceDtl");
+            e.HasKey(x => new { x.PolicyCode, x.CardType });
+        });
+        b.Entity<MstBirthPolicyEntity>(e =>
+        {
+            e.ToTable("Mst_BirthPolicy");
+            e.HasKey(x => x.BirthPolicyNo);
+        });
+        b.Entity<MstBirthPolicyDtlEntity>(e =>
+        {
+            e.ToTable("Mst_BirthPolicyDtl");
+            e.HasKey(x => new { x.BirthPolicyNo, x.CardType });
+        });
+        b.Entity<RptPeCrdTransationDeCreaseInstEntity>(e =>
+        {
+            e.ToTable("RptPE_CrdTransationDeCreaseInst");
+            e.HasKey(x => new { x.RptPEPDCInstNo, x.MemberNo, x.CardNo, x.RefNoIC, x.RefNoDC });
+            e.HasIndex(x => x.RefNoIC);
+            e.HasIndex(x => x.RefNoDC);
+        });
+        b.Entity<RptPeCrdTransationInCreaseHistEntity>(e =>
+        {
+            e.ToTable("RptPE_CrdTransationInCreaseHist");
+            e.HasKey(x => new { x.RptPEPDCInstNo, x.MemberNo, x.CardNo, x.RefNo });
+            e.HasIndex(x => x.RefNo);
         });
     }
 
