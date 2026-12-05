@@ -184,9 +184,9 @@ public class MstAgentController(AppDbContext db) : Controller
             existing.AgentAddress = src.AgentAddress.Trim();
         if (ShouldUpdate("Mst_Agent.FlagActive") && src?.FlagActive != null)
             existing.FlagActive = src.FlagActive == "0" ? "0" : "1";
-        if (!string.IsNullOrWhiteSpace(src?.ProvinceCode))
+        if (ShouldUpdate("Mst_Agent.ProvinceCode") && !string.IsNullOrWhiteSpace(src?.ProvinceCode))
             existing.ProvinceCode = src.ProvinceCode.Trim();
-        if (!string.IsNullOrWhiteSpace(src?.DistrictCode))
+        if (ShouldUpdate("Mst_Agent.DistrictCode") && !string.IsNullOrWhiteSpace(src?.DistrictCode))
             existing.DistrictCode = src.DistrictCode.Trim();
 
         existing.LogLUDTimeUTC = NowUtc();

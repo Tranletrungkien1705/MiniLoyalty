@@ -34,7 +34,8 @@ public class InvFTempPrintController(AppDbContext db) : Controller
         x.NetworkID,
         x.OrgID,
         x.TempPrintType,
-        TempPrintTypeName = typeNames.TryGetValue(x.TempPrintType, out var tn) ? tn : x.TempPrintType,
+        TempPrintName = typeNames.TryGetValue(x.TempPrintType, out var tn) ? tn : x.TempPrintType,
+        TempPrintTypeName = typeNames.TryGetValue(x.TempPrintType, out var tn2) ? tn2 : x.TempPrintType,
         x.IF_TempPrintName,
         x.LogoFilePath,
         x.BackgroundFilePath,
@@ -97,7 +98,7 @@ public class InvFTempPrintController(AppDbContext db) : Controller
 
         var rows = await q.OrderByDescending(x => x.IF_TempPrintNo).ToListAsync();
         var types = await db.MstTempPrintTypes.AsNoTracking().ToListAsync();
-        var typeNames = types.ToDictionary(t => t.TempPrintType, t => t.TempPrintTypeName, StringComparer.OrdinalIgnoreCase);
+        var typeNames = types.ToDictionary(t => t.TempPrintType, t => t.TempPrintName, StringComparer.OrdinalIgnoreCase);
 
         return Ok(new
         {
@@ -163,7 +164,7 @@ public class InvFTempPrintController(AppDbContext db) : Controller
             db.InvFTempPrints.Add(entity);
             await db.SaveChangesAsync();
             var types = await db.MstTempPrintTypes.AsNoTracking().ToListAsync();
-            var typeNames = types.ToDictionary(t => t.TempPrintType, t => t.TempPrintTypeName, StringComparer.OrdinalIgnoreCase);
+            var typeNames = types.ToDictionary(t => t.TempPrintType, t => t.TempPrintName, StringComparer.OrdinalIgnoreCase);
             return Ok(new { Success = true, Action = "CREATE", Data = Project(entity, typeNames) });
         }
 
@@ -190,7 +191,7 @@ public class InvFTempPrintController(AppDbContext db) : Controller
 
         await db.SaveChangesAsync();
         var tList = await db.MstTempPrintTypes.AsNoTracking().ToListAsync();
-        var tMap = tList.ToDictionary(t => t.TempPrintType, t => t.TempPrintTypeName, StringComparer.OrdinalIgnoreCase);
+        var tMap = tList.ToDictionary(t => t.TempPrintType, t => t.TempPrintName, StringComparer.OrdinalIgnoreCase);
         return Ok(new { Success = true, Action = "UPDATE", Data = Project(existing, tMap) });
     }
 

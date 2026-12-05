@@ -1,0 +1,133 @@
+@{
+    ViewData["Title"] = "Cấu hình Cột hiển thị (Mst_ColumnConfig)";
+}
+<!-- port 1:1 MstColumnConfigController.cs — Mst_ColumnConfig -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Cấu hình Cột hiển thị (Mst_ColumnConfig)
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 MstColumnConfigController.cs — Mst_ColumnConfig</span>
+        </h1>
+        <div class="text-muted small">11 cột DB <code>Mst_ColumnConfig</code> · Khóa (OrgID, TableName, ColumnName) · Partial PUT Anti-Wipe</div>
+    </div>
+</div>
+
+<div id="ccAlert" class="alert d-none"></div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label small mb-1">OrgID (=)</label><input id="fOrg" class="form-control form-control-sm" placeholder="3253935000"></div>
+        <div class="col-md-3"><label class="form-label small mb-1">TableName (=)</label><input id="fTbl" class="form-control form-control-sm" placeholder="Crd_Member"></div>
+        <div class="col-md-3"><label class="form-label small mb-1">Từ khóa (LIKE)</label><input id="fKeyWord" class="form-control form-control-sm"></div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetCc">Xóa</button>
+            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSearchCc"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card p-3">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm align-middle mb-0">
+                    <thead><tr><th>OrgID</th><th>TableName</th><th>ColumnName</th><th>Format</th><th>Mô tả</th><th>FlagActive</th><th>Thao tác</th></tr></thead>
+                    <tbody id="tbCc"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-3">
+            <h6 class="fw-bold mb-2">Cập nhật Cấu hình Cột</h6>
+            <div class="mb-2"><label class="form-label small mb-1">OrgID (*)</label><input id="eOrg" class="form-control form-control-sm" value="3253935000"></div>
+            <div class="mb-2"><label class="form-label small mb-1">TableName (*)</label><input id="eTbl" class="form-control form-control-sm"></div>
+            <div class="mb-2"><label class="form-label small mb-1">ColumnName (*)</label><input id="eCol" class="form-control form-control-sm"></div>
+            <div class="mb-2"><label class="form-label small mb-1">ColumnFormat</label><input id="eFmt" class="form-control form-control-sm"></div>
+            <div class="mb-2"><label class="form-label small mb-1">ColumnDesc</label><input id="eDesc" class="form-control form-control-sm"></div>
+            <div class="form-check mb-3">
+                <input id="eFlagActive" type="checkbox" class="form-check-input" value="1" checked />
+                <input type="hidden" name="FlagActiveHidden" value="false" />
+                <label class="form-check-label small" for="eFlagActive">Hoạt động (FlagActive = 1)</label>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm w-100" id="btnUpdateCc"><i class="bi bi-save me-1"></i>Cập nhật cấu hình</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const norm = (o) => { if (!o || typeof o !== 'object') return o; const r = {}; for (const [k, v] of Object.entries(o)) { r[k] = v; r[k[0].toUpperCase() + k.slice(1)] = v; } return r; };
+    const elAlert = document.getElementById('ccAlert');
+    const showMsg = (ok, m) => { elAlert.className = 'alert py-2 small ' + (ok ? 'alert-success' : 'alert-danger'); elAlert.textContent = m; };
+    let cache = [];
+
+    async function load() {
+        const payload = {
+            OrgID: document.getElementById('fOrg').value.trim() || null,
+            TableName: document.getElementById('fTbl').value.trim() || null,
+            KeyWord: document.getElementById('fKeyWord').value.trim() || null
+        };
+        const res = await fetch('/api/mst-column-config/get', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = norm(await res.json());
+        cache = (j.Lst_Mst_ColumnConfig || []).map(norm);
+        document.getElementById('tbCc').innerHTML = cache.length === 0
+            ? '<tr><td colspan="7" class="text-center text-muted py-3">Không có dữ liệu</td></tr>'
+            : cache.map(r => `<tr>
+                <td><code>${esc(r.OrgID)}</code></td>
+                <td><code>${esc(r.TableName)}</code></td>
+                <td><code>${esc(r.ColumnName)}</code></td>
+                <td class="small"><code>${esc(r.ColumnFormat)}</code></td>
+                <td class="small">${esc(r.ColumnDesc)}</td>
+                <td><span class="badge ${r.FlagActive === '1' ? 'bg-success' : 'bg-secondary'}">${esc(r.FlagActive)}</span></td>
+                <td><button type="button" class="btn btn-outline-primary btn-sm py-0 btn-edit-cc" data-org="${esc(r.OrgID)}" data-tbl="${esc(r.TableName)}" data-col="${esc(r.ColumnName)}">Sửa</button></td>
+            </tr>`).join('');
+    }
+
+    document.getElementById('tbCc').addEventListener('click', (ev) => {
+        const btnEdit = ev.target.closest('.btn-edit-cc');
+        if (!btnEdit) return;
+        const item = cache.find(x => x.OrgID === btnEdit.dataset.org && x.TableName === btnEdit.dataset.tbl && x.ColumnName === btnEdit.dataset.col);
+        if (!item) return;
+        document.getElementById('eOrg').value = item.OrgID || '';
+        document.getElementById('eTbl').value = item.TableName || '';
+        document.getElementById('eCol').value = item.ColumnName || '';
+        document.getElementById('eFmt').value = item.ColumnFormat || '';
+        document.getElementById('eDesc').value = item.ColumnDesc || '';
+        document.getElementById('eFlagActive').checked = item.FlagActive === '1';
+    });
+
+    document.getElementById('btnUpdateCc').addEventListener('click', async () => {
+        const payload = {
+            OrgID: document.getElementById('eOrg').value.trim(),
+            Mst_ColumnConfig: {
+                OrgID: document.getElementById('eOrg').value.trim(),
+                TableName: document.getElementById('eTbl').value.trim(),
+                ColumnName: document.getElementById('eCol').value.trim(),
+                ColumnFormat: document.getElementById('eFmt').value.trim(),
+                ColumnDesc: document.getElementById('eDesc').value.trim(),
+                FlagActive: document.getElementById('eFlagActive').checked ? '1' : '0'
+            }
+        };
+        const res = await fetch('/api/mst-column-config/update', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = norm(await res.json());
+        showMsg(j.Success, j.Success ? 'Cập nhật Mst_ColumnConfig thành công' : (j.Message || j.ErrorCode));
+        if (j.Success) load();
+    });
+
+    document.getElementById('btnSearchCc').addEventListener('click', load);
+    document.getElementById('btnResetCc').addEventListener('click', () => {
+        ['fOrg','fTbl','fKeyWord'].forEach(id => document.getElementById(id).value = '');
+        load();
+    });
+
+    load();
+})();
+</script>
+}

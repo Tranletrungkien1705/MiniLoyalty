@@ -572,6 +572,112 @@ public static class LoyaltyErrors
     public const string Mst_Area_Create_InvalidOrgID = "ErridnLoyalty.Mst_Area_Create_InvalidOrgID";
     public const string Mst_Area_Create_InvalidAreaName = "ErridnLoyalty.Mst_Area_Create_InvalidAreaName";
     public const string Mst_Area_UpdateX_InvalidAreaName = "ErridnLoyalty.Mst_Area_UpdateX_InvalidAreaName";
+
+    // Wave 9: Mst_BirthPolicy (Error.idN.TVAN.cs:1150-1174)
+    public const string Mst_BirthPolicy_CheckDB_BirthPolicyNoNotFound = "ErridnLoyalty.Mst_BirthPolicy_CheckDB_BirthPolicyNoNotFound";
+    public const string Mst_BirthPolicy_CheckDB_BirthPolicyNoExist = "ErridnLoyalty.Mst_BirthPolicy_CheckDB_BirthPolicyNoExist";
+    public const string Mst_BirthPolicy_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_BirthPolicy_CheckDB_FlagActiveNotMatched";
+    public const string Mst_BirthPolicy_SaveX_InvalidBirthPolicyNo = "ErridnLoyalty.Mst_BirthPolicy_SaveX_InvalidBirthPolicyNo";
+    public const string Mst_BirthPolicy_SaveX_InvalidValue = "ErridnLoyalty.Mst_BirthPolicy_SaveX_InvalidValue";
+    public const string Mst_BirthPolicy_SaveX_InvalidBirthPolicyName = "ErridnLoyalty.Mst_BirthPolicy_SaveX_InvalidBirthPolicyName";
+    public const string Mst_BirthPolicy_SaveX_Input_Mst_BirthPolicyDtlTblNotFound = "ErridnLoyalty.Mst_BirthPolicy_SaveX_Input_Mst_BirthPolicyDtlTblNotFound";
+    public const string Mst_BirthPolicy_Save = "ErridnLoyalty.Mst_BirthPolicy_Save";
+    public const string WAS_Mst_BirthPolicy_Save = "ErridnLoyalty.WAS_Mst_BirthPolicy_Save";
+    public const string Mst_BirthPolicy_SaveX_InvalidEffDateStart = "ErridnLoyalty.Mst_BirthPolicy_SaveX_InvalidEffDateStart";
+    public const string Mst_BirthPolicy_SaveX_InvalidFlagPointVoucher = "ErridnLoyalty.Mst_BirthPolicy_SaveX_InvalidFlagPointVoucher";
+    public const string WAS_Mst_BirthPolicy_Get = "ErridnLoyalty.WAS_Mst_BirthPolicy_Get";
+    public const string Mst_BirthPolicy_Get = "ErridnLoyalty.Mst_BirthPolicy_Get";
+    public const string Mst_BirthPolicy_Update = "ErridnLoyalty.Mst_BirthPolicy_Update";
+    public const string WAS_Mst_BirthPolicy_Update = "ErridnLoyalty.WAS_Mst_BirthPolicy_Update";
+    public const string Mst_BirthPolicy_UpdateX_InvalidEffDateStart = "ErridnLoyalty.Mst_BirthPolicy_UpdateX_InvalidEffDateStart";
+    public const string Mst_BirthPolicy_UpdateX_InvalidBirthPolicyNo = "ErridnLoyalty.Mst_BirthPolicy_UpdateX_InvalidBirthPolicyNo";
+    public const string Mst_BirthPolicy_UpdateX_InvalidValue = "ErridnLoyalty.Mst_BirthPolicy_UpdateX_InvalidValue";
+    public const string Mst_BirthPolicy_UpdateX_InvalidBirthPolicyName = "ErridnLoyalty.Mst_BirthPolicy_UpdateX_InvalidBirthPolicyName";
+    public const string Mst_BirthPolicy_UpdateX_Input_Mst_BirthPolicyDtlTblNotFound = "ErridnLoyalty.Mst_BirthPolicy_UpdateX_Input_Mst_BirthPolicyDtlTblNotFound";
+
+    // Wave 9: Mst_CarBrand (Error.idN.TVAN.cs:985-1000)
+    public const string Mst_CarBrand_Create_InvalidBrandCode = "ErridnLoyalty.Mst_CarBrand_Create_InvalidBrandCode";
+    public const string Mst_CarBrand_Create = "ErridnLoyalty.Mst_CarBrand_Create";
+    public const string WAS_Mst_CarBrand_Create = "ErridnLoyalty.Mst_CarBrand_Create";
+    public const string Mst_CarBrand_CheckDB_BrandNotFound = "ErridnLoyalty.ErridnLoyalty.Mst_CarBrand_CheckDB_BrandNotFound";
+    public const string Mst_CarBrand_CheckDB_BrandExist = "ErridnLoyalty.Mst_CarBrand_CheckDB_BrandExist";
+    public const string Mst_CarBrand_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_CarBrand_CheckDB_FlagActiveNotMatched";
+    public const string Mst_CarBrand_Update = "ErridnLoyalty.Mst_CarBrand_Update";
+    public const string WAS_Mst_CarBrand_Update = "ErridnLoyalty.WAS_Mst_CarBrand_Update";
+    public const string WAS_Mst_CarBrand_Delete = "ErridnLoyalty.WAS_Mst_CarBrand_Delete";
+    public const string Mst_CarBrand_Delete = "ErridnLoyalty.Mst_CarBrand_Delete";
+    public const string WAS_Mst_CarBrand_Get = "ErridnLoyalty.WAS_Mst_CarBrand_Get";
+    public const string Mst_CarBrand_Get = "ErridnLoyalty.Mst_CarBrand_Get";
+
+    // Wave 9: Mst_CarModel (Error.DMS.Chain.cs:650-671)
+    public const string Mst_CarModel_CheckDB_CarModelNotFound = "ErridnLoyalty.Mst_CarModel_CheckDB_CarModelNotFound";
+    public const string Mst_CarModel_CheckDB_CarModelExist = "ErridnLoyalty.Mst_CarModel_CheckDB_CarModelExist";
+    public const string Mst_CarModel_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_CarModel_CheckDB_FlagActiveNotMatched";
+    public const string Mst_CarModel_Get = "ErridnLoyalty.Mst_CarModel_Get";
+    public const string WAS_Mst_CarModel_Get = "ErridnLoyalty.WAS_Mst_CarModel_Get";
+    public const string Mst_CarModel_Create = "ErridnLoyalty.Mst_CarModel_Create";
+    public const string WAS_Mst_CarModel_Create = "ErridnLoyalty.WAS_Mst_CarModel_Create";
+    public const string Mst_CarModel_Create_InvalidModelCode = "ErridnLoyalty.Mst_CarModel_Create_InvalidModelCode";
+    public const string Mst_CarModel_Create_InvalidModelName = "ErridnLoyalty.Mst_CarModel_Create_InvalidModelName";
+    public const string Mst_CarModel_Update = "ErridnLoyalty.Mst_CarModel_Update";
+    public const string WAS_Mst_CarModel_Update = "ErridnLoyalty.WAS_Mst_CarModel_Update";
+    public const string Mst_CarModel_Update_InvalidModelName = "ErridnLoyalty.Mst_CarModel_Update_InvalidModelName";
+    public const string Mst_CarModel_Delete = "ErridnLoyalty.Mst_CarModel_Delete";
+    public const string WAS_Mst_CarModel_Delete = "ErridnLoyalty.WAS_Mst_CarModel_Delete";
+
+    // Wave 9: Mst_CertificateGroup (Error.HRM.cs:1024-1033)
+    public const string Mst_CertificateGroup_CheckDB_CertificateGroupCodeNotFound = "ErridnLoyalty.Mst_CertificateGroup_CheckDB_CertificateGroupCodeNotFound";
+    public const string Mst_CertificateGroup_CheckDB_CertificateGroupCodeExist = "ErridnLoyalty.Mst_CertificateGroup_CheckDB_CertificateGroupCodeExist";
+    public const string Mst_CertificateGroup_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_CertificateGroup_CheckDB_FlagActiveNotMatched";
+    public const string Mst_CertificateGroup_Get = "ErridnLoyalty.Mst_CertificateGroup_Get";
+    public const string WAS_Mst_CertificateGroup_Get = "ErridnLoyalty.WAS_Mst_CertificateGroup_Get";
+
+    // Wave 9: Mst_ColumnConfig (Error.idN.InBrand.cs:933-963)
+    public const string WAS_Mst_ColumnConfig_Get = "ErridNTVAN.WAS_Mst_ColumnConfig_Get";
+    public const string Mst_ColumnConfig_Get = "ErridNTVAN.Mst_ColumnConfig_Get";
+    public const string Mst_ColumnConfig_Create = "ErridNTVAN.Mst_ColumnConfig_Create";
+    public const string Mst_ColumnConfig_Create_InvalidTableName = "ErridNTVAN.Mst_ColumnConfig_Create_InvalidTableName";
+    public const string Mst_ColumnConfig_Create_InvalidColumnName = "ErridNTVAN.Mst_ColumnConfig_Create_InvalidColumnName";
+    public const string Mst_ColumnConfig_Update = "ErridNTVAN.Mst_ColumnConfig_Update";
+    public const string Mst_ColumnConfig_Update_InvalidTableName = "ErridNTVAN.Mst_ColumnConfig_Update_InvalidTableName";
+    public const string Mst_ColumnConfig_Delete = "ErridNTVAN.Mst_ColumnConfig_Delete";
+    public const string Mst_ColumnConfig_CheckDB_ColumnConfigNotFound = "ErridNTVAN.Mst_ColumnConfig_CheckDB_ColumnConfigNotFound";
+    public const string Mst_ColumnConfig_CheckDB_ColumnConfigExist = "ErridNTVAN.Mst_ColumnConfig_CheckDB_ColumnConfigExist";
+    public const string Mst_ColumnConfig_CheckDB_FlagActiveNotMatched = "ErridNTVAN.Mst_ColumnConfig_CheckDB_FlagActiveNotMatched";
+    public const string WAS_Mst_ColumnConfig_Update = "ErridNTVAN.WAS_Mst_ColumnConfig_Update";
+
+    // Wave 9: Mst_Country (Error.DMS.Chain.cs:1244-1274)
+    public const string Mst_Country_CheckDB_CountryNotFound = "ErridnLoyalty.Mst_Country_CheckDB_CountryNotFound";
+    public const string Mst_Country_CheckDB_CountryExist = "ErridnLoyalty.Mst_Country_CheckDB_CountryExist";
+    public const string Mst_Country_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_Country_CheckDB_FlagActiveNotMatched";
+    public const string Mst_Country_Get = "ErridnLoyalty.Mst_Country_Get";
+    public const string WAS_Mst_Country_Get = "ErridnLoyalty.WAS_Mst_Country_Get";
+    public const string Mst_Country_Create = "ErridnLoyalty.Mst_Country_Create";
+    public const string Mst_Country_Create_InvalidCountryCode = "ErridnLoyalty.Mst_Country_Create_InvalidCountryCode";
+    public const string Mst_Country_Create_InvalidCountryName = "ErridnLoyalty.Mst_Country_Create_InvalidCountryName";
+    public const string WAS_Mst_Country_Create = "ErridnLoyalty.WAS_Mst_Country_Create";
+    public const string Mst_Country_Update = "ErridnLoyalty.Mst_Country_Update";
+    public const string Mst_Country_Update_InvalidCountryName = "ErridnLoyalty.Mst_Country_Update_InvalidCountryName";
+    public const string WAS_Mst_Country_Update = "ErridnLoyalty.WAS_Mst_Country_Update";
+    public const string Mst_Country_Delete = "ErridnLoyalty.Mst_Country_Delete";
+    public const string WAS_Mst_Country_Delete = "ErridnLoyalty.WAS_Mst_Country_Delete";
+
+    // Wave 9: Mst_CustomerInArea (Error.idN.TVAN.cs:1557-1560)
+    public const string Mst_CustomerInArea_SaveX_Input_BrandTblNotFound = "ErrProductCenter.Mst_CustomerInArea_SaveX_Input_BrandTblNotFound";
+    public const string Mst_CustomerInArea_SaveX_Input_BrandTblInvalid = "ErrProductCenter.Mst_CustomerInArea_SaveX_Input_BrandTblInvalid";
+    public const string WAS_Mst_CustomerInArea_Save = "ErrProductCenter.WAS_Mst_CustomerInArea_Save";
+    public const string Mst_CustomerInArea_Save = "ErrProductCenter.Mst_CustomerInArea_Save";
+
+    // Wave 9: Mst_CustomerInCustomerGroup (Error.DMS.Chain.cs:4497-4506)
+    public const string WAS_Mst_CustomerInCustomerGroup_Get = "ErridnLoyalty.Mst_Area_CheckDB_AreaNotFound";
+    public const string Mst_CustomerInCustomerGroup_CheckDB_AreaNotFound = "ErridnLoyalty.Mst_CustomerInCustomerGroup_CheckDB_AreaNotFound";
+    public const string Mst_CustomerInCustomerGroup_CheckDB_AreaExist = "ErridnLoyalty.Mst_CustomerInCustomerGroup_CheckDB_AreaExist";
+    public const string Mst_CustomerInCustomerGroup_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_CustomerInCustomerGroup_CheckDB_FlagActiveNotMatched";
+    public const string Mst_CustomerInCustomerGroup_Get = "ErridnLoyalty.Mst_CustomerInCustomerGroup_Get";
+    public const string Mst_CustomerInCustomerGroup_SaveX_Input_BrandTblNotFound = "ErridnLoyalty.Mst_CustomerInCustomerGroup_SaveX_Input_BrandTblNotFound";
+    public const string Mst_CustomerInCustomerGroup_SaveX_Input_BrandTblInvalid = "ErridnLoyalty.Mst_CustomerInCustomerGroup_SaveX_Input_BrandTblInvalid";
+    public const string Mst_CustomerInCustomerGroup_Save = "ErridnLoyalty.Mst_CustomerInCustomerGroup_Save";
+    public const string WAS_Mst_CustomerInCustomerGroup_Save = "ErridnLoyalty.WAS_Mst_CustomerInCustomerGroup_Save";
 }
 
 /// <summary>
@@ -2672,14 +2778,16 @@ public class CustomerDynamicFieldEntity
 }
 
 /// <summary>
-/// Bảng Mst_TempPrintType (5 cột DB) — Danh mục loại mẫu in.
-/// Port 1:1 từ MasterData.cs:45736-46050.
+/// Bảng Mst_TempPrintType (7 cột DB) — Danh mục loại mẫu in.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Mst_TempPrintType.cs &amp; MasterData.cs:45736-46050.
 /// </summary>
 [Table("Mst_TempPrintType")]
 public class MstTempPrintTypeEntity
 {
     [Key, MaxLength(50)] public string TempPrintType { get; set; } = "";     // Mã loại mẫu in (PK)
-    [MaxLength(200)] public string TempPrintTypeName { get; set; } = "";     // Tên loại mẫu in
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string TempPrintName { get; set; } = "";         // Tên loại mẫu in
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
     [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
     [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
@@ -2836,6 +2944,96 @@ public class MstAreaEntity
     public int AreaLevel { get; set; } = 1;                                  // Cấp độ khu vực trên cây
     [MaxLength(200)] public string AreaName { get; set; } = "";              // Tên khu vực
     [MaxLength(400)] public string? AreaDesc { get; set; }                   // Mô tả khu vực
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+// ============================================================================
+// Wave 9 Entities (Mst_CarBrand, Mst_CarModel, Mst_CertificateGroup,
+// Mst_ColumnConfig, Mst_Country; plus existing Mst_BirthPolicy*,
+// Mst_CustomerInArea, Mst_CustomerInCustomerGroup)
+// ============================================================================
+
+/// <summary>
+/// Bảng Mst_CarBrand (7 cột DB) — Danh mục Nhãn hiệu xe (BrandCode PK).
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Mst_CarBrand.cs &amp; Master.Loyalty.cs:28-1430.
+/// </summary>
+[Table("Mst_CarBrand")]
+public class MstCarBrandEntity
+{
+    [Key, MaxLength(50)] public string BrandCode { get; set; } = "";         // Mã nhãn hiệu xe (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string BrandName { get; set; } = "";             // Tên nhãn hiệu xe
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_CarModel (8 cột DB) — Danh mục Dòng xe / Model xe theo BrandCode.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Mst_CarModel.cs &amp; Master.Loyalty.cs:1434-2860.
+/// </summary>
+[Table("Mst_CarModel")]
+public class MstCarModelEntity
+{
+    [Key, MaxLength(50)] public string ModelCode { get; set; } = "";         // Mã model xe (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string BrandCode { get; set; } = "";              // Mã nhãn hiệu xe (FK Mst_CarBrand)
+    [MaxLength(200)] public string ModelName { get; set; } = "";             // Tên model xe
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_CertificateGroup (6 cột DB) — Danh mục Nhóm chứng chỉ / giấy tờ tùy thân.
+/// Port 1:1 từ 12.Dev.Common/Models/HRM/Mst_CertificateGroup.cs &amp; MasterData.cs:44420-44856.
+/// </summary>
+[Table("Mst_CertificateGroup")]
+public class MstCertificateGroupEntity
+{
+    [Key, MaxLength(50)] public string CertificateGroupCode { get; set; } = ""; // Mã nhóm chứng chỉ (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";                 // Mã mạng lưới
+    [MaxLength(200)] public string CertificateGroupName { get; set; } = "";   // Tên nhóm chứng chỉ
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";               // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }                  // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                       // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_ColumnConfig (11 cột DB) — Cấu hình định dạng cột hiển thị/xuất dữ liệu theo OrgID + TableName + ColumnName.
+/// Port 1:1 từ 12.Dev.Common/Models/Mst_ColumnConfig.cs &amp; Master.1.cs:6158-6900.
+/// </summary>
+[Table("Mst_ColumnConfig")]
+public class MstColumnConfigEntity
+{
+    [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public long AutoId { get; set; }                                         // Khóa tự tăng (PK)
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức/đơn vị
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string? ColumnConfigGrpCode { get; set; }         // Mã nhóm cấu hình cột
+    [MaxLength(100)] public string TableName { get; set; } = "";             // Tên bảng
+    [MaxLength(100)] public string ColumnName { get; set; } = "";            // Tên cột
+    [MaxLength(200)] public string? ColumnFormat { get; set; }               // Định dạng hiển thị cột
+    [MaxLength(400)] public string? ColumnDesc { get; set; }                 // Mô tả cột
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_Country (6 cột DB) — Danh mục Quốc gia.
+/// Port 1:1 từ 12.Dev.Common/Models/Mst_Country.cs &amp; Master.cs:3240-4323.
+/// </summary>
+[Table("Mst_Country")]
+public class MstCountryEntity
+{
+    [Key, MaxLength(50)] public string CountryCode { get; set; } = "";       // Mã quốc gia (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string CountryName { get; set; } = "";           // Tên quốc gia
     [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
     [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối

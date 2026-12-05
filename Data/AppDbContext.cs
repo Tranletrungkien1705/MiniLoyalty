@@ -114,6 +114,13 @@ public class AppDbContext : DbContext
     public DbSet<MstAgentEntity> MstAgents => Set<MstAgentEntity>();
     public DbSet<MstAreaEntity> MstAreas => Set<MstAreaEntity>();
 
+    // Port 1:1 2022.7.Loyalty (Wave 9)
+    public DbSet<MstCarBrandEntity> MstCarBrands => Set<MstCarBrandEntity>();
+    public DbSet<MstCarModelEntity> MstCarModels => Set<MstCarModelEntity>();
+    public DbSet<MstCertificateGroupEntity> MstCertificateGroups => Set<MstCertificateGroupEntity>();
+    public DbSet<MstColumnConfigEntity> MstColumnConfigs => Set<MstColumnConfigEntity>();
+    public DbSet<MstCountryEntity> MstCountries => Set<MstCountryEntity>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         if (Database.IsNpgsql()) b.HasDefaultSchema("miniloyalty");
@@ -607,6 +614,35 @@ public class AppDbContext : DbContext
             e.ToTable("Mst_Area");
             e.HasKey(x => new { x.OrgID, x.AreaCode });
             e.HasIndex(x => new { x.OrgID, x.AreaCodeParent });
+        });
+
+        // --- Wave 9 ---
+        b.Entity<MstCarBrandEntity>(e =>
+        {
+            e.ToTable("Mst_CarBrand");
+            e.HasKey(x => x.BrandCode);
+        });
+        b.Entity<MstCarModelEntity>(e =>
+        {
+            e.ToTable("Mst_CarModel");
+            e.HasKey(x => x.ModelCode);
+            e.HasIndex(x => x.BrandCode);
+        });
+        b.Entity<MstCertificateGroupEntity>(e =>
+        {
+            e.ToTable("Mst_CertificateGroup");
+            e.HasKey(x => x.CertificateGroupCode);
+        });
+        b.Entity<MstColumnConfigEntity>(e =>
+        {
+            e.ToTable("Mst_ColumnConfig");
+            e.HasKey(x => x.AutoId);
+            e.HasIndex(x => new { x.OrgID, x.TableName, x.ColumnName }).IsUnique();
+        });
+        b.Entity<MstCountryEntity>(e =>
+        {
+            e.ToTable("Mst_Country");
+            e.HasKey(x => x.CountryCode);
         });
     }
 

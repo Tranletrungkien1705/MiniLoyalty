@@ -82,7 +82,7 @@
         cache = j.Lst_InvF_TempPrint || [];
         const types = j.Lst_Mst_TempPrintType || [];
         if (types.length && document.getElementById('eType').options.length === 0) {
-            const opts = types.map(t => `<option value="${esc(t.TempPrintType)}">${esc(t.TempPrintType)} - ${esc(t.TempPrintTypeName)}</option>`).join('');
+            const opts = types.map(t => `<option value="${esc(t.TempPrintType)}">${esc(t.TempPrintType)} - ${esc(t.TempPrintName || t.TempPrintTypeName)}</option>`).join('');
             document.getElementById('fType').innerHTML = '<option value="">Tất cả</option>' + opts;
             document.getElementById('eType').innerHTML = opts;
         }

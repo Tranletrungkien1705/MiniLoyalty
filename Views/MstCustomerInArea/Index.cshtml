@@ -1,0 +1,127 @@
+@{
+    ViewData["Title"] = "Khách hàng theo Khu vực (Mst_CustomerInArea)";
+}
+<!-- port 1:1 MstCustomerInAreaController.cs — Mst_CustomerInArea -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Khách hàng theo Khu vực (Mst_CustomerInArea)
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 MstCustomerInAreaController.cs — Mst_CustomerInArea</span>
+        </h1>
+        <div class="text-muted small">6 cột DB <code>Mst_CustomerInArea</code> · Multi-org key <code>OrgID|Code</code> · Anti-wipe khách hàng khác</div>
+    </div>
+</div>
+
+<div id="caAlert" class="alert d-none"></div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label small mb-1">OrgID (=)</label><input id="fOrg" class="form-control form-control-sm" placeholder="3253935001"></div>
+        <div class="col-md-3"><label class="form-label small mb-1">CustomerCodeSys (=)</label><input id="fCust" class="form-control form-control-sm" placeholder="CTMSYS001"></div>
+        <div class="col-md-3"><label class="form-label small mb-1">AreaCode (=)</label><input id="fArea" class="form-control form-control-sm" placeholder="NORTH"></div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetCa">Xóa</button>
+            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSearchCa"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card p-3">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm align-middle mb-0">
+                    <thead><tr><th>OrgID</th><th>CustomerCodeSys</th><th>Tên KH</th><th>AreaCode</th><th>Tên khu vực</th><th>Thao tác</th></tr></thead>
+                    <tbody id="tbCa"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-3">
+            <h6 class="fw-bold mb-2">Gán Khu vực cho Khách hàng</h6>
+            <div class="mb-2"><label class="form-label small mb-1">OrgID (*)</label><input id="eOrg" class="form-control form-control-sm" value="3253935001"></div>
+            <div class="mb-2"><label class="form-label small mb-1">CustomerCodeSys (*)</label><input id="eCust" class="form-control form-control-sm" placeholder="CTMSYS001"></div>
+            <div class="mb-2"><label class="form-label small mb-1">AreaCodes (cách nhau dấu phẩy) (*)</label><input id="eAreas" class="form-control form-control-sm" placeholder="NORTH,SOUTH"></div>
+            <div class="form-check mb-3">
+                <input id="eFlagDel" type="checkbox" class="form-check-input" value="1" />
+                <input type="hidden" name="FlagDeleteHidden" value="false" />
+                <label class="form-check-label small" for="eFlagDel">Xóa gán khu vực (FlagIsDelete = 1)</label>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm w-100" id="btnSaveCa"><i class="bi bi-save me-1"></i>Lưu phân bổ khu vực</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const norm = (o) => { if (!o || typeof o !== 'object') return o; const r = {}; for (const [k, v] of Object.entries(o)) { r[k] = v; r[k[0].toUpperCase() + k.slice(1)] = v; } return r; };
+    const elAlert = document.getElementById('caAlert');
+    const showMsg = (ok, m) => { elAlert.className = 'alert py-2 small ' + (ok ? 'alert-success' : 'alert-danger'); elAlert.textContent = m; };
+    let cache = [];
+
+    async function load() {
+        const payload = {
+            OrgID: document.getElementById('fOrg').value.trim() || null,
+            CustomerCodeSys: document.getElementById('fCust').value.trim() || null,
+            AreaCode: document.getElementById('fArea').value.trim() || null
+        };
+        const res = await fetch('/api/mst-customer-in-area/get', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = norm(await res.json());
+        cache = (j.Lst_Mst_CustomerInArea || []).map(norm);
+        document.getElementById('tbCa').innerHTML = cache.length === 0
+            ? '<tr><td colspan="6" class="text-center text-muted py-3">Không có dữ liệu</td></tr>'
+            : cache.map(r => `<tr>
+                <td><code>${esc(r.OrgID)}</code></td>
+                <td><code>${esc(r.CustomerCodeSys)}</code></td>
+                <td class="small">${esc(r.mc_CustomerName)}</td>
+                <td><code>${esc(r.AreaCode)}</code></td>
+                <td class="small">${esc(r.ma_AreaName)}</td>
+                <td><button type="button" class="btn btn-outline-danger btn-sm py-0 btn-del-ca" data-org="${esc(r.OrgID)}" data-cust="${esc(r.CustomerCodeSys)}" data-area="${esc(r.AreaCode)}">Xóa</button></td>
+            </tr>`).join('');
+    }
+
+    document.getElementById('tbCa').addEventListener('click', async (ev) => {
+        const btn = ev.target.closest('.btn-del-ca');
+        if (!btn) return;
+        const res = await fetch('/api/mst-customer-in-area/save', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                FlagIsDelete: '1', FlagDeleteSingle: true,
+                Lst_Mst_CustomerInArea: [{ OrgID: btn.dataset.org, CustomerCodeSys: btn.dataset.cust, AreaCode: btn.dataset.area }]
+            })
+        });
+        const j = norm(await res.json());
+        showMsg(j.Success, j.Success ? `Đã xóa ${btn.dataset.cust} khỏi ${btn.dataset.area}` : (j.Message || j.ErrorCode));
+        if (j.Success) load();
+    });
+
+    document.getElementById('btnSaveCa').addEventListener('click', async () => {
+        const org = document.getElementById('eOrg').value.trim();
+        const cust = document.getElementById('eCust').value.trim();
+        const areas = document.getElementById('eAreas').value.split(',').map(s => s.trim()).filter(Boolean);
+        const isDel = document.getElementById('eFlagDel').checked;
+        const rows = (areas.length ? areas : ['']).map(a => ({ OrgID: org, CustomerCodeSys: cust, AreaCode: a }));
+        const res = await fetch('/api/mst-customer-in-area/save', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ FlagIsDelete: isDel ? '1' : '0', Lst_Mst_CustomerInArea: rows })
+        });
+        const j = norm(await res.json());
+        showMsg(j.Success, j.Success ? `Đã lưu ${j.SavedCount} phân bổ khu vực` : (j.Message || j.ErrorCode));
+        if (j.Success) load();
+    });
+
+    document.getElementById('btnSearchCa').addEventListener('click', load);
+    document.getElementById('btnResetCa').addEventListener('click', () => {
+        ['fOrg','fCust','fArea'].forEach(id => document.getElementById(id).value = '');
+        load();
+    });
+
+    load();
+})();
+</script>
+}

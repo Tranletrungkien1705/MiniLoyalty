@@ -75,6 +75,7 @@ public static class Seeder
         await SeedWave6Async(db);
         await SeedWave7Async(db);
         await SeedWave8Async(db);
+        await SeedWave9Async(db);
     }
 
     private static readonly Type[] PortedEntityTypes =
@@ -167,7 +168,13 @@ public static class Seeder
         typeof(MstProvinceEntity),
         typeof(MstDistrictEntity),
         typeof(MstAgentEntity),
-        typeof(MstAreaEntity)
+        typeof(MstAreaEntity),
+        // Wave 9
+        typeof(MstCarBrandEntity),
+        typeof(MstCarModelEntity),
+        typeof(MstCertificateGroupEntity),
+        typeof(MstColumnConfigEntity),
+        typeof(MstCountryEntity)
     ];
 
     /// <summary>
@@ -1927,9 +1934,9 @@ public static class Seeder
         if (!await db.MstTempPrintTypes.AnyAsync())
         {
             db.MstTempPrintTypes.AddRange(
-                new MstTempPrintTypeEntity { TempPrintType = "CARD", TempPrintTypeName = "Mẫu in thẻ hội viên", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new MstTempPrintTypeEntity { TempPrintType = "RO", TempPrintTypeName = "Mẫu in phiếu báo giá / RO", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new MstTempPrintTypeEntity { TempPrintType = "VOUCHER", TempPrintTypeName = "Mẫu in phiếu Voucher", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+                new MstTempPrintTypeEntity { TempPrintType = "CARD", NetworkID = "3253935000", TempPrintName = "Mẫu in thẻ hội viên", Remark = "Thẻ thành viên Loyalty", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstTempPrintTypeEntity { TempPrintType = "RO", NetworkID = "3253935000", TempPrintName = "Mẫu in phiếu báo giá / RO", Remark = "Báo giá & lệnh sửa chữa", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstTempPrintTypeEntity { TempPrintType = "VOUCHER", NetworkID = "3253935000", TempPrintName = "Mẫu in phiếu Voucher", Remark = "E-Voucher ưu đãi", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
             await db.SaveChangesAsync();
         }
@@ -2072,6 +2079,76 @@ public static class Seeder
                 new MstAreaEntity { OrgID = "3253935000", AreaCode = "CENTRAL", NetworkID = "3253935000", AreaCodeParent = "ALL", AreaBUCode = "ALL.CENTRAL", AreaBUPattern = "ALL.CENTRAL%", AreaLevel = 2, AreaName = "Miền Trung", AreaDesc = "Khu vực miền Trung - Tây Nguyên", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new MstAreaEntity { OrgID = "3253935000", AreaCode = "SOUTH", NetworkID = "3253935000", AreaCodeParent = "ALL", AreaBUCode = "ALL.SOUTH", AreaBUPattern = "ALL.SOUTH%", AreaLevel = 2, AreaName = "Miền Nam", AreaDesc = "Khu vực phía Nam", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new MstAreaEntity { OrgID = "3253935001", AreaCode = "NORTH", NetworkID = "3253935000", AreaCodeParent = null, AreaBUCode = "NORTH", AreaBUPattern = "NORTH%", AreaLevel = 1, AreaName = "Miền Bắc (Chi nhánh DL001)", AreaDesc = "Phạm vi khu vực của Org DL001", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+    }
+
+    // =========================================================================
+    // Wave 9 Seed: Mst_CarBrand, Mst_CarModel, Mst_CertificateGroup,
+    // Mst_ColumnConfig, Mst_Country (Mst_BirthPolicy*, Mst_CustomerInArea,
+    // Mst_CustomerInCustomerGroup đã được seed ở Wave 5 & Wave 7)
+    // =========================================================================
+    private static async Task SeedWave9Async(AppDbContext db)
+    {
+        var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+
+        // 1. Mst_CarBrand
+        if (!await db.MstCarBrands.AnyAsync())
+        {
+            db.MstCarBrands.AddRange(
+                new MstCarBrandEntity { BrandCode = "HYUNDAI", NetworkID = "3253935000", BrandName = "Hyundai", FlagActive = "1", Remark = "Nhãn hiệu xe chủ lực Hyundai Thành Công", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCarBrandEntity { BrandCode = "GENESIS", NetworkID = "3253935000", BrandName = "Genesis", FlagActive = "1", Remark = "Dòng xe hạng sang Genesis", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCarBrandEntity { BrandCode = "OTHER", NetworkID = "3253935000", BrandName = "Hãng khác", FlagActive = "1", Remark = "Xe ngoài hãng bảo dưỡng tại xưởng", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 2. Mst_CarModel
+        if (!await db.MstCarModels.AnyAsync())
+        {
+            db.MstCarModels.AddRange(
+                new MstCarModelEntity { ModelCode = "ACCENT", NetworkID = "3253935000", BrandCode = "HYUNDAI", ModelName = "Hyundai Accent", FlagActive = "1", Remark = "Sedan hạng B", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCarModelEntity { ModelCode = "CRETA", NetworkID = "3253935000", BrandCode = "HYUNDAI", ModelName = "Hyundai Creta", FlagActive = "1", Remark = "B-SUV", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCarModelEntity { ModelCode = "TUCSON", NetworkID = "3253935000", BrandCode = "HYUNDAI", ModelName = "Hyundai Tucson", FlagActive = "1", Remark = "C-SUV", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCarModelEntity { ModelCode = "SANTAFE", NetworkID = "3253935000", BrandCode = "HYUNDAI", ModelName = "Hyundai Santa Fe", FlagActive = "1", Remark = "D-SUV", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCarModelEntity { ModelCode = "G80", NetworkID = "3253935000", BrandCode = "GENESIS", ModelName = "Genesis G80", FlagActive = "1", Remark = "Sedan hạng sang", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 3. Mst_CertificateGroup
+        if (!await db.MstCertificateGroups.AnyAsync())
+        {
+            db.MstCertificateGroups.AddRange(
+                new MstCertificateGroupEntity { CertificateGroupCode = "CCCD", NetworkID = "3253935000", CertificateGroupName = "Căn cước công dân", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCertificateGroupEntity { CertificateGroupCode = "CMND", NetworkID = "3253935000", CertificateGroupName = "Chứng minh nhân dân", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCertificateGroupEntity { CertificateGroupCode = "PASSPORT", NetworkID = "3253935000", CertificateGroupName = "Hộ chiếu", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCertificateGroupEntity { CertificateGroupCode = "GPLX", NetworkID = "3253935000", CertificateGroupName = "Giấy phép lái xe", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 4. Mst_ColumnConfig
+        if (!await db.MstColumnConfigs.AnyAsync())
+        {
+            db.MstColumnConfigs.AddRange(
+                new MstColumnConfigEntity { OrgID = "3253935000", NetworkID = "3253935000", ColumnConfigGrpCode = "LOYALTY_DEFAULT", TableName = "Crd_Member", ColumnName = "MemberName", ColumnFormat = "UPPER_TRIM", ColumnDesc = "Họ tên hội viên", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstColumnConfigEntity { OrgID = "3253935000", NetworkID = "3253935000", ColumnConfigGrpCode = "LOYALTY_DEFAULT", TableName = "Crd_Member", ColumnName = "DateOfBirth", ColumnFormat = "yyyy-MM-dd", ColumnDesc = "Ngày sinh hội viên", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstColumnConfigEntity { OrgID = "3253935000", NetworkID = "3253935000", ColumnConfigGrpCode = "LOYALTY_DEFAULT", TableName = "Crd_CardTransaction", ColumnName = "PointChTotal", ColumnFormat = "#,##0", ColumnDesc = "Số điểm giao dịch", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstColumnConfigEntity { OrgID = "3253935001", NetworkID = "3253935000", ColumnConfigGrpCode = "DEALER_DEFAULT", TableName = "Crd_Member", ColumnName = "MemberName", ColumnFormat = "TITLE_CASE", ColumnDesc = "Họ tên hội viên chi nhánh DL001", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 5. Mst_Country
+        if (!await db.MstCountries.AnyAsync())
+        {
+            db.MstCountries.AddRange(
+                new MstCountryEntity { CountryCode = "VN", NetworkID = "3253935000", CountryName = "Việt Nam", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCountryEntity { CountryCode = "KR", NetworkID = "3253935000", CountryName = "Hàn Quốc", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCountryEntity { CountryCode = "JP", NetworkID = "3253935000", CountryName = "Nhật Bản", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCountryEntity { CountryCode = "US", NetworkID = "3253935000", CountryName = "Hoa Kỳ", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
             await db.SaveChangesAsync();
         }

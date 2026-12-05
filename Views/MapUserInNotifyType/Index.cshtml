@@ -108,6 +108,7 @@
         const payload = {
             TargetUserCode: filterUser,
             AllowUncheckAll: true,
+            Scoped: true,
             Lst_Map_UserInNotifyType: checks.map(c => ({
                 UserCode: c.dataset.user,
                 NotifyType: c.dataset.type,
@@ -140,7 +141,8 @@
     document.getElementById('btnCreateUser').addEventListener('click', async () => {
         const payload = {
             UserCode: document.getElementById('eUserCode').value.trim(),
-            UserName: document.getElementById('eUserName').value.trim()
+            UserName: document.getElementById('eUserName').value.trim(),
+            AutoSeed: document.getElementById('eAutoSeed').checked
         };
         const res = await fetch('/api/mst-manage-notify/create', {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)

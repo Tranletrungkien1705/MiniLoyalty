@@ -112,15 +112,18 @@ public class MapUserInNotifyTypeController(AppDbContext db) : Controller
         if (list == null && string.IsNullOrWhiteSpace(targetUser))
             return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Map_UserInNotifyType_SaveX_Input_InvoiceTblNotFound, Message = "Thiếu bảng Lst_Map_UserInNotifyType." });
 
+        if (req.Scoped && (list == null || list.Count == 0))
+            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Map_UserInNotifyType_SaveX_Input_InvoiceTblInvalid, Message = "Danh sách Lst_Map_UserInNotifyType rỗng khi scoped=true." });
+
         var isDelete = string.Equals(req.FlagIsDelete?.Trim(), "1", StringComparison.OrdinalIgnoreCase)
             || string.Equals(req.FlagIsDelete?.Trim(), "Y", StringComparison.OrdinalIgnoreCase)
             || string.Equals(req.FlagIsDelete?.Trim(), "true", StringComparison.OrdinalIgnoreCase);
 
+        var hasItems = list != null && list.Count > 0;
         var isUncheckAll = string.Equals(req.FlagUncheckAll?.Trim(), "1", StringComparison.OrdinalIgnoreCase)
-            || req.AllowUncheckAll
-            || (!string.IsNullOrWhiteSpace(targetUser) && (list == null || list.Count == 0));
+            || (req.AllowUncheckAll && !hasItems);
 
-        if (!isUncheckAll && (list == null || list.Count == 0))
+        if (!isUncheckAll && !hasItems)
             return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Map_UserInNotifyType_SaveX_Input_InvoiceTblInvalid, Message = "Danh sách Lst_Map_UserInNotifyType rỗng." });
 
         var now = NowUtc();
@@ -237,23 +240,27 @@ public class MapUserInNotifyTypeController(AppDbContext db) : Controller
         };
         db.MstManageNotifies.Add(manage);
 
-        // Master.cs:38884 — tự động khởi tạo Map_UserInNotifyType theo Mst_NotifyType.DefaultActive
-        var notifyTypes = await db.MstNotifyTypes.AsNoTracking().ToListAsync();
+        // Master.cs:38884 — tự động khởi tạo Map_UserInNotifyType theo Mst_NotifyType.DefaultActive khi AutoSeed bật
+        var autoSeed = req?.AutoSeed ?? src?.AutoSeed ?? true;
         var createdMaps = new List<MapUserInNotifyTypeEntity>();
-        foreach (var nt in notifyTypes)
+        if (autoSeed)
         {
-            if (!await db.MapUserInNotifyTypes.AnyAsync(m => m.UserCode == userCode && m.NotifyType == nt.NotifyType))
+            var notifyTypes = await db.MstNotifyTypes.AsNoTracking().ToListAsync();
+            foreach (var nt in notifyTypes)
             {
-                var map = new MapUserInNotifyTypeEntity
+                if (!await db.MapUserInNotifyTypes.AnyAsync(m => m.UserCode == userCode && m.NotifyType == nt.NotifyType))
                 {
-                    UserCode = userCode,
-                    NotifyType = nt.NotifyType,
-                    FlagNotify = nt.DefaultActive == "1" ? "1" : "0",
-                    LogLUDTimeUTC = now,
-                    LogLUBy = actor
-                };
-                db.MapUserInNotifyTypes.Add(map);
-                createdMaps.Add(map);
+                    var map = new MapUserInNotifyTypeEntity
+                    {
+                        UserCode = userCode,
+                        NotifyType = nt.NotifyType,
+                        FlagNotify = nt.DefaultActive == "1" ? "1" : "0",
+                        LogLUDTimeUTC = now,
+                        LogLUBy = actor
+                    };
+                    db.MapUserInNotifyTypes.Add(map);
+                    createdMaps.Add(map);
+                }
             }
         }
 
@@ -301,6 +308,7 @@ public class MapUserInNotifyTypeSaveReq
     public string? FlagIsDelete { get; set; }
     public string? FlagUncheckAll { get; set; }
     public bool AllowUncheckAll { get; set; }
+    public bool Scoped { get; set; }
     public string? TargetUserCode { get; set; }
     public string? UserCode { get; set; }
     public string? WAUserCode { get; set; }
@@ -312,6 +320,7 @@ public class MstManageNotifyCreateReq
 {
     public string? UserCode { get; set; }
     public string? UserName { get; set; }
+    public bool? AutoSeed { get; set; }
     public string? WAUserCode { get; set; }
     public string? LogLUBy { get; set; }
     public MstManageNotifyCreateReq? Mst_ManageNotify { get; set; }
