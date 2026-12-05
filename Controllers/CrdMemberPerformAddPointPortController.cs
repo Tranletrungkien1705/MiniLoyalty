@@ -189,7 +189,7 @@ public class CrdMemberPerformAddPointController(AppDbContext db) : Controller
                 LUBy = actor,
                 LogLUDTimeUTC = nowUtc,
                 LogLUBy = actor,
-                PointExpiryDTime = now.AddMonths(12).ToString("yyyy-MM-dd")
+                PointExpiryDTime = LoyaltyConst.StdDateEndMonthOfNextYear(now)
             };
             db.CrdCardTransactions.Add(tx);
 

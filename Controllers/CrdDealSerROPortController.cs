@@ -118,6 +118,7 @@ public class CrdDealSerROController(AppDbContext db) : Controller
         public string CardTypeApply { get; init; } = "I";
         public MstPolicyMoneyToPointServiceEntity Policy { get; init; } = null!;
         public MstPolicyMoneyToPointServiceDtlEntity PolicyDtl { get; init; } = null!;
+        public MstPolicyMoneyToPointServiceDtlEntity DiscountPolicyDtl { get; init; } = null!;
         public MstParamSysEntity Param { get; init; } = null!;
         public double UnitMoney { get; init; }
         public double TotalAmountRO { get; init; }
@@ -192,7 +193,7 @@ public class CrdDealSerROController(AppDbContext db) : Controller
         var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
         var actor = string.IsNullOrWhiteSpace(req.UserCode) ? "admin@htv.vn" : req.UserCode.Trim();
 
-        var isSpecialDealer = member.FlagExceptionally == "1"
+        var isSpecialDealer = card.FlagExceptionally == "1"
             && await db.CrdCardDealerUseExceptions.AsNoTracking().AnyAsync(e => e.CardNo == card.CardNo && e.DealerCode == dlCode);
         var cardTypeApply = isSpecialDealer ? card.CardTypeUse : card.CardTypeInit;
 
@@ -202,9 +203,15 @@ public class CrdDealSerROController(AppDbContext db) : Controller
             .FirstOrDefaultAsync()
             ?? await db.MstPolicyMoneyToPointServices.AsNoTracking().FirstAsync();
 
+        // CardTypeUse dùng cho tích điểm & lượt dịch vụ; CardTypeApply chỉ dùng cho chiết khấu & voucher (Card.Deal.cs:12994)
         var policyDtl = await db.MstPolicyMoneyToPointServiceDtls.AsNoTracking()
-            .FirstOrDefaultAsync(d => d.PolicyCode == policy.PolicyCode && d.CardType == cardTypeApply && d.FlagActive == "1")
+            .FirstOrDefaultAsync(d => d.PolicyCode == policy.PolicyCode && d.CardType == card.CardTypeUse && d.FlagActive == "1")
             ?? await db.MstPolicyMoneyToPointServiceDtls.AsNoTracking().FirstAsync(d => d.PolicyCode == policy.PolicyCode);
+        var discountPolicyDtl = string.Equals(cardTypeApply, card.CardTypeUse, StringComparison.OrdinalIgnoreCase)
+            ? policyDtl
+            : (await db.MstPolicyMoneyToPointServiceDtls.AsNoTracking()
+                .FirstOrDefaultAsync(d => d.PolicyCode == policy.PolicyCode && d.CardType == cardTypeApply && d.FlagActive == "1")
+                ?? policyDtl);
 
         var param = await db.MstParamSyss.AsNoTracking()
             .FirstOrDefaultAsync(p => p.ParamCode == "UNITPOINTTOMONEY" && p.FlagActive == "1")
@@ -272,7 +279,7 @@ public class CrdDealSerROController(AppDbContext db) : Controller
             if (flagDiscount == "1" && amtForDc > 0)
             {
                 sumAmountForDc += amtForDc;
-                calcTotalDiscount += Math.Round(amtForDc * (expDiscRate / 100.0) * (policyDtl.DiscountRate / 100.0), 2);
+                calcTotalDiscount += Math.Round(amtForDc * (expDiscRate / 100.0) * (discountPolicyDtl.DiscountRate / 100.0), 2);
             }
 
             builtDtls.Add(new CrdDealSerRoDtlEntity
@@ -397,6 +404,7 @@ public class CrdDealSerROController(AppDbContext db) : Controller
             CardTypeApply = cardTypeApply,
             Policy = policy,
             PolicyDtl = policyDtl,
+            DiscountPolicyDtl = discountPolicyDtl,
             Param = param,
             UnitMoney = unitMoney,
             TotalAmountRO = Math.Round(totalAmountRo, 2),
@@ -538,10 +546,9 @@ public class CrdDealSerROController(AppDbContext db) : Controller
         foreach (var (link, _) in c.BuiltVouchers)
             db.CrdDealSerRoVouchers.Add(link);
 
-        // 1. Giao dịch POINTUSE (nếu AmountUse > 0)
+        // 1. Giao dịch POINTUSE (nếu AmountUse > 0) — PointChTotal = 0.0, AmountChTotal = -AmountUse (Card.Deal.cs:13254-13256)
         if (c.AmountUse > 0)
         {
-            var ptUse = Math.Round(c.AmountUse / c.UnitMoney, 2);
             db.CrdCardTransactions.Add(new CrdCardTransactionEntity
             {
                 RefNo = c.DealSerRONo,
@@ -557,16 +564,17 @@ public class CrdDealSerROController(AppDbContext db) : Controller
                 DealPointType = LoyaltyConst.DealPointType.PointUse,
                 EffDateStart = c.Card.EffDateStart ?? c.Today,
                 EffDateEnd = c.Card.EffDateEnd ?? c.Today,
-                PointChTotal = -ptUse,
+                PointChTotal = 0.0,
                 AmountChTotal = -c.AmountUse,
                 AmountAvailPrevious = c.AmountEndBefore,
                 FlagViewUI = "1",
-                FlagPoint = "1",
+                FlagPoint = "0",
                 FlagAmount = "1",
                 FunctionName = "Crd_DealSerRO_Add",
-                FunctionActionType = "USE",
+                FunctionActionType = "ADD",
                 FunctionRemark = $"Tiêu điểm trên RO {c.DealSerRONo}",
-                RefType = "Crd_DealSerRO",
+                RefType = "CRD_DEALSERRO",
+                RefCode07 = c.DealSerRONo,
                 CreateDTimeUTC = c.NowUtc,
                 CreateBy = c.Actor,
                 LUDTimeUTC = c.NowUtc,
@@ -576,7 +584,7 @@ public class CrdDealSerROController(AppDbContext db) : Controller
             });
         }
 
-        // 2. Giao dịch CONSUMPTION (nếu PointTotal > 0)
+        // 2. Giao dịch CONSUMPTION (nếu PointTotal > 0) — PointExpiryDTime dùng StdDateEndMonthOfNextYear
         if (c.PointTotal > 0)
         {
             db.CrdCardTransactions.Add(new CrdCardTransactionEntity
@@ -596,7 +604,7 @@ public class CrdDealSerROController(AppDbContext db) : Controller
                 EffDateEnd = c.Card.EffDateEnd ?? c.Today,
                 PointChTotal = c.PointTotal,
                 AmountChTotal = amountGifted,
-                PointChRankTotal = c.PointRankTotal,
+                PointChRankTotal = 0,
                 AmountRef = c.AmountRO,
                 PolicyCode = c.Policy.PolicyCode,
                 PolicyPointUnit = c.PolicyDtl.ConvertPoint,
@@ -610,18 +618,65 @@ public class CrdDealSerROController(AppDbContext db) : Controller
                 FunctionName = "Crd_DealSerRO_Add",
                 FunctionActionType = "ADD",
                 FunctionRemark = $"Tích điểm dịch vụ RO {c.DealSerRONo}",
-                RefType = "Crd_DealSerRO",
+                RefType = "CRD_DEALSERRO",
+                RefCode07 = c.DealSerRONo,
                 CreateDTimeUTC = c.NowUtc,
                 CreateBy = c.Actor,
                 LUDTimeUTC = c.NowUtc,
                 LUBy = c.Actor,
                 LogLUDTimeUTC = c.NowUtc,
                 LogLUBy = c.Actor,
-                PointExpiryDTime = DateTime.UtcNow.AddMonths(12).ToString("yyyy-MM-dd")
+                PointExpiryDTime = LoyaltyConst.StdDateEndMonthOfNextYear(DateTime.UtcNow)
             });
         }
 
-        // 3. Giao dịch SERVICETURN (nếu QtyVisitChTotal > 0)
+        // 2b. Giao dịch POINTINCREASE xét hạng riêng khi PointRankTotal > 0 (giữ dòng xét hạng khi FlagPoint="0" & FlagPointRank="1", không có ngày hết hạn)
+        if (c.PointRankTotal > 0)
+        {
+            db.CrdCardTransactions.Add(new CrdCardTransactionEntity
+            {
+                RefNo = c.DealSerRONo,
+                ProjectCode = "LOYALTY",
+                NetworkID = c.Member.NetworkID,
+                OrgID = c.Member.OrgID,
+                DLCode = c.Dealer.DLCPCode,
+                MemberNo = c.Member.MemberNo,
+                CardNo = c.Card.CardNo,
+                CardSourceCode = c.Card.CardSourceCode,
+                CardTypeUse = c.Card.CardTypeUse,
+                CardTypeInit = c.Card.CardTypeInit,
+                DealPointType = LoyaltyConst.DealPointType.PointIncrease,
+                EffDateStart = c.Card.EffDateStart ?? c.Today,
+                EffDateEnd = c.Card.EffDateEnd ?? c.Today,
+                PointChTotal = 0.0,
+                AmountChTotal = 0.0,
+                PointChRankTotal = c.PointRankTotal,
+                AmountRef = c.AmountRO,
+                PolicyCode = c.Policy.PolicyCode,
+                PolicyPointUnit = c.PolicyDtl.ConvertPoint,
+                PolicyAmountUnit = c.PolicyDtl.ConvertValue,
+                ParamCode = c.Param.ParamCode,
+                ParamPointUnit = 1,
+                ParamAmountUnit = c.UnitMoney,
+                FlagViewUI = "1",
+                FlagPoint = "1",
+                FlagAmount = "1",
+                FunctionName = "Crd_DealSerRO_Add",
+                FunctionActionType = "ADD",
+                FunctionRemark = $"Tích điểm xét hạng RO {c.DealSerRONo}",
+                RefType = "CRD_DEALSERRO",
+                RefCode07 = c.DealSerRONo,
+                CreateDTimeUTC = c.NowUtc,
+                CreateBy = c.Actor,
+                LUDTimeUTC = c.NowUtc,
+                LUBy = c.Actor,
+                LogLUDTimeUTC = c.NowUtc,
+                LogLUBy = c.Actor,
+                PointExpiryDTime = null
+            });
+        }
+
+        // 3. Giao dịch SERVICETURN (nếu QtyVisitChTotal > 0) + auto-insert Map_QueryDealer_Member (Card.Deal.cs:14386)
         if (c.QtyVisitChTotal > 0)
         {
             db.CrdCardTransactions.Add(new CrdCardTransactionEntity
@@ -648,7 +703,8 @@ public class CrdDealSerROController(AppDbContext db) : Controller
                 FunctionName = "Crd_DealSerRO_Add",
                 FunctionActionType = "SERVICETURN",
                 FunctionRemark = $"Ghi nhận lượt dịch vụ RO {c.DealSerRONo}",
-                RefType = "Crd_DealSerRO",
+                RefType = "CRD_DEALSERRO",
+                RefCode07 = c.DealSerRONo,
                 CreateDTimeUTC = c.NowUtc,
                 CreateBy = c.Actor,
                 LUDTimeUTC = c.NowUtc,
@@ -656,6 +712,21 @@ public class CrdDealSerROController(AppDbContext db) : Controller
                 LogLUDTimeUTC = c.NowUtc,
                 LogLUBy = c.Actor
             });
+
+            if (!await db.MapQueryDealerMembers.AnyAsync(mq => mq.MemberNo == c.Member.MemberNo && mq.DLCPCode == c.Dealer.DLCPCode))
+            {
+                db.MapQueryDealerMembers.Add(new MapQueryDealerMemberEntity
+                {
+                    DLCPCode = c.Dealer.DLCPCode,
+                    MemberNo = c.Member.MemberNo,
+                    NetworkID = c.Member.NetworkID,
+                    QueryDate = c.Today,
+                    Remark = null,
+                    FlagActive = "1",
+                    LogLUDTimeUTC = c.NowUtc,
+                    LogLUBy = c.Actor
+                });
+            }
         }
 
         // 4. Sổ cái Voucher VOUCHERSD
@@ -732,7 +803,7 @@ public class CrdDealSerROController(AppDbContext db) : Controller
                 CardTypeApply = c.CardTypeApply,
                 DealPointType = LoyaltyConst.DealPointType.DiscountRO,
                 PolicyCode = c.Policy.PolicyCode,
-                PolicyDiscountRate = c.PolicyDtl.DiscountRate,
+                PolicyDiscountRate = c.DiscountPolicyDtl.DiscountRate,
                 DLCodeExceptionally = c.Member.DLCodeExceptionally,
                 FlagExceptionally = c.FlagExceptionallyApplied,
                 EffDateStart = c.Card.EffDateStart ?? c.Today,
@@ -750,10 +821,11 @@ public class CrdDealSerROController(AppDbContext db) : Controller
             });
         }
 
-        // 6. Cập nhật số dư thẻ & hội viên + xét nâng hạng nếu có
+        // 6. Cập nhật số dư thẻ & hội viên + xét nâng hạng nếu có (cộng dồn AmountChTotal gồm cả -AmountUse)
+        var netAmountDelta = amountGifted - c.AmountUse;
         c.Card.PointTotal = (c.Card.PointTotal ?? 0) + c.PointTotal;
         c.Card.PointAvail = pointAfter;
-        c.Card.AmountTotal = (c.Card.AmountTotal ?? 0) + amountGifted;
+        c.Card.AmountTotal = (c.Card.AmountTotal ?? 0) + netAmountDelta;
         c.Card.AmountAvail = amountAfter;
         c.Card.PointCardRank = (c.Card.PointCardRank ?? 0) + c.PointRankTotal;
         c.Card.QtyVisitTotal = (c.Card.QtyVisitTotal ?? 0) + c.QtyVisitChTotal;
@@ -779,7 +851,7 @@ public class CrdDealSerROController(AppDbContext db) : Controller
         c.Member.PointTotal = (c.Member.PointTotal ?? 0) + c.PointTotal;
         c.Member.PointAvail = pointAfter;
         c.Member.PointEnd = pointAfter;
-        c.Member.AmountTotal = (c.Member.AmountTotal ?? 0) + amountGifted;
+        c.Member.AmountTotal = (c.Member.AmountTotal ?? 0) + netAmountDelta;
         c.Member.AmountAvail = amountAfter;
         c.Member.AmountEnd = amountAfter;
         c.Member.PointCardRank = (c.Member.PointCardRank ?? 0) + c.PointRankTotal;

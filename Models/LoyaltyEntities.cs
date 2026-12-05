@@ -488,6 +488,90 @@ public static class LoyaltyErrors
     public const string Crd_Member_PerformBirhday = "ErridnLoyalty.Crd_Member_PerformBirhday";
     public const string Crd_Member_PerformVCBirhday = "ErridnLoyalty.Crd_Member_PerformVCBirhday";
     public const string WAS_Crd_Member_PerformVCBirhday = "ErridnLoyalty.WAS_Crd_Member_PerformVCBirhday";
+
+    // Wave 8: Customer_DynamicField (Error.DMS.Chain.cs)
+    public const string Customer_DynamicField_Get = "ErridnLoyalty.Customer_DynamicField_Get";
+    public const string WAS_Customer_DynamicField_Get = "ErridnLoyalty.WAS_Customer_DynamicField_Get";
+    public const string Customer_DynamicField_Save = "ErridnLoyalty.Customer_DynamicField_Save";
+    public const string WAS_Customer_DynamicField_Save = "ErridnLoyalty.WAS_Customer_DynamicField_Save";
+    public const string Customer_DynamicField_SaveX_Input_TblNotFound = "ErridnLoyalty.Customer_DynamicField_SaveX_Input_TblNotFound";
+    public const string Customer_DynamicField_SaveX_Input_TblInvalid = "ErridnLoyalty.Customer_DynamicField_SaveX_Input_TblInvalid";
+    public const string Customer_DynamicField_Create_InvalidOrgID = "ErridnLoyalty.Customer_DynamicField_Create_InvalidOrgID";
+    public const string Customer_DynamicField_CheckDB_OrganNotFound = "ErridnLoyalty.Customer_DynamicField_CheckDB_OrganNotFound";
+
+    // Wave 8: InvF_TempPrint & Mst_TempPrintType (Error.Loyalty.cs)
+    public const string InvF_TempPrint_Get = "ErridnLoyalty.InvF_TempPrint_Get";
+    public const string WAS_InvF_TempPrint_Get = "ErridnLoyalty.WAS_InvF_TempPrint_Get";
+    public const string Mst_TempPrintType_Get = "ErridnLoyalty.Mst_TempPrintType_Get";
+    public const string WAS_Mst_TempPrintType_Get = "ErridnLoyalty.WAS_Mst_TempPrintType_Get";
+
+    // Wave 8: Map_DealerCP_Org (bổ sung Get từ Error.idN.TVAN.cs)
+    public const string WAS_Map_DealerCP_Org_Get = "ErridnLoyalty.WAS_Map_DealerCP_Org_Get";
+    public const string Map_DealerCP_Org_Get = "ErridnLoyalty.Map_DealerCP_Org_Get";
+
+    // Wave 8: Map_DealerDiscount (Error.DMS.Chain.cs)
+    public const string Map_DealerDiscount_Get = "ErridnLoyalty.Map_DealerDiscount_Get";
+    public const string WAS_Map_DealerDiscount_Get = "ErridnLoyalty.WAS_Map_DealerDiscount_Get";
+
+    // Wave 8: Map_QueryDealer_Member (Error.idN.TVAN.cs)
+    public const string Map_QueryDealer_Member_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Map_QueryDealer_Member_CheckDB_FlagActiveNotMatched";
+    public const string Map_QueryDealer_Member_CheckDB_DLExist = "ErridnLoyalty.Map_QueryDealer_Member_CheckDB_DLExist";
+    public const string Map_QueryDealer_Member_CheckDB_DLNotFound = "ErridnLoyalty.Map_QueryDealer_Member_CheckDB_DLNotFound";
+    public const string Map_QueryDealer_Member_Get = "ErridnLoyalty.Map_QueryDealer_Member_Get";
+    public const string WAS_Map_QueryDealer_Member_Get = "ErridnLoyalty.WAS_Map_QueryDealer_Member_Get";
+    public const string WAS_Map_QueryDealer_Member_Create = "ErridnLoyalty.WAS_Map_QueryDealer_Member_Create";
+    public const string Map_QueryDealer_Member_Create = "ErridnLoyalty.Map_QueryDealer_Member_Create";
+    public const string Map_QueryDealer_Member_Create_InvalidDLCPCode = "ErridnLoyalty.Map_QueryDealer_Member_Create_InvalidDLCPCode";
+    public const string Map_QueryDealer_Member_Create_InvalidPhoneNo = "ErridnLoyalty.Map_QueryDealer_Member_Create_InvalidPhoneNo";
+
+    // Wave 8: Map_UserInNotifyType & Mst_ManageNotify (Error.idN.InBrand.cs)
+    public const string Map_UserInNotifyType_CheckDB_UserCodeNotFound = "ErridQContract.Map_UserInNotifyType_CheckDB_UserCodeNotFound";
+    public const string Map_UserInNotifyType_CheckDB_UserCodeExist = "ErridQContract.Map_UserInNotifyType_CheckDB_UserCodeExist";
+    public const string Map_UserInNotifyType_Get = "ErridQContract.Map_UserInNotifyType_Get";
+    public const string WAS_Map_UserInNotifyType_Get = "ErridQContract.WAS_Map_UserInNotifyType_Get";
+    public const string Map_UserInNotifyType_Save = "ErridQContract.Map_UserInNotifyType_Save";
+    public const string WAS_Map_UserInNotifyType_Save = "ErridQContract.WAS_Map_UserInNotifyType_Save";
+    public const string Map_UserInNotifyType_SaveX_Input_InvoiceTblNotFound = "ErridQContract.Map_UserInNotifyType_SaveX_Input_InvoiceTblNotFound";
+    public const string Map_UserInNotifyType_SaveX_Input_InvoiceTblInvalid = "ErridQContract.Map_UserInNotifyType_SaveX_Input_InvoiceTblInvalid";
+    public const string Mst_ManageNotify_CheckDB_UserCodeNotFound = "ErridQContract.Mst_ManageNotify_CheckDB_UserCodeNotFound";
+    public const string Mst_ManageNotify_CheckDB_UserCodeExist = "ErridQContract.Mst_ManageNotify_CheckDB_OrganExist";
+    public const string Mst_ManageNotify_Get = "ErridQContract.Mst_ManageNotify_Get";
+    public const string WAS_Mst_ManageNotify_Get = "ErridQContract.WAS_Mst_ManageNotify_Get";
+    public const string Mst_ManageNotify_Create = "ErridQContract.Mst_ManageNotify_Create";
+    public const string WAS_Mst_ManageNotify_Create = "ErridQContract.WAS_Mst_ManageNotify_Create";
+    public const string Mst_ManageNotify_Create_InvalidUserCode = "ErridQContract.Mst_ManageNotify_Create_InvalidUserCode";
+    public const string Mst_ManageNotify_Update = "ErridQContract.Mst_ManageNotify_Update";
+    public const string Mst_ManageNotify_Delete = "ErridQContract.Mst_ManageNotify_Delete";
+
+    // Wave 8: Mst_Agent (Error.DMS.Chain.cs)
+    public const string Mst_Agent_CheckDB_AgentCodeNotFound = "ErridnLoyalty.Mst_Agent_CheckDB_AgentCodeNotFound";
+    public const string Mst_Agent_CheckDB_AgentCodeExist = "ErridnLoyalty.Mst_Agent_CheckDB_AgentCodeExist";
+    public const string Mst_Agent_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_Agent_CheckDB_FlagActiveNotMatched";
+    public const string Mst_Agent_Get = "ErridnLoyalty.Mst_Agent_Get";
+    public const string WAS_Mst_Agent_Get = "ErridnLoyalty.WAS_Mst_Agent_Get";
+    public const string Mst_Agent_Create = "ErridnLoyalty.Mst_Agent_Create";
+    public const string WAS_Mst_Agent_Create = "ErridnLoyalty.WAS_Mst_Agent_Create";
+    public const string Mst_Agent_Create_InvalidAgentCode = "ErridnLoyalty.Mst_Agent_Create_InvalidAgentCode";
+    public const string Mst_Agent_Create_InvalidAgentName = "ErridnLoyalty.Mst_Agent_Create_InvalidAgentName";
+    public const string Mst_Agent_Update = "ErridnLoyalty.Mst_Agent_Update";
+    public const string WAS_Mst_Agent_Update = "ErridnLoyalty.WAS_Mst_Agent_Update";
+    public const string Mst_Agent_Update_InvalidAgentName = "ErridnLoyalty.Mst_Agent_Update_InvalidAgentName";
+    public const string Mst_Agent_Delete = "ErridnLoyalty.Mst_Agent_Delete";
+    public const string WAS_Mst_Agent_Delete = "ErridnLoyalty.WAS_Mst_Agent_Delete";
+
+    // Wave 8: Mst_Area (Error.DMS.Chain.cs)
+    public const string Mst_Area_CheckDB_AreaNotFound = "ErridnLoyalty.Mst_Area_CheckDB_AreaNotFound";
+    public const string Mst_Area_CheckDB_AreaExist = "ErridnLoyalty.Mst_Area_CheckDB_AreaExist";
+    public const string Mst_Area_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_Area_CheckDB_FlagActiveNotMatched";
+    public const string Mst_Area_Get = "ErridnLoyalty.Mst_Area_Get";
+    public const string WAS_Mst_Area_Get = "ErridnLoyalty.WAS_Mst_Area_Get";
+    public const string Mst_Area_Save = "ErridnLoyalty.Mst_Area_Save";
+    public const string WAS_Mst_Area_Save = "ErridnLoyalty.WAS_Mst_Area_Save";
+    public const string Mst_Area_SaveX_Input_BrandTblNotFound = "ErridnLoyalty.Mst_Area_SaveX_Input_BrandTblNotFound";
+    public const string Mst_Area_SaveX_Input_BrandTblInvalid = "ErridnLoyalty.Mst_Area_SaveX_Input_BrandTblInvalid";
+    public const string Mst_Area_Create_InvalidOrgID = "ErridnLoyalty.Mst_Area_Create_InvalidOrgID";
+    public const string Mst_Area_Create_InvalidAreaName = "ErridnLoyalty.Mst_Area_Create_InvalidAreaName";
+    public const string Mst_Area_UpdateX_InvalidAreaName = "ErridnLoyalty.Mst_Area_UpdateX_InvalidAreaName";
 }
 
 /// <summary>
@@ -2562,6 +2646,197 @@ public class RptPeCrdTransationInCreaseHistEntity
     public double? PointExpiry { get; set; }                                 // Điểm hết hạn
     [MaxLength(30)] public string? PointExpiryDTime { get; set; }            // Ngày hết hạn sử dụng điểm
     [MaxLength(30)] public string CreateDTimeUTC { get; set; } = "";         // Thời điểm tạo (UTC)
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+// ============================================================================
+// Wave 8 Entities (8 controllers: CustomerDynamicField, InvFTempPrint,
+// MapDealerCPOrg, MapDealerDiscount, MapQueryDealerMember,
+// MapUserInNotifyType, MstAgent, MstArea)
+// ============================================================================
+
+/// <summary>
+/// Bảng Customer_DynamicField (6 cột DB) — Cấu hình trường động khách hàng theo OrgID.
+/// Port 1:1 từ 12.Dev.Common/Models/CustomerCentrer/Customer_DynamicField.cs &amp; Master.1.cs:7400-8194.
+/// </summary>
+[Table("Customer_DynamicField")]
+public class CustomerDynamicFieldEntity
+{
+    [Key, MaxLength(50)] public string OrgID { get; set; } = "";             // Mã tổ chức/đơn vị (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    public string? Detail { get; set; }                                      // JSON cấu hình danh sách ParamTypes
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_TempPrintType (5 cột DB) — Danh mục loại mẫu in.
+/// Port 1:1 từ MasterData.cs:45736-46050.
+/// </summary>
+[Table("Mst_TempPrintType")]
+public class MstTempPrintTypeEntity
+{
+    [Key, MaxLength(50)] public string TempPrintType { get; set; } = "";     // Mã loại mẫu in (PK)
+    [MaxLength(200)] public string TempPrintTypeName { get; set; } = "";     // Tên loại mẫu in
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng InvF_TempPrint (22 cột DB) — Mẫu in chứng từ / hóa đơn / thẻ hội viên.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/InvF_TempPrint.cs &amp; Const.Main.cs::TblInvF_TempPrint.
+/// </summary>
+[Table("InvF_TempPrint")]
+public class InvFTempPrintEntity
+{
+    [Key, MaxLength(50)] public string IF_TempPrintNo { get; set; } = "";    // Số/mã mẫu in (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    [MaxLength(50)] public string TempPrintType { get; set; } = "";          // Loại mẫu in
+    [MaxLength(200)] public string IF_TempPrintName { get; set; } = "";      // Tên mẫu in
+    [MaxLength(400)] public string? LogoFilePath { get; set; }               // Đường dẫn logo
+    [MaxLength(400)] public string? BackgroundFilePath { get; set; }         // Đường dẫn hình nền
+    public string? TempPrintBody { get; set; }                               // Nội dung HTML/Razor mẫu in
+    [MaxLength(250)] public string? NNTName { get; set; }                    // Tên đơn vị hiển thị
+    [MaxLength(400)] public string? NNTAddress { get; set; }                 // Địa chỉ đơn vị
+    [MaxLength(50)] public string? NNTPhone { get; set; }                    // Số điện thoại đơn vị
+    [MaxLength(50)] public string? NNTFax { get; set; }                      // Số fax đơn vị
+    [MaxLength(200)] public string? NNTEmail { get; set; }                   // Email đơn vị
+    [MaxLength(200)] public string? NNTWebsite { get; set; }                 // Website đơn vị
+    [MaxLength(200)] public string? NNTBankName { get; set; }                // Tên ngân hàng
+    [MaxLength(100)] public string? NNTAccNo { get; set; }                   // Số tài khoản ngân hàng
+    [MaxLength(30)] public string? CreateDTimeUTC { get; set; }              // Thời điểm tạo (UTC)
+    [MaxLength(100)] public string? CreateBy { get; set; }                   // Người tạo
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Map_DealerDiscount (5 cột DB) — Ánh xạ Đại lý với mã chiết khấu / ưu đãi.
+/// Port 1:1 từ 12.Dev.Common/Models/Map_DealerDiscount.cs &amp; DDL 20191212.z11.CreateTable.Map_DealerDiscount.sql.
+/// </summary>
+[Table("Map_DealerDiscount")]
+public class MapDealerDiscountEntity
+{
+    [MaxLength(50)] public string DLCode { get; set; } = "";                 // Mã đại lý (PK1)
+    [MaxLength(50)] public string DiscountCode { get; set; } = "";           // Mã chiết khấu (PK2)
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_NotifyType (5 cột DB) — Danh mục loại thông báo hệ thống.
+/// Port 1:1 từ 12.Dev.Common/Models/Mst_NotifyType.cs &amp; DDL 20200806.z11.CreateTable.MapNotify.sql.
+/// </summary>
+[Table("Mst_NotifyType")]
+public class MstNotifyTypeEntity
+{
+    [Key, MaxLength(50)] public string NotifyType { get; set; } = "";        // Mã loại thông báo (PK)
+    [MaxLength(400)] public string? NotifyDesc { get; set; }                 // Mô tả loại thông báo
+    [MaxLength(10)] public string DefaultActive { get; set; } = "1";         // Trạng thái mặc định ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_ManageNotify (4 cột DB) — Danh sách người dùng quản lý nhận thông báo.
+/// Port 1:1 từ 12.Dev.Common/Models/Mst_ManageNotify.cs &amp; DDL 20200806.z11.CreateTable.MapNotify.sql.
+/// </summary>
+[Table("Mst_ManageNotify")]
+public class MstManageNotifyEntity
+{
+    [Key, MaxLength(50)] public string UserCode { get; set; } = "";          // Mã tài khoản người dùng (PK)
+    [MaxLength(400)] public string? UserName { get; set; }                   // Tên người dùng
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Map_UserInNotifyType (5 cột DB) — Ma trận phân quyền nhận thông báo theo người dùng &amp; loại thông báo.
+/// Port 1:1 từ 12.Dev.Common/Models/Map_UserInNotifyType.cs &amp; DDL 20200806.z11.CreateTable.MapNotify.sql.
+/// </summary>
+[Table("Map_UserInNotifyType")]
+public class MapUserInNotifyTypeEntity
+{
+    [MaxLength(50)] public string UserCode { get; set; } = "";               // Mã người dùng (PK1)
+    [MaxLength(50)] public string NotifyType { get; set; } = "";             // Mã loại thông báo (PK2)
+    [MaxLength(10)] public string FlagNotify { get; set; } = "1";            // Cờ bật nhận thông báo ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_Province (6 cột DB) — Danh mục Tỉnh/Thành phố.
+/// Port 1:1 từ 12.Dev.Common/Models/Mst_Province.cs.
+/// </summary>
+[Table("Mst_Province")]
+public class MstProvinceEntity
+{
+    [Key, MaxLength(50)] public string ProvinceCode { get; set; } = "";      // Mã tỉnh/thành phố (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string ProvinceName { get; set; } = "";          // Tên tỉnh/thành phố
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_District (7 cột DB) — Danh mục Quận/Huyện theo Tỉnh/Thành phố.
+/// Port 1:1 từ 12.Dev.Common/Models/Mst_District.cs.
+/// </summary>
+[Table("Mst_District")]
+public class MstDistrictEntity
+{
+    [MaxLength(50)] public string ProvinceCode { get; set; } = "";           // Mã tỉnh/thành phố (PK1)
+    [MaxLength(50)] public string DistrictCode { get; set; } = "";           // Mã quận/huyện (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string DistrictName { get; set; } = "";          // Tên quận/huyện
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_Agent (9 cột DB) — Danh mục Đại lý/Chi nhánh địa bàn theo Tỉnh/Quận.
+/// Port 1:1 từ 12.Dev.Common/Models/Mst_Agent.cs &amp; DDL 20191203.z11.CreateTable.Mst_Agent.sql.
+/// </summary>
+[Table("Mst_Agent")]
+public class MstAgentEntity
+{
+    [Key, MaxLength(50)] public string AgentCode { get; set; } = "";         // Mã agent/đại lý (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string ProvinceCode { get; set; } = "";           // Mã tỉnh/thành phố
+    [MaxLength(50)] public string DistrictCode { get; set; } = "";           // Mã quận/huyện
+    [MaxLength(200)] public string AgentName { get; set; } = "";             // Tên agent/đại lý
+    [MaxLength(400)] public string? AgentAddress { get; set; }               // Địa chỉ agent/đại lý
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_Area (12 cột DB) — Danh mục Khu vực/Vùng phân cấp theo OrgID.
+/// Port 1:1 từ 12.Dev.Common/Models/CustomerCentrer/Mst_Area.cs &amp; Const.Main.cs::TblMst_Area.
+/// </summary>
+[Table("Mst_Area")]
+public class MstAreaEntity
+{
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức/đơn vị (PK1)
+    [MaxLength(50)] public string AreaCode { get; set; } = "";               // Mã khu vực (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string? AreaCodeParent { get; set; }              // Mã khu vực cấp cha
+    [MaxLength(200)] public string? AreaBUCode { get; set; }                 // Mã đường dẫn cây khu vực
+    [MaxLength(250)] public string? AreaBUPattern { get; set; }              // Mẫu tìm kiếm cây khu vực
+    public int AreaLevel { get; set; } = 1;                                  // Cấp độ khu vực trên cây
+    [MaxLength(200)] public string AreaName { get; set; } = "";              // Tên khu vực
+    [MaxLength(400)] public string? AreaDesc { get; set; }                   // Mô tả khu vực
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
     [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
 }

@@ -156,32 +156,29 @@ public class CrdMemberPerformBirhdayController(AppDbContext db) : Controller
                 continue;
             }
 
-            // Phân bổ tỷ lệ theo lượt SERVICETURN của đại lý có FlagBirthPoints == '1' (không phải HTV/SUPPORT)
-            var memTurns = svcTurns
+            // Transaction.Birthday.cs:409-469 — chia đều theo TotalDealer (DISTINCT DLCode có SERVICETURN với FlagBirthPoints='1' ngoài HTV/SUPPORT),
+            // làm tròn -3 (bội số 1000), phần dư gán cho DLCode lớn nhất (ORDER BY DLCode DESC)
+            var eligibleDealers = svcTurns
                 .Where(t => t.MemberNo == m.MemberNo
                     && !string.Equals(t.DLCode, "HTV", StringComparison.OrdinalIgnoreCase)
                     && !string.Equals(t.DLCode, "SUPPORT", StringComparison.OrdinalIgnoreCase)
                     && dealers.TryGetValue(t.DLCode, out var dlInfo) && dlInfo.FlagBirthPoints == "1")
-                .GroupBy(t => t.DLCode)
-                .Select(g => new { DLCode = g.Key, Turns = g.Sum(x => x.QtyVisitChTotal ?? 1) })
+                .Select(t => t.DLCode)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(code => code, StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
             var allocations = new List<(string DLCode, double Point)>();
-            if (memTurns.Count > 0)
+            if (eligibleDealers.Count > 0)
             {
-                var totalTurns = memTurns.Sum(x => x.Turns);
-                double allocatedSum = 0;
-                for (int i = 0; i < memTurns.Count; i++)
+                var totalDealer = eligibleDealers.Count;
+                var eachPt = Math.Round(Math.Truncate(dtl.Point / totalDealer) / 1000.0, MidpointRounding.AwayFromZero) * 1000.0;
+                var latestPt = totalDealer > 1 ? Math.Max(0, dtl.Point - eachPt * (totalDealer - 1)) : dtl.Point;
+                for (int i = 0; i < totalDealer; i++)
                 {
-                    var isLast = i == memTurns.Count - 1;
-                    var pt = isLast
-                        ? Math.Round(dtl.Point - allocatedSum, 2)
-                        : Math.Round(dtl.Point * (memTurns[i].Turns / totalTurns), 2);
+                    var pt = i == 0 ? latestPt : eachPt;
                     if (pt > 0)
-                    {
-                        allocations.Add((memTurns[i].DLCode, pt));
-                        allocatedSum += pt;
-                    }
+                        allocations.Add((eligibleDealers[i], pt));
                 }
             }
             else if (dealers.TryGetValue(m.DLCodeRegis, out var regDl) && regDl.FlagBirthPoints == "1")
@@ -238,7 +235,7 @@ public class CrdMemberPerformBirhdayController(AppDbContext db) : Controller
                     LUBy = actor,
                     LogLUDTimeUTC = nowUtc,
                     LogLUBy = actor,
-                    PointExpiryDTime = tDate.AddMonths(12).ToString("yyyy-MM-dd")
+                    PointExpiryDTime = LoyaltyConst.StdDateEndMonthOfNextYear(tDate)
                 };
                 db.CrdCardTransactions.Add(tx);
                 totalMemberPts += pt;
@@ -319,7 +316,8 @@ public class CrdMemberPerformBirhdayController(AppDbContext db) : Controller
         var activeCards = await db.CrdCards.AsNoTracking()
             .Where(c => memberNos.Contains(c.MemberNo)
                 && c.CardStatus == LoyaltyConst.CardStatus.Approve
-                && (c.EffDateEnd == null || string.Compare(c.EffDateEnd, tDateStr) >= 0))
+                && (c.EffDateEnd == null || string.Compare(c.EffDateEnd, tDateStr) >= 0)
+                && (c.CardActiveDate == null || c.CardActiveDate != tDateStr))
             .OrderByDescending(c => c.ApproveDTimeUTC)
             .ToListAsync();
         var cardMap = activeCards.GroupBy(c => c.MemberNo).ToDictionary(g => g.Key, g => g.First());

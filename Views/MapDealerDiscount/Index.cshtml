@@ -1,0 +1,142 @@
+@{
+    ViewData["Title"] = "Ánh xạ Đại lý - Mã chiết khấu (Map_DealerDiscount)";
+}
+<!-- port 1:1 MapDealerDiscountController.cs — Map_DealerDiscount -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Ánh xạ Đại lý - Chiết khấu
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 MapDealerDiscountController.cs — Map_DealerDiscount</span>
+        </h1>
+        <div class="text-muted small">5 cột DB <code>Map_DealerDiscount</code> · Khóa kép (DLCode, DiscountCode) · Partial PUT Anti-Wipe</div>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" id="btnNewDd"><i class="bi bi-plus-lg me-1"></i>Thêm ánh xạ</button>
+</div>
+
+<div id="ddAlert" class="alert d-none"></div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label small mb-1">DLCode (=)</label><input id="fDl" class="form-control form-control-sm" placeholder="DL001"></div>
+        <div class="col-md-3"><label class="form-label small mb-1">DiscountCode (=)</label><input id="fDc" class="form-control form-control-sm" placeholder="DC_RO_STD"></div>
+        <div class="col-md-3"><label class="form-label small mb-1">Từ khóa</label><input id="fKeyWord" class="form-control form-control-sm"></div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetDd">Xóa</button>
+            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSearchDd"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card p-3">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm align-middle mb-0">
+                    <thead><tr><th>DLCode</th><th>DiscountCode</th><th>FlagActive</th><th>LogLUDTimeUTC</th><th>LogLUBy</th><th>Thao tác</th></tr></thead>
+                    <tbody id="tbDd"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-3">
+            <h6 class="fw-bold mb-2">Lưu / Cập nhật chiết khấu đại lý</h6>
+            <div class="mb-2"><label class="form-label small mb-1">DLCode (*)</label><input id="eDl" class="form-control form-control-sm"></div>
+            <div class="mb-2"><label class="form-label small mb-1">DiscountCode (*)</label><input id="eDc" class="form-control form-control-sm"></div>
+            <div class="form-check mb-3">
+                <input id="eFlagActive" type="checkbox" class="form-check-input" value="1" checked />
+                <input type="hidden" name="FlagActiveHidden" value="false" />
+                <label class="form-check-label small" for="eFlagActive">Hoạt động (FlagActive = 1)</label>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm w-100" id="btnSaveDd"><i class="bi bi-save me-1"></i>Lưu</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const elAlert = document.getElementById('ddAlert');
+    const showMsg = (ok, m) => { elAlert.className = 'alert py-2 small ' + (ok ? 'alert-success' : 'alert-danger'); elAlert.textContent = m; };
+    let cache = [];
+
+    async function load() {
+        const payload = {
+            DLCode: document.getElementById('fDl').value.trim() || null,
+            DiscountCode: document.getElementById('fDc').value.trim() || null,
+            KeyWord: document.getElementById('fKeyWord').value.trim() || null
+        };
+        const res = await fetch('/api/map-dealer-discount/get', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = await res.json();
+        cache = j.Lst_Map_DealerDiscount || [];
+        document.getElementById('tbDd').innerHTML = cache.length === 0
+            ? '<tr><td colspan="6" class="text-center text-muted py-3">Không có dữ liệu</td></tr>'
+            : cache.map(r => `<tr>
+                <td><code>${esc(r.DLCode)}</code></td>
+                <td><code>${esc(r.DiscountCode)}</code></td>
+                <td><span class="badge ${r.FlagActive === '1' ? 'bg-success' : 'bg-secondary'}">${esc(r.FlagActive)}</span></td>
+                <td class="small text-muted">${esc(r.LogLUDTimeUTC)}</td>
+                <td class="small">${esc(r.LogLUBy)}</td>
+                <td class="text-nowrap">
+                    <button type="button" class="btn btn-outline-primary btn-sm py-0 btn-edit-dd" data-dl="${esc(r.DLCode)}" data-dc="${esc(r.DiscountCode)}">Sửa</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm py-0 btn-del-dd" data-dl="${esc(r.DLCode)}" data-dc="${esc(r.DiscountCode)}">Xóa</button>
+                </td>
+            </tr>`).join('');
+    }
+
+    document.getElementById('tbDd').addEventListener('click', async (ev) => {
+        const btnEdit = ev.target.closest('.btn-edit-dd');
+        if (btnEdit) {
+            const item = cache.find(x => x.DLCode === btnEdit.dataset.dl && x.DiscountCode === btnEdit.dataset.dc);
+            if (!item) return;
+            document.getElementById('eDl').value = item.DLCode || '';
+            document.getElementById('eDc').value = item.DiscountCode || '';
+            document.getElementById('eFlagActive').checked = item.FlagActive === '1';
+            return;
+        }
+        const btnDel = ev.target.closest('.btn-del-dd');
+        if (btnDel) {
+            const res = await fetch('/api/map-dealer-discount/delete', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ DLCode: btnDel.dataset.dl, DiscountCode: btnDel.dataset.dc })
+            });
+            const j = await res.json();
+            showMsg(j.Success, j.Success ? `Đã xóa (${btnDel.dataset.dl}, ${btnDel.dataset.dc})` : (j.Message || 'Lỗi xóa'));
+            if (j.Success) load();
+        }
+    });
+
+    document.getElementById('btnSaveDd').addEventListener('click', async () => {
+        const payload = {
+            DLCode: document.getElementById('eDl').value.trim(),
+            DiscountCode: document.getElementById('eDc').value.trim(),
+            FlagActive: document.getElementById('eFlagActive').checked ? '1' : '0'
+        };
+        const res = await fetch('/api/map-dealer-discount/save', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = await res.json();
+        showMsg(j.Success, j.Success ? 'Lưu Map_DealerDiscount thành công' : (j.Message || j.ErrorCode));
+        if (j.Success) load();
+    });
+
+    document.getElementById('btnNewDd').addEventListener('click', () => {
+        document.getElementById('eDl').value = '';
+        document.getElementById('eDc').value = '';
+        document.getElementById('eFlagActive').checked = true;
+    });
+    document.getElementById('btnSearchDd').addEventListener('click', load);
+    document.getElementById('btnResetDd').addEventListener('click', () => {
+        document.getElementById('fDl').value = '';
+        document.getElementById('fDc').value = '';
+        document.getElementById('fKeyWord').value = '';
+        load();
+    });
+
+    load();
+})();
+</script>
+}

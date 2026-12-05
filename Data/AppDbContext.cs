@@ -101,6 +101,19 @@ public class AppDbContext : DbContext
     public DbSet<RptPeCrdTransationDeCreaseInstEntity> RptPeCrdTransationDeCreaseInsts => Set<RptPeCrdTransationDeCreaseInstEntity>();
     public DbSet<RptPeCrdTransationInCreaseHistEntity> RptPeCrdTransationInCreaseHists => Set<RptPeCrdTransationInCreaseHistEntity>();
 
+    // Port 1:1 2022.7.Loyalty (Wave 8)
+    public DbSet<CustomerDynamicFieldEntity> CustomerDynamicFields => Set<CustomerDynamicFieldEntity>();
+    public DbSet<MstTempPrintTypeEntity> MstTempPrintTypes => Set<MstTempPrintTypeEntity>();
+    public DbSet<InvFTempPrintEntity> InvFTempPrints => Set<InvFTempPrintEntity>();
+    public DbSet<MapDealerDiscountEntity> MapDealerDiscounts => Set<MapDealerDiscountEntity>();
+    public DbSet<MstNotifyTypeEntity> MstNotifyTypes => Set<MstNotifyTypeEntity>();
+    public DbSet<MstManageNotifyEntity> MstManageNotifies => Set<MstManageNotifyEntity>();
+    public DbSet<MapUserInNotifyTypeEntity> MapUserInNotifyTypes => Set<MapUserInNotifyTypeEntity>();
+    public DbSet<MstProvinceEntity> MstProvinces => Set<MstProvinceEntity>();
+    public DbSet<MstDistrictEntity> MstDistricts => Set<MstDistrictEntity>();
+    public DbSet<MstAgentEntity> MstAgents => Set<MstAgentEntity>();
+    public DbSet<MstAreaEntity> MstAreas => Set<MstAreaEntity>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         if (Database.IsNpgsql()) b.HasDefaultSchema("miniloyalty");
@@ -534,6 +547,66 @@ public class AppDbContext : DbContext
             e.ToTable("RptPE_CrdTransationInCreaseHist");
             e.HasKey(x => new { x.RptPEPDCInstNo, x.MemberNo, x.CardNo, x.RefNo });
             e.HasIndex(x => x.RefNo);
+        });
+
+        // --- Wave 8 ---
+        b.Entity<CustomerDynamicFieldEntity>(e =>
+        {
+            e.ToTable("Customer_DynamicField");
+            e.HasKey(x => x.OrgID);
+        });
+        b.Entity<MstTempPrintTypeEntity>(e =>
+        {
+            e.ToTable("Mst_TempPrintType");
+            e.HasKey(x => x.TempPrintType);
+        });
+        b.Entity<InvFTempPrintEntity>(e =>
+        {
+            e.ToTable("InvF_TempPrint");
+            e.HasKey(x => x.IF_TempPrintNo);
+            e.HasIndex(x => new { x.OrgID, x.TempPrintType });
+        });
+        b.Entity<MapDealerDiscountEntity>(e =>
+        {
+            e.ToTable("Map_DealerDiscount");
+            e.HasKey(x => new { x.DLCode, x.DiscountCode });
+        });
+        b.Entity<MstNotifyTypeEntity>(e =>
+        {
+            e.ToTable("Mst_NotifyType");
+            e.HasKey(x => x.NotifyType);
+        });
+        b.Entity<MstManageNotifyEntity>(e =>
+        {
+            e.ToTable("Mst_ManageNotify");
+            e.HasKey(x => x.UserCode);
+        });
+        b.Entity<MapUserInNotifyTypeEntity>(e =>
+        {
+            e.ToTable("Map_UserInNotifyType");
+            e.HasKey(x => new { x.UserCode, x.NotifyType });
+        });
+        b.Entity<MstProvinceEntity>(e =>
+        {
+            e.ToTable("Mst_Province");
+            e.HasKey(x => x.ProvinceCode);
+        });
+        b.Entity<MstDistrictEntity>(e =>
+        {
+            e.ToTable("Mst_District");
+            e.HasKey(x => new { x.ProvinceCode, x.DistrictCode });
+        });
+        b.Entity<MstAgentEntity>(e =>
+        {
+            e.ToTable("Mst_Agent");
+            e.HasKey(x => x.AgentCode);
+            e.HasIndex(x => new { x.ProvinceCode, x.DistrictCode });
+        });
+        b.Entity<MstAreaEntity>(e =>
+        {
+            e.ToTable("Mst_Area");
+            e.HasKey(x => new { x.OrgID, x.AreaCode });
+            e.HasIndex(x => new { x.OrgID, x.AreaCodeParent });
         });
     }
 

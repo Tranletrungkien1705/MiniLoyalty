@@ -129,13 +129,13 @@ public class CrdMemberVoucherTransactionController(AppDbContext db) : Controller
         var q = db.CrdMemberVoucherTransactions.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(req.CreateDTimeUTCFrom))
         {
-            var from = req.CreateDTimeUTCFrom.Trim().Length == 10 ? req.CreateDTimeUTCFrom.Trim() + " 00:00:00" : req.CreateDTimeUTCFrom.Trim();
-            q = q.Where(x => string.Compare(x.CreateDTimeUTC, from) >= 0);
+            var fromDate = req.CreateDTimeUTCFrom.Trim().Length >= 10 ? req.CreateDTimeUTCFrom.Trim()[..10] : req.CreateDTimeUTCFrom.Trim();
+            q = q.Where(x => string.Compare(x.CreateDate, fromDate) >= 0);
         }
         if (!string.IsNullOrWhiteSpace(req.CreateDTimeUTCTo))
         {
-            var to = req.CreateDTimeUTCTo.Trim().Length == 10 ? req.CreateDTimeUTCTo.Trim() + " 23:59:59" : req.CreateDTimeUTCTo.Trim();
-            q = q.Where(x => string.Compare(x.CreateDTimeUTC, to) <= 0);
+            var toDate = req.CreateDTimeUTCTo.Trim().Length >= 10 ? req.CreateDTimeUTCTo.Trim()[..10] : req.CreateDTimeUTCTo.Trim();
+            q = q.Where(x => string.Compare(x.CreateDate, toDate) <= 0);
         }
         if (!string.IsNullOrWhiteSpace(req.RefNo))
             q = q.Where(x => x.RefNo == req.RefNo.Trim());

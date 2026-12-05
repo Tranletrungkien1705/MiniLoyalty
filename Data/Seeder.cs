@@ -74,6 +74,7 @@ public static class Seeder
         await SeedWave5Async(db);
         await SeedWave6Async(db);
         await SeedWave7Async(db);
+        await SeedWave8Async(db);
     }
 
     private static readonly Type[] PortedEntityTypes =
@@ -154,7 +155,19 @@ public static class Seeder
         typeof(MstBirthPolicyEntity),
         typeof(MstBirthPolicyDtlEntity),
         typeof(RptPeCrdTransationDeCreaseInstEntity),
-        typeof(RptPeCrdTransationInCreaseHistEntity)
+        typeof(RptPeCrdTransationInCreaseHistEntity),
+        // Wave 8
+        typeof(CustomerDynamicFieldEntity),
+        typeof(MstTempPrintTypeEntity),
+        typeof(InvFTempPrintEntity),
+        typeof(MapDealerDiscountEntity),
+        typeof(MstNotifyTypeEntity),
+        typeof(MstManageNotifyEntity),
+        typeof(MapUserInNotifyTypeEntity),
+        typeof(MstProvinceEntity),
+        typeof(MstDistrictEntity),
+        typeof(MstAgentEntity),
+        typeof(MstAreaEntity)
     ];
 
     /// <summary>
@@ -1872,6 +1885,195 @@ public static class Seeder
                 });
                 await db.SaveChangesAsync();
             }
+        }
+    }
+
+    // =========================================================================
+    // Wave 8 Seed: Customer_DynamicField, InvF_TempPrint, Mst_TempPrintType,
+    // Map_DealerDiscount, Mst_NotifyType, Mst_ManageNotify, Map_UserInNotifyType,
+    // Mst_Province, Mst_District, Mst_Agent, Mst_Area
+    // =========================================================================
+    private static async Task SeedWave8Async(AppDbContext db)
+    {
+        var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+
+        // 1. Customer_DynamicField
+        if (!await db.CustomerDynamicFields.AnyAsync())
+        {
+            db.CustomerDynamicFields.AddRange(
+                new CustomerDynamicFieldEntity
+                {
+                    OrgID = "3253935000",
+                    NetworkID = "3253935000",
+                    Detail = "[{\"Code\":\"CustomerHobby\",\"Title\":\"Sở thích khách hàng\",\"DataType\":1,\"ControlType\":1,\"DefaultValue\":\"\"},{\"Code\":\"PreferredServiceAdvisor\",\"Title\":\"Cố vấn dịch vụ ưu tiên\",\"DataType\":1,\"ControlType\":1,\"DefaultValue\":\"\"}]",
+                    FlagActive = "1",
+                    LogLUDTimeUTC = nowUtc,
+                    LogLUBy = "SYSTEM"
+                },
+                new CustomerDynamicFieldEntity
+                {
+                    OrgID = "3253935001",
+                    NetworkID = "3253935000",
+                    Detail = "[{\"Code\":\"AnnualKm\",\"Title\":\"Số km bình quân/năm\",\"DataType\":2,\"ControlType\":1,\"DefaultValue\":\"15000\"}]",
+                    FlagActive = "1",
+                    LogLUDTimeUTC = nowUtc,
+                    LogLUBy = "SYSTEM"
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 2. Mst_TempPrintType + InvF_TempPrint
+        if (!await db.MstTempPrintTypes.AnyAsync())
+        {
+            db.MstTempPrintTypes.AddRange(
+                new MstTempPrintTypeEntity { TempPrintType = "CARD", TempPrintTypeName = "Mẫu in thẻ hội viên", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstTempPrintTypeEntity { TempPrintType = "RO", TempPrintTypeName = "Mẫu in phiếu báo giá / RO", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstTempPrintTypeEntity { TempPrintType = "VOUCHER", TempPrintTypeName = "Mẫu in phiếu Voucher", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.InvFTempPrints.AnyAsync())
+        {
+            db.InvFTempPrints.AddRange(
+                new InvFTempPrintEntity
+                {
+                    IF_TempPrintNo = "TP-RO-2026-01",
+                    NetworkID = "3253935000",
+                    OrgID = "3253935001",
+                    TempPrintType = "RO",
+                    IF_TempPrintName = "Mẫu in Phiếu dịch vụ Hyundai Đông Đô",
+                    LogoFilePath = "/images/hyundai-logo.png",
+                    BackgroundFilePath = "/images/ro-bg.png",
+                    TempPrintBody = "<div class='print-doc'><h3>PHIẾU DỊCH VỤ {{DealSerRONo}}</h3><p>Hội viên: {{MemberName}} ({{MemberNo}})</p></div>",
+                    NNTName = "Công ty CP Hyundai Đông Đô",
+                    NNTAddress = "Số 987 Tam Trinh, Hoàng Mai, Hà Nội",
+                    NNTPhone = "02436451111",
+                    NNTFax = "02436451112",
+                    NNTEmail = "cskh@hyundaidongdo.vn",
+                    NNTWebsite = "https://hyundaidongdo.vn",
+                    NNTBankName = "Vietcombank Hà Nội",
+                    NNTAccNo = "0011001234567",
+                    CreateDTimeUTC = nowUtc,
+                    CreateBy = "SYSTEM",
+                    Remark = "Mẫu in chuẩn 2026",
+                    FlagActive = "1",
+                    LogLUDTimeUTC = nowUtc,
+                    LogLUBy = "SYSTEM"
+                },
+                new InvFTempPrintEntity
+                {
+                    IF_TempPrintNo = "TP-VC-2026-01",
+                    NetworkID = "3253935000",
+                    OrgID = "3253935000",
+                    TempPrintType = "VOUCHER",
+                    IF_TempPrintName = "Mẫu in Voucher Sinh nhật HTV",
+                    LogoFilePath = "/images/htv-logo.png",
+                    TempPrintBody = "<div class='print-doc'><h3>E-VOUCHER {{VoucherNo}}</h3><p>Giá trị: {{PointVCTotal}}</p></div>",
+                    NNTName = "Công ty CP Liên doanh Ô tô Hyundai Thành Công VN",
+                    NNTAddress = "KCN Gián Khẩu, Gia Viễn, Ninh Bình",
+                    NNTPhone = "1900561212",
+                    NNTEmail = "loyalty@hyundai.thanhcong.vn",
+                    CreateDTimeUTC = nowUtc,
+                    CreateBy = "SYSTEM",
+                    Remark = "Mẫu voucher mặc định toàn mạng lưới",
+                    FlagActive = "1",
+                    LogLUDTimeUTC = nowUtc,
+                    LogLUBy = "SYSTEM"
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 3. Map_DealerDiscount
+        if (!await db.MapDealerDiscounts.AnyAsync())
+        {
+            db.MapDealerDiscounts.AddRange(
+                new MapDealerDiscountEntity { DLCode = "DL001", DiscountCode = "DC_RO_STD", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MapDealerDiscountEntity { DLCode = "DL001", DiscountCode = "DC_VIP_GOLD", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MapDealerDiscountEntity { DLCode = "DL002", DiscountCode = "DC_RO_STD", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 4. Mst_NotifyType + Mst_ManageNotify + Map_UserInNotifyType
+        if (!await db.MstNotifyTypes.AnyAsync())
+        {
+            db.MstNotifyTypes.AddRange(
+                new MstNotifyTypeEntity { NotifyType = "MemberApproved", NotifyDesc = "Duyệt hồ sơ hội viên", DefaultActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstNotifyTypeEntity { NotifyType = "RankChanged", NotifyDesc = "Thay đổi hạng thẻ hội viên", DefaultActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstNotifyTypeEntity { NotifyType = "DealSerROCreated", NotifyDesc = "Phát sinh báo giá dịch vụ RO", DefaultActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstNotifyTypeEntity { NotifyType = "BirthdayVoucher", NotifyDesc = "Phát hành voucher sinh nhật", DefaultActive = "0", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstManageNotifies.AnyAsync())
+        {
+            db.MstManageNotifies.AddRange(
+                new MstManageNotifyEntity { UserCode = "admin@htv.vn", UserName = "Quản trị HTV", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstManageNotifyEntity { UserCode = "dl001@hyundaidongdo.vn", UserName = "Admin Hyundai Đông Đô", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MapUserInNotifyTypes.AnyAsync())
+        {
+            db.MapUserInNotifyTypes.AddRange(
+                new MapUserInNotifyTypeEntity { UserCode = "admin@htv.vn", NotifyType = "MemberApproved", FlagNotify = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MapUserInNotifyTypeEntity { UserCode = "admin@htv.vn", NotifyType = "RankChanged", FlagNotify = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MapUserInNotifyTypeEntity { UserCode = "admin@htv.vn", NotifyType = "DealSerROCreated", FlagNotify = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MapUserInNotifyTypeEntity { UserCode = "admin@htv.vn", NotifyType = "BirthdayVoucher", FlagNotify = "0", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MapUserInNotifyTypeEntity { UserCode = "dl001@hyundaidongdo.vn", NotifyType = "MemberApproved", FlagNotify = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MapUserInNotifyTypeEntity { UserCode = "dl001@hyundaidongdo.vn", NotifyType = "DealSerROCreated", FlagNotify = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 5. Mst_Province + Mst_District + Mst_Agent
+        if (!await db.MstProvinces.AnyAsync())
+        {
+            db.MstProvinces.AddRange(
+                new MstProvinceEntity { ProvinceCode = "01", NetworkID = "3253935000", ProvinceName = "Thành phố Hà Nội", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstProvinceEntity { ProvinceCode = "79", NetworkID = "3253935000", ProvinceName = "Thành phố Hồ Chí Minh", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstProvinceEntity { ProvinceCode = "48", NetworkID = "3253935000", ProvinceName = "Thành phố Đà Nẵng", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstDistricts.AnyAsync())
+        {
+            db.MstDistricts.AddRange(
+                new MstDistrictEntity { ProvinceCode = "01", DistrictCode = "005", NetworkID = "3253935000", DistrictName = "Quận Cầu Giấy", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstDistrictEntity { ProvinceCode = "01", DistrictCode = "009", NetworkID = "3253935000", DistrictName = "Quận Thanh Xuân", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstDistrictEntity { ProvinceCode = "79", DistrictCode = "760", NetworkID = "3253935000", DistrictName = "Quận 1", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstDistrictEntity { ProvinceCode = "79", DistrictCode = "765", NetworkID = "3253935000", DistrictName = "Quận Bình Thạnh", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstDistrictEntity { ProvinceCode = "48", DistrictCode = "492", NetworkID = "3253935000", DistrictName = "Quận Hải Châu", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstAgents.AnyAsync())
+        {
+            db.MstAgents.AddRange(
+                new MstAgentEntity { AgentCode = "AG001", NetworkID = "3253935000", ProvinceCode = "01", DistrictCode = "009", AgentName = "Agent Hà Nội - Thanh Xuân", AgentAddress = "102 Nguyễn Trãi, Thanh Xuân, Hà Nội", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstAgentEntity { AgentCode = "AG002", NetworkID = "3253935000", ProvinceCode = "79", DistrictCode = "765", AgentName = "Agent TP.HCM - Bình Thạnh", AgentAddress = "245 Điện Biên Phủ, Bình Thạnh, TP.HCM", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 6. Mst_Area
+        if (!await db.MstAreas.AnyAsync())
+        {
+            db.MstAreas.AddRange(
+                new MstAreaEntity { OrgID = "3253935000", AreaCode = "ALL", NetworkID = "3253935000", AreaCodeParent = null, AreaBUCode = "ALL", AreaBUPattern = "ALL%", AreaLevel = 1, AreaName = "Toàn quốc", AreaDesc = "Vùng gốc toàn hệ thống", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstAreaEntity { OrgID = "3253935000", AreaCode = "NORTH", NetworkID = "3253935000", AreaCodeParent = "ALL", AreaBUCode = "ALL.NORTH", AreaBUPattern = "ALL.NORTH%", AreaLevel = 2, AreaName = "Miền Bắc", AreaDesc = "Khu vực các tỉnh phía Bắc", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstAreaEntity { OrgID = "3253935000", AreaCode = "CENTRAL", NetworkID = "3253935000", AreaCodeParent = "ALL", AreaBUCode = "ALL.CENTRAL", AreaBUPattern = "ALL.CENTRAL%", AreaLevel = 2, AreaName = "Miền Trung", AreaDesc = "Khu vực miền Trung - Tây Nguyên", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstAreaEntity { OrgID = "3253935000", AreaCode = "SOUTH", NetworkID = "3253935000", AreaCodeParent = "ALL", AreaBUCode = "ALL.SOUTH", AreaBUPattern = "ALL.SOUTH%", AreaLevel = 2, AreaName = "Miền Nam", AreaDesc = "Khu vực phía Nam", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstAreaEntity { OrgID = "3253935001", AreaCode = "NORTH", NetworkID = "3253935000", AreaCodeParent = null, AreaBUCode = "NORTH", AreaBUPattern = "NORTH%", AreaLevel = 1, AreaName = "Miền Bắc (Chi nhánh DL001)", AreaDesc = "Phạm vi khu vực của Org DL001", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
         }
     }
 

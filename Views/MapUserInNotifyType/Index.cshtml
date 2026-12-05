@@ -1,0 +1,179 @@
+@{
+    ViewData["Title"] = "Phân quyền nhận thông báo (Map_UserInNotifyType)";
+}
+<!-- port 1:1 MapUserInNotifyTypeController.cs — Map_UserInNotifyType -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Phân quyền Nhận thông báo
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 MapUserInNotifyTypeController.cs — Map_UserInNotifyType</span>
+        </h1>
+        <div class="text-muted small">5 cột DB <code>Map_UserInNotifyType</code> + <code>Mst_ManageNotify</code> + <code>Mst_NotifyType</code> · Hỗ trợ Uncheck-all &amp; chống wipe user ẩn</div>
+    </div>
+</div>
+
+<div id="ntAlert" class="alert d-none"></div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4"><label class="form-label small mb-1">Lọc theo UserCode (=)</label><input id="fUser" class="form-control form-control-sm" placeholder="admin@htv.vn"></div>
+        <div class="col-md-5"><label class="form-label small mb-1">Từ khóa</label><input id="fKeyWord" class="form-control form-control-sm"></div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetNt">Xóa</button>
+            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSearchNt"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0">Ma trận Phân quyền Thông báo</h6>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-warning btn-sm" id="btnUncheckUser">Bỏ chọn tất cả user đang lọc</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="btnSaveMatrix"><i class="bi bi-save me-1"></i>Lưu phân quyền</button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-sm align-middle mb-0">
+                    <thead><tr><th>UserCode</th><th>Loại thông báo</th><th>Mô tả</th><th>Nhận TB (FlagNotify)</th><th>Cập nhật</th></tr></thead>
+                    <tbody id="tbNt"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-3">
+            <h6 class="fw-bold mb-2">Thêm người quản lý thông báo (Mst_ManageNotify)</h6>
+            <div class="mb-2"><label class="form-label small mb-1">UserCode (*)</label><input id="eUserCode" class="form-control form-control-sm" placeholder="user01@htv.vn"></div>
+            <div class="mb-2"><label class="form-label small mb-1">UserName</label><input id="eUserName" class="form-control form-control-sm" placeholder="Nhân viên CSKH"></div>
+            <div class="form-check mb-3">
+                <input id="eAutoSeed" type="checkbox" class="form-check-input" value="1" checked />
+                <input type="hidden" name="AutoSeedHidden" value="false" />
+                <label class="form-check-label small" for="eAutoSeed">Tự động gán mặc định theo Mst_NotifyType</label>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm w-100 mb-3" id="btnCreateUser"><i class="bi bi-person-plus me-1"></i>Thêm User nhận TB</button>
+
+            <h6 class="fw-bold small text-uppercase text-muted mb-2">Danh sách Mst_ManageNotify</h6>
+            <ul class="list-group list-group-flush small" id="lstUsers"></ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const elAlert = document.getElementById('ntAlert');
+    const showMsg = (ok, m) => { elAlert.className = 'alert py-2 small ' + (ok ? 'alert-success' : 'alert-danger'); elAlert.textContent = m; };
+    let cache = [];
+
+    async function load() {
+        const payload = {
+            UserCode: document.getElementById('fUser').value.trim() || null,
+            KeyWord: document.getElementById('fKeyWord').value.trim() || null
+        };
+        const res = await fetch('/api/map-user-in-notify-type/get', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = await res.json();
+        cache = j.Lst_Map_UserInNotifyType || [];
+        const users = j.Lst_Mst_ManageNotify || [];
+
+        document.getElementById('tbNt').innerHTML = cache.length === 0
+            ? '<tr><td colspan="5" class="text-center text-muted py-3">Không có dữ liệu</td></tr>'
+            : cache.map(r => `<tr>
+                <td><code>${esc(r.UserCode)}</code><div class="small text-muted">${esc(r.UserName)}</div></td>
+                <td><code>${esc(r.NotifyType)}</code></td>
+                <td class="small">${esc(r.NotifyDesc)}</td>
+                <td>
+                    <div class="form-check mb-0">
+                        <input type="checkbox" class="form-check-input chk-nt" data-user="${esc(r.UserCode)}" data-type="${esc(r.NotifyType)}" ${r.FlagNotify === '1' ? 'checked' : ''} />
+                        <input type="hidden" value="false" />
+                    </div>
+                </td>
+                <td class="small text-muted">${esc(r.LogLUDTimeUTC)}</td>
+            </tr>`).join('');
+
+        document.getElementById('lstUsers').innerHTML = users.map(u => `<li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <span><code>${esc(u.UserCode)}</code> <span class="text-muted">${esc(u.UserName)}</span></span>
+            <button type="button" class="btn btn-outline-danger btn-sm py-0 btn-del-user" data-user="${esc(u.UserCode)}">Xóa</button>
+        </li>`).join('');
+    }
+
+    document.getElementById('btnSaveMatrix').addEventListener('click', async () => {
+        const checks = Array.from(document.querySelectorAll('#tbNt .chk-nt'));
+        const filterUser = document.getElementById('fUser').value.trim() || null;
+        const payload = {
+            TargetUserCode: filterUser,
+            AllowUncheckAll: true,
+            Lst_Map_UserInNotifyType: checks.map(c => ({
+                UserCode: c.dataset.user,
+                NotifyType: c.dataset.type,
+                FlagNotify: c.checked ? '1' : '0'
+            }))
+        };
+        const res = await fetch('/api/map-user-in-notify-type/save', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = await res.json();
+        showMsg(j.Success, j.Success ? `Đã lưu ${j.SavedCount} cấu hình (user ẩn được giữ nguyên)` : (j.Message || j.ErrorCode));
+        if (j.Success) load();
+    });
+
+    document.getElementById('btnUncheckUser').addEventListener('click', async () => {
+        const target = document.getElementById('fUser').value.trim();
+        if (!target) {
+            showMsg(false, 'Vui lòng nhập UserCode cần bỏ chọn tất cả vào ô lọc.');
+            return;
+        }
+        const res = await fetch('/api/map-user-in-notify-type/save', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ TargetUserCode: target, FlagUncheckAll: '1', AllowUncheckAll: true, Lst_Map_UserInNotifyType: [] })
+        });
+        const j = await res.json();
+        showMsg(j.Success, j.Success ? `Đã bỏ chọn tất cả thông báo cho ${target}` : (j.Message || j.ErrorCode));
+        if (j.Success) load();
+    });
+
+    document.getElementById('btnCreateUser').addEventListener('click', async () => {
+        const payload = {
+            UserCode: document.getElementById('eUserCode').value.trim(),
+            UserName: document.getElementById('eUserName').value.trim()
+        };
+        const res = await fetch('/api/mst-manage-notify/create', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = await res.json();
+        showMsg(j.Success, j.Success ? 'Thêm người quản lý thông báo thành công' : (j.Message || j.ErrorCode));
+        if (j.Success) {
+            document.getElementById('eUserCode').value = '';
+            document.getElementById('eUserName').value = '';
+            load();
+        }
+    });
+
+    document.getElementById('lstUsers').addEventListener('click', async (ev) => {
+        const btn = ev.target.closest('.btn-del-user');
+        if (!btn) return;
+        const res = await fetch('/api/mst-manage-notify/delete', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ UserCode: btn.dataset.user })
+        });
+        const j = await res.json();
+        showMsg(j.Success, j.Success ? `Đã xóa user ${btn.dataset.user}` : (j.Message || j.ErrorCode));
+        if (j.Success) load();
+    });
+
+    document.getElementById('btnSearchNt').addEventListener('click', load);
+    document.getElementById('btnResetNt').addEventListener('click', () => {
+        document.getElementById('fUser').value = '';
+        document.getElementById('fKeyWord').value = '';
+        load();
+    });
+
+    load();
+})();
+</script>
+}
