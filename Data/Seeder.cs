@@ -76,6 +76,7 @@ public static class Seeder
         await SeedWave7Async(db);
         await SeedWave8Async(db);
         await SeedWave9Async(db);
+        await SeedWave10Async(db);
     }
 
     private static readonly Type[] PortedEntityTypes =
@@ -174,7 +175,10 @@ public static class Seeder
         typeof(MstCarModelEntity),
         typeof(MstCertificateGroupEntity),
         typeof(MstColumnConfigEntity),
-        typeof(MstCountryEntity)
+        typeof(MstCountryEntity),
+        // Wave 10
+        typeof(MstParamPromotionEntity),
+        typeof(MstParamPromotionTypeEntity)
     ];
 
     /// <summary>
@@ -2149,6 +2153,35 @@ public static class Seeder
                 new MstCountryEntity { CountryCode = "KR", NetworkID = "3253935000", CountryName = "Hàn Quốc", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new MstCountryEntity { CountryCode = "JP", NetworkID = "3253935000", CountryName = "Nhật Bản", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new MstCountryEntity { CountryCode = "US", NetworkID = "3253935000", CountryName = "Hoa Kỳ", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+    }
+
+    // =========================================================================
+    // Wave 10 Seed: Mst_ParamPromotionType, Mst_ParamPromotion
+    // (Mst_RankPolicy, Mst_PromotionProgram*, Mst_PolicyMoneyToPointService*,
+    // Mst_PolicyExpenseType, Mst_ExpenseType, Mst_ParamSys, Mst_Province
+    // đã được seed ở Wave 2, 3, 7, 8)
+    // =========================================================================
+    private static async Task SeedWave10Async(AppDbContext db)
+    {
+        var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+
+        if (!await db.MstParamPromotionTypes.AnyAsync())
+        {
+            db.MstParamPromotionTypes.AddRange(
+                new MstParamPromotionTypeEntity { ParamPrType = "BIRTHDAY", NetworkID = "3253935000", ParamPrTypeName = "Ưu đãi sinh nhật hội viên", FlagActive = "1", Remark = "Áp dụng quanh ngày sinh nhật", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstParamPromotionTypeEntity { ParamPrType = "SERVICE", NetworkID = "3253935000", ParamPrTypeName = "Ưu đãi dịch vụ định kỳ", FlagActive = "1", Remark = "Áp dụng theo kỳ khuyến mại", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstParamPromotionTypeEntity { ParamPrType = "HOLIDAY", NetworkID = "3253935000", ParamPrTypeName = "Ưu đãi dịp lễ", FlagActive = "1", Remark = "Áp dụng theo dịp lễ lớn", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstParamPromotions.AnyAsync())
+        {
+            db.MstParamPromotions.AddRange(
+                new MstParamPromotionEntity { PrProgramCode = "PRM-WASH-2026", ParamPrType = "SERVICE", NetworkID = "3253935000", PrProgramName = "Tặng gói rửa xe & khử khuẩn 2026", QtyDateBefore = 7, QtyDateAfter = 14, FlagActive = "1", Remark = "Cho phép đặt lịch trước 7 ngày, sau 14 ngày", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
             await db.SaveChangesAsync();
         }

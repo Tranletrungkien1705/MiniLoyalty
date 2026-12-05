@@ -121,6 +121,10 @@ public class AppDbContext : DbContext
     public DbSet<MstColumnConfigEntity> MstColumnConfigs => Set<MstColumnConfigEntity>();
     public DbSet<MstCountryEntity> MstCountries => Set<MstCountryEntity>();
 
+    // Port 1:1 2022.7.Loyalty (Wave 10)
+    public DbSet<MstParamPromotionEntity> MstParamPromotions => Set<MstParamPromotionEntity>();
+    public DbSet<MstParamPromotionTypeEntity> MstParamPromotionTypes => Set<MstParamPromotionTypeEntity>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         if (Database.IsNpgsql()) b.HasDefaultSchema("miniloyalty");
@@ -643,6 +647,19 @@ public class AppDbContext : DbContext
         {
             e.ToTable("Mst_Country");
             e.HasKey(x => x.CountryCode);
+        });
+
+        // --- Wave 10 ---
+        b.Entity<MstParamPromotionEntity>(e =>
+        {
+            e.ToTable("Mst_ParamPromotion");
+            e.HasKey(x => new { x.PrProgramCode, x.ParamPrType });
+            e.HasIndex(x => x.ParamPrType);
+        });
+        b.Entity<MstParamPromotionTypeEntity>(e =>
+        {
+            e.ToTable("Mst_ParamPromotionType");
+            e.HasKey(x => x.ParamPrType);
         });
     }
 

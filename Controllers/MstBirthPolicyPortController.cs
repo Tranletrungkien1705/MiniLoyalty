@@ -187,34 +187,45 @@ public class MstBirthPolicyController(AppDbContext db) : Controller
                 });
             }
 
-            var oldDtls = await db.MstBirthPolicyDtls.Where(d => d.BirthPolicyNo == bpNo).ToListAsync();
-            db.MstBirthPolicyDtls.RemoveRange(oldDtls);
-            var paramType = existing.ParamPrType;
-            var removedStart = existing.EffDateStart;
-            var removedLu = existing.LogLUDTimeUTC ?? "";
-            db.MstBirthPolicies.Remove(existing);
-            await db.SaveChangesAsync();
+            await using var tx = await db.Database.BeginTransactionAsync();
+            try
+            {
+                var oldDtls = await db.MstBirthPolicyDtls.Where(d => d.BirthPolicyNo == bpNo).ToListAsync();
+                db.MstBirthPolicyDtls.RemoveRange(oldDtls);
+                var paramType = existing.ParamPrType;
+                var removedStart = existing.EffDateStart;
+                var removedLu = existing.LogLUDTimeUTC ?? "";
+                db.MstBirthPolicies.Remove(existing);
+                await db.SaveChangesAsync();
 
-            // Master.Loyalty.cs:10275-10317 — cập nhật lại EffDateStart/EffDateEnd chính sách liền kề
-            var sameTypeList = await db.MstBirthPolicies
-                .Where(x => x.ParamPrType == paramType)
-                .OrderBy(x => x.LogLUDTimeUTC)
-                .ToListAsync();
-            var afterPolicy = sameTypeList
-                .FirstOrDefault(x => string.CompareOrdinal(x.LogLUDTimeUTC ?? "", removedLu) > 0);
-            if (afterPolicy != null)
-            {
-                afterPolicy.EffDateStart = removedStart;
-            }
-            else
-            {
-                var latest = await db.MstBirthPolicies
+                // Master.Loyalty.cs:10275-10317 — cập nhật lại EffDateStart/EffDateEnd chính sách liền kề
+                var sameTypeList = await db.MstBirthPolicies
                     .Where(x => x.ParamPrType == paramType)
-                    .OrderByDescending(x => x.LogLUDTimeUTC)
-                    .FirstOrDefaultAsync();
-                if (latest != null) latest.EffDateEnd = LoyaltyConst.DateTimeSpecial.DateMax;
+                    .OrderBy(x => x.LogLUDTimeUTC)
+                    .ToListAsync();
+                var afterPolicy = sameTypeList
+                    .FirstOrDefault(x => string.CompareOrdinal(x.LogLUDTimeUTC ?? "", removedLu) > 0);
+                if (afterPolicy != null)
+                {
+                    afterPolicy.EffDateStart = removedStart;
+                }
+                else
+                {
+                    var latest = await db.MstBirthPolicies
+                        .Where(x => x.ParamPrType == paramType)
+                        .OrderByDescending(x => x.LogLUDTimeUTC)
+                        .FirstOrDefaultAsync();
+                    if (latest != null) latest.EffDateEnd = LoyaltyConst.DateTimeSpecial.DateMax;
+                }
+                await db.SaveChangesAsync();
+                await tx.CommitAsync();
             }
-            await db.SaveChangesAsync();
+            catch
+            {
+                await tx.RollbackAsync();
+                db.ChangeTracker.Clear();
+                throw;
+            }
 
             return Ok(new { Success = true, Provenance = "port 1:1 MstBirthPolicyController.cs::WA_Mst_BirthPolicy_Save(Delete) — Mst_BirthPolicy", BirthPolicyNo = bpNo });
         }

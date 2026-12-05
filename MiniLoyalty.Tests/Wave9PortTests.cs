@@ -295,7 +295,7 @@ public class Wave9PortTests
         {
             var ctrl = new MstColumnConfigController(db);
 
-            // Negative unknown key -> InvalidTableName
+            // Negative unknown key -> Mst_ColumnConfig_CheckDB_ColumnConfigNotFound (Master.1.cs:6198,6725)
             var bad = ReadResult(await ctrl.Update(new MstColumnConfigUpdateReq
             {
                 OrgID = "3253935000",
@@ -304,7 +304,7 @@ public class Wave9PortTests
                 ColumnFormat = "X"
             }));
             Assert.Equal(400, bad.Status);
-            Assert.Equal(LoyaltyErrors.Mst_ColumnConfig_Update_InvalidTableName, bad.Body.GetProperty("ErrorCode").GetString());
+            Assert.Equal(LoyaltyErrors.Mst_ColumnConfig_CheckDB_ColumnConfigNotFound, bad.Body.GetProperty("ErrorCode").GetString());
 
             // Multi-org update chỉ ảnh hưởng OrgID=3253935001, KHÔNG ảnh hưởng OrgID=3253935000 cùng TableName+ColumnName
             var upd = ReadResult(await ctrl.Update(new MstColumnConfigUpdateReq

@@ -678,6 +678,78 @@ public static class LoyaltyErrors
     public const string Mst_CustomerInCustomerGroup_SaveX_Input_BrandTblInvalid = "ErridnLoyalty.Mst_CustomerInCustomerGroup_SaveX_Input_BrandTblInvalid";
     public const string Mst_CustomerInCustomerGroup_Save = "ErridnLoyalty.Mst_CustomerInCustomerGroup_Save";
     public const string WAS_Mst_CustomerInCustomerGroup_Save = "ErridnLoyalty.WAS_Mst_CustomerInCustomerGroup_Save";
+
+    // Wave 10: Mst_RankPolicy (Error.idN.TVAN.cs:1178-1187)
+    public const string WAS_Mst_RankPolicy_Save = "ErridnLoyalty.WAS_Mst_RankPolicy_Save";
+    public const string Mst_RankPolicy_Save = "ErridnLoyalty.Mst_RankPolicy_Save";
+    public const string Mst_RankPolicy_Save_Input_Mst_RankPolicyTblNotFound = "ErridnLoyalty.Mst_RankPolicy_Save_Input_Mst_RankPolicyTblNotFound";
+    public const string Mst_RankPolicy_Save_InvalidValue = "ErridnLoyalty.Mst_RankPolicy_Save_InvalidValue";
+    public const string WAS_Mst_RankPolicy_Get = "ErridnLoyalty.WAS_Mst_RankPolicy_Get";
+    public const string Mst_RankPolicy_Get = "ErridnLoyalty.Mst_RankPolicy_Get";
+
+    // Wave 10: Mst_PromotionProgram (Error.idN.TVAN.cs:1197-1209)
+    public const string Mst_PromotionProgram_CheckDB_PrProgramCodeNotFound = "ErridnLoyalty.Mst_PromotionProgram_CheckDB_PrProgramCodeNotFound";
+    public const string Mst_PromotionProgram_CheckDB_PrProgramCodeExist = "ErridnLoyalty.Mst_PromotionProgram_CheckDB_PrProgramCodeExist";
+    public const string Mst_PromotionProgram_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_PromotionProgram_CheckDB_FlagActiveNotMatched";
+    public const string Mst_PromotionProgram_SaveX_InvalidPrProgramName = "ErridnLoyalty.Mst_PromotionProgram_SaveX_InvalidPrProgramName";
+    public const string Mst_PromotionProgram_SaveX_Input_Mst_PromotionProgramDtlTblNotFound = "ErridnLoyalty.Mst_PromotionProgram_SaveX_Input_Mst_PromotionProgramDtlTblNotFound";
+    public const string Mst_PromotionProgram_Save = "ErridnLoyalty.Mst_PromotionProgram_Save";
+    public const string WAS_Mst_PromotionProgram_Save = "ErridnLoyalty.WAS_Mst_PromotionProgram_Save";
+    public const string WAS_Mst_PromotionProgram_Get = "ErridnLoyalty.WAS_Mst_PromotionProgram_Get";
+    public const string Mst_PromotionProgram_Get = "ErridnLoyalty.Mst_PromotionProgram_Get";
+    public const string Mst_PromotionProgram_Save_Input_Mst_PromotionProgramSpecTblNotFound = "ErridnLoyalty.Mst_PromotionProgram_Save_Input_Mst_PromotionProgramSpecTblNotFound";
+    public const string Mst_PromotionProgram_SaveX_InvalidEffDateStart = "ErridnLoyalty.Mst_PromotionProgram_SaveX_InvalidEffDateStart";
+
+    // Wave 10: Mst_ParamPromotion & Mst_ParamPromotionType (Error.idN.TVAN.cs:1024-1028, 1138-1147)
+    public const string Mst_ParamPromotionType_CheckDB_ParamPrTypeNotFound = "ErridnLoyalty.Mst_ParamPromotionType_CheckDB_ParamPrTypeNotFound";
+    public const string Mst_ParamPromotionType_CheckDB_ParamPrTypeExist = "ErridnLoyalty.Mst_ParamPromotionType_CheckDB_ParamPrTypeExist";
+    public const string Mst_ParamPromotion_SaveX_Input_Mst_ParamPromotionTblNotFound = "ErridnLoyalty.Mst_ParamPromotion_SaveX_Input_Mst_ParamPromotionTblNotFound";
+    public const string Mst_ParamPromotion_Save = "ErridnLoyalty.Mst_ParamPromotion_Save";
+    public const string WAS_Mst_ParamPromotion_Save = "ErridnLoyalty.WAS_Mst_ParamPromotion_Save";
+    public const string WAS_Mst_ParamPromotion_Get = "ErridnLoyalty.WAS_Mst_ParamPromotion_Get";
+    public const string Mst_ParamPromotion_Get = "ErridnLoyalty.Mst_ParamPromotion_Get";
+
+    // Wave 10: Mst_PolicyMoneyToPointService (Error.idN.TVAN.cs:1092-1105)
+    public const string Mst_PolicyMoneyToPointServiceDtl_CheckDB_DLNotFound = "ErridnLoyalty.Mst_PolicyMoneyToPointServiceDtl_CheckDB_DLNotFound";
+    public const string Mst_PolicyMoneyToPointServiceDtl_CheckDB_DLExist = "ErridnLoyalty.Mst_PolicyMoneyToPointServiceDtl_CheckDB_DLExist";
+    public const string Mst_PolicyMoneyToPointServiceDtl_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_PolicyMoneyToPointServiceDtl_CheckDB_FlagActiveNotMatched";
+    public const string Mst_PolicyMoneyToPointService_Save_Input_Mst_PolicyMoneyToPointServiceTblNotFound = "ErridnLoyalty.Mst_PolicyMoneyToPointService_Save_Input_Mst_PolicyMoneyToPointServiceTblNotFound";
+    public const string Mst_PolicyMoneyToPointService_Save = "ErridnLoyalty.Mst_PolicyMoneyToPointService_Save";
+    public const string WAS_Mst_PolicyMoneyToPointService_Save = "ErridnLoyalty.WAS_Mst_PolicyMoneyToPointService_Save";
+    public const string Mst_PolicyMoneyToPointService_Save_InvalidValue = "ErridnLoyalty.Mst_PolicyMoneyToPointService_Save_InvalidValue";
+    public const string Mst_PolicyMoneyToPointService_Get = "ErridnLoyalty.Mst_PolicyMoneyToPointService_Get";
+    public const string WAS_Mst_PolicyMoneyToPointService_Get = "ErridnLoyalty.WAS_Mst_PolicyMoneyToPointService_Get";
+
+    // Wave 10: Mst_PolicyExpenseType & Mst_ExpenseType (Error.idN.TVAN.cs:1031-1051)
+    public const string Mst_ExpenseType_CheckDB_ExpenseTypeExist = "ErridnLoyalty.Mst_ExpenseType_CheckDB_ExpenseTypeExist";
+    public const string WAS_Mst_PolicyExpenseType_Save = "ErridnLoyalty.WAS_Mst_PolicyExpenseType_Save";
+    public const string Mst_PolicyExpenseType_Save = "ErridnLoyalty.Mst_PolicyExpenseType_Save";
+    public const string Mst_PolicyExpenseType_Save_Input_Mst_PolicyExpenseTypeTblNotFound = "ErridnLoyalty.Mst_PolicyExpenseType_Save_Input_Mst_PolicyExpenseTypeTblNotFound";
+    public const string Mst_PolicyExpenseType_Save_InvalidValue = "ErridnLoyalty.Mst_PolicyExpenseType_Save_InvalidValue";
+    public const string WAS_Mst_PolicyExpenseType_Get = "ErridnLoyalty.WAS_Mst_PolicyExpenseType_Get";
+    public const string Mst_PolicyExpenseType_Get = "ErridnLoyalty.Mst_PolicyExpenseType_Get";
+    public const string WAS_Mst_ExpenseType_Get = "ErridnLoyalty.WAS_Mst_ExpenseType_Get";
+    public const string Mst_ExpenseType_Get = "ErridnLoyalty.Mst_ExpenseType_Get";
+
+    // Wave 10: Mst_ParamSys (Error.idN.TVAN.cs:1190-1195)
+    public const string WAS_Mst_ParamSys_Get = "ErridnLoyalty.WAS_Mst_ParamSys_Get";
+    public const string Mst_ParamSys_Get = "ErridnLoyalty.Mst_ParamSys_Get";
+
+    // Wave 10: Mst_Province (Error.DMS.Chain.cs:1151-1189)
+    public const string Mst_Province_CheckDB_ProvinceNotFound = "ErridnLoyalty.Mst_Province_CheckDB_ProvinceNotFound";
+    public const string Mst_Province_CheckDB_ProvinceExist = "ErridnLoyalty.Mst_Province_CheckDB_ProvinceExist";
+    public const string Mst_Province_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_Province_CheckDB_FlagActiveNotMatched";
+    public const string Mst_Province_Get = "ErridnLoyalty.Mst_Province_Get";
+    public const string WAS_Mst_Province_Get = "ErridnLoyalty.WAS_Mst_Province_Get";
+    public const string Mst_Province_Create = "ErridnLoyalty.Mst_Province_Create";
+    public const string Mst_Province_Create_InvalidProvinceCode = "ErridnLoyalty.Mst_Province_Create_InvalidProvinceCode";
+    public const string Mst_Province_Create_InvalidProvinceName = "ErridnLoyalty.Mst_Province_Create_InvalidProvinceName";
+    public const string WAS_Mst_Province_Create = "ErridnLoyalty.WAS_Mst_Province_Create";
+    public const string Mst_Province_Update = "ErridnLoyalty.Mst_Province_Update";
+    public const string Mst_Province_Update_InvalidProvinceName = "ErridnLoyalty.Mst_Province_Update_InvalidProvinceName";
+    public const string WAS_Mst_Province_Update = "ErridnLoyalty.WAS_Mst_Province_Update";
+    public const string Mst_Province_Delete = "ErridnLoyalty.Mst_Province_Delete";
+    public const string WAS_Mst_Province_Delete = "ErridnLoyalty.WAS_Mst_Province_Delete";
 }
 
 /// <summary>
@@ -3035,6 +3107,48 @@ public class MstCountryEntity
     [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
     [MaxLength(200)] public string CountryName { get; set; } = "";           // Tên quốc gia
     [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+// ============================================================================
+// Wave 10 Entities (Mst_ParamPromotion, Mst_ParamPromotionType;
+// cộng với các bảng đã có sẵn: Mst_RankPolicy, Mst_PromotionProgram*,
+// Mst_PolicyMoneyToPointService*, Mst_PolicyExpenseType, Mst_ExpenseType,
+// Mst_ParamSys, Mst_Province)
+// ============================================================================
+
+/// <summary>
+/// Bảng Mst_ParamPromotion (10 cột DB) — Tham số số ngày áp dụng trước/sau theo chương trình &amp; loại ưu đãi.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Mst_ParamPromotion.cs &amp; Master.Loyalty.cs:11695-12450.
+/// </summary>
+[Table("Mst_ParamPromotion")]
+public class MstParamPromotionEntity
+{
+    [MaxLength(50)] public string PrProgramCode { get; set; } = "";         // Mã chương trình ưu đãi (PK1)
+    [MaxLength(50)] public string ParamPrType { get; set; } = "";           // Loại tham số ưu đãi (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string? PrProgramName { get; set; }             // Tên chương trình ưu đãi
+    public double QtyDateBefore { get; set; }                                // Số ngày áp dụng trước
+    public double QtyDateAfter { get; set; }                                 // Số ngày áp dụng sau
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_ParamPromotionType (7 cột DB) — Danh mục Loại tham số ưu đãi.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Mst_ParamPromotionType.cs.
+/// </summary>
+[Table("Mst_ParamPromotionType")]
+public class MstParamPromotionTypeEntity
+{
+    [Key, MaxLength(50)] public string ParamPrType { get; set; } = "";       // Mã loại tham số ưu đãi (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string ParamPrTypeName { get; set; } = "";       // Tên loại tham số ưu đãi
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
     [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
 }

@@ -36,6 +36,13 @@
                     <tbody id="tbCm"></tbody>
                 </table>
             </div>
+            <div class="d-flex align-items-center justify-content-between pt-2 mt-2 border-top small">
+                <span id="cmPageInfo" class="text-muted">Trang 1 (0 bản ghi)</span>
+                <div class="d-flex gap-1">
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnPrevCm">Trước</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnNextCm">Sau</button>
+                </div>
+            </div>
         </div>
     </div>
     <div class="col-lg-4">
@@ -66,18 +73,28 @@
     const elAlert = document.getElementById('cmAlert');
     const showMsg = (ok, m) => { elAlert.className = 'alert py-2 small ' + (ok ? 'alert-success' : 'alert-danger'); elAlert.textContent = m; };
     let cache = [];
+    let pageIndex = 0;
+    const pageSize = 20;
+    let totalCount = 0;
 
     async function load() {
         const payload = {
             ModelCode: document.getElementById('fCode').value.trim() || null,
             BrandCode: document.getElementById('fBrand').value.trim() || null,
-            KeyWord: document.getElementById('fKeyWord').value.trim() || null
+            KeyWord: document.getElementById('fKeyWord').value.trim() || null,
+            Ft_PageIndex: pageIndex,
+            Ft_PageSize: pageSize
         };
         const res = await fetch('/api/mst-car-model/get', {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
         });
         const j = norm(await res.json());
         cache = (j.Lst_Mst_CarModel || []).map(norm);
+        totalCount = (j.MySummaryTable && (j.MySummaryTable.MyCount ?? j.MySummaryTable.myCount)) ?? cache.length;
+        const maxPage = Math.max(0, Math.ceil(totalCount / pageSize) - 1);
+        document.getElementById('cmPageInfo').textContent = `Trang ${pageIndex + 1} / ${maxPage + 1} (${totalCount} bản ghi)`;
+        document.getElementById('btnPrevCm').disabled = pageIndex <= 0;
+        document.getElementById('btnNextCm').disabled = pageIndex >= maxPage;
         document.getElementById('tbCm').innerHTML = cache.length === 0
             ? '<tr><td colspan="6" class="text-center text-muted py-3">Không có dữ liệu</td></tr>'
             : cache.map(r => `<tr>
@@ -146,9 +163,12 @@
         ['eCode','eName','eRemark'].forEach(id => document.getElementById(id).value = '');
         document.getElementById('eFlagActive').checked = true;
     });
-    document.getElementById('btnSearchCm').addEventListener('click', load);
+    document.getElementById('btnSearchCm').addEventListener('click', () => { pageIndex = 0; load(); });
+    document.getElementById('btnPrevCm').addEventListener('click', () => { if (pageIndex > 0) { pageIndex--; load(); } });
+    document.getElementById('btnNextCm').addEventListener('click', () => { if ((pageIndex + 1) * pageSize < totalCount) { pageIndex++; load(); } });
     document.getElementById('btnResetCm').addEventListener('click', () => {
         ['fCode','fBrand','fKeyWord'].forEach(id => document.getElementById(id).value = '');
+        pageIndex = 0;
         load();
     });
 

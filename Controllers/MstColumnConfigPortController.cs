@@ -150,7 +150,7 @@ public class MstColumnConfigController(AppDbContext db) : Controller
             return BadRequest(new
             {
                 Success = false,
-                ErrorCode = LoyaltyErrors.Mst_ColumnConfig_Update_InvalidTableName,
+                ErrorCode = LoyaltyErrors.Mst_ColumnConfig_CheckDB_ColumnConfigNotFound,
                 Message = $"Không tìm thấy Mst_ColumnConfig ({orgId}, {tableName}, {columnName})."
             });
         }
@@ -170,9 +170,9 @@ public class MstColumnConfigController(AppDbContext db) : Controller
             entity.ColumnDesc = item.ColumnDesc.Trim();
         if (ShouldUpd("FlagActive", item?.FlagActive) && !string.IsNullOrWhiteSpace(item?.FlagActive))
             entity.FlagActive = item!.FlagActive!.Trim();
-        if (!string.IsNullOrWhiteSpace(item?.ColumnConfigGrpCode))
+        if (ShouldUpd("ColumnConfigGrpCode", item?.ColumnConfigGrpCode) && !string.IsNullOrWhiteSpace(item?.ColumnConfigGrpCode))
             entity.ColumnConfigGrpCode = item!.ColumnConfigGrpCode!.Trim();
-        if (!string.IsNullOrWhiteSpace(item?.NetworkID))
+        if (ShouldUpd("NetworkID", item?.NetworkID) && !string.IsNullOrWhiteSpace(item?.NetworkID))
             entity.NetworkID = item!.NetworkID!.Trim();
 
         entity.LogLUDTimeUTC = NowUtc();

@@ -1,0 +1,176 @@
+@{
+    ViewData["Title"] = "Chính sách Quy đổi Tiền → Điểm DV (Mst_PolicyMoneyToPointService)";
+}
+<!-- port 1:1 MstPolicyMoneyToPointServiceController.cs — Mst_PolicyMoneyToPointService -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Chính sách Quy đổi Tiền → Điểm DV (Mst_PolicyMoneyToPointService)
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 MstPolicyMoneyToPointServiceController.cs — Mst_PolicyMoneyToPointService</span>
+        </h1>
+        <div class="text-muted small">8 cột <code>Mst_PolicyMoneyToPointService</code> + 11 cột <code>Dtl</code> · DiscountRate 0..100 · Partial PUT Anti-Wipe</div>
+    </div>
+</div>
+
+<div id="pmAlert" class="alert d-none"></div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label small mb-1">PolicyCode (=)</label><input id="fCode" class="form-control form-control-sm" placeholder="PMPS-2026"></div>
+        <div class="col-md-3"><label class="form-label small mb-1">Từ khóa (LIKE)</label><input id="fKeyWord" class="form-control form-control-sm"></div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">FlagActive</label>
+            <select id="fFlag" class="form-select form-select-sm"><option value="">Tất cả</option><option value="1">1</option><option value="0">0</option></select>
+        </div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetPm">Xóa</button>
+            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSearchPm"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card p-3">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm align-middle mb-0">
+                    <thead><tr><th>PolicyCode</th><th>Hiệu lực</th><th>Remark</th><th>FlagActive</th><th>Thao tác</th></tr></thead>
+                    <tbody id="tbPm"></tbody>
+                </table>
+            </div>
+            <div class="d-flex align-items-center justify-content-between pt-2 mt-2 border-top small">
+                <span id="pmPageInfo" class="text-muted">Trang 1 (0 bản ghi)</span>
+                <div class="d-flex gap-1">
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnPrevPm">Trước</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnNextPm">Sau</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card p-3">
+            <h6 class="fw-bold mb-2">Lưu / Cập nhật Chính sách Quy đổi</h6>
+            <div class="row g-2 mb-2">
+                <div class="col-6"><label class="form-label small mb-1">PolicyCode (*)</label><input id="eCode" class="form-control form-control-sm"></div>
+                <div class="col-6"><label class="form-label small mb-1">EffDateStart</label><input id="eStart" type="date" class="form-control form-control-sm"></div>
+                <div class="col-6"><label class="form-label small mb-1">EffDateEnd</label><input id="eEnd" type="date" class="form-control form-control-sm" value="2100-01-01"></div>
+                <div class="col-6"><label class="form-label small mb-1">Remark</label><input id="eRemark" class="form-control form-control-sm"></div>
+            </div>
+            <div class="form-check mb-2">
+                <input id="eFlagActive" type="checkbox" class="form-check-input" value="1" checked />
+                <input type="hidden" name="FlagActiveHidden" value="false" />
+                <label class="form-check-label small" for="eFlagActive">Hoạt động (FlagActive = 1)</label>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small mb-1">Chi tiết theo hạng thẻ (Dtl JSON)</label>
+                <textarea id="eDtlJson" rows="4" class="form-control form-control-sm font-monospace">[{"CardType":"S","ConvertValue":1000,"ConvertPoint":2,"ValueRankCardType":500000,"DiscountRate":5},{"CardType":"G","ConvertValue":1000,"ConvertPoint":3,"ValueRankCardType":500000,"DiscountRate":8}]</textarea>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSavePm"><i class="bi bi-save me-1"></i>Save</button>
+                <button type="button" class="btn btn-outline-primary btn-sm flex-fill" id="btnUpdatePm"><i class="bi bi-pencil me-1"></i>Update</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const norm = (o) => { if (!o || typeof o !== 'object') return o; const r = {}; for (const [k, v] of Object.entries(o)) { r[k] = v; r[k[0].toUpperCase() + k.slice(1)] = v; } return r; };
+    const elAlert = document.getElementById('pmAlert');
+    const showMsg = (ok, m) => { elAlert.className = 'alert py-2 small ' + (ok ? 'alert-success' : 'alert-danger'); elAlert.textContent = m; };
+    let cache = [];
+    let cacheDtl = [];
+    let pageIndex = 0;
+    const pageSize = 20;
+    let totalCount = 0;
+
+    async function load() {
+        const payload = {
+            PolicyCode: document.getElementById('fCode').value.trim() || null,
+            KeyWord: document.getElementById('fKeyWord').value.trim() || null,
+            FlagActive: document.getElementById('fFlag').value || null,
+            Ft_PageIndex: pageIndex,
+            Ft_PageSize: pageSize
+        };
+        const res = await fetch('/api/mst-policy-money-to-point-service/get', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = norm(await res.json());
+        cache = (j.Lst_Mst_PolicyMoneyToPointService || []).map(norm);
+        cacheDtl = (j.Lst_Mst_PolicyMoneyToPointServiceDtl || []).map(norm);
+        totalCount = (j.MySummaryTable && (j.MySummaryTable.MyCount ?? j.MySummaryTable.myCount)) ?? cache.length;
+        const maxPage = Math.max(0, Math.ceil(totalCount / pageSize) - 1);
+        document.getElementById('pmPageInfo').textContent = `Trang ${pageIndex + 1} / ${maxPage + 1} (${totalCount} bản ghi)`;
+        document.getElementById('btnPrevPm').disabled = pageIndex <= 0;
+        document.getElementById('btnNextPm').disabled = pageIndex >= maxPage;
+
+        document.getElementById('tbPm').innerHTML = cache.length === 0
+            ? '<tr><td colspan="5" class="text-center text-muted py-3">Không có dữ liệu</td></tr>'
+            : cache.map(r => `<tr>
+                <td><code>${esc(r.PolicyCode)}</code></td>
+                <td class="small">${esc(r.EffDateStart)} → ${esc(r.EffDateEnd)}</td>
+                <td class="small text-muted">${esc(r.Remark)}</td>
+                <td><span class="badge ${r.FlagActive === '1' ? 'bg-success' : 'bg-secondary'}">${esc(r.FlagActive)}</span></td>
+                <td><button type="button" class="btn btn-outline-primary btn-sm py-0 btn-edit-pm" data-code="${esc(r.PolicyCode)}">Sửa</button></td>
+            </tr>`).join('');
+    }
+
+    document.getElementById('tbPm').addEventListener('click', (ev) => {
+        const btnEdit = ev.target.closest('.btn-edit-pm');
+        if (!btnEdit) return;
+        const item = cache.find(x => x.PolicyCode === btnEdit.dataset.code);
+        if (!item) return;
+        document.getElementById('eCode').value = item.PolicyCode || '';
+        document.getElementById('eStart').value = (item.EffDateStart || '').slice(0, 10);
+        document.getElementById('eEnd').value = (item.EffDateEnd || '2100-01-01').slice(0, 10);
+        document.getElementById('eRemark').value = item.Remark || '';
+        document.getElementById('eFlagActive').checked = item.FlagActive === '1';
+        document.getElementById('eDtlJson').value = JSON.stringify(cacheDtl.filter(d => d.PolicyCode === item.PolicyCode), null, 2);
+    });
+
+    function buildPayload() {
+        let dtls = [];
+        try { dtls = JSON.parse(document.getElementById('eDtlJson').value || '[]'); } catch { showMsg(false, 'JSON Dtl không hợp lệ.'); return null; }
+        return {
+            Mst_PolicyMoneyToPointService: {
+                PolicyCode: document.getElementById('eCode').value.trim(),
+                EffDateStart: document.getElementById('eStart').value,
+                EffDateEnd: document.getElementById('eEnd').value || '2100-01-01',
+                Remark: document.getElementById('eRemark').value.trim(),
+                FlagActive: document.getElementById('eFlagActive').checked ? '1' : '0'
+            },
+            Lst_Mst_PolicyMoneyToPointServiceDtl: dtls
+        };
+    }
+
+    document.getElementById('btnSavePm').addEventListener('click', async () => {
+        const p = buildPayload(); if (!p) return;
+        const res = await fetch('/api/mst-policy-money-to-point-service/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) });
+        const j = norm(await res.json());
+        showMsg(j.Success, j.Success ? 'Lưu Mst_PolicyMoneyToPointService thành công' : (j.Message || j.ErrorCode));
+        if (j.Success) load();
+    });
+
+    document.getElementById('btnUpdatePm').addEventListener('click', async () => {
+        const p = buildPayload(); if (!p) return;
+        const res = await fetch('/api/mst-policy-money-to-point-service/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) });
+        const j = norm(await res.json());
+        showMsg(j.Success, j.Success ? 'Cập nhật Mst_PolicyMoneyToPointService thành công' : (j.Message || j.ErrorCode));
+        if (j.Success) load();
+    });
+
+    document.getElementById('btnSearchPm').addEventListener('click', () => { pageIndex = 0; load(); });
+    document.getElementById('btnPrevPm').addEventListener('click', () => { if (pageIndex > 0) { pageIndex--; load(); } });
+    document.getElementById('btnNextPm').addEventListener('click', () => { if ((pageIndex + 1) * pageSize < totalCount) { pageIndex++; load(); } });
+    document.getElementById('btnResetPm').addEventListener('click', () => {
+        ['fCode','fKeyWord','fFlag'].forEach(id => document.getElementById(id).value = '');
+        pageIndex = 0;
+        load();
+    });
+
+    load();
+})();
+</script>
+}

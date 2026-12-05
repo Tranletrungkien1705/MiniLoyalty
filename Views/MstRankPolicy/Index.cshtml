@@ -1,0 +1,196 @@
+@{
+    ViewData["Title"] = "Chính sách Xếp hạng Thẻ (Mst_RankPolicy)";
+}
+<!-- port 1:1 MstRankPolicyController.cs — Mst_RankPolicy -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Chính sách Xếp hạng Thẻ (Mst_RankPolicy)
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 MstRankPolicyController.cs — Mst_RankPolicy</span>
+        </h1>
+        <div class="text-muted small">17 cột DB <code>Mst_RankPolicy</code> · Ngưỡng lên/duy trì hạng · Scoped &amp; Partial PUT Anti-Wipe</div>
+    </div>
+</div>
+
+<div id="rpAlert" class="alert d-none"></div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label small mb-1">CardType (=)</label><input id="fCardType" class="form-control form-control-sm" placeholder="I / N / S / G / P"></div>
+        <div class="col-md-3"><label class="form-label small mb-1">RankPolicyCode (=)</label><input id="fCode" class="form-control form-control-sm" placeholder="RP2022"></div>
+        <div class="col-md-3"><label class="form-label small mb-1">Từ khóa (LIKE)</label><input id="fKeyWord" class="form-control form-control-sm"></div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetRp">Xóa</button>
+            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSearchRp"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card p-3">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm align-middle mb-0">
+                    <thead><tr><th>Hạng</th><th>PolicyCode</th><th>Value</th><th>Điểm Lên hạng</th><th>Lượt Lên</th><th>Điểm Duy trì</th><th>Tháng</th><th>FlagActive</th><th>Thao tác</th></tr></thead>
+                    <tbody id="tbRp"></tbody>
+                </table>
+            </div>
+            <div class="d-flex align-items-center justify-content-between pt-2 mt-2 border-top small">
+                <span id="rpPageInfo" class="text-muted">Trang 1 (0 bản ghi)</span>
+                <div class="d-flex gap-1">
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnPrevRp">Trước</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnNextRp">Sau</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-3">
+            <h6 class="fw-bold mb-2">Cập nhật Ngưỡng Hạng Thẻ</h6>
+            <div class="row g-2 mb-2">
+                <div class="col-6"><label class="form-label small mb-1">CardType (*)</label><input id="eCardType" class="form-control form-control-sm"></div>
+                <div class="col-6"><label class="form-label small mb-1">RankPolicyCode</label><input id="eCode" class="form-control form-control-sm" value="RP2022"></div>
+                <div class="col-6"><label class="form-label small mb-1">Value (Bậc)</label><input id="eValue" type="number" class="form-control form-control-sm" value="10"></div>
+                <div class="col-6"><label class="form-label small mb-1">QtyMonth</label><input id="eQtyMonth" type="number" class="form-control form-control-sm" value="12"></div>
+                <div class="col-6"><label class="form-label small mb-1">PointUpBegin</label><input id="eUpBegin" type="number" step="1" class="form-control form-control-sm" value="0"></div>
+                <div class="col-6"><label class="form-label small mb-1">PointUpEnd</label><input id="eUpEnd" type="number" step="1" class="form-control form-control-sm" value="9999999999"></div>
+                <div class="col-6"><label class="form-label small mb-1">QtyVisitUpBegin</label><input id="eVUpBegin" type="number" step="1" class="form-control form-control-sm" value="0"></div>
+                <div class="col-6"><label class="form-label small mb-1">QtyVisitUpEnd</label><input id="eVUpEnd" type="number" step="1" class="form-control form-control-sm" value="9999999999"></div>
+                <div class="col-6"><label class="form-label small mb-1">PointKeepBegin</label><input id="eKeepBegin" type="number" step="1" class="form-control form-control-sm" value="0"></div>
+                <div class="col-6"><label class="form-label small mb-1">PointKeepEnd</label><input id="eKeepEnd" type="number" step="1" class="form-control form-control-sm" value="9999999999"></div>
+                <div class="col-6"><label class="form-label small mb-1">QtyVisitKeepBegin</label><input id="eVKeepBegin" type="number" step="1" class="form-control form-control-sm" value="0"></div>
+                <div class="col-6"><label class="form-label small mb-1">QtyVisitKeepEnd</label><input id="eVKeepEnd" type="number" step="1" class="form-control form-control-sm" value="9999999999"></div>
+                <div class="col-12"><label class="form-label small mb-1">Remark</label><input id="eRemark" class="form-control form-control-sm"></div>
+            </div>
+            <div class="form-check mb-3">
+                <input id="eFlagActive" type="checkbox" class="form-check-input" value="1" checked />
+                <input type="hidden" name="FlagActiveHidden" value="false" />
+                <label class="form-check-label small" for="eFlagActive">Hoạt động (FlagActive = 1)</label>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSaveRp"><i class="bi bi-save me-1"></i>Save (Scoped)</button>
+                <button type="button" class="btn btn-outline-primary btn-sm flex-fill" id="btnUpdateRp"><i class="bi bi-pencil me-1"></i>Update</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const norm = (o) => { if (!o || typeof o !== 'object') return o; const r = {}; for (const [k, v] of Object.entries(o)) { r[k] = v; r[k[0].toUpperCase() + k.slice(1)] = v; } return r; };
+    const elAlert = document.getElementById('rpAlert');
+    const showMsg = (ok, m) => { elAlert.className = 'alert py-2 small ' + (ok ? 'alert-success' : 'alert-danger'); elAlert.textContent = m; };
+    let cache = [];
+    let pageIndex = 0;
+    const pageSize = 20;
+    let totalCount = 0;
+
+    async function load() {
+        const payload = {
+            CardType: document.getElementById('fCardType').value.trim() || null,
+            RankPolicyCode: document.getElementById('fCode').value.trim() || null,
+            KeyWord: document.getElementById('fKeyWord').value.trim() || null,
+            Ft_PageIndex: pageIndex,
+            Ft_PageSize: pageSize
+        };
+        const res = await fetch('/api/mst-rank-policy/get', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = norm(await res.json());
+        cache = (j.Lst_Mst_RankPolicy || []).map(norm);
+        totalCount = (j.MySummaryTable && (j.MySummaryTable.MyCount ?? j.MySummaryTable.myCount)) ?? cache.length;
+        const maxPage = Math.max(0, Math.ceil(totalCount / pageSize) - 1);
+        document.getElementById('rpPageInfo').textContent = `Trang ${pageIndex + 1} / ${maxPage + 1} (${totalCount} bản ghi)`;
+        document.getElementById('btnPrevRp').disabled = pageIndex <= 0;
+        document.getElementById('btnNextRp').disabled = pageIndex >= maxPage;
+
+        document.getElementById('tbRp').innerHTML = cache.length === 0
+            ? '<tr><td colspan="9" class="text-center text-muted py-3">Không có dữ liệu</td></tr>'
+            : cache.map(r => `<tr>
+                <td><code>${esc(r.CardType)}</code> <span class="small text-muted">${esc(r.CardTypeName)}</span></td>
+                <td><code>${esc(r.RankPolicyCode)}</code></td>
+                <td>${esc(r.Value)}</td>
+                <td class="small">${esc(r.PointUpBegin)} → ${esc(r.PointUpEnd)}</td>
+                <td class="small">${esc(r.QtyVisitUpBegin)} → ${esc(r.QtyVisitUpEnd)}</td>
+                <td class="small">${esc(r.PointKeepBegin)} → ${esc(r.PointKeepEnd)}</td>
+                <td>${esc(r.QtyMonth)}</td>
+                <td><span class="badge ${r.FlagActive === '1' ? 'bg-success' : 'bg-secondary'}">${esc(r.FlagActive)}</span></td>
+                <td><button type="button" class="btn btn-outline-primary btn-sm py-0 btn-edit-rp" data-ct="${esc(r.CardType)}">Sửa</button></td>
+            </tr>`).join('');
+    }
+
+    document.getElementById('tbRp').addEventListener('click', (ev) => {
+        const btnEdit = ev.target.closest('.btn-edit-rp');
+        if (!btnEdit) return;
+        const item = cache.find(x => x.CardType === btnEdit.dataset.ct);
+        if (!item) return;
+        document.getElementById('eCardType').value = item.CardType || '';
+        document.getElementById('eCode').value = item.RankPolicyCode || '';
+        document.getElementById('eValue').value = item.Value ?? 0;
+        document.getElementById('eQtyMonth').value = item.QtyMonth ?? 12;
+        document.getElementById('eUpBegin').value = item.PointUpBegin ?? 0;
+        document.getElementById('eUpEnd').value = item.PointUpEnd ?? 0;
+        document.getElementById('eVUpBegin').value = item.QtyVisitUpBegin ?? 0;
+        document.getElementById('eVUpEnd').value = item.QtyVisitUpEnd ?? 0;
+        document.getElementById('eKeepBegin').value = item.PointKeepBegin ?? 0;
+        document.getElementById('eKeepEnd').value = item.PointKeepEnd ?? 0;
+        document.getElementById('eVKeepBegin').value = item.QtyVisitKeepBegin ?? 0;
+        document.getElementById('eVKeepEnd').value = item.QtyVisitKeepEnd ?? 0;
+        document.getElementById('eRemark').value = item.Remark || '';
+        document.getElementById('eFlagActive').checked = item.FlagActive === '1';
+    });
+
+    function getFormItem() {
+        return {
+            CardType: document.getElementById('eCardType').value.trim(),
+            RankPolicyCode: document.getElementById('eCode').value.trim(),
+            Value: Number(document.getElementById('eValue').value || 0),
+            QtyMonth: Number(document.getElementById('eQtyMonth').value || 12),
+            PointUpBegin: Number(document.getElementById('eUpBegin').value || 0),
+            PointUpEnd: Number(document.getElementById('eUpEnd').value || 0),
+            QtyVisitUpBegin: Number(document.getElementById('eVUpBegin').value || 0),
+            QtyVisitUpEnd: Number(document.getElementById('eVUpEnd').value || 0),
+            PointKeepBegin: Number(document.getElementById('eKeepBegin').value || 0),
+            PointKeepEnd: Number(document.getElementById('eKeepEnd').value || 0),
+            QtyVisitKeepBegin: Number(document.getElementById('eVKeepBegin').value || 0),
+            QtyVisitKeepEnd: Number(document.getElementById('eVKeepEnd').value || 0),
+            Remark: document.getElementById('eRemark').value.trim(),
+            FlagActive: document.getElementById('eFlagActive').checked ? '1' : '0'
+        };
+    }
+
+    document.getElementById('btnSaveRp').addEventListener('click', async () => {
+        const res = await fetch('/api/mst-rank-policy/save', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ Scoped: true, Lst_Mst_RankPolicy: [getFormItem()] })
+        });
+        const j = norm(await res.json());
+        showMsg(j.Success, j.Success ? 'Lưu Mst_RankPolicy thành công' : (j.Message || j.ErrorCode));
+        if (j.Success) load();
+    });
+
+    document.getElementById('btnUpdateRp').addEventListener('click', async () => {
+        const res = await fetch('/api/mst-rank-policy/update', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ Mst_RankPolicy: getFormItem() })
+        });
+        const j = norm(await res.json());
+        showMsg(j.Success, j.Success ? 'Cập nhật Mst_RankPolicy thành công' : (j.Message || j.ErrorCode));
+        if (j.Success) load();
+    });
+
+    document.getElementById('btnSearchRp').addEventListener('click', () => { pageIndex = 0; load(); });
+    document.getElementById('btnPrevRp').addEventListener('click', () => { if (pageIndex > 0) { pageIndex--; load(); } });
+    document.getElementById('btnNextRp').addEventListener('click', () => { if ((pageIndex + 1) * pageSize < totalCount) { pageIndex++; load(); } });
+    document.getElementById('btnResetRp').addEventListener('click', () => {
+        ['fCardType','fCode','fKeyWord'].forEach(id => document.getElementById(id).value = '');
+        pageIndex = 0;
+        load();
+    });
+
+    load();
+})();
+</script>
+}

@@ -35,6 +35,13 @@
                     <tbody id="tbCg"></tbody>
                 </table>
             </div>
+            <div class="d-flex align-items-center justify-content-between pt-2 mt-2 border-top small">
+                <span id="cgPageInfo" class="text-muted">Trang 1 (0 bản ghi)</span>
+                <div class="d-flex gap-1">
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnPrevCg">Trước</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnNextCg">Sau</button>
+                </div>
+            </div>
         </div>
     </div>
     <div class="col-lg-4">
@@ -60,18 +67,28 @@
     const elAlert = document.getElementById('cgAlert');
     const showMsg = (ok, m) => { elAlert.className = 'alert py-2 small ' + (ok ? 'alert-success' : 'alert-danger'); elAlert.textContent = m; };
     let cache = [];
+    let pageIndex = 0;
+    const pageSize = 20;
+    let totalCount = 0;
 
     async function load() {
         const payload = {
             CertificateGroupCode: document.getElementById('fCode').value.trim() || null,
             KeyWord: document.getElementById('fKeyWord').value.trim() || null,
-            FlagActive: document.getElementById('fFlag').value || null
+            FlagActive: document.getElementById('fFlag').value || null,
+            Ft_PageIndex: pageIndex,
+            Ft_PageSize: pageSize
         };
         const res = await fetch('/api/mst-certificate-group/get', {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
         });
         const j = norm(await res.json());
         cache = (j.Lst_Mst_CertificateGroup || []).map(norm);
+        totalCount = (j.MySummaryTable && (j.MySummaryTable.MyCount ?? j.MySummaryTable.myCount)) ?? cache.length;
+        const maxPage = Math.max(0, Math.ceil(totalCount / pageSize) - 1);
+        document.getElementById('cgPageInfo').textContent = `Trang ${pageIndex + 1} / ${maxPage + 1} (${totalCount} bản ghi)`;
+        document.getElementById('btnPrevCg').disabled = pageIndex <= 0;
+        document.getElementById('btnNextCg').disabled = pageIndex >= maxPage;
         document.getElementById('tbCg').innerHTML = cache.length === 0
             ? '<tr><td colspan="5" class="text-center text-muted py-3">Không có dữ liệu</td></tr>'
             : cache.map(r => `<tr>
@@ -107,9 +124,12 @@
         if (j.Success) load();
     });
 
-    document.getElementById('btnSearchCg').addEventListener('click', load);
+    document.getElementById('btnSearchCg').addEventListener('click', () => { pageIndex = 0; load(); });
+    document.getElementById('btnPrevCg').addEventListener('click', () => { if (pageIndex > 0) { pageIndex--; load(); } });
+    document.getElementById('btnNextCg').addEventListener('click', () => { if ((pageIndex + 1) * pageSize < totalCount) { pageIndex++; load(); } });
     document.getElementById('btnResetCg').addEventListener('click', () => {
         ['fCode','fKeyWord','fFlag'].forEach(id => document.getElementById(id).value = '');
+        pageIndex = 0;
         load();
     });
 

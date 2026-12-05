@@ -176,7 +176,7 @@ public class MstCarBrandController(AppDbContext db) : Controller
             entity.Remark = item.Remark.Trim();
         if (ShouldUpd("FlagActive", item?.FlagActive) && !string.IsNullOrWhiteSpace(item?.FlagActive))
             entity.FlagActive = item!.FlagActive!.Trim();
-        if (!string.IsNullOrWhiteSpace(item?.NetworkID))
+        if (ShouldUpd("NetworkID", item?.NetworkID) && !string.IsNullOrWhiteSpace(item?.NetworkID))
             entity.NetworkID = item!.NetworkID!.Trim();
 
         entity.LogLUDTimeUTC = NowUtc();
