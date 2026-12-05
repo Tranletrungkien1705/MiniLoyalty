@@ -79,6 +79,7 @@ public static class Seeder
         await SeedWave10Async(db);
         await SeedWave11Async(db);
         await SeedWave12Async(db);
+        await SeedWave13Async(db);
     }
 
     private static readonly Type[] PortedEntityTypes =
@@ -196,7 +197,16 @@ public static class Seeder
         typeof(MstPositionEntity),
         typeof(MstGenderEntity),
         typeof(MstGradeEntity),
-        typeof(MstLeaveTypeEntity)
+        typeof(MstLeaveTypeEntity),
+        // Wave 13
+        typeof(MstDisciplineEntity),
+        typeof(MstEthnicCategoryEntity),
+        typeof(MstFamilyStatusEntity),
+        typeof(MstLeaveDayEntity),
+        typeof(MstMajorGroupEntity),
+        typeof(MstMajorEntity),
+        typeof(MstPersonalBackgroundEntity),
+        typeof(MstQualificationEntity)
     ];
 
     /// <summary>
@@ -2468,6 +2478,92 @@ public static class Seeder
                 new MstLeaveTypeEntity { LeaveTypeCode = "ANNUAL", NetworkID = "3253935000", LeaveType = "Nghỉ phép năm", LeaveTypeDesc = "Nghỉ hưởng nguyên lương theo phép năm", FlagUnPaid = "0", FlagInsurance = "0", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new MstLeaveTypeEntity { LeaveTypeCode = "UNPAID", NetworkID = "3253935000", LeaveType = "Nghỉ không lương", LeaveTypeDesc = "Nghỉ việc riêng không hưởng lương", FlagUnPaid = "1", FlagInsurance = "0", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new MstLeaveTypeEntity { LeaveTypeCode = "SICK", NetworkID = "3253935000", LeaveType = "Nghỉ ốm hưởng BHXH", LeaveTypeDesc = "Nghỉ ốm có giấy xác nhận y tế", FlagUnPaid = "0", FlagInsurance = "1", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+    }
+
+    private static async Task SeedWave13Async(AppDbContext db)
+    {
+        var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+
+        if (!await db.MstDisciplines.AnyAsync())
+        {
+            db.MstDisciplines.AddRange(
+                new MstDisciplineEntity { DisciplineCode = "KHIENTRACH", NetworkID = "3253935000", DisciplineName = "Khiển trách", DisciplineDesc = "Nhắc nhở bằng văn bản lần đầu", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstDisciplineEntity { DisciplineCode = "CANHCAO", NetworkID = "3253935000", DisciplineName = "Cảnh cáo", DisciplineDesc = "Cảnh cáo toàn đơn vị và lưu hồ sơ", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstDisciplineEntity { DisciplineCode = "SATHAI", NetworkID = "3253935000", DisciplineName = "Sa thải", DisciplineDesc = "Chấm dứt hợp đồng lao động do vi phạm nghiêm trọng", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstEthnicCategories.AnyAsync())
+        {
+            db.MstEthnicCategories.AddRange(
+                new MstEthnicCategoryEntity { EthnicCode = "KINH", NetworkID = "3253935000", EthnicName = "Kinh", EthnicDesc = "Dân tộc Kinh", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstEthnicCategoryEntity { EthnicCode = "TAY", NetworkID = "3253935000", EthnicName = "Tày", EthnicDesc = "Dân tộc Tày", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstEthnicCategoryEntity { EthnicCode = "THAI", NetworkID = "3253935000", EthnicName = "Thái", EthnicDesc = "Dân tộc Thái", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstEthnicCategoryEntity { EthnicCode = "MUONG", NetworkID = "3253935000", EthnicName = "Mường", EthnicDesc = "Dân tộc Mường", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstFamilyStatuses.AnyAsync())
+        {
+            db.MstFamilyStatuses.AddRange(
+                new MstFamilyStatusEntity { FamilyStatusCode = "SINGLE", NetworkID = "3253935000", FamilyStatusName = "Độc thân", FamilyStatusDesc = "Chưa kết hôn", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstFamilyStatusEntity { FamilyStatusCode = "MARRIED", NetworkID = "3253935000", FamilyStatusName = "Đã kết hôn", FamilyStatusDesc = "Đã lập gia đình", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstFamilyStatusEntity { FamilyStatusCode = "DIVORCED", NetworkID = "3253935000", FamilyStatusName = "Ly hôn", FamilyStatusDesc = "Đã ly hôn", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstLeaveDays.AnyAsync())
+        {
+            db.MstLeaveDays.AddRange(
+                new MstLeaveDayEntity { LeaveDayCodeSys = "LD_STD_12", NetworkID = "3253935000", NormalLeaveDay = 12, MinDevotedYear = 0, LeaveDaySpecial = 0, LeaveDayJob = 0, FlagActive = "1", Remark = "Định mức phép chuẩn 12 ngày/năm", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstLeaveDayEntity { LeaveDayCodeSys = "LD_DEV_5Y", NetworkID = "3253935000", NormalLeaveDay = 13, MinDevotedYear = 5, LeaveDaySpecial = 1, LeaveDayJob = 0, FlagActive = "1", Remark = "Thâm niên từ 5 năm (+1 ngày)", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstLeaveDayEntity { LeaveDayCodeSys = "LD_JOB_14", NetworkID = "3253935000", NormalLeaveDay = 14, MinDevotedYear = 0, LeaveDaySpecial = 0, LeaveDayJob = 2, FlagActive = "1", Remark = "Nghề đặc thù (+2 ngày)", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstMajorGroups.AnyAsync())
+        {
+            db.MstMajorGroups.AddRange(
+                new MstMajorGroupEntity { MajorGroupCode = "AUTO", NetworkID = "3253935000", MajorGroupName = "Kỹ thuật Ô tô", MajorGroupDesc = "Nhóm ngành cơ khí và công nghệ ô tô", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstMajorGroupEntity { MajorGroupCode = "IT", NetworkID = "3253935000", MajorGroupName = "Công nghệ Thông tin", MajorGroupDesc = "Nhóm ngành phần mềm & dữ liệu", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstMajorGroupEntity { MajorGroupCode = "ECON", NetworkID = "3253935000", MajorGroupName = "Kinh tế & Quản trị", MajorGroupDesc = "Nhóm ngành kinh doanh, CSKH, tài chính", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstMajors.AnyAsync())
+        {
+            db.MstMajors.AddRange(
+                new MstMajorEntity { MajorCode = "AUTO_TECH", NetworkID = "3253935000", MajorName = "Công nghệ Kỹ thuật Ô tô", MajorDesc = "Bảo dưỡng, sửa chữa & chẩn đoán ô tô", MajorGroupCode = "AUTO", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstMajorEntity { MajorCode = "SE", NetworkID = "3253935000", MajorName = "Kỹ thuật Phần mềm", MajorDesc = "Phát triển hệ thống Loyalty & DMS", MajorGroupCode = "IT", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstMajorEntity { MajorCode = "CRM", NetworkID = "3253935000", MajorName = "Quản trị Quan hệ Khách hàng", MajorDesc = "Chăm sóc khách hàng & hội viên", MajorGroupCode = "ECON", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstPersonalBackgrounds.AnyAsync())
+        {
+            db.MstPersonalBackgrounds.AddRange(
+                new MstPersonalBackgroundEntity { PersonalBGCode = "CNVC", NetworkID = "3253935000", PersonalBGName = "Công nhân viên chức", PersonalBGDesc = "Cán bộ công nhân viên", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstPersonalBackgroundEntity { PersonalBGCode = "SINHVIEN", NetworkID = "3253935000", PersonalBGName = "Học sinh / Sinh viên", PersonalBGDesc = "Đang theo học tại trường", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstPersonalBackgroundEntity { PersonalBGCode = "TDO", NetworkID = "3253935000", PersonalBGName = "Lao động tự do", PersonalBGDesc = "Thành phần lao động tự do", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstQualifications.AnyAsync())
+        {
+            db.MstQualifications.AddRange(
+                new MstQualificationEntity { QualificationCode = "DH", NetworkID = "3253935000", QualificationName = "Đại học", FlagActive = "1", Remark = "Cử nhân / Kỹ sư", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstQualificationEntity { QualificationCode = "CD", NetworkID = "3253935000", QualificationName = "Cao đẳng", FlagActive = "1", Remark = "Cao đẳng nghề / chính quy", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstQualificationEntity { QualificationCode = "THS", NetworkID = "3253935000", QualificationName = "Thạc sĩ", FlagActive = "1", Remark = "Sau đại học", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
             await db.SaveChangesAsync();
         }

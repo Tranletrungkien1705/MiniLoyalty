@@ -1,0 +1,200 @@
+@{
+    ViewData["Title"] = "Danh mục Ngày nghỉ phép (Mst_LeaveDay)";
+}
+<!-- port 1:1 MstLeaveDayController.cs — Mst_LeaveDay -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Danh mục Ngày nghỉ phép (Mst_LeaveDay)
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 MstLeaveDayController.cs — Mst_LeaveDay</span>
+        </h1>
+        <div class="text-muted small">10 cột DB <code>Mst_LeaveDay</code> · Khóa <code>LeaveDayCodeSys</code> · Partial PUT Anti-Wipe</div>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" id="btnNewLd"><i class="bi bi-plus-lg me-1"></i>Thêm cấu hình ngày phép</button>
+</div>
+
+<div id="ldAlert" class="alert d-none"></div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label small mb-1">LeaveDayCodeSys (=)</label><input id="fCode" class="form-control form-control-sm" placeholder="LD_STD_12"></div>
+        <div class="col-md-5"><label class="form-label small mb-1">Từ khóa (LIKE / Số ngày)</label><input id="fKeyWord" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">FlagActive</label><select id="fFlag" class="form-select form-select-sm"><option value="">Tất cả</option><option value="1">1</option><option value="0">0</option></select></div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetLd">Xóa</button>
+            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSearchLd"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card p-3">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm align-middle mb-0">
+                    <thead><tr><th>LeaveDayCodeSys</th><th>Thường</th><th>Thâm niên</th><th>Đặc biệt</th><th>Nghề</th><th>FlagActive</th><th>Thao tác</th></tr></thead>
+                    <tbody id="tbLd"></tbody>
+                </table>
+            </div>
+            <div class="d-flex align-items-center justify-content-between pt-2 mt-2 border-top small">
+                <span id="ldPageInfo" class="text-muted">Trang 1 (0 bản ghi)</span>
+                <div class="d-flex gap-1">
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnPrevLd">Trước</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnNextLd">Sau</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-3">
+            <h6 class="fw-bold mb-2">Tạo / Cập nhật Cấu hình ngày phép</h6>
+            <div class="mb-2"><label class="form-label small mb-1">LeaveDayCodeSys (*)</label><input id="eCode" class="form-control form-control-sm" placeholder="LD_TEST_15"></div>
+            <div class="row g-2 mb-2">
+                <div class="col-6"><label class="form-label small mb-1">NormalLeaveDay (*)</label><input id="eNormal" type="number" step="0.5" min="0" class="form-control form-control-sm" value="12"></div>
+                <div class="col-6"><label class="form-label small mb-1">MinDevotedYear (*)</label><input id="eMinYear" type="number" step="0.5" min="0" class="form-control form-control-sm" value="0"></div>
+            </div>
+            <div class="row g-2 mb-2">
+                <div class="col-6"><label class="form-label small mb-1">LeaveDaySpecial (*)</label><input id="eSpecial" type="number" step="0.5" min="0" class="form-control form-control-sm" value="0"></div>
+                <div class="col-6"><label class="form-label small mb-1">LeaveDayJob (*)</label><input id="eJob" type="number" step="0.5" min="0" class="form-control form-control-sm" value="0"></div>
+            </div>
+            <div class="mb-2"><label class="form-label small mb-1">NetworkID</label><input id="eNet" class="form-control form-control-sm" value="3253935000"></div>
+            <div class="mb-2"><label class="form-label small mb-1">Remark</label><input id="eRemark" class="form-control form-control-sm"></div>
+            <div class="form-check mb-3">
+                <input id="eFlagActive" type="checkbox" class="form-check-input" value="1" checked />
+                <input type="hidden" name="FlagActiveHidden" value="false" />
+                <label class="form-check-label small" for="eFlagActive">Hoạt động (FlagActive = 1)</label>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnCreateLd"><i class="bi bi-plus-circle me-1"></i>Tạo mới</button>
+                <button type="button" class="btn btn-outline-primary btn-sm flex-fill" id="btnUpdateLd"><i class="bi bi-save me-1"></i>Cập nhật</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const norm = (o) => { if (!o || typeof o !== 'object') return o; const r = {}; for (const [k, v] of Object.entries(o)) { r[k] = v; r[k[0].toUpperCase() + k.slice(1)] = v; } return r; };
+    const elAlert = document.getElementById('ldAlert');
+    const showMsg = (ok, m) => { elAlert.className = 'alert py-2 small ' + (ok ? 'alert-success' : 'alert-danger'); elAlert.textContent = m; };
+    let cache = [];
+    let pageIndex = 0;
+    const pageSize = 20;
+    let totalCount = 0;
+
+    async function load() {
+        const payload = {
+            LeaveDayCodeSys: document.getElementById('fCode').value.trim() || null,
+            KeyWord: document.getElementById('fKeyWord').value.trim() || null,
+            FlagActive: document.getElementById('fFlag').value || null,
+            Ft_PageIndex: pageIndex,
+            Ft_PageSize: pageSize
+        };
+        const res = await fetch('/api/mst-leave-day/get', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = norm(await res.json());
+        cache = (j.Lst_Mst_LeaveDay || []).map(norm);
+        totalCount = (j.MySummaryTable && (j.MySummaryTable.MyCount ?? j.MySummaryTable.myCount)) ?? cache.length;
+        const maxPage = Math.max(0, Math.ceil(totalCount / pageSize) - 1);
+        document.getElementById('ldPageInfo').textContent = `Trang ${pageIndex + 1} / ${maxPage + 1} (${totalCount} bản ghi)`;
+        document.getElementById('btnPrevLd').disabled = pageIndex <= 0;
+        document.getElementById('btnNextLd').disabled = pageIndex >= maxPage;
+
+        document.getElementById('tbLd').innerHTML = cache.length === 0
+            ? '<tr><td colspan="7" class="text-center text-muted py-3">Không có dữ liệu</td></tr>'
+            : cache.map(r => `<tr>
+                <td><code>${esc(r.LeaveDayCodeSys)}</code></td>
+                <td>${esc(r.NormalLeaveDay)}</td>
+                <td>${esc(r.MinDevotedYear)}</td>
+                <td>${esc(r.LeaveDaySpecial)}</td>
+                <td>${esc(r.LeaveDayJob)}</td>
+                <td><span class="badge ${r.FlagActive === '1' ? 'bg-success' : 'bg-secondary'}">${esc(r.FlagActive)}</span></td>
+                <td class="text-nowrap">
+                    <button type="button" class="btn btn-outline-primary btn-sm py-0 btn-edit-ld" data-code="${esc(r.LeaveDayCodeSys)}">Sửa</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm py-0 btn-del-ld" data-code="${esc(r.LeaveDayCodeSys)}">Xóa</button>
+                </td>
+            </tr>`).join('');
+    }
+
+    document.getElementById('tbLd').addEventListener('click', async (ev) => {
+        const btnEdit = ev.target.closest('.btn-edit-ld');
+        if (btnEdit) {
+            const item = cache.find(x => x.LeaveDayCodeSys === btnEdit.dataset.code);
+            if (!item) return;
+            document.getElementById('eCode').value = item.LeaveDayCodeSys || '';
+            document.getElementById('eNormal').value = item.NormalLeaveDay ?? 0;
+            document.getElementById('eMinYear').value = item.MinDevotedYear ?? 0;
+            document.getElementById('eSpecial').value = item.LeaveDaySpecial ?? 0;
+            document.getElementById('eJob').value = item.LeaveDayJob ?? 0;
+            document.getElementById('eNet').value = item.NetworkID || '3253935000';
+            document.getElementById('eRemark').value = item.Remark || '';
+            document.getElementById('eFlagActive').checked = item.FlagActive === '1';
+            return;
+        }
+        const btnDel = ev.target.closest('.btn-del-ld');
+        if (btnDel) {
+            const res = await fetch('/api/mst-leave-day/delete', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ LeaveDayCodeSys: btnDel.dataset.code })
+            });
+            const j = norm(await res.json());
+            showMsg(j.Success, j.Success ? `Đã xóa ${btnDel.dataset.code}` : (j.Message || j.ErrorCode));
+            if (j.Success) load();
+        }
+    });
+
+    function getForm() {
+        return {
+            Mst_LeaveDay: {
+                LeaveDayCodeSys: document.getElementById('eCode').value.trim(),
+                NormalLeaveDay: Number(document.getElementById('eNormal').value),
+                MinDevotedYear: Number(document.getElementById('eMinYear').value),
+                LeaveDaySpecial: Number(document.getElementById('eSpecial').value),
+                LeaveDayJob: Number(document.getElementById('eJob').value),
+                NetworkID: document.getElementById('eNet').value.trim(),
+                Remark: document.getElementById('eRemark').value.trim() || null,
+                FlagActive: document.getElementById('eFlagActive').checked ? '1' : '0'
+            }
+        };
+    }
+
+    document.getElementById('btnCreateLd').addEventListener('click', async () => {
+        const res = await fetch('/api/mst-leave-day/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(getForm()) });
+        const j = norm(await res.json());
+        showMsg(j.Success, j.Success ? 'Tạo Mst_LeaveDay thành công' : (j.Message || j.ErrorCode));
+        if (j.Success) load();
+    });
+
+    document.getElementById('btnUpdateLd').addEventListener('click', async () => {
+        const res = await fetch('/api/mst-leave-day/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(getForm()) });
+        const j = norm(await res.json());
+        showMsg(j.Success, j.Success ? 'Cập nhật Mst_LeaveDay thành công' : (j.Message || j.ErrorCode));
+        if (j.Success) load();
+    });
+
+    document.getElementById('btnNewLd').addEventListener('click', () => {
+        ['eCode','eRemark'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('eNormal').value = '12';
+        document.getElementById('eMinYear').value = '0';
+        document.getElementById('eSpecial').value = '0';
+        document.getElementById('eJob').value = '0';
+        document.getElementById('eNet').value = '3253935000';
+        document.getElementById('eFlagActive').checked = true;
+    });
+
+    document.getElementById('btnSearchLd').addEventListener('click', () => { pageIndex = 0; load(); });
+    document.getElementById('btnPrevLd').addEventListener('click', () => { if (pageIndex > 0) { pageIndex--; load(); } });
+    document.getElementById('btnNextLd').addEventListener('click', () => { if ((pageIndex + 1) * pageSize < totalCount) { pageIndex++; load(); } });
+    document.getElementById('btnResetLd').addEventListener('click', () => {
+        ['fCode','fKeyWord','fFlag'].forEach(id => document.getElementById(id).value = '');
+        pageIndex = 0;
+        load();
+    });
+
+    load();
+})();
+</script>
+}

@@ -128,6 +128,9 @@ public class MstOrgController(AppDbContext db) : Controller
             OrgID = req.OrgID,
             NetworkID = req.NetworkID,
             OrgParent = req.OrgParent,
+            OrgBUCode = req.OrgBUCode,
+            OrgBUPattern = req.OrgBUPattern,
+            OrgLevel = req.OrgLevel,
             MST = req.MST,
             Remark = req.Remark,
             FlagActive = req.FlagActive,
@@ -231,6 +234,16 @@ public class MstOrgController(AppDbContext db) : Controller
                     return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Mst_Org_CheckDB_OrgNotFound, Message = $"Không tìm thấy tổ chức cha '{newParent}'." });
                 if (parent.FlagActive != "1")
                     return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Mst_Org_CheckDB_FlagActiveNotMatched, Message = $"Tổ chức cha '{newParent}' không hoạt động." });
+                var buCode = string.IsNullOrWhiteSpace(parent.OrgBUCode) ? $"{newParent}.{orgId}" : $"{parent.OrgBUCode}.{orgId}";
+                entity.OrgBUCode = buCode;
+                entity.OrgBUPattern = $"{buCode}%";
+                entity.OrgLevel = parent.OrgLevel + 1;
+            }
+            else
+            {
+                entity.OrgBUCode = orgId;
+                entity.OrgBUPattern = $"{orgId}%";
+                entity.OrgLevel = 1;
             }
             entity.OrgParent = newParent;
         }

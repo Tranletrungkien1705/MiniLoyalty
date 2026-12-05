@@ -141,6 +141,16 @@ public class AppDbContext : DbContext
     public DbSet<MstGradeEntity> MstGrades => Set<MstGradeEntity>();
     public DbSet<MstLeaveTypeEntity> MstLeaveTypes => Set<MstLeaveTypeEntity>();
 
+    // Port 1:1 2022.7.Loyalty (Wave 13)
+    public DbSet<MstDisciplineEntity> MstDisciplines => Set<MstDisciplineEntity>();
+    public DbSet<MstEthnicCategoryEntity> MstEthnicCategories => Set<MstEthnicCategoryEntity>();
+    public DbSet<MstFamilyStatusEntity> MstFamilyStatuses => Set<MstFamilyStatusEntity>();
+    public DbSet<MstLeaveDayEntity> MstLeaveDays => Set<MstLeaveDayEntity>();
+    public DbSet<MstMajorGroupEntity> MstMajorGroups => Set<MstMajorGroupEntity>();
+    public DbSet<MstMajorEntity> MstMajors => Set<MstMajorEntity>();
+    public DbSet<MstPersonalBackgroundEntity> MstPersonalBackgrounds => Set<MstPersonalBackgroundEntity>();
+    public DbSet<MstQualificationEntity> MstQualifications => Set<MstQualificationEntity>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         if (Database.IsNpgsql()) b.HasDefaultSchema("miniloyalty");
@@ -756,6 +766,49 @@ public class AppDbContext : DbContext
         {
             e.ToTable("Mst_LeaveType");
             e.HasKey(x => x.LeaveTypeCode);
+        });
+
+        // --- Wave 13 ---
+        b.Entity<MstDisciplineEntity>(e =>
+        {
+            e.ToTable("Mst_Discipline");
+            e.HasKey(x => x.DisciplineCode);
+        });
+        b.Entity<MstEthnicCategoryEntity>(e =>
+        {
+            e.ToTable("Mst_EthnicCategory");
+            e.HasKey(x => x.EthnicCode);
+        });
+        b.Entity<MstFamilyStatusEntity>(e =>
+        {
+            e.ToTable("Mst_FamilyStatus");
+            e.HasKey(x => x.FamilyStatusCode);
+        });
+        b.Entity<MstLeaveDayEntity>(e =>
+        {
+            e.ToTable("Mst_LeaveDay");
+            e.HasKey(x => x.LeaveDayCodeSys);
+        });
+        b.Entity<MstMajorGroupEntity>(e =>
+        {
+            e.ToTable("Mst_MajorGroup");
+            e.HasKey(x => x.MajorGroupCode);
+        });
+        b.Entity<MstMajorEntity>(e =>
+        {
+            e.ToTable("Mst_Major");
+            e.HasKey(x => x.MajorCode);
+            e.HasIndex(x => x.MajorGroupCode);
+        });
+        b.Entity<MstPersonalBackgroundEntity>(e =>
+        {
+            e.ToTable("Mst_PersonalBackground");
+            e.HasKey(x => x.PersonalBGCode);
+        });
+        b.Entity<MstQualificationEntity>(e =>
+        {
+            e.ToTable("Mst_Qualification");
+            e.HasKey(x => x.QualificationCode);
         });
     }
 

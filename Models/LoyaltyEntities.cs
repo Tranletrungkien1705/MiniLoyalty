@@ -936,6 +936,114 @@ public static class LoyaltyErrors
     public const string Mst_LeaveType_UpdateX_InvalidFlagInsurance = "ErridnLoyalty.Mst_LeaveType_UpdateX_InvalidFlagInsurance";
     public const string WAS_Mst_LeaveType_Delete = "ErridnLoyalty.WAS_Mst_LeaveType_Delete";
     public const string Mst_LeaveType_Delete = "ErridnLoyalty.Mst_LeaveType_Delete";
+
+    // Wave 13: Mst_Discipline (Error.HRM.cs:672-705)
+    public const string Mst_Discipline_CheckDB_DisciplineCodeNotFound = "ErridnLoyalty.Mst_Discipline_CheckDB_DisciplineCodeNotFound";
+    public const string Mst_Discipline_CheckDB_DisciplineCodeExist = "ErridnLoyalty.Mst_Discipline_CheckDB_DisciplineCodeExist";
+    public const string Mst_Discipline_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_Discipline_CheckDB_FlagActiveNotMatched";
+    public const string Mst_Discipline_Get = "ErridnLoyalty.Mst_Discipline_Get";
+    public const string WAS_Mst_Discipline_Get = "ErridnLoyalty.WAS_Mst_Discipline_Get";
+    public const string WAS_Mst_Discipline_Create = "ErridnLoyalty.WAS_Mst_Discipline_Create";
+    public const string Mst_Discipline_Create = "ErridnLoyalty.Mst_Discipline_Create";
+    public const string Mst_Discipline_CreateX_InvalidDisciplineCode = "ErridnLoyalty.Mst_Discipline_CreateX_InvalidDisciplineCode";
+    public const string Mst_Discipline_CreateX_InvalidDisciplineName = "ErridnLoyalty.Mst_Discipline_CreateX_InvalidDisciplineName";
+    public const string Mst_Discipline_Update = "ErridnLoyalty.Mst_Discipline_Update";
+    public const string WAS_Mst_Discipline_Update = "ErridnLoyalty.WAS_Mst_Discipline_Update";
+    public const string Mst_Discipline_UpdateX_InvalidDisciplineName = "ErridnLoyalty.Mst_Discipline_UpdateX_InvalidDisciplineName";
+    public const string WAS_Mst_Discipline_Delete = "ErridnLoyalty.WAS_Mst_Discipline_Delete";
+    public const string Mst_Discipline_Delete = "ErridnLoyalty.Mst_Discipline_Delete";
+
+    // Wave 13: Mst_EthnicCategory (Error.HRM.cs:925-935)
+    public const string Mst_EthnicCategory_CheckDB_EthnicCodeNotFound = "ErridnLoyalty.Mst_EthnicCategory_CheckDB_EthnicCodeNotFound";
+    public const string Mst_EthnicCategory_CheckDB_EthnicCodeExist = "ErridnLoyalty.Mst_EthnicCategory_CheckDB_EthnicCodeExist";
+    public const string Mst_EthnicCategory_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_EthnicCategory_CheckDB_FlagActiveNotMatched";
+    public const string Mst_EthnicCategory_Get = "ErridnLoyalty.Mst_EthnicCategory_Get";
+    public const string WAS_Mst_EthnicCategory_Get = "ErridnLoyalty.WAS_Mst_EthnicCategory_Get";
+
+    // Wave 13: Mst_FamilyStatus (Error.HRM.cs:953-963)
+    public const string Mst_FamilyStatus_CheckDB_FamilyStatusCodeNotFound = "ErridnLoyalty.Mst_FamilyStatus_CheckDB_FamilyStatusCodeNotFound";
+    public const string Mst_FamilyStatus_CheckDB_FamilyStatusCodeExist = "ErridnLoyalty.Mst_FamilyStatus_CheckDB_FamilyStatusCodeExist";
+    public const string Mst_FamilyStatus_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_FamilyStatus_CheckDB_FlagActiveNotMatched";
+    public const string Mst_FamilyStatus_Get = "ErridnLoyalty.Mst_FamilyStatus_Get";
+    public const string WAS_Mst_FamilyStatus_Get = "ErridnLoyalty.WAS_Mst_FamilyStatus_Get";
+
+    // Wave 13: Mst_LeaveDay (Error.HRM.cs:553-591)
+    public const string Mst_LeaveDay_CheckDB_LeaveDayCodeSysNotFound = "ErridnLoyalty.Mst_LeaveDay_CheckDB_LeaveDayCodeSysNotFound";
+    public const string Mst_LeaveDay_CheckDB_LeaveDayCodeSysExist = "ErridnLoyalty.Mst_LeaveDay_CheckDB_LeaveDayCodeSysExist";
+    public const string Mst_LeaveDay_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_LeaveDay_CheckDB_FlagActiveNotMatched";
+    public const string Mst_LeaveDay_Get = "ErridnLoyalty.Mst_LeaveDay_Get";
+    public const string WAS_Mst_LeaveDay_Get = "ErridnLoyalty.WAS_Mst_LeaveDay_Get";
+    public const string WAS_Mst_LeaveDay_Create = "ErridnLoyalty.WAS_Mst_LeaveDay_Create";
+    public const string Mst_LeaveDay_Create = "ErridnLoyalty.Mst_LeaveDay_Create";
+    public const string Mst_LeaveDay_CreateX_InvalidLeaveDayCodeSys = "ErridnLoyalty.Mst_LeaveDay_CreateX_InvalidLeaveDayCodeSys";
+    public const string Mst_LeaveDay_CreateX_InvalidNormalLeaveDay = "ErridnLoyalty.Mst_LeaveDay_CreateX_InvalidNormalLeaveDay";
+    public const string Mst_LeaveDay_CreateX_InvalidMinDevotedYear = "ErridnLoyalty.Mst_LeaveDay_CreateX_InvalidMinDevotedYear";
+    public const string Mst_LeaveDay_CreateX_InvalidLeaveDaySpecial = "ErridnLoyalty.Mst_LeaveDay_CreateX_InvalidLeaveDaySpecial";
+    public const string Mst_LeaveDay_CreateX_InvalidLeaveDayJob = "ErridnLoyalty.Mst_LeaveDay_CreateX_InvalidLeaveDayJob";
+    public const string Mst_LeaveDay_Update = "ErridnLoyalty.Mst_LeaveDay_Update";
+    public const string WAS_Mst_LeaveDay_Update = "ErridnLoyalty.WAS_Mst_LeaveDay_Update";
+    public const string Mst_LeaveDay_UpdateX_InvalidNormalLeaveDay = "ErridnLoyalty.Mst_LeaveDay_UpdateX_InvalidNormalLeaveDay";
+    public const string Mst_LeaveDay_UpdateX_InvalidMinDevotedYear = "ErridnLoyalty.Mst_LeaveDay_UpdateX_InvalidMinDevotedYear";
+    public const string Mst_LeaveDay_UpdateX_InvalidLeaveDaySpecial = "ErridnLoyalty.Mst_LeaveDay_UpdateX_InvalidLeaveDaySpecial";
+    public const string Mst_LeaveDay_UpdateX_InvalidLeaveDayJob = "ErridnLoyalty.Mst_LeaveDay_UpdateX_InvalidLeaveDayJob";
+    public const string WAS_Mst_LeaveDay_Delete = "ErridnLoyalty.WAS_Mst_LeaveDay_Delete";
+    public const string Mst_LeaveDay_Delete = "ErridnLoyalty.Mst_LeaveDay_Delete";
+
+    // Wave 13: Mst_MajorGroup (Error.HRM.cs:852-885)
+    public const string Mst_MajorGroup_CheckDB_MajorGroupCodeNotFound = "ErridnLoyalty.Mst_MajorGroup_CheckDB_MajorGroupCodeNotFound";
+    public const string Mst_MajorGroup_CheckDB_MajorGroupCodeExist = "ErridnLoyalty.Mst_MajorGroup_CheckDB_MajorGroupCodeExist";
+    public const string Mst_MajorGroup_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_MajorGroup_CheckDB_FlagActiveNotMatched";
+    public const string Mst_MajorGroup_Get = "ErridnLoyalty.Mst_MajorGroup_Get";
+    public const string WAS_Mst_MajorGroup_Get = "ErridnLoyalty.WAS_Mst_MajorGroup_Get";
+    public const string WAS_Mst_MajorGroup_Create = "ErridnLoyalty.WAS_Mst_MajorGroup_Create";
+    public const string Mst_MajorGroup_Create = "ErridnLoyalty.Mst_MajorGroup_Create";
+    public const string Mst_MajorGroup_CreateX_InvalidMajorGroupCode = "ErridnLoyalty.Mst_MajorGroup_CreateX_InvalidMajorGroupCode";
+    public const string Mst_MajorGroup_CreateX_InvalidMajorGroupName = "ErridnLoyalty.Mst_MajorGroup_CreateX_InvalidMajorGroupName";
+    public const string Mst_MajorGroup_Update = "ErridnLoyalty.Mst_MajorGroup_Update";
+    public const string WAS_Mst_MajorGroup_Update = "ErridnLoyalty.WAS_Mst_MajorGroup_Update";
+    public const string Mst_MajorGroup_UpdateX_InvalidMajorGroupName = "ErridnLoyalty.Mst_MajorGroup_UpdateX_InvalidMajorGroupName";
+    public const string WAS_Mst_MajorGroup_Delete = "ErridnLoyalty.WAS_Mst_MajorGroup_Delete";
+    public const string Mst_MajorGroup_Delete = "ErridnLoyalty.Mst_MajorGroup_Delete";
+
+    // Wave 13: Mst_Major (Error.HRM.cs:889-922)
+    public const string Mst_Major_CheckDB_MajorCodeNotFound = "ErridnLoyalty.Mst_Major_CheckDB_MajorCodeNotFound";
+    public const string Mst_Major_CheckDB_MajorCodeExist = "ErridnLoyalty.Mst_Major_CheckDB_MajorCodeExist";
+    public const string Mst_Major_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_Major_CheckDB_FlagActiveNotMatched";
+    public const string Mst_Major_Get = "ErridnLoyalty.Mst_Major_Get";
+    public const string WAS_Mst_Major_Get = "ErridnLoyalty.WAS_Mst_Major_Get";
+    public const string WAS_Mst_Major_Create = "ErridnLoyalty.WAS_Mst_Major_Create";
+    public const string Mst_Major_Create = "ErridnLoyalty.Mst_Major_Create";
+    public const string Mst_Major_CreateX_InvalidMajorCode = "ErridnLoyalty.Mst_Major_CreateX_InvalidMajorCode";
+    public const string Mst_Major_CreateX_InvalidMajorName = "ErridnLoyalty.Mst_Major_CreateX_InvalidMajorName";
+    public const string Mst_Major_CreateX_InvalidMajorGroupCode = "ErridnLoyalty.Mst_Major_CreateX_InvalidMajorGroupCode";
+    public const string Mst_Major_Update = "ErridnLoyalty.Mst_Major_Update";
+    public const string WAS_Mst_Major_Update = "ErridnLoyalty.WAS_Mst_Major_Update";
+    public const string Mst_Major_UpdateX_InvalidMajorName = "ErridnLoyalty.Mst_Major_UpdateX_InvalidMajorName";
+    public const string WAS_Mst_Major_Delete = "ErridnLoyalty.WAS_Mst_Major_Delete";
+    public const string Mst_Major_Delete = "ErridnLoyalty.Mst_Major_Delete";
+
+    // Wave 13: Mst_PersonalBackground (Error.HRM.cs:1351-1360)
+    public const string Mst_PersonalBackground_CheckDB_PersonalBGCodeNotFound = "ErridnLoyalty.Mst_PersonalBackground_CheckDB_PersonalBGCodeNotFound";
+    public const string Mst_PersonalBackground_CheckDB_PersonalBGCodeExist = "ErridnLoyalty.Mst_PersonalBackground_CheckDB_PersonalBGCodeExist";
+    public const string Mst_PersonalBackground_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_PersonalBackground_CheckDB_FlagActiveNotMatched";
+    public const string Mst_PersonalBackground_Get = "ErridnLoyalty.Mst_PersonalBackground_Get";
+    public const string WAS_Mst_PersonalBackground_Get = "ErridnLoyalty.WAS_Mst_PersonalBackground_Get";
+
+    // Wave 13: Mst_Qualification (Error.HRM.cs:743-775)
+    public const string Mst_Qualification_CheckDB_QualificationCodeNotFound = "ErridnLoyalty.Mst_Qualification_CheckDB_QualificationCodeNotFound";
+    public const string Mst_Qualification_CheckDB_QualificationCodeExist = "ErridnLoyalty.Mst_Qualification_CheckDB_QualificationCodeExist";
+    public const string Mst_Qualification_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_Qualification_CheckDB_FlagActiveNotMatched";
+    public const string Mst_Qualification_Get = "ErridnLoyalty.Mst_Qualification_Get";
+    public const string WAS_Mst_Qualification_Get = "ErridnLoyalty.WAS_Mst_Qualification_Get";
+    public const string WAS_Mst_Qualification_Create = "ErridnLoyalty.WAS_Mst_Qualification_Create";
+    public const string Mst_Qualification_Create = "ErridnLoyalty.Mst_Qualification_Create";
+    public const string Mst_Qualification_CreateX_InvalidQualificationCode = "ErridnLoyalty.Mst_Qualification_CreateX_InvalidQualificationCode";
+    public const string Mst_Qualification_CreateX_InvalidQualificationName = "ErridnLoyalty.Mst_Qualification_CreateX_InvalidQualificationName";
+    public const string Mst_Qualification_Update = "ErridnLoyalty.Mst_Qualification_Update";
+    public const string WAS_Mst_Qualification_Update = "ErridnLoyalty.WAS_Mst_Qualification_Update";
+    public const string Mst_Qualification_UpdateX_InvalidQualificationName = "ErridnLoyalty.Mst_Qualification_UpdateX_InvalidQualificationName";
+    public const string WAS_Mst_Qualification_Delete = "ErridnLoyalty.WAS_Mst_Qualification_Delete";
+    public const string Mst_Qualification_Delete = "ErridnLoyalty.Mst_Qualification_Delete";
 }
 
 /// <summary>
@@ -3657,6 +3765,138 @@ public class MstLeaveTypeEntity
     [MaxLength(10)] public string FlagUnPaid { get; set; } = "0";            // Cờ nghỉ không lương ('1'/'0')
     [MaxLength(10)] public string FlagInsurance { get; set; } = "0";         // Cờ bảo hiểm chi trả ('1'/'0')
     [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_Discipline (7 cột DB) — Danh mục Hình thức kỷ luật.
+/// Port 1:1 từ 12.Dev.Common/Models/HRM/Mst_Discipline.cs &amp; MasterData.cs:34241-35170.
+/// </summary>
+[Table("Mst_Discipline")]
+public class MstDisciplineEntity
+{
+    [Key, MaxLength(50)] public string DisciplineCode { get; set; } = "";    // Mã hình thức kỷ luật (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string DisciplineName { get; set; } = "";        // Tên hình thức kỷ luật
+    [MaxLength(400)] public string? DisciplineDesc { get; set; }             // Mô tả hình thức kỷ luật
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_EthnicCategory (7 cột DB) — Danh mục Dân tộc.
+/// Port 1:1 từ 12.Dev.Common/Models/HRM/Mst_EthnicCategory.cs &amp; MasterData.cs:41808-41910.
+/// </summary>
+[Table("Mst_EthnicCategory")]
+public class MstEthnicCategoryEntity
+{
+    [Key, MaxLength(50)] public string EthnicCode { get; set; } = "";        // Mã dân tộc (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string EthnicName { get; set; } = "";            // Tên dân tộc
+    [MaxLength(400)] public string? EthnicDesc { get; set; }                 // Mô tả dân tộc
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_FamilyStatus (7 cột DB) — Danh mục Thành phần gia đình.
+/// Port 1:1 từ 12.Dev.Common/Models/HRM/Mst_FamilyStatus.cs &amp; MasterData.cs:42702-42800.
+/// </summary>
+[Table("Mst_FamilyStatus")]
+public class MstFamilyStatusEntity
+{
+    [Key, MaxLength(50)] public string FamilyStatusCode { get; set; } = "";  // Mã thành phần gia đình (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string FamilyStatusName { get; set; } = "";      // Tên thành phần gia đình
+    [MaxLength(400)] public string? FamilyStatusDesc { get; set; }           // Mô tả thành phần gia đình
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_LeaveDay (10 cột DB) — Danh mục Cấu hình ngày nghỉ phép năm.
+/// Port 1:1 từ 12.Dev.Common/Models/HRM/Mst_LeaveDay.cs &amp; MasterData.cs:30323-31520.
+/// </summary>
+[Table("Mst_LeaveDay")]
+public class MstLeaveDayEntity
+{
+    [Key, MaxLength(50)] public string LeaveDayCodeSys { get; set; } = "";   // Mã số ngày nghỉ phép hệ thống (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    public double NormalLeaveDay { get; set; } = 12;                         // Số ngày phép thông thường
+    public double MinDevotedYear { get; set; } = 0;                          // Số năm cống hiến tối thiểu
+    public double LeaveDaySpecial { get; set; } = 0;                         // Số ngày phép đặc biệt
+    public double LeaveDayJob { get; set; } = 0;                             // Số ngày phép theo nghề nghiệp
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_MajorGroup (7 cột DB) — Danh mục Nhóm chuyên môn / Nhóm ngành.
+/// Port 1:1 từ 12.Dev.Common/Models/HRM/Mst_MajorGroup.cs &amp; MasterData.cs:39174-40100.
+/// </summary>
+[Table("Mst_MajorGroup")]
+public class MstMajorGroupEntity
+{
+    [Key, MaxLength(50)] public string MajorGroupCode { get; set; } = "";    // Mã nhóm chuyên môn (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string MajorGroupName { get; set; } = "";        // Tên nhóm chuyên môn
+    [MaxLength(400)] public string? MajorGroupDesc { get; set; }             // Mô tả nhóm chuyên môn
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_Major (8 cột DB) — Danh mục Chuyên ngành đào tạo (liên kết Mst_MajorGroup).
+/// Port 1:1 từ 12.Dev.Common/Models/HRM/Mst_Major.cs &amp; MasterData.cs:40346-41440.
+/// </summary>
+[Table("Mst_Major")]
+public class MstMajorEntity
+{
+    [Key, MaxLength(50)] public string MajorCode { get; set; } = "";         // Mã chuyên ngành (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string MajorName { get; set; } = "";             // Tên chuyên ngành
+    [MaxLength(400)] public string? MajorDesc { get; set; }                  // Mô tả chuyên ngành
+    [MaxLength(50)] public string MajorGroupCode { get; set; } = "";         // Mã nhóm chuyên môn (FK -> Mst_MajorGroup)
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_PersonalBackground (7 cột DB) — Danh mục Thành phần bản thân.
+/// Port 1:1 từ 12.Dev.Common/Models/HRM/Mst_PersonalBackground.cs &amp; MasterData.cs:45212-45320.
+/// </summary>
+[Table("Mst_PersonalBackground")]
+public class MstPersonalBackgroundEntity
+{
+    [Key, MaxLength(50)] public string PersonalBGCode { get; set; } = "";    // Mã thành phần bản thân (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string PersonalBGName { get; set; } = "";        // Tên thành phần bản thân
+    [MaxLength(400)] public string? PersonalBGDesc { get; set; }             // Mô tả thành phần bản thân
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_Qualification (7 cột DB) — Danh mục Trình độ học vấn.
+/// Port 1:1 từ 12.Dev.Common/Models/HRM/Mst_Qualification.cs &amp; MasterData.cs:36846-37780.
+/// </summary>
+[Table("Mst_Qualification")]
+public class MstQualificationEntity
+{
+    [Key, MaxLength(50)] public string QualificationCode { get; set; } = ""; // Mã trình độ học vấn (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string QualificationName { get; set; } = "";     // Tên trình độ học vấn
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
     [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
 }
