@@ -1044,6 +1044,46 @@ public static class LoyaltyErrors
     public const string Mst_Qualification_UpdateX_InvalidQualificationName = "ErridnLoyalty.Mst_Qualification_UpdateX_InvalidQualificationName";
     public const string WAS_Mst_Qualification_Delete = "ErridnLoyalty.WAS_Mst_Qualification_Delete";
     public const string Mst_Qualification_Delete = "ErridnLoyalty.Mst_Qualification_Delete";
+
+    // Wave 14: Mst_QualificationForm (Error.HRM.cs:1009-1020)
+    public const string Mst_QualificationForm_CheckDB_QualificationFormCodeNotFound = "ErridnLoyalty.Mst_QualificationForm_CheckDB_QualificationFormCodeNotFound";
+    public const string Mst_QualificationForm_CheckDB_QualificationFormCodeExist = "ErridnLoyalty.Mst_QualificationForm_CheckDB_QualificationFormCodeExist";
+    public const string Mst_QualificationForm_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_QualificationForm_CheckDB_FlagActiveNotMatched";
+    public const string Mst_QualificationForm_Get = "ErridnLoyalty.Mst_QualificationForm_Get";
+    public const string WAS_Mst_QualificationForm_Get = "ErridnLoyalty.WAS_Mst_QualificationForm_Get";
+
+    // Wave 14: Mst_ReligionCategory (Error.HRM.cs:939-950)
+    public const string Mst_ReligionCategory_CheckDB_ReligionCodeNotFound = "ErridnLoyalty.Mst_ReligionCategory_CheckDB_ReligionCodeNotFound";
+    public const string Mst_ReligionCategory_CheckDB_ReligionCodeExist = "ErridnLoyalty.Mst_ReligionCategory_CheckDB_ReligionCodeExist";
+    public const string Mst_ReligionCategory_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_ReligionCategory_CheckDB_FlagActiveNotMatched";
+    public const string Mst_ReligionCategory_Get = "ErridnLoyalty.Mst_ReligionCategory_Get";
+    public const string WAS_Mst_ReligionCategory_Get = "ErridnLoyalty.WAS_Mst_ReligionCategory_Get";
+
+    // Wave 14: Mst_ResignReason (Error.HRM.cs:206-244)
+    public const string Mst_ResignReason_CheckDB_ReasonIDNotFound = "ErridnLoyalty.Mst_ResignReason_CheckDB_ReasonIDNotFound";
+    public const string Mst_ResignReason_CheckDB_ReasonIDExist = "ErridnLoyalty.Mst_ResignReason_CheckDB_ReasonIDExist";
+    public const string Mst_ResignReason_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_ResignReason_CheckDB_FlagActiveNotMatched";
+    public const string Mst_ResignReason_CheckDB_ResignReasonNotFound = "ErridnLoyalty.Mst_ResignReason_CheckDB_ResignReasonNotFound";
+    public const string Mst_ResignReason_CheckDB_ResignReasonExist = "ErridnLoyalty.Mst_ResignReason_CheckDB_ResignReasonExist";
+    public const string Mst_ResignReason_Get = "ErridnLoyalty.Mst_ResignReason_Get";
+    public const string WAS_Mst_ResignReason_Get = "ErridnLoyalty.WAS_Mst_ResignReason_Get";
+    public const string WAS_Mst_ResignReason_Create = "ErridnLoyalty.WAS_Mst_ResignReason_Create";
+    public const string Mst_ResignReason_Create = "ErridnLoyalty.Mst_ResignReason_Create";
+    public const string Mst_ResignReason_CreateX_InvalidOrgID = "ErridnLoyalty.Mst_ResignReason_CreateX_InvalidOrgID";
+    public const string Mst_ResignReason_CreateX_InvalidReasonID = "ErridnLoyalty.Mst_ResignReason_CreateX_InvalidReasonID";
+    public const string Mst_ResignReason_CreateX_InvalidResignReason = "ErridnLoyalty.Mst_ResignReason_CreateX_InvalidResignReason";
+    public const string Mst_ResignReason_Update = "ErridnLoyalty.Mst_ResignReason_Update";
+    public const string WAS_Mst_ResignReason_Update = "ErridnLoyalty.WAS_Mst_ResignReason_Update";
+    public const string Mst_ResignReason_UpdateX_InvalidResignReason = "ErridnLoyalty.Mst_ResignReason_UpdateX_InvalidResignReason";
+    public const string WAS_Mst_ResignReason_Delete = "ErridnLoyalty.WAS_Mst_ResignReason_Delete";
+    public const string Mst_ResignReason_Delete = "ErridnLoyalty.Mst_ResignReason_Delete";
+
+    // Wave 14: Mst_SkillGroup (Error.HRM.cs:995-1006)
+    public const string Mst_SkillGroup_CheckDB_SkillGroupCodeNotFound = "ErridnLoyalty.Mst_SkillGroup_CheckDB_SkillGroupCodeNotFound";
+    public const string Mst_SkillGroup_CheckDB_SkillGroupCodeExist = "ErridnLoyalty.Mst_SkillGroup_CheckDB_SkillGroupCodeExist";
+    public const string Mst_SkillGroup_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_SkillGroup_CheckDB_FlagActiveNotMatched";
+    public const string Mst_SkillGroup_Get = "ErridnLoyalty.Mst_SkillGroup_Get";
+    public const string WAS_Mst_SkillGroup_Get = "ErridnLoyalty.WAS_Mst_SkillGroup_Get";
 }
 
 /// <summary>
@@ -3899,4 +3939,68 @@ public class MstQualificationEntity
     [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
     [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_QualificationForm (6 cột DB) — Danh mục Hình thức đào tạo.
+/// Port 1:1 từ 12.Dev.Common/Models/HRM/Mst_QualificationForm.cs &amp; MasterData.cs:44031-44409.
+/// </summary>
+[Table("Mst_QualificationForm")]
+public class MstQualificationFormEntity
+{
+    [Key, MaxLength(50)] public string QualificationFormCode { get; set; } = ""; // Mã hình thức đào tạo (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";                  // Mã mạng lưới
+    [MaxLength(200)] public string QualificationFormName { get; set; } = "";     // Tên hình thức đào tạo
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";                // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }                   // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                        // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_ReligionCategory (7 cột DB) — Danh mục Tôn giáo.
+/// Port 1:1 từ 12.Dev.Common/Models/HRM/Mst_ReligionCategory.cs &amp; MasterData.cs:41968-42340.
+/// </summary>
+[Table("Mst_ReligionCategory")]
+public class MstReligionCategoryEntity
+{
+    [Key, MaxLength(50)] public string ReligionCode { get; set; } = "";          // Mã tôn giáo (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";                  // Mã mạng lưới
+    [MaxLength(200)] public string ReligionName { get; set; } = "";              // Tên tôn giáo
+    [MaxLength(400)] public string? ReligionDesc { get; set; }                   // Mô tả tôn giáo
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";                // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }                   // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                        // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_ResignReason (9 cột DB) — Danh mục Lý do nghỉ việc (khóa kép OrgID + ReasonID).
+/// Port 1:1 từ 12.Dev.Common/Models/HRM/Mst_ResignReason.cs &amp; MasterData.cs:24464-25967.
+/// </summary>
+[Table("Mst_ResignReason")]
+public class MstResignReasonEntity
+{
+    [MaxLength(50)] public string ReasonID { get; set; } = "";                   // Mã lý do nghỉ việc (PK2)
+    [MaxLength(50)] public string OrgID { get; set; } = "";                      // Mã tổ chức (PK1)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";                  // Mã mạng lưới
+    [MaxLength(200)] public string ResignReason { get; set; } = "";              // Lý do nghỉ việc
+    [MaxLength(400)] public string? ReasonDesc { get; set; }                     // Mô tả lý do nghỉ việc
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";                // Cờ hoạt động ('1'/'0')
+    [MaxLength(400)] public string? Remark { get; set; }                         // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }                   // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                        // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_SkillGroup (6 cột DB) — Danh mục Nhóm kỹ năng.
+/// Port 1:1 từ 12.Dev.Common/Models/HRM/Mst_SkillGroup.cs &amp; MasterData.cs:43584-43960.
+/// </summary>
+[Table("Mst_SkillGroup")]
+public class MstSkillGroupEntity
+{
+    [Key, MaxLength(50)] public string SkillGroupCode { get; set; } = "";        // Mã nhóm kỹ năng (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";                  // Mã mạng lưới
+    [MaxLength(200)] public string SkillGroupName { get; set; } = "";            // Tên nhóm kỹ năng
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";                // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }                   // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                        // Log người cập nhật cuối
 }

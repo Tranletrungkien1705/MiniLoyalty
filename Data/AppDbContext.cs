@@ -151,6 +151,12 @@ public class AppDbContext : DbContext
     public DbSet<MstPersonalBackgroundEntity> MstPersonalBackgrounds => Set<MstPersonalBackgroundEntity>();
     public DbSet<MstQualificationEntity> MstQualifications => Set<MstQualificationEntity>();
 
+    // Port 1:1 2022.7.Loyalty (Wave 14)
+    public DbSet<MstQualificationFormEntity> MstQualificationForms => Set<MstQualificationFormEntity>();
+    public DbSet<MstReligionCategoryEntity> MstReligionCategories => Set<MstReligionCategoryEntity>();
+    public DbSet<MstResignReasonEntity> MstResignReasons => Set<MstResignReasonEntity>();
+    public DbSet<MstSkillGroupEntity> MstSkillGroups => Set<MstSkillGroupEntity>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         if (Database.IsNpgsql()) b.HasDefaultSchema("miniloyalty");
@@ -809,6 +815,28 @@ public class AppDbContext : DbContext
         {
             e.ToTable("Mst_Qualification");
             e.HasKey(x => x.QualificationCode);
+        });
+
+        // --- Wave 14 ---
+        b.Entity<MstQualificationFormEntity>(e =>
+        {
+            e.ToTable("Mst_QualificationForm");
+            e.HasKey(x => x.QualificationFormCode);
+        });
+        b.Entity<MstReligionCategoryEntity>(e =>
+        {
+            e.ToTable("Mst_ReligionCategory");
+            e.HasKey(x => x.ReligionCode);
+        });
+        b.Entity<MstResignReasonEntity>(e =>
+        {
+            e.ToTable("Mst_ResignReason");
+            e.HasKey(x => new { x.OrgID, x.ReasonID });
+        });
+        b.Entity<MstSkillGroupEntity>(e =>
+        {
+            e.ToTable("Mst_SkillGroup");
+            e.HasKey(x => x.SkillGroupCode);
         });
     }
 

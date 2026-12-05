@@ -80,6 +80,7 @@ public static class Seeder
         await SeedWave11Async(db);
         await SeedWave12Async(db);
         await SeedWave13Async(db);
+        await SeedWave14Async(db);
     }
 
     private static readonly Type[] PortedEntityTypes =
@@ -206,7 +207,12 @@ public static class Seeder
         typeof(MstMajorGroupEntity),
         typeof(MstMajorEntity),
         typeof(MstPersonalBackgroundEntity),
-        typeof(MstQualificationEntity)
+        typeof(MstQualificationEntity),
+        // Wave 14
+        typeof(MstQualificationFormEntity),
+        typeof(MstReligionCategoryEntity),
+        typeof(MstResignReasonEntity),
+        typeof(MstSkillGroupEntity)
     ];
 
     /// <summary>
@@ -2564,6 +2570,51 @@ public static class Seeder
                 new MstQualificationEntity { QualificationCode = "DH", NetworkID = "3253935000", QualificationName = "Đại học", FlagActive = "1", Remark = "Cử nhân / Kỹ sư", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new MstQualificationEntity { QualificationCode = "CD", NetworkID = "3253935000", QualificationName = "Cao đẳng", FlagActive = "1", Remark = "Cao đẳng nghề / chính quy", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new MstQualificationEntity { QualificationCode = "THS", NetworkID = "3253935000", QualificationName = "Thạc sĩ", FlagActive = "1", Remark = "Sau đại học", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+    }
+
+    private static async Task SeedWave14Async(AppDbContext db)
+    {
+        var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+
+        if (!await db.MstQualificationForms.AnyAsync())
+        {
+            db.MstQualificationForms.AddRange(
+                new MstQualificationFormEntity { QualificationFormCode = "CHINHQUY", NetworkID = "3253935000", QualificationFormName = "Chính quy", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstQualificationFormEntity { QualificationFormCode = "TAICHUC", NetworkID = "3253935000", QualificationFormName = "Tại chức / Vừa làm vừa học", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstQualificationFormEntity { QualificationFormCode = "TUXA", NetworkID = "3253935000", QualificationFormName = "Đào tạo từ xa", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstReligionCategories.AnyAsync())
+        {
+            db.MstReligionCategories.AddRange(
+                new MstReligionCategoryEntity { ReligionCode = "KHONG", NetworkID = "3253935000", ReligionName = "Không", ReligionDesc = "Không theo tôn giáo", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstReligionCategoryEntity { ReligionCode = "PHAT", NetworkID = "3253935000", ReligionName = "Phật giáo", ReligionDesc = "Phật giáo Việt Nam", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstReligionCategoryEntity { ReligionCode = "THIENCHUA", NetworkID = "3253935000", ReligionName = "Thiên Chúa giáo", ReligionDesc = "Công giáo", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstResignReasons.AnyAsync())
+        {
+            db.MstResignReasons.AddRange(
+                new MstResignReasonEntity { OrgID = "3253935000", ReasonID = "RR_PERSONAL", NetworkID = "3253935000", ResignReason = "Lý do cá nhân / gia đình", ReasonDesc = "Nhân sự chủ động xin nghỉ vì việc gia đình", FlagActive = "1", Remark = "Tự nguyện", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstResignReasonEntity { OrgID = "3253935000", ReasonID = "RR_CAREER", NetworkID = "3253935000", ResignReason = "Chuyển định hướng nghề nghiệp", ReasonDesc = "Chuyển sang lĩnh vực công tác mới", FlagActive = "1", Remark = "Tự nguyện", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstResignReasonEntity { OrgID = "3253935001", ReasonID = "RR_CONTRACT", NetworkID = "3253935000", ResignReason = "Hết hạn hợp đồng lao động", ReasonDesc = "Không gia hạn hợp đồng kỳ tiếp theo", FlagActive = "1", Remark = "Theo kỳ HĐ", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstSkillGroups.AnyAsync())
+        {
+            db.MstSkillGroups.AddRange(
+                new MstSkillGroupEntity { SkillGroupCode = "TECH", NetworkID = "3253935000", SkillGroupName = "Kỹ năng Chuyên môn Kỹ thuật", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstSkillGroupEntity { SkillGroupCode = "CSKH", NetworkID = "3253935000", SkillGroupName = "Kỹ năng Chăm sóc Khách hàng", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstSkillGroupEntity { SkillGroupCode = "MGMT", NetworkID = "3253935000", SkillGroupName = "Kỹ năng Quản lý & Lãnh đạo", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
             await db.SaveChangesAsync();
         }

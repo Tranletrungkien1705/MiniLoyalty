@@ -1,0 +1,101 @@
+@{
+    ViewData["Title"] = "Danh mục Hình thức đào tạo (Mst_QualificationForm)";
+}
+<!-- port 1:1 MstQualificationFormController.cs — Mst_QualificationForm -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Danh mục Hình thức đào tạo (Mst_QualificationForm)
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 MstQualificationFormController.cs — Mst_QualificationForm</span>
+        </h1>
+        <div class="text-muted small">6 cột DB <code>Mst_QualificationForm</code> · Tra cứu &amp; GetAllActive</div>
+    </div>
+</div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label small mb-1">QualificationFormCode (=)</label><input id="fCode" class="form-control form-control-sm" placeholder="CHINHQUY"></div>
+        <div class="col-md-5"><label class="form-label small mb-1">Từ khóa (LIKE)</label><input id="fKeyWord" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">FlagActive</label><select id="fFlag" class="form-select form-select-sm"><option value="">Tất cả</option><option value="1">1</option><option value="0">0</option></select></div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetQf">Xóa</button>
+            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSearchQf"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+            <thead><tr><th>QualificationFormCode</th><th>QualificationFormName</th><th>NetworkID</th><th>FlagActive</th><th>LogLUDTimeUTC</th><th>LogLUBy</th></tr></thead>
+            <tbody id="tbQf"></tbody>
+        </table>
+    </div>
+    <div class="d-flex align-items-center justify-content-between pt-2 mt-2 border-top small">
+        <span id="qfPageInfo" class="text-muted">Trang 1 (0 bản ghi)</span>
+        <div class="d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnPrevQf">Trước</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnNextQf">Sau</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    const norm = (o) => { if (!o || typeof o !== 'object') return o; const r = {}; for (const [k, v] of Object.entries(o)) { r[k] = v; r[k[0].toUpperCase() + k.slice(1)] = v; } return r; };
+    const qs = new URLSearchParams(window.location.search);
+    if (qs.get('QualificationFormCode')) document.getElementById('fCode').value = qs.get('QualificationFormCode');
+    if (qs.get('KeyWord')) document.getElementById('fKeyWord').value = qs.get('KeyWord');
+    if (qs.get('FlagActive')) document.getElementById('fFlag').value = qs.get('FlagActive');
+
+    let pageIndex = Math.max(0, parseInt(qs.get('Ft_PageIndex') || '0', 10) || 0);
+    const pageSize = 20;
+    let totalCount = 0;
+
+    async function load() {
+        const payload = {
+            QualificationFormCode: document.getElementById('fCode').value.trim() || null,
+            NetworkID: qs.get('NetworkID') || null,
+            KeyWord: document.getElementById('fKeyWord').value.trim() || null,
+            FlagActive: document.getElementById('fFlag').value || null,
+            Ft_PageIndex: pageIndex,
+            Ft_PageSize: pageSize
+        };
+        const res = await fetch('/api/mst-qualification-form/get', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = norm(await res.json());
+        const rows = (j.Lst_Mst_QualificationForm || []).map(norm);
+        totalCount = (j.MySummaryTable && (j.MySummaryTable.MyCount ?? j.MySummaryTable.myCount)) ?? rows.length;
+        const maxPage = Math.max(0, Math.ceil(totalCount / pageSize) - 1);
+        document.getElementById('qfPageInfo').textContent = `Trang ${pageIndex + 1} / ${maxPage + 1} (${totalCount} bản ghi)`;
+        document.getElementById('btnPrevQf').disabled = pageIndex <= 0;
+        document.getElementById('btnNextQf').disabled = pageIndex >= maxPage;
+
+        document.getElementById('tbQf').innerHTML = rows.length === 0
+            ? '<tr><td colspan="6" class="text-center text-muted py-3">Không có dữ liệu</td></tr>'
+            : rows.map(r => `<tr>
+                <td><code>${esc(r.QualificationFormCode)}</code></td>
+                <td>${esc(r.QualificationFormName)}</td>
+                <td><code>${esc(r.NetworkID)}</code></td>
+                <td><span class="badge ${r.FlagActive === '1' ? 'bg-success' : 'bg-secondary'}">${esc(r.FlagActive)}</span></td>
+                <td class="small text-muted">${esc(r.LogLUDTimeUTC)}</td>
+                <td class="small text-muted">${esc(r.LogLUBy)}</td>
+            </tr>`).join('');
+    }
+
+    document.getElementById('btnSearchQf').addEventListener('click', () => { pageIndex = 0; load(); });
+    document.getElementById('btnPrevQf').addEventListener('click', () => { if (pageIndex > 0) { pageIndex--; load(); } });
+    document.getElementById('btnNextQf').addEventListener('click', () => { if ((pageIndex + 1) * pageSize < totalCount) { pageIndex++; load(); } });
+    document.getElementById('btnResetQf').addEventListener('click', () => {
+        ['fCode','fKeyWord','fFlag'].forEach(id => document.getElementById(id).value = '');
+        pageIndex = 0;
+        load();
+    });
+
+    load();
+})();
+</script>
+}
