@@ -1,0 +1,136 @@
+@{
+    ViewData["Title"] = "Phân quyền Nhóm - Đối tượng (Sys_Access)";
+}
+<!-- port 1:1 SysAccessController.cs — Sys_Access -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Phân quyền Nhóm - Đối tượng (Sys_Access)
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 SysAccessController.cs — Sys_Access</span>
+        </h1>
+        <div class="text-muted small">5 cột DB <code>Sys_Access</code> + Join <code>Sys_Object</code> · Anti-Wipe <code>Scoped=true</code> + Transaction</div>
+    </div>
+</div>
+
+<div id="saAlert" class="alert d-none"></div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label small mb-1">GroupCode (=)</label><input id="fGroup" class="form-control form-control-sm" placeholder="ADMIN"></div>
+        <div class="col-md-3"><label class="form-label small mb-1">ObjectCode (=)</label><input id="fObj" class="form-control form-control-sm"></div>
+        <div class="col-md-3"><label class="form-label small mb-1">Từ khóa (LIKE)</label><input id="fKeyWord" class="form-control form-control-sm"></div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetSa">Xóa</button>
+            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSearchSa"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card p-3">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm align-middle mb-0">
+                    <thead><tr><th>GroupCode</th><th>ObjectCode</th><th>so_ObjectName</th><th>so_ObjectType</th><th>so_ServiceCode</th><th>so_FlagActive</th></tr></thead>
+                    <tbody id="tbSa"></tbody>
+                </table>
+            </div>
+            <div class="d-flex align-items-center justify-content-between pt-2 mt-2 border-top small">
+                <span id="saPageInfo" class="text-muted">Trang 1 (0 bản ghi)</span>
+                <div class="d-flex gap-1">
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnPrevSa">Trước</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnNextSa">Sau</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-3">
+            <h6 class="fw-bold mb-2">Gán quyền cho Nhóm (WA_Sys_Access_Save)</h6>
+            <div class="mb-2"><label class="form-label small mb-1">GroupCode (*)</label><input id="eGroup" class="form-control form-control-sm" value="HTV_OP"></div>
+            <div class="mb-2"><label class="form-label small mb-1">Danh sách ObjectCode (mỗi dòng hoặc dấu phẩy)</label><textarea id="eObjects" class="form-control form-control-sm" rows="4" placeholder="MENU_LOYALTY_MEMBER,MENU_RPT_MASTERDATA"></textarea></div>
+            <div class="form-check mb-3">
+                <input id="eAllowClear" type="checkbox" class="form-check-input" value="1" />
+                <input type="hidden" name="AllowClearHidden" value="false" />
+                <label class="form-check-label small" for="eAllowClear">Cho phép xóa trắng quyền của nhóm</label>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm w-100" id="btnSaveSa"><i class="bi bi-save me-1"></i>Lưu phân quyền</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const norm = (o) => { if (!o || typeof o !== 'object') return o; const r = {}; for (const [k, v] of Object.entries(o)) { r[k] = v; r[k[0].toUpperCase() + k.slice(1)] = v; } return r; };
+    const elAlert = document.getElementById('saAlert');
+    const showMsg = (ok, m) => { elAlert.className = 'alert py-2 small ' + (ok ? 'alert-success' : 'alert-danger'); elAlert.textContent = m; };
+    let pageIndex = 0;
+    const pageSize = 20;
+    let totalCount = 0;
+
+    async function load() {
+        const payload = {
+            GroupCode: document.getElementById('fGroup').value.trim() || null,
+            ObjectCode: document.getElementById('fObj').value.trim() || null,
+            KeyWord: document.getElementById('fKeyWord').value.trim() || null,
+            Ft_PageIndex: pageIndex,
+            Ft_PageSize: pageSize
+        };
+        const res = await fetch('/api/sys-access/get', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = norm(await res.json());
+        const rows = (j.Lst_Sys_Access || []).map(norm);
+        totalCount = (j.MySummaryTable && (j.MySummaryTable.MyCount ?? j.MySummaryTable.myCount)) ?? rows.length;
+        const maxPage = Math.max(0, Math.ceil(totalCount / pageSize) - 1);
+        document.getElementById('saPageInfo').textContent = `Trang ${pageIndex + 1} / ${maxPage + 1} (${totalCount} bản ghi)`;
+        document.getElementById('btnPrevSa').disabled = pageIndex <= 0;
+        document.getElementById('btnNextSa').disabled = pageIndex >= maxPage;
+
+        document.getElementById('tbSa').innerHTML = rows.length === 0
+            ? '<tr><td colspan="6" class="text-center text-muted py-3">Không có dữ liệu</td></tr>'
+            : rows.map(r => `<tr>
+                <td><code>${esc(r.GroupCode)}</code></td>
+                <td><code>${esc(r.ObjectCode)}</code></td>
+                <td>${esc(r.so_ObjectName)}</td>
+                <td><span class="badge bg-info text-dark">${esc(r.so_ObjectType)}</span></td>
+                <td><code>${esc(r.so_ServiceCode)}</code></td>
+                <td><span class="badge ${r.so_FlagActive === '1' ? 'bg-success' : 'bg-secondary'}">${esc(r.so_FlagActive)}</span></td>
+            </tr>`).join('');
+    }
+
+    document.getElementById('btnSaveSa').addEventListener('click', async () => {
+        const grp = document.getElementById('eGroup').value.trim();
+        const codes = document.getElementById('eObjects').value
+            .split(/[\r\n,]+/).map(s => s.trim()).filter(Boolean)
+            .map(c => ({ GroupCode: grp, ObjectCode: c }));
+        const payload = {
+            GroupCode: grp,
+            Scoped: true,
+            AllowClearAll: document.getElementById('eAllowClear').checked,
+            Sys_Group: { GroupCode: grp },
+            Lst_Sys_Access: codes
+        };
+        const res = await fetch('/api/sys-access/save', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = norm(await res.json());
+        showMsg(j.Success, j.Success ? `Đã lưu ${j.SavedCount} quyền cho nhóm ${j.GroupCode}` : (j.Message || j.ErrorCode));
+        if (j.Success) load();
+    });
+
+    document.getElementById('btnSearchSa').addEventListener('click', () => { pageIndex = 0; load(); });
+    document.getElementById('btnPrevSa').addEventListener('click', () => { if (pageIndex > 0) { pageIndex--; load(); } });
+    document.getElementById('btnNextSa').addEventListener('click', () => { if ((pageIndex + 1) * pageSize < totalCount) { pageIndex++; load(); } });
+    document.getElementById('btnResetSa').addEventListener('click', () => {
+        ['fGroup','fObj','fKeyWord'].forEach(id => document.getElementById(id).value = '');
+        pageIndex = 0;
+        load();
+    });
+
+    load();
+})();
+</script>
+}

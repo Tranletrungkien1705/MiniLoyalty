@@ -1,0 +1,183 @@
+@{
+    ViewData["Title"] = "Danh mục Quận/Huyện (Mst_District)";
+}
+<!-- port 1:1 MstDistrictController.cs — Mst_District -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            Danh mục Quận/Huyện (Mst_District)
+            <span class="badge bg-secondary fw-normal ms-1" style="font-size:11px">port 1:1 MstDistrictController.cs — Mst_District</span>
+        </h1>
+        <div class="text-muted small">7 cột DB <code>Mst_District</code> · Khóa kép <code>(ProvinceCode, DistrictCode)</code> · Partial PUT Anti-Wipe</div>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" id="btnNewDt"><i class="bi bi-plus-lg me-1"></i>Thêm quận/huyện</button>
+</div>
+
+<div id="dtAlert" class="alert d-none"></div>
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-2"><label class="form-label small mb-1">ProvinceCode (=)</label><input id="fProv" class="form-control form-control-sm" placeholder="01"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">DistrictCode (=)</label><input id="fCode" class="form-control form-control-sm" placeholder="009"></div>
+        <div class="col-md-4"><label class="form-label small mb-1">Từ khóa (LIKE)</label><input id="fKeyWord" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="form-label small mb-1">FlagActive</label><select id="fFlag" class="form-select form-select-sm"><option value="">Tất cả</option><option value="1">1</option><option value="0">0</option></select></div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetDt">Xóa</button>
+            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnSearchDt"><i class="bi bi-search me-1"></i>Tra cứu</button>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card p-3">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm align-middle mb-0">
+                    <thead><tr><th>ProvinceCode</th><th>DistrictCode</th><th>DistrictName</th><th>NetworkID</th><th>FlagActive</th><th>Thao tác</th></tr></thead>
+                    <tbody id="tbDt"></tbody>
+                </table>
+            </div>
+            <div class="d-flex align-items-center justify-content-between pt-2 mt-2 border-top small">
+                <span id="dtPageInfo" class="text-muted">Trang 1 (0 bản ghi)</span>
+                <div class="d-flex gap-1">
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnPrevDt">Trước</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0" id="btnNextDt">Sau</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-3">
+            <h6 class="fw-bold mb-2">Tạo / Cập nhật Quận/Huyện</h6>
+            <div class="mb-2"><label class="form-label small mb-1">ProvinceCode (*)</label><input id="eProv" class="form-control form-control-sm" placeholder="01"></div>
+            <div class="mb-2"><label class="form-label small mb-1">DistrictCode (*)</label><input id="eCode" class="form-control form-control-sm" placeholder="010"></div>
+            <div class="mb-2"><label class="form-label small mb-1">DistrictName (*)</label><input id="eName" class="form-control form-control-sm"></div>
+            <div class="mb-2"><label class="form-label small mb-1">NetworkID</label><input id="eNet" class="form-control form-control-sm" value="3253935000"></div>
+            <div class="form-check mb-3">
+                <input id="eFlagActive" type="checkbox" class="form-check-input" value="1" checked />
+                <input type="hidden" name="FlagActiveHidden" value="false" />
+                <label class="form-check-label small" for="eFlagActive">Hoạt động (FlagActive = 1)</label>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnCreateDt"><i class="bi bi-plus-circle me-1"></i>Tạo mới</button>
+                <button type="button" class="btn btn-outline-primary btn-sm flex-fill" id="btnUpdateDt"><i class="bi bi-save me-1"></i>Cập nhật</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const norm = (o) => { if (!o || typeof o !== 'object') return o; const r = {}; for (const [k, v] of Object.entries(o)) { r[k] = v; r[k[0].toUpperCase() + k.slice(1)] = v; } return r; };
+    const elAlert = document.getElementById('dtAlert');
+    const showMsg = (ok, m) => { elAlert.className = 'alert py-2 small ' + (ok ? 'alert-success' : 'alert-danger'); elAlert.textContent = m; };
+    let cache = [];
+    let pageIndex = 0;
+    const pageSize = 20;
+    let totalCount = 0;
+
+    async function load() {
+        const payload = {
+            ProvinceCode: document.getElementById('fProv').value.trim() || null,
+            DistrictCode: document.getElementById('fCode').value.trim() || null,
+            KeyWord: document.getElementById('fKeyWord').value.trim() || null,
+            FlagActive: document.getElementById('fFlag').value || null,
+            Ft_PageIndex: pageIndex,
+            Ft_PageSize: pageSize
+        };
+        const res = await fetch('/api/mst-district/get', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j = norm(await res.json());
+        cache = (j.Lst_Mst_District || []).map(norm);
+        totalCount = (j.MySummaryTable && (j.MySummaryTable.MyCount ?? j.MySummaryTable.myCount)) ?? cache.length;
+        const maxPage = Math.max(0, Math.ceil(totalCount / pageSize) - 1);
+        document.getElementById('dtPageInfo').textContent = `Trang ${pageIndex + 1} / ${maxPage + 1} (${totalCount} bản ghi)`;
+        document.getElementById('btnPrevDt').disabled = pageIndex <= 0;
+        document.getElementById('btnNextDt').disabled = pageIndex >= maxPage;
+
+        document.getElementById('tbDt').innerHTML = cache.length === 0
+            ? '<tr><td colspan="6" class="text-center text-muted py-3">Không có dữ liệu</td></tr>'
+            : cache.map(r => `<tr>
+                <td><code>${esc(r.ProvinceCode)}</code> <span class="text-muted small">${esc(r.mp_ProvinceName)}</span></td>
+                <td><code>${esc(r.DistrictCode)}</code></td>
+                <td>${esc(r.DistrictName)}</td>
+                <td><code>${esc(r.NetworkID)}</code></td>
+                <td><span class="badge ${r.FlagActive === '1' ? 'bg-success' : 'bg-secondary'}">${esc(r.FlagActive)}</span></td>
+                <td class="text-nowrap">
+                    <button type="button" class="btn btn-outline-primary btn-sm py-0 btn-edit-dt" data-prov="${esc(r.ProvinceCode)}" data-code="${esc(r.DistrictCode)}">Sửa</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm py-0 btn-del-dt" data-prov="${esc(r.ProvinceCode)}" data-code="${esc(r.DistrictCode)}">Xóa</button>
+                </td>
+            </tr>`).join('');
+    }
+
+    document.getElementById('tbDt').addEventListener('click', async (ev) => {
+        const btnEdit = ev.target.closest('.btn-edit-dt');
+        if (btnEdit) {
+            const item = cache.find(x => x.ProvinceCode === btnEdit.dataset.prov && x.DistrictCode === btnEdit.dataset.code);
+            if (!item) return;
+            document.getElementById('eProv').value = item.ProvinceCode || '';
+            document.getElementById('eCode').value = item.DistrictCode || '';
+            document.getElementById('eName').value = item.DistrictName || '';
+            document.getElementById('eNet').value = item.NetworkID || '3253935000';
+            document.getElementById('eFlagActive').checked = item.FlagActive === '1';
+            return;
+        }
+        const btnDel = ev.target.closest('.btn-del-dt');
+        if (btnDel) {
+            const res = await fetch('/api/mst-district/delete', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ProvinceCode: btnDel.dataset.prov, DistrictCode: btnDel.dataset.code })
+            });
+            const j = norm(await res.json());
+            showMsg(j.Success, j.Success ? `Đã xóa ${btnDel.dataset.prov}/${btnDel.dataset.code}` : (j.Message || j.ErrorCode));
+            if (j.Success) load();
+        }
+    });
+
+    function getForm() {
+        return {
+            Mst_District: {
+                ProvinceCode: document.getElementById('eProv').value.trim(),
+                DistrictCode: document.getElementById('eCode').value.trim(),
+                DistrictName: document.getElementById('eName').value.trim(),
+                NetworkID: document.getElementById('eNet').value.trim(),
+                FlagActive: document.getElementById('eFlagActive').checked ? '1' : '0'
+            }
+        };
+    }
+
+    document.getElementById('btnCreateDt').addEventListener('click', async () => {
+        const res = await fetch('/api/mst-district/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(getForm()) });
+        const j = norm(await res.json());
+        showMsg(j.Success, j.Success ? 'Tạo Mst_District thành công' : (j.Message || j.ErrorCode));
+        if (j.Success) load();
+    });
+
+    document.getElementById('btnUpdateDt').addEventListener('click', async () => {
+        const res = await fetch('/api/mst-district/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(getForm()) });
+        const j = norm(await res.json());
+        showMsg(j.Success, j.Success ? 'Cập nhật Mst_District thành công' : (j.Message || j.ErrorCode));
+        if (j.Success) load();
+    });
+
+    document.getElementById('btnNewDt').addEventListener('click', () => {
+        ['eProv','eCode','eName'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('eNet').value = '3253935000';
+        document.getElementById('eFlagActive').checked = true;
+    });
+    document.getElementById('btnSearchDt').addEventListener('click', () => { pageIndex = 0; load(); });
+    document.getElementById('btnPrevDt').addEventListener('click', () => { if (pageIndex > 0) { pageIndex--; load(); } });
+    document.getElementById('btnNextDt').addEventListener('click', () => { if ((pageIndex + 1) * pageSize < totalCount) { pageIndex++; load(); } });
+    document.getElementById('btnResetDt').addEventListener('click', () => {
+        ['fProv','fCode','fKeyWord','fFlag'].forEach(id => document.getElementById(id).value = '');
+        pageIndex = 0;
+        load();
+    });
+
+    load();
+})();
+</script>
+}

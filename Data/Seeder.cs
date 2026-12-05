@@ -77,6 +77,7 @@ public static class Seeder
         await SeedWave8Async(db);
         await SeedWave9Async(db);
         await SeedWave10Async(db);
+        await SeedWave11Async(db);
     }
 
     private static readonly Type[] PortedEntityTypes =
@@ -178,7 +179,15 @@ public static class Seeder
         typeof(MstCountryEntity),
         // Wave 10
         typeof(MstParamPromotionEntity),
-        typeof(MstParamPromotionTypeEntity)
+        typeof(MstParamPromotionTypeEntity),
+        // Wave 11
+        typeof(MstGovIDTypeEntity),
+        typeof(MstPurchaseTypeEntity),
+        typeof(RptMasterDataEntity),
+        typeof(RptMasterDataSpecEntity),
+        typeof(SysGroupEntity),
+        typeof(SysObjectEntity),
+        typeof(SysAccessEntity)
     ];
 
     /// <summary>
@@ -2182,6 +2191,175 @@ public static class Seeder
         {
             db.MstParamPromotions.AddRange(
                 new MstParamPromotionEntity { PrProgramCode = "PRM-WASH-2026", ParamPrType = "SERVICE", NetworkID = "3253935000", PrProgramName = "Tặng gói rửa xe & khử khuẩn 2026", QtyDateBefore = 7, QtyDateAfter = 14, FlagActive = "1", Remark = "Cho phép đặt lịch trước 7 ngày, sau 14 ngày", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+    }
+
+    // =========================================================================
+    // Wave 11 Seed: Mst_GovIDType, Mst_PurchaseType, Rpt_MasterData,
+    // Rpt_MasterDataSpec, Sys_Group, Sys_Object, Sys_Access
+    // (Mst_District, Mst_TempPrintType đã được seed ở Wave 8)
+    // =========================================================================
+    private static async Task SeedWave11Async(AppDbContext db)
+    {
+        var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+
+        if (!await db.MstGovIDTypes.AnyAsync())
+        {
+            db.MstGovIDTypes.AddRange(
+                new MstGovIDTypeEntity { GovIDType = "CCCD", NetworkID = "3253935000", GovIDTypeName = "Căn cước công dân", Remark = "Thẻ căn cước công dân gắn chip", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstGovIDTypeEntity { GovIDType = "CMND", NetworkID = "3253935000", GovIDTypeName = "Chứng minh nhân dân", Remark = "CMND 9/12 số", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstGovIDTypeEntity { GovIDType = "PASSPORT", NetworkID = "3253935000", GovIDTypeName = "Hộ chiếu", Remark = "Hộ chiếu phổ thông", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstGovIDTypeEntity { GovIDType = "GPKD", NetworkID = "3253935000", GovIDTypeName = "Giấy phép kinh doanh", Remark = "Khách hàng doanh nghiệp", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstPurchaseTypes.AnyAsync())
+        {
+            db.MstPurchaseTypes.AddRange(
+                new MstPurchaseTypeEntity { PurchaseType = "BUYADD", NetworkID = "3253935000", PurchaseTypeName = "Mua thêm xe", Remark = "Hội viên mua thêm xe mới", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstPurchaseTypeEntity { PurchaseType = "BUYNEW", NetworkID = "3253935000", PurchaseTypeName = "Mua mới", Remark = "Khách hàng mua xe mới lần đầu", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstPurchaseTypeEntity { PurchaseType = "BUYUSED", NetworkID = "3253935000", PurchaseTypeName = "Mua lại xe", Remark = "Khách hàng mua xe đã qua sử dụng", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstPurchaseTypeEntity { PurchaseType = "EXCHANGE", NetworkID = "3253935000", PurchaseTypeName = "Đổi xe", Remark = "Thu cũ đổi mới tại đại lý", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.RptMasterDatas.AnyAsync())
+        {
+            var prev1 = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1).AddMonths(-1);
+            var prev2 = prev1.AddMonths(-1);
+            var m1 = prev1.ToString("yyyy-MM-01");
+            var m2 = prev2.ToString("yyyy-MM-01");
+
+            db.RptMasterDatas.AddRange(
+                new RptMasterDataEntity
+                {
+                    PeriodMonth = m2, NetworkID = "3253935000", OrgID = "3253935000",
+                    QtyRegistrationCardS = 12, QtyRegistrationCardG = 2, QtyRegistrationCardP = 1,
+                    QtyCardUp = 3, QtyCardDown = 1, QtyCardKeep = 8, QtyMemberCancel = 0,
+                    QtyCardS = 110, QtyCardG = 38, QtyCardP = 15, QtyCardExceptionG = 2, QtyCardExceptionP = 1,
+                    QtyServiceDMSPaymented = 85, QtyServiceDMS = 92, QtyCarUseServiceDMS = 78,
+                    QtyConsumption = 45, QtyInCrease = 40, QtyServiceTurn = 10,
+                    AmountPointInCrease = 180_000_000, AmountPointUse = 24_000_000,
+                    QtyPointUse = 18, QtyMemberPointUse = 15, QtyMemberUsePromotion = 9,
+                    AmountConsumptionS = 90_000_000, AmountConsumptionG = 55_000_000, AmountConsumptionP = 35_000_000,
+                    AmountPointInCreaseS = 90_000_000, AmountPointInCreaseG = 55_000_000, AmountPointInCreaseP = 35_000_000,
+                    PointConsumption = 18000, PointSales = 5000, PointIntroduction = 1200, PointBirthday = 800,
+                    PointUse = 4200, PointExpiry = 300, PointExpiryAll = 1500, PointConsumptionAll = 98000,
+                    QtyMemberNotBack6M = 12, QtyMemberNotBack12M = 5, QtyMemberBack6M = 95, QtyService = 180,
+                    PointCancel = 100, PointCancelAll = 450,
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                },
+                new RptMasterDataEntity
+                {
+                    PeriodMonth = m1, NetworkID = "3253935000", OrgID = "3253935000",
+                    QtyRegistrationCardS = 16, QtyRegistrationCardG = 3, QtyRegistrationCardP = 2,
+                    QtyCardUp = 4, QtyCardDown = 0, QtyCardKeep = 11, QtyMemberCancel = 1,
+                    QtyCardS = 124, QtyCardG = 42, QtyCardP = 17, QtyCardExceptionG = 3, QtyCardExceptionP = 1,
+                    QtyServiceDMSPaymented = 98, QtyServiceDMS = 105, QtyCarUseServiceDMS = 89,
+                    QtyConsumption = 54, QtyInCrease = 48, QtyServiceTurn = 12,
+                    AmountPointInCrease = 215_000_000, AmountPointUse = 31_000_000,
+                    QtyPointUse = 22, QtyMemberPointUse = 19, QtyMemberUsePromotion = 11,
+                    AmountConsumptionS = 105_000_000, AmountConsumptionG = 68_000_000, AmountConsumptionP = 42_000_000,
+                    AmountPointInCreaseS = 105_000_000, AmountPointInCreaseG = 68_000_000, AmountPointInCreaseP = 42_000_000,
+                    PointConsumption = 21500, PointSales = 6000, PointIntroduction = 1500, PointBirthday = 1100,
+                    PointUse = 5400, PointExpiry = 250, PointExpiryAll = 1750, PointConsumptionAll = 119500,
+                    QtyMemberNotBack6M = 10, QtyMemberNotBack12M = 4, QtyMemberBack6M = 108, QtyService = 210,
+                    PointCancel = 50, PointCancelAll = 500,
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                }
+            );
+            await db.SaveChangesAsync();
+
+            if (!await db.RptMasterDataSpecs.AnyAsync())
+            {
+                db.RptMasterDataSpecs.AddRange(
+                    new RptMasterDataSpecEntity
+                    {
+                        PeriodMonth = m2, DLCPCode = "DL001", NetworkID = "3253935000", OrgID = "3253935001",
+                        QtyRegistrationCardS = 8, QtyRegistrationCardG = 1, QtyRegistrationCardP = 1,
+                        QtyServiceDMSPaymented = 55, QtyServiceDMS = 60, QtyCarUseServiceDMS = 50,
+                        QtyConsumption = 30, QtyInCrease = 25, QtyServiceTurn = 6,
+                        AmountPointInCrease = 115_000_000, AmountPointUse = 16_000_000,
+                        QtyPointUse = 12, QtyMemberPointUse = 10, QtyMemberUsePromotion = 6,
+                        AmountConsumptionS = 55_000_000, AmountConsumptionG = 35_000_000, AmountConsumptionP = 25_000_000,
+                        AmountPointInCreaseS = 55_000_000, AmountPointInCreaseG = 35_000_000, AmountPointInCreaseP = 25_000_000,
+                        PointConsumption = 11500, PointSales = 3000, PointIntroduction = 800, PointBirthday = 500,
+                        PointUse = 2700, PointExpiry = 200, PointExpiryAll = 900, PointConsumptionAll = 62000,
+                        QtyService = 115, PointCancel = 50, PointCancelAll = 250,
+                        LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                    },
+                    new RptMasterDataSpecEntity
+                    {
+                        PeriodMonth = m1, DLCPCode = "DL001", NetworkID = "3253935000", OrgID = "3253935001",
+                        QtyRegistrationCardS = 10, QtyRegistrationCardG = 2, QtyRegistrationCardP = 1,
+                        QtyServiceDMSPaymented = 64, QtyServiceDMS = 69, QtyCarUseServiceDMS = 58,
+                        QtyConsumption = 36, QtyInCrease = 31, QtyServiceTurn = 8,
+                        AmountPointInCrease = 140_000_000, AmountPointUse = 21_000_000,
+                        QtyPointUse = 15, QtyMemberPointUse = 13, QtyMemberUsePromotion = 7,
+                        AmountConsumptionS = 68_000_000, AmountConsumptionG = 44_000_000, AmountConsumptionP = 28_000_000,
+                        AmountPointInCreaseS = 68_000_000, AmountPointInCreaseG = 44_000_000, AmountPointInCreaseP = 28_000_000,
+                        PointConsumption = 14000, PointSales = 4000, PointIntroduction = 1000, PointBirthday = 700,
+                        PointUse = 3500, PointExpiry = 150, PointExpiryAll = 1050, PointConsumptionAll = 76000,
+                        QtyService = 138, PointCancel = 25, PointCancelAll = 275,
+                        LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                    },
+                    new RptMasterDataSpecEntity
+                    {
+                        PeriodMonth = m1, DLCPCode = "DL002", NetworkID = "3253935000", OrgID = "3253935002",
+                        QtyRegistrationCardS = 6, QtyRegistrationCardG = 1, QtyRegistrationCardP = 1,
+                        QtyServiceDMSPaymented = 34, QtyServiceDMS = 36, QtyCarUseServiceDMS = 31,
+                        QtyConsumption = 18, QtyInCrease = 17, QtyServiceTurn = 4,
+                        AmountPointInCrease = 75_000_000, AmountPointUse = 10_000_000,
+                        QtyPointUse = 7, QtyMemberPointUse = 6, QtyMemberUsePromotion = 4,
+                        AmountConsumptionS = 37_000_000, AmountConsumptionG = 24_000_000, AmountConsumptionP = 14_000_000,
+                        AmountPointInCreaseS = 37_000_000, AmountPointInCreaseG = 24_000_000, AmountPointInCreaseP = 14_000_000,
+                        PointConsumption = 7500, PointSales = 2000, PointIntroduction = 500, PointBirthday = 400,
+                        PointUse = 1900, PointExpiry = 100, PointExpiryAll = 700, PointConsumptionAll = 43500,
+                        QtyService = 72, PointCancel = 25, PointCancelAll = 225,
+                        LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
+                    }
+                );
+                await db.SaveChangesAsync();
+            }
+        }
+
+        if (!await db.SysGroups.AnyAsync())
+        {
+            db.SysGroups.AddRange(
+                new SysGroupEntity { GroupCode = "ADMIN", NetworkID = "3253935000", MST = "0100100001", GroupName = "Quản trị hệ thống HTV", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysGroupEntity { GroupCode = "HTV_OP", NetworkID = "3253935000", MST = "0100100001", GroupName = "Vận hành Loyalty HTV", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysGroupEntity { GroupCode = "DEALER_MGR", NetworkID = "3253935000", MST = "0100100002", GroupName = "Quản lý Đại lý", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.SysObjects.AnyAsync())
+        {
+            db.SysObjects.AddRange(
+                new SysObjectEntity { ObjectCode = "MENU_LOYALTY_MEMBER", ObjectName = "Quản lý Hội viên", ServiceCode = "LOYALTY", ObjectType = "MENU", FlagExecModal = "0", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysObjectEntity { ObjectCode = "BTN_MEMBER_APPROVE", ObjectName = "Duyệt hội viên", ServiceCode = "LOYALTY", ObjectType = "BUTTON", FlagExecModal = "1", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysObjectEntity { ObjectCode = "MENU_RPT_MASTERDATA", ObjectName = "Báo cáo tổng hợp MasterData", ServiceCode = "LOYALTY", ObjectType = "MENU", FlagExecModal = "0", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysObjectEntity { ObjectCode = "FUNC_CRD_CARD_RANK", ObjectName = "Xét hạng thẻ định kỳ", ServiceCode = "LOYALTY", ObjectType = "FUNC", FlagExecModal = "0", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysObjectEntity { ObjectCode = "MENU_SYS_ACCESS", ObjectName = "Phân quyền Nhóm người dùng", ServiceCode = "SYS", ObjectType = "MENU", FlagExecModal = "0", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.SysAccesses.AnyAsync())
+        {
+            db.SysAccesses.AddRange(
+                new SysAccessEntity { GroupCode = "ADMIN", ObjectCode = "MENU_LOYALTY_MEMBER", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysAccessEntity { GroupCode = "ADMIN", ObjectCode = "BTN_MEMBER_APPROVE", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysAccessEntity { GroupCode = "ADMIN", ObjectCode = "MENU_RPT_MASTERDATA", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysAccessEntity { GroupCode = "ADMIN", ObjectCode = "FUNC_CRD_CARD_RANK", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysAccessEntity { GroupCode = "ADMIN", ObjectCode = "MENU_SYS_ACCESS", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysAccessEntity { GroupCode = "HTV_OP", ObjectCode = "MENU_LOYALTY_MEMBER", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysAccessEntity { GroupCode = "HTV_OP", ObjectCode = "MENU_RPT_MASTERDATA", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysAccessEntity { GroupCode = "DEALER_MGR", ObjectCode = "MENU_LOYALTY_MEMBER", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
             await db.SaveChangesAsync();
         }

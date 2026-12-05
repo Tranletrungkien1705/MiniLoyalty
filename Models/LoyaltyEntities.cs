@@ -750,6 +750,78 @@ public static class LoyaltyErrors
     public const string WAS_Mst_Province_Update = "ErridnLoyalty.WAS_Mst_Province_Update";
     public const string Mst_Province_Delete = "ErridnLoyalty.Mst_Province_Delete";
     public const string WAS_Mst_Province_Delete = "ErridnLoyalty.WAS_Mst_Province_Delete";
+
+    // Wave 11: Mst_District (Error.DMS.Chain.cs:1197-1234)
+    public const string Mst_District_CheckDB_DistrictNotFound = "ErridnLoyalty.Mst_District_CheckDB_DistrictNotFound";
+    public const string Mst_District_CheckDB_DistrictExist = "ErridnLoyalty.Mst_District_CheckDB_DistrictExist";
+    public const string Mst_District_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_District_CheckDB_FlagActiveNotMatched";
+    public const string Mst_District_Get = "ErridnLoyalty.Mst_District_Get";
+    public const string WAS_Mst_District_Get = "ErridnLoyalty.WAS_Mst_District_Get";
+    public const string Mst_District_Create = "ErridnLoyalty.Mst_District_Create";
+    public const string Mst_District_Create_InvalidDistrictCode = "ErridnLoyalty.Mst_District_Create_InvalidDistrictCode";
+    public const string Mst_District_Create_InvalidDistrictName = "ErridnLoyalty.Mst_District_Create_InvalidDistrictName";
+    public const string WAS_Mst_District_Create = "ErridnLoyalty.WAS_Mst_District_Create";
+    public const string Mst_District_Update = "ErridnLoyalty.Mst_District_Update";
+    public const string Mst_District_Update_InvalidDistrictName = "ErridnLoyalty.Mst_District_Update_InvalidDistrictName";
+    public const string WAS_Mst_District_Update = "ErridnLoyalty.WAS_Mst_District_Update";
+    public const string Mst_District_Delete = "ErridnLoyalty.Mst_District_Delete";
+    public const string WAS_Mst_District_Delete = "ErridnLoyalty.WAS_Mst_District_Delete";
+
+    // Wave 11: Mst_GovIDType (Error.idN.TVAN.cs:465-476)
+    public const string Mst_GovIDType_CheckDB_GovIDTypeNotFound = "ErridnLoyalty.Mst_GovIDType_CheckDB_GovIDTypeNotFound";
+    public const string Mst_GovIDType_CheckDB_GovIDTypeExist = "ErridnLoyalty.Mst_GovIDType_CheckDB_GovIDTypeExist";
+    public const string Mst_GovIDType_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_GovIDType_CheckDB_FlagActiveNotMatched";
+    public const string Mst_GovIDType_Get = "ErridnLoyalty.Mst_GovIDType_Get";
+    public const string WAS_Mst_GovIDType_Get = "ErridnLoyalty.WAS_Mst_GovIDType_Get";
+
+    // Wave 11: Mst_PurchaseType (Error.Loyalty.1.cs:489-497)
+    public const string Mst_PurchaseType_CheckDB_PurchaseTypeNotFound = "ErridnLoyalty.Mst_PurchaseType_CheckDB_PurchaseTypeNotFound";
+    public const string Mst_PurchaseType_CheckDB_PurchaseTypeExist = "ErridnLoyalty.Mst_PurchaseType_CheckDB_PurchaseTypeExist";
+    public const string Mst_PurchaseType_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_PurchaseType_CheckDB_FlagActiveNotMatched";
+    public const string WAS_Mst_PurchaseType_Get = "ErridnLoyalty.WAS_Mst_PurchaseType_Get";
+    public const string Mst_PurchaseType_Get = "ErridnLoyalty.Mst_PurchaseType_Get";
+
+    // Wave 11: Rpt_MasterData (Error.idN.TVAN.cs:1229-1233 & Error.Loyalty.1.cs:425-429)
+    public const string Rpt_MasterData = "ErridnLoyalty.Rpt_MasterData";
+    public const string WAS_Rpt_MasterData = "ErridnLoyalty.WAS_Rpt_MasterData";
+    public const string WAS_Rpt_MasterData_Get = "ErridnLoyalty.WAS_Rpt_MasterData_Get";
+    public const string Rpt_MasterData_Get = "ErridnLoyalty.Rpt_MasterData_Get";
+    public const string Rpt_MasterData_Get_InvalidRptDateQuarter = "ErridnLoyalty.Rpt_MasterData_Get_InvalidRptDateQuarter";
+    public const string Rpt_MasterData_Get_InvalidRptDateType = "ErridnLoyalty.Rpt_MasterData_Get_InvalidRptDateType";
+    public const string Rpt_MasterData_Get_InvalidRptDateYear = "ErridnLoyalty.Rpt_MasterData_Get_InvalidRptDateYear";
+
+    // Wave 11: Sys_Group (Error.DMS.Chain.cs:4131-4164)
+    public const string Sys_Group_CheckDB_GroupCodeNotFound = "ErridnLoyalty.Sys_Group_CheckDB_GroupCodeNotFound";
+    public const string Sys_Group_CheckDB_GroupCodeExist = "ErridnLoyalty.Sys_Group_CheckDB_GroupCodeExist";
+    public const string Sys_Group_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Sys_Group_CheckDB_FlagActiveNotMatched";
+    public const string Sys_Group_CheckDB_FlagPublicNotMatched = "ErridnLoyalty.Sys_Group_CheckDB_FlagPublicNotMatched";
+    public const string Sys_Group_Get = "ErridnLoyalty.Sys_Group_Get";
+    public const string WAS_Sys_Group_Get = "ErridnLoyalty.WAS_Sys_Group_Get";
+    public const string Sys_Group_Create = "ErridnLoyalty.Sys_Group_Create";
+    public const string Sys_Group_Create_InvalidGroupCode = "ErridnLoyalty.Sys_Group_Create_InvalidGroupCode";
+    public const string Sys_Group_Create_InvalidGroupName = "ErridnLoyalty.Sys_Group_Create_InvalidGroupName";
+    public const string WAS_Sys_Group_Create = "ErridnLoyalty.WAS_Sys_Group_Create";
+    public const string Sys_Group_Update = "ErridnLoyalty.Sys_Group_Update";
+    public const string Sys_Group_Update_InvalidGroupCode = "ErridnLoyalty.Sys_Group_Update_InvalidGroupCode";
+    public const string Sys_Group_Update_InvalidGroupName = "ErridnLoyalty.Sys_Group_Update_InvalidGroupName";
+    public const string WAS_Sys_Group_Update = "ErridnLoyalty.WAS_Sys_Group_Update";
+    public const string Sys_Group_Delete = "ErridnLoyalty.Sys_Group_Delete";
+    public const string WAS_Sys_Group_Delete = "ErridnLoyalty.WAS_Sys_Group_Delete";
+
+    // Wave 11: Sys_Access (Error.DMS.Chain.cs:4283-4301)
+    public const string Sys_Access_CheckDeny = "Sys_Access_CheckDeny";
+    public const string Sys_Access_Get = "ErridnLoyalty.Sys_Access_Get";
+    public const string WAS_Sys_Access_Get = "ErridnLoyalty.WAS_Sys_Access_Get";
+    public const string Sys_Access_Save = "ErridnLoyalty.Sys_Access_Save";
+    public const string Sys_Access_Save_InputTblDtlNotFound = "ErridnLoyalty.Sys_Access_Save_InputTblDtlNotFound";
+    public const string WAS_Sys_Access_Save = "ErridnLoyalty.WAS_Sys_Access_Save";
+
+    // Wave 11: Sys_Object (Error.DMS.Chain.cs:4308-4318)
+    public const string Sys_Object_CheckDB_ObjectCodeNotFound = "ErridnLoyalty.Sys_Object_CheckDB_ObjectCodeNotFound";
+    public const string Sys_Object_CheckDB_ObjectCodeExist = "ErridnLoyalty.Sys_Object_CheckDB_ObjectCodeExist";
+    public const string Sys_Object_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Sys_Object_CheckDB_FlagActiveNotMatched";
+    public const string Sys_Object_Get = "ErridnLoyalty.Sys_Object_Get";
+    public const string WAS_Sys_Object_Get = "ErridnLoyalty.WAS_Sys_Object_Get";
 }
 
 /// <summary>
@@ -3149,6 +3221,194 @@ public class MstParamPromotionTypeEntity
     [MaxLength(200)] public string ParamPrTypeName { get; set; } = "";       // Tên loại tham số ưu đãi
     [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
     [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+// ============================================================================
+// Wave 11 Entities (Mst_GovIDType, Mst_PurchaseType, Rpt_MasterData,
+// Rpt_MasterDataSpec, Sys_Group, Sys_Object, Sys_Access;
+// cộng 2 bảng đã có sẵn: Mst_District, Mst_TempPrintType)
+// ============================================================================
+
+/// <summary>
+/// Bảng Mst_GovIDType (7 cột DB) — Danh mục Loại giấy tờ tùy thân / Mã cơ quan cấp.
+/// Port 1:1 từ 12.Dev.Common/Models/Mst_GovIDType.cs &amp; Master.cs:32284-32600.
+/// </summary>
+[Table("Mst_GovIDType")]
+public class MstGovIDTypeEntity
+{
+    [Key, MaxLength(50)] public string GovIDType { get; set; } = "";         // Mã loại giấy tờ (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string GovIDTypeName { get; set; } = "";         // Tên loại giấy tờ
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Mst_PurchaseType (7 cột DB) — Danh mục Loại hình mua xe.
+/// Port 1:1 từ 12.Dev.Common/Models/Loyalty/Mst_PurchaseType.cs &amp; DDL 20260731.CreTb.Mst_PurchaseType.sql.
+/// </summary>
+[Table("Mst_PurchaseType")]
+public class MstPurchaseTypeEntity
+{
+    [Key, MaxLength(50)] public string PurchaseType { get; set; } = "";      // Mã loại hình mua xe (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(200)] public string PurchaseTypeName { get; set; } = "";      // Tên loại hình mua xe
+    [MaxLength(400)] public string? Remark { get; set; }                     // Ghi chú
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Rpt_MasterData (48 cột DB) — Báo cáo tổng hợp số liệu Loyalty toàn hệ thống theo tháng.
+/// Port 1:1 từ 12.Dev.Common/Models/Rpt_MasterData.cs &amp; DDL 20230731.z11.CreateTable.Rpt_MasterData.sql.
+/// </summary>
+[Table("Rpt_MasterData")]
+public class RptMasterDataEntity
+{
+    [Key, MaxLength(30)] public string PeriodMonth { get; set; } = "";       // Tháng báo cáo yyyy-MM-01 (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    public double QtyRegistrationCardS { get; set; }                         // Tổng thẻ hội viên phát hành mới trong kỳ hạng S
+    public double QtyRegistrationCardG { get; set; }                         // Tổng thẻ hội viên phát hành mới đặc cách hạng G
+    public double QtyRegistrationCardP { get; set; }                         // Tổng thẻ hội viên phát hành mới đặc cách hạng P
+    public double QtyCardUp { get; set; }                                    // Tổng lượt tăng hạng trong kỳ
+    public double QtyCardDown { get; set; }                                  // Tổng lượt xuống hạng trong kỳ
+    public double QtyCardKeep { get; set; }                                  // Tổng lượt duy trì hạng trong kỳ
+    public double QtyMemberCancel { get; set; }                              // Tổng hội viên hủy trong kỳ
+    public double QtyCardS { get; set; }                                     // Tổng thẻ hội viên lũy kế hạng S
+    public double QtyCardG { get; set; }                                     // Tổng thẻ hội viên lũy kế hạng G
+    public double QtyCardP { get; set; }                                     // Tổng thẻ hội viên lũy kế hạng P
+    public double QtyCardExceptionG { get; set; }                            // Tổng số hội viên lũy kế đặc cách hạng G
+    public double QtyCardExceptionP { get; set; }                            // Tổng số hội viên lũy kế đặc cách hạng P
+    public double QtyServiceDMSPaymented { get; set; }                       // Tổng lượt dịch vụ khách hàng trả tiền trong kỳ (DMS)
+    public double QtyServiceDMS { get; set; }                                // Tổng lượt dịch vụ trong kỳ (DMS)
+    public double QtyCarUseServiceDMS { get; set; }                          // Tổng số xe làm dịch vụ trong kỳ (DMS)
+    public double QtyConsumption { get; set; }                               // Tổng lượt dịch vụ tích điểm tiêu dùng trong kỳ
+    public double QtyInCrease { get; set; }                                  // Tổng lượt dịch vụ tích điểm xét hạng trong kỳ
+    public double QtyServiceTurn { get; set; }                               // Tổng lượt dịch vụ không thể tiêu điểm
+    public double AmountPointInCrease { get; set; }                          // Tổng doanh thu dịch vụ xét hạng trong kỳ
+    public double AmountPointUse { get; set; }                               // Tổng doanh thu dịch vụ tiêu dùng trong kỳ
+    public double QtyPointUse { get; set; }                                  // Tổng lượt dịch vụ tiêu điểm trong kỳ
+    public double QtyMemberPointUse { get; set; }                            // Tổng hội viên tiêu điểm dịch vụ trong kỳ
+    public double QtyMemberUsePromotion { get; set; }                        // Tổng số hội viên sử dụng ưu đãi trong kỳ
+    public double AmountConsumptionS { get; set; }                           // Tổng doanh thu tích điểm tiêu dùng trong kỳ hạng S
+    public double AmountConsumptionG { get; set; }                           // Tổng doanh thu tích điểm tiêu dùng trong kỳ hạng G
+    public double AmountConsumptionP { get; set; }                           // Tổng doanh thu tích điểm tiêu dùng trong kỳ hạng P
+    public double AmountPointInCreaseS { get; set; }                         // Tổng doanh thu tích điểm xét hạng trong kỳ hạng S
+    public double AmountPointInCreaseG { get; set; }                         // Tổng doanh thu tích điểm xét hạng trong kỳ hạng G
+    public double AmountPointInCreaseP { get; set; }                         // Tổng doanh thu tích điểm xét hạng trong kỳ hạng P
+    public double PointConsumption { get; set; }                             // Tổng điểm tiêu dùng tích dịch vụ trong kỳ
+    public double PointSales { get; set; }                                   // Tổng điểm tiêu dùng tích xe mới trong kỳ
+    public double PointIntroduction { get; set; }                            // Tổng điểm tiêu dùng tích giới thiệu mua xe trong kỳ
+    public double PointBirthday { get; set; }                                // Tổng điểm tiêu dùng tích sinh nhật trong kỳ
+    public double PointUse { get; set; }                                     // Tổng điểm tiêu dùng tiêu trong kỳ
+    public double PointExpiry { get; set; }                                  // Tổng số điểm hết hạn trong kỳ
+    public double PointExpiryAll { get; set; }                               // Tổng số điểm hết hạn lũy kế
+    public double PointConsumptionAll { get; set; }                          // Tổng điểm tiêu dùng lũy kế
+    public double QtyMemberNotBack6M { get; set; }                           // Tổng thẻ hội viên > 6 tháng chưa quay lại làm dịch vụ
+    public double QtyMemberNotBack12M { get; set; }                          // Tổng thẻ hội viên > 12 tháng chưa quay lại làm dịch vụ
+    public double QtyMemberBack6M { get; set; }                              // Tổng thẻ hội viên làm dịch vụ 6 tháng gần nhất
+    public double QtyService { get; set; }                                   // Tổng lượt dịch vụ của HV 12 tháng gần nhất
+    public double PointCancel { get; set; }                                  // Tổng số điểm hủy trong kỳ
+    public double PointCancelAll { get; set; }                               // Tổng số điểm hủy lũy kế
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Rpt_MasterDataSpec (37 cột DB) — Báo cáo chi tiết số liệu Loyalty theo Đại lý (DLCPCode) &amp; tháng.
+/// Port 1:1 từ 12.Dev.Common/Models/Rpt_MasterDataSpec.cs &amp; DDL 20230731.z11.CreateTable.Rpt_MasterDataSpec.sql.
+/// </summary>
+[Table("Rpt_MasterDataSpec")]
+public class RptMasterDataSpecEntity
+{
+    [MaxLength(30)] public string PeriodMonth { get; set; } = "";            // Tháng báo cáo yyyy-MM-01 (PK1)
+    [MaxLength(50)] public string DLCPCode { get; set; } = "";               // Mã đại lý (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string OrgID { get; set; } = "";                  // Mã tổ chức
+    public double QtyRegistrationCardS { get; set; }                         // Tổng thẻ phát hành mới trong kỳ hạng S
+    public double QtyRegistrationCardG { get; set; }                         // Tổng thẻ phát hành mới đặc cách hạng G
+    public double QtyRegistrationCardP { get; set; }                         // Tổng thẻ phát hành mới đặc cách hạng P
+    public double QtyServiceDMSPaymented { get; set; }                       // Tổng lượt dịch vụ trả tiền trong kỳ (DMS)
+    public double QtyServiceDMS { get; set; }                                // Tổng lượt dịch vụ trong kỳ (DMS)
+    public double QtyCarUseServiceDMS { get; set; }                          // Tổng số xe làm dịch vụ trong kỳ (DMS)
+    public double QtyConsumption { get; set; }                               // Tổng lượt dịch vụ tích điểm tiêu dùng trong kỳ
+    public double QtyInCrease { get; set; }                                  // Tổng lượt dịch vụ tích điểm xét hạng trong kỳ
+    public double QtyServiceTurn { get; set; }                               // Tổng lượt dịch vụ không thể tiêu điểm
+    public double AmountPointInCrease { get; set; }                          // Tổng doanh thu dịch vụ xét hạng trong kỳ
+    public double AmountPointUse { get; set; }                               // Tổng doanh thu dịch vụ tiêu dùng trong kỳ
+    public double QtyPointUse { get; set; }                                  // Tổng lượt dịch vụ tiêu điểm trong kỳ
+    public double QtyMemberPointUse { get; set; }                            // Tổng hội viên tiêu điểm dịch vụ trong kỳ
+    public double QtyMemberUsePromotion { get; set; }                        // Tổng số hội viên sử dụng ưu đãi trong kỳ
+    public double AmountConsumptionS { get; set; }                           // Doanh thu tích điểm tiêu dùng hạng S
+    public double AmountConsumptionG { get; set; }                           // Doanh thu tích điểm tiêu dùng hạng G
+    public double AmountConsumptionP { get; set; }                           // Doanh thu tích điểm tiêu dùng hạng P
+    public double AmountPointInCreaseS { get; set; }                         // Doanh thu tích điểm xét hạng S
+    public double AmountPointInCreaseG { get; set; }                         // Doanh thu tích điểm xét hạng G
+    public double AmountPointInCreaseP { get; set; }                         // Doanh thu tích điểm xét hạng P
+    public double PointConsumption { get; set; }                             // Điểm tiêu dùng tích dịch vụ trong kỳ
+    public double PointSales { get; set; }                                   // Điểm tiêu dùng tích xe mới trong kỳ
+    public double PointIntroduction { get; set; }                            // Điểm tiêu dùng tích giới thiệu mua xe trong kỳ
+    public double PointBirthday { get; set; }                                // Điểm tiêu dùng tích sinh nhật trong kỳ
+    public double PointUse { get; set; }                                     // Điểm tiêu dùng tiêu trong kỳ
+    public double PointExpiry { get; set; }                                  // Điểm hết hạn trong kỳ
+    public double PointExpiryAll { get; set; }                               // Điểm hết hạn lũy kế
+    public double PointConsumptionAll { get; set; }                          // Điểm tiêu dùng lũy kế
+    public double QtyService { get; set; }                                   // Tổng lượt dịch vụ của HV 12 tháng gần nhất
+    public double PointCancel { get; set; }                                  // Tổng số điểm hủy trong kỳ
+    public double PointCancelAll { get; set; }                               // Tổng số điểm hủy lũy kế
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Sys_Group (7 cột DB) — Danh mục Nhóm người dùng phân quyền hệ thống.
+/// Port 1:1 từ 12.Dev.Common/Models/Sys_Group.cs &amp; System.cs:2171-3800 + zTemp.cs:1034.
+/// </summary>
+[Table("Sys_Group")]
+public class SysGroupEntity
+{
+    [Key, MaxLength(50)] public string GroupCode { get; set; } = "";         // Mã nhóm quyền (PK)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
+    [MaxLength(50)] public string? MST { get; set; }                         // Mã số thuế đơn vị quản lý nhóm
+    [MaxLength(200)] public string GroupName { get; set; } = "";             // Tên nhóm quyền
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Sys_Object (8 cột DB) — Danh mục Đối tượng phân quyền (MENU / BUTTON / FUNC).
+/// Port 1:1 từ 12.Dev.Common/Models/Sys_Object.cs &amp; System.cs:14832-15260.
+/// </summary>
+[Table("Sys_Object")]
+public class SysObjectEntity
+{
+    [Key, MaxLength(100)] public string ObjectCode { get; set; } = "";       // Mã đối tượng phân quyền (PK)
+    [MaxLength(200)] public string ObjectName { get; set; } = "";            // Tên đối tượng
+    [MaxLength(50)] public string ServiceCode { get; set; } = "";            // Mã dịch vụ/module
+    [MaxLength(50)] public string ObjectType { get; set; } = "";             // Loại đối tượng (MENU / BUTTON / FUNC)
+    [MaxLength(10)] public string FlagExecModal { get; set; } = "0";         // Cờ mở modal ('1'/'0')
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";            // Cờ hoạt động ('1'/'0')
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
+    [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Sys_Access (5 cột DB) — Ma trận Phân quyền Nhóm người dùng &amp; Đối tượng chức năng.
+/// Port 1:1 từ 12.Dev.Common/Models/Sys_Access.cs &amp; System.cs:514-1365.
+/// </summary>
+[Table("Sys_Access")]
+public class SysAccessEntity
+{
+    [MaxLength(50)] public string GroupCode { get; set; } = "";              // Mã nhóm quyền (PK1)
+    [MaxLength(100)] public string ObjectCode { get; set; } = "";            // Mã đối tượng (PK2)
+    [MaxLength(50)] public string NetworkID { get; set; } = "";              // Mã mạng lưới
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }               // Log thời điểm cập nhật cuối
     [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
 }

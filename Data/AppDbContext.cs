@@ -124,6 +124,13 @@ public class AppDbContext : DbContext
     // Port 1:1 2022.7.Loyalty (Wave 10)
     public DbSet<MstParamPromotionEntity> MstParamPromotions => Set<MstParamPromotionEntity>();
     public DbSet<MstParamPromotionTypeEntity> MstParamPromotionTypes => Set<MstParamPromotionTypeEntity>();
+    public DbSet<MstGovIDTypeEntity> MstGovIDTypes => Set<MstGovIDTypeEntity>();
+    public DbSet<MstPurchaseTypeEntity> MstPurchaseTypes => Set<MstPurchaseTypeEntity>();
+    public DbSet<RptMasterDataEntity> RptMasterDatas => Set<RptMasterDataEntity>();
+    public DbSet<RptMasterDataSpecEntity> RptMasterDataSpecs => Set<RptMasterDataSpecEntity>();
+    public DbSet<SysGroupEntity> SysGroups => Set<SysGroupEntity>();
+    public DbSet<SysObjectEntity> SysObjects => Set<SysObjectEntity>();
+    public DbSet<SysAccessEntity> SysAccesses => Set<SysAccessEntity>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -660,6 +667,46 @@ public class AppDbContext : DbContext
         {
             e.ToTable("Mst_ParamPromotionType");
             e.HasKey(x => x.ParamPrType);
+        });
+
+        // --- Wave 11 ---
+        b.Entity<MstGovIDTypeEntity>(e =>
+        {
+            e.ToTable("Mst_GovIDType");
+            e.HasKey(x => x.GovIDType);
+        });
+        b.Entity<MstPurchaseTypeEntity>(e =>
+        {
+            e.ToTable("Mst_PurchaseType");
+            e.HasKey(x => x.PurchaseType);
+        });
+        b.Entity<RptMasterDataEntity>(e =>
+        {
+            e.ToTable("Rpt_MasterData");
+            e.HasKey(x => x.PeriodMonth);
+        });
+        b.Entity<RptMasterDataSpecEntity>(e =>
+        {
+            e.ToTable("Rpt_MasterDataSpec");
+            e.HasKey(x => new { x.PeriodMonth, x.DLCPCode });
+            e.HasIndex(x => x.DLCPCode);
+        });
+        b.Entity<SysGroupEntity>(e =>
+        {
+            e.ToTable("Sys_Group");
+            e.HasKey(x => x.GroupCode);
+        });
+        b.Entity<SysObjectEntity>(e =>
+        {
+            e.ToTable("Sys_Object");
+            e.HasKey(x => x.ObjectCode);
+            e.HasIndex(x => x.ObjectType);
+        });
+        b.Entity<SysAccessEntity>(e =>
+        {
+            e.ToTable("Sys_Access");
+            e.HasKey(x => new { x.GroupCode, x.ObjectCode });
+            e.HasIndex(x => x.ObjectCode);
         });
     }
 
