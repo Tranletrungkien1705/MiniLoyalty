@@ -1,6 +1,21 @@
+/**
+ * CrdMembersPage.jsx — Quản lý Hồ sơ Đăng ký & Hội viên Loyalty (Crd_Member).
+ * Hỗ trợ tìm kiếm đa điều kiện, luồng phê duyệt 2 cấp với WorkflowStepper,
+ * in thẻ thành viên và chỉnh sửa thông tin 89 trường nghiệp vụ.
+ */
 import React, { useEffect, useState } from 'react'
 import { api, downloadCsv, fmtNum } from '../api'
+import { Icon, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
 import { Flash, Modal, Pager, PickerField, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
+
+const MEMBER_STEPS = ['Khởi tạo (PENDING)', 'Đại lý duyệt (APPROVE1)', 'HTV duyệt (APPROVE2)', 'Kích hoạt thẻ (FINISH)']
+function memberStepIndex(status) {
+  const s = String(status || '').toUpperCase()
+  if (s === 'FINISH' || s === 'APPROVE') return 4
+  if (s === 'APPROVE2') return 2
+  if (s === 'APPROVE1') return 1
+  return 0
+}
 
 export default function CrdMembersPage() {
   const [rows, setRows] = useState([])
@@ -113,7 +128,7 @@ export default function CrdMembersPage() {
               </tr>
             </thead>
             <tbody>
-              {loading && <tr><td colSpan={8} className="center muted" style={{ padding: 20 }}>Đang tải...</td></tr>}
+              {loading && <SkeletonRows cols={8} rows={5} />}
               {!loading && rows.length === 0 && <tr><td colSpan={8} className="center muted" style={{ padding: 20 }}>Không có hội viên phù hợp.</td></tr>}
               {!loading && rows.map(m => (
                 <tr key={m.memberNo} className="clickable" onClick={() => setDetailRow(m)}>
@@ -196,7 +211,36 @@ export default function CrdMembersPage() {
       )}
 
       {detailRow && (
-        <Modal title={`Chi tiết 89 cột Hội viên — ${detailRow.memberNo} (${detailRow.memberName})`} size="xl" onClose={() => setDetailRow(null)}>
+        <Modal
+          title={`Hồ sơ Hội viên — ${detailRow.memberNo} (${detailRow.memberName})`}
+          size="xl"
+          onClose={() => setDetailRow(null)}
+          footer={
+            <>
+              <button type="button" className="btn ghost no-print" onClick={() => window.print()}>
+                <Icon name="printer" size={15} /> In thẻ &amp; Hồ sơ
+              </button>
+              <button type="button" className="btn gray no-print" onClick={() => setDetailRow(null)}>Đóng</button>
+            </>
+          }
+        >
+          <WorkflowStepper steps={MEMBER_STEPS} currentIdx={memberStepIndex(detailRow.regisStatus)} />
+          <div className="print-card-preview">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+              <div>
+                <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.2, color: '#fde68a', fontWeight: 700 }}>Hyundai Membership Loyalty Card</div>
+                <div style={{ fontSize: 20, fontWeight: 800, marginTop: 4 }}>{detailRow.memberName}</div>
+                <div className="mono" style={{ fontSize: 13.5, color: '#fef3c7', marginTop: 2 }}>
+                  Mã HV: {detailRow.memberNo} · Số thẻ: {detailRow.cc_CardNo || `${detailRow.memberNo}-01`}
+                </div>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <RankBadge rank={detailRow.cardTypeUse} />
+                <div style={{ fontSize: 22, fontWeight: 800, marginTop: 6 }}>{fmtNum(detailRow.pointAvail)} <span style={{ fontSize: 12, fontWeight: 500 }}>điểm</span></div>
+                <div style={{ fontSize: 11.5, color: '#fde68a' }}>Biển số: {detailRow.carNo || '—'} · ĐL: {detailRow.dlCodeRegis || '—'}</div>
+              </div>
+            </div>
+          </div>
           <div className="dl">
             {Object.entries(detailRow).map(([k, v]) => (
               <div className="dl-item" key={k}>
@@ -272,6 +316,7 @@ function MemberCreateModal({ onClose, onSaved }) {
       }
     >
       {err && <Flash msg={{ ok: false, text: err }} onClose={() => setErr('')} />}
+      <WorkflowStepper steps={MEMBER_STEPS} currentIdx={0} />
       <div className="form-grid">
         <div><label>Tên hội viên *</label><input id="cm-name" value={f.MemberName} onChange={e => up('MemberName', e.target.value)} placeholder="Nguyễn Văn A" /></div>
         <div><label>Số điện thoại *</label><input id="cm-phone" value={f.PhoneNo} onChange={e => up('PhoneNo', e.target.value)} placeholder="0901234567" /></div>

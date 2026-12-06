@@ -1,9 +1,32 @@
+@model MiniLoyalty.Services.SystemAboutDto
 @{
-    ViewData["Title"] = "About";
-    ViewBag.Title = "About";
+    ViewData["Title"] = "Giới thiệu Hyundai Membership Loyalty";
+    ViewBag.Title = "Giới thiệu";
 }
+<!-- port 1:1 About.cshtml — Home -->
 <div class="card p-4">
-    <h2>@ViewBag.Title.</h2>
-    <h3>@ViewBag.Message</h3>
-    <p class="text-muted">Use this area to provide additional information.</p>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h1 class="h4 fw-bold mb-1">Giới thiệu Nền tảng Hyundai Membership Loyalty <span class="badge bg-warning text-dark">port 1:1 About.cshtml — Home</span></h1>
+            <p class="text-muted mb-0">@Model?.OperatorName · Phiên bản @Model?.Version</p>
+        </div>
+        <a href="/index.html#/system/about" class="btn btn-primary btn-sm">Mở trên React SPA</a>
+    </div>
+    <p>@Model?.Description</p>
+    @if (Model != null)
+    {
+        <div class="row g-3 my-2">
+            <div class="col-md-3"><div class="p-3 border rounded bg-light"><div class="small text-muted">Đại lý 3S hoạt động</div><div class="h4 fw-bold mb-0">@Model.TotalDealers</div></div></div>
+            <div class="col-md-3"><div class="p-3 border rounded bg-light"><div class="small text-muted">Hội viên Loyalty</div><div class="h4 fw-bold mb-0">@Model.TotalMembers</div></div></div>
+            <div class="col-md-3"><div class="p-3 border rounded bg-light"><div class="small text-muted">Thẻ thành viên</div><div class="h4 fw-bold mb-0">@Model.TotalCards</div></div></div>
+            <div class="col-md-3"><div class="p-3 border rounded bg-light"><div class="small text-muted">CT Ưu đãi hiệu lực</div><div class="h4 fw-bold mb-0">@Model.ActivePromotions</div></div></div>
+        </div>
+        <h5 class="fw-bold mt-3">Năng lực nghiệp vụ cốt lõi</h5>
+        <ul>
+            @foreach (var cap in Model.CoreCapabilities)
+            {
+                <li>@cap</li>
+            }
+        </ul>
+    }
 </div>

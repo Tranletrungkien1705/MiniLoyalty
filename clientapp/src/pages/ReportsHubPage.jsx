@@ -63,8 +63,8 @@ export default function ReportsHubPage() {
               onClick={() => setSelectedId(r.id)}
               style={{
                 textAlign: 'left', padding: '8px 10px', borderRadius: 6, border: '1px solid',
-                borderColor: active.id === r.id ? 'var(--primary)' : 'transparent',
-                background: active.id === r.id ? '#fdf2f8' : 'transparent', cursor: 'pointer'
+                borderColor: active.id === r.id ? 'var(--brand)' : 'transparent',
+                background: active.id === r.id ? 'var(--brand-soft)' : 'transparent', cursor: 'pointer'
               }}
             >
               <div className="mono" style={{ fontWeight: 700, fontSize: 12, color: active.id === r.id ? 'var(--primary)' : 'var(--ink)' }}>{r.code}</div>

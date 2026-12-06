@@ -81,6 +81,7 @@ public static class Seeder
         await SeedWave12Async(db);
         await SeedWave13Async(db);
         await SeedWave14Async(db);
+        await SeedEnterpriseRichDataAsync(db);
     }
 
     private static readonly Type[] PortedEntityTypes =
@@ -2616,6 +2617,455 @@ public static class Seeder
                 new MstSkillGroupEntity { SkillGroupCode = "CSKH", NetworkID = "3253935000", SkillGroupName = "Kỹ năng Chăm sóc Khách hàng", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new MstSkillGroupEntity { SkillGroupCode = "MGMT", NetworkID = "3253935000", SkillGroupName = "Kỹ năng Quản lý & Lãnh đạo", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
+            await db.SaveChangesAsync();
+        }
+    }
+
+    /// <summary>
+    /// Bổ sung dữ liệu mẫu doanh nghiệp Việt Nam phong phú (idempotent cho cả SQLite &amp; Neon Postgres):
+    /// 15+ Hội viên đa hạng, 15+ Thẻ, 20+ Giao dịch điểm, 6+ CT Ưu đãi, 10+ Voucher, 8+ Quyết toán RO.
+    /// </summary>
+    private static async Task SeedEnterpriseRichDataAsync(AppDbContext db)
+    {
+        var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+        var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var start45 = DateTime.UtcNow.AddDays(-45).ToString("yyyy-MM-dd");
+        var effStart = DateTime.UtcNow.AddDays(-30).ToString("yyyy-MM-dd");
+        var expireNextYear = LoyaltyConst.StdDateEndMonthOfNextYear(DateTime.UtcNow);
+
+        // 1. Bổ sung Hội viên Loyalty nhanh (/api/v1/members) lên 16+ hội viên đa hạng (Thành viên/Bạc/Vàng/Bạch kim/Kim cương)
+        if (!await db.Members.AnyAsync(m => m.Phone == "0913100009"))
+        {
+            var tiers = await db.RankTiers.OrderBy(t => t.SortOrder).ToListAsync();
+            RankTier Rank(int lp) => tiers.Last(t => lp >= t.MinLifetimePoints);
+            var idx = await db.Members.CountAsync();
+            var quickSamples = new (string Name, string Phone, int Lp, int Bal, string Model)[]
+            {
+                ("Đinh Gia Bảo", "0913100009", 14800, 5600, "Hyundai Palisade"),
+                ("Bùi Thị Ngọc Lan", "0913100010", 11200, 4100, "Hyundai SantaFe"),
+                ("Trương Minh Khoa", "0913100011", 7800, 2950, "Hyundai Tucson"),
+                ("Phan Thị Mỹ Linh", "0913100012", 5400, 2100, "Hyundai Custin"),
+                ("Huỳnh Tấn Phát", "0913100013", 3600, 1450, "Hyundai Creta"),
+                ("Nguyễn Thị Phương Thảo", "0913100014", 2200, 980, "Hyundai Accent"),
+                ("Lương Văn Hùng", "0913100015", 1350, 620, "Hyundai Elantra"),
+                ("Đoàn Minh Tú", "0913100016", 850, 410, "Hyundai Stargazer"),
+                ("Vương Quốc Anh", "0913100017", 520, 280, "Hyundai Venue"),
+                ("Tạ Thị Hồng Nhung", "0913100018", 240, 240, "Hyundai Grand i10"),
+                ("Châu Thanh Sơn", "0913100019", 9600, 3400, "Hyundai Ioniq 5"),
+                ("Mai Xuân Trường", "0913100020", 4300, 1650, "Hyundai Tucson Hybrid"),
+            };
+
+            var existingCodes = (await db.Members.Select(m => m.Code).ToListAsync()).ToHashSet();
+            foreach (var s in quickSamples)
+            {
+                idx++;
+                var code = $"HV{DateTime.Now:yy}{idx:D5}";
+                while (existingCodes.Contains(code))
+                {
+                    idx++;
+                    code = $"HV{DateTime.Now:yy}{idx:D5}";
+                }
+                existingCodes.Add(code);
+                var r = Rank(s.Lp);
+                db.Members.Add(new Member
+                {
+                    Code = code,
+                    Name = s.Name,
+                    Phone = s.Phone,
+                    Points = s.Bal,
+                    LifetimePoints = s.Lp,
+                    RankTierId = r.Id,
+                    JoinedAt = DateTime.Now.AddDays(-idx * 7),
+                    Dob = new DateTime(1985 + (idx % 14), ((idx * 2) % 12) + 1, ((idx * 3) % 27) + 1),
+                    Transactions =
+                    [
+                        new PointTransaction
+                        {
+                            Type = PointTxType.Earn,
+                            Points = s.Lp,
+                            BalanceAfter = s.Bal,
+                            Note = $"Tích điểm mua & bảo dưỡng {s.Model}",
+                            RefNo = $"INIT-{code}",
+                            CreatedAt = DateTime.Now.AddDays(-idx * 5)
+                        }
+                    ]
+                });
+            }
+            await db.SaveChangesAsync();
+        }
+
+        // 2. Bổ sung 10 Hội viên & Thẻ Crd_Member / Crd_Card (HV000009..HV000018 -> tổng 18 hội viên, 18 thẻ)
+        if (!await db.CrdMembers.AnyAsync(m => m.MemberNo == "HV000009"))
+        {
+            var richSpecs = new (string No, string Name, string Gender, string Phone, string CarNo, string Vin, string ModelCode, string ModelName, string Dealer, string Org, string Rank, double PtTotal, double PtAvail, int Visits, string RegisSt, string MemSt, string CardSt)[]
+            {
+                ("HV000009", "Đinh Gia Bảo", "M", "0913100009", "30K-901.19", "RLHJF202600000009", "LX2-CKD", "Hyundai Palisade Exclusive", "DL001", "3253935001", "P", 14800, 5600, 7, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000010", "Bùi Thị Ngọc Lan", "F", "0913100010", "30K-902.20", "RLHJF202600000010", "TM-CKD", "Hyundai SantaFe Hybrid", "DL001", "3253935001", "P", 11200, 4100, 5, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000011", "Trương Minh Khoa", "M", "0913100011", "51K-903.21", "RLHJF202600000011", "NX4-CKD", "Hyundai Tucson Turbo", "DL002", "3253935002", "G", 7800, 2950, 4, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000012", "Phan Thị Mỹ Linh", "F", "0913100012", "51K-904.22", "RLHJF202600000012", "KSV-CKD", "Hyundai Custin Cao cấp", "DL002", "3253935002", "G", 5400, 2100, 3, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000013", "Huỳnh Tấn Phát", "M", "0913100013", "51L-905.23", "RLHJF202600000013", "SU2ID-CKD", "Hyundai Creta Đặc biệt", "DL002", "3253935002", "S", 3600, 1450, 3, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000014", "Nguyễn Thị Phương Thảo", "F", "0913100014", "30L-906.24", "RLHJF202600000014", "HC-CKD", "Hyundai Accent AT", "DL001", "3253935001", "S", 2200, 980, 2, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000015", "Lương Văn Hùng", "M", "0913100015", "30L-907.25", "RLHJF202600000015", "CN7-CKD", "Hyundai Elantra N-Line", "DL001", "3253935001", "N", 1350, 620, 2, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000016", "Đoàn Minh Tú", "M", "0913100016", "51L-908.26", "RLHJF202600000016", "KS-CKD", "Hyundai Stargazer X", "DL002", "3253935002", "N", 850, 410, 1, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000017", "Vương Quốc Anh", "M", "0913100017", "30M-909.27", "RLHJF202600000017", "QX-CKD", "Hyundai Venue Turbo", "DL001", "3253935001", "I", 520, 280, 1, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000018", "Tạ Thị Hồng Nhung", "F", "0913100018", "30M-910.28", "RLHJF202600000018", "AI3-CKD", "Hyundai Grand i10 Sedan", "DL001", "3253935001", "G", 2400, 1200, 2, "APPROVE2", "PENDING", "PENDING"),
+            };
+
+            foreach (var r in richSpecs)
+            {
+                var isApproved = r.MemSt == LoyaltyConst.MemberStatus.Approve;
+                db.CrdMembers.Add(new CrdMemberEntity
+                {
+                    MemberNo = r.No,
+                    NetworkID = "3253935000",
+                    OrgID = r.Org,
+                    DLCodeRegis = r.Dealer,
+                    RegistrationDate = start45,
+                    CustomerCode = $"CUS{r.No[^3..]}",
+                    ProvinceCode = r.Dealer == "DL001" ? "01" : "79",
+                    DistrictCode = r.Dealer == "DL001" ? "009" : "765",
+                    MemberName = r.Name,
+                    MemberGender = r.Gender,
+                    IDCardNo = $"001089{r.No[^6..]}",
+                    PhoneNo = r.Phone,
+                    DateOfBirth = "1989-08-18",
+                    MemAddress = r.Dealer == "DL001" ? "KĐT Mỹ Đình, Nam Từ Liêm, Hà Nội" : "Phú Mỹ Hưng, Quận 7, TP.HCM",
+                    CarNo = r.CarNo,
+                    VIN = r.Vin,
+                    ModelCode = r.ModelCode,
+                    ModelName = r.ModelName,
+                    TradeMarkCode = "HYUNDAI",
+                    EffDateStart = effStart,
+                    EffDateEnd = expireNextYear,
+                    PointTotal = r.PtTotal,
+                    PointBlock = 0,
+                    PointAvail = r.PtAvail,
+                    AmountTotal = r.PtTotal * 1000,
+                    AmountBlock = 0,
+                    AmountAvail = r.PtAvail * 1000,
+                    QtyVisitTotal = r.Visits,
+                    QtyVisitBlock = 0,
+                    QtyVisitAvail = r.Visits,
+                    PointBegin = 0,
+                    PointEnd = r.PtAvail,
+                    AmountEnd = r.PtAvail * 1000,
+                    PointCardRank = r.PtTotal,
+                    AmountCardRank = r.PtTotal * 1000,
+                    CardTypeUse = r.Rank,
+                    CardTypeInit = r.Rank,
+                    MemberActiveDate = isApproved ? effStart : null,
+                    FlagExceptionally = r.RegisSt == "APPROVE2" ? "1" : "0",
+                    PointBuyCar = 1000,
+                    MemberStatus = r.MemSt,
+                    RegisStatus = r.RegisSt,
+                    CardSourceCode = LoyaltyConst.CardSourceCode.New,
+                    CardStatus = r.CardSt,
+                    SourceRegisType = LoyaltyConst.SourceRegisType.Offline,
+                    PurchaseType = LoyaltyConst.PurchaseType.BuyNew,
+                    WarrantyExpiryDate = "2031-08-01",
+                    InvoiceDate = start45,
+                    CreateDTimeUTC = nowUtc,
+                    CreateBy = "admin@htv.vn",
+                    LUDTimeUTC = nowUtc,
+                    LUBy = "admin@htv.vn",
+                    RegisAppr1DTimeUTC = nowUtc,
+                    RegisAppr1By = "dl001@hyundaidongdo.vn",
+                    RegisAppr2DTimeUTC = r.RegisSt is "APPROVE2" or "FINISH" ? nowUtc : null,
+                    RegisAppr2By = r.RegisSt is "APPROVE2" or "FINISH" ? "admin@htv.vn" : null,
+                    RegisFinishDTimeUTC = isApproved ? nowUtc : null,
+                    RegisFinishBy = isApproved ? "admin@htv.vn" : null,
+                    ApproveDTimeUTC = isApproved ? nowUtc : null,
+                    ApproveBy = isApproved ? "admin@htv.vn" : null,
+                    LogLUDTimeUTC = nowUtc,
+                    LogLUBy = "admin@htv.vn",
+                    Remark = $"Hội viên {r.ModelName} ({r.Rank})"
+                });
+
+                db.CrdCards.Add(new CrdCardEntity
+                {
+                    CardNo = $"{r.No}-01",
+                    NetworkID = "3253935000",
+                    OrgID = r.Org,
+                    MemberNo = r.No,
+                    CardSourceCode = LoyaltyConst.CardSourceCode.New,
+                    RankPolicyCode = "RP2022",
+                    EffDateStart = effStart,
+                    EffDateEnd = expireNextYear,
+                    PointTotal = r.PtTotal,
+                    PointBlock = 0,
+                    PointAvail = r.PtAvail,
+                    AmountTotal = r.PtTotal * 1000,
+                    AmountBlock = 0,
+                    AmountAvail = r.PtAvail * 1000,
+                    QtyVisitTotal = r.Visits,
+                    QtyVisitBlock = 0,
+                    QtyVisitAvail = r.Visits,
+                    PointCardRank = r.PtTotal,
+                    TotalAmountPeriod = r.PtTotal * 1000,
+                    CardTypeUse = r.Rank,
+                    CardTypeInit = r.Rank,
+                    CardActiveDate = isApproved ? effStart : null,
+                    FlagExceptionally = r.RegisSt == "APPROVE2" ? "1" : "0",
+                    CardStatus = r.CardSt,
+                    RankActionType = "NEW",
+                    CreateDTimeUTC = nowUtc,
+                    CreateBy = "admin@htv.vn",
+                    LUDTimeUTC = nowUtc,
+                    LUBy = "admin@htv.vn",
+                    ApproveDTimeUTC = isApproved ? nowUtc : null,
+                    ApproveBy = isApproved ? "admin@htv.vn" : null,
+                    LogLUDTimeUTC = nowUtc,
+                    LogLUBy = "admin@htv.vn",
+                    Remark = $"Thẻ thành viên {r.ModelName}"
+                });
+            }
+            await db.SaveChangesAsync();
+        }
+
+        // 3. Bổ sung 4+ Chương trình Ưu đãi (Mst_PromotionProgram) -> tổng 7 chương trình
+        if (!await db.MstPromotionPrograms.AnyAsync(p => p.PrProgramCode == "PRM-BRAKE-2026"))
+        {
+            var extraPromos = new (string Code, string Name, string Remark, string AllDl)[]
+            {
+                ("PRM-BRAKE-2026", "Miễn phí bảo dưỡng phanh 4 bánh", "Áp dụng cho hạng Vàng & Bạch kim tại tất cả đại lý 3S", "1"),
+                ("PRM-AC-2026", "Vệ sinh giàn lạnh & khử mùi điều hòa", "Ưu đãi mùa hè 2026 cho xe Hyundai", "1"),
+                ("PRM-TIRE-2026", "Cân bằng động & đảo lốp định kỳ", "Áp dụng định mức theo hạng thẻ S/G/P", "0"),
+                ("PRM-DETAIL-2026", "Phủ gầm & đánh bóng sơn cao cấp", "Đặc quyền hội viên Bạch kim (Platinum)", "1"),
+            };
+            foreach (var p in extraPromos)
+            {
+                db.MstPromotionPrograms.Add(new MstPromotionProgramEntity
+                {
+                    PrProgramCode = p.Code,
+                    NetworkID = "3253935000",
+                    OrgID = "3253935000",
+                    PrProgramName = p.Name,
+                    EffDateStart = effStart,
+                    EffDateEnd = expireNextYear,
+                    FlagActive = "1",
+                    FlagAllDL = p.AllDl,
+                    ListDealer = p.AllDl == "1" ? "Tất cả" : "DL001,DL002",
+                    Remark = p.Remark,
+                    LUDTime = nowUtc,
+                    LUBy = "admin@htv.vn",
+                    LogLUDTimeUTC = nowUtc,
+                    LogLUBy = "admin@htv.vn"
+                });
+                foreach (var ct in new[] { "S", "G", "P" })
+                {
+                    db.MstPromotionProgramDtls.Add(new MstPromotionProgramDtlEntity
+                    {
+                        PrProgramCode = p.Code,
+                        CardType = ct,
+                        NetworkID = "3253935000",
+                        OrgID = "3253935000",
+                        Qty = ct == "P" ? 4 : (ct == "G" ? 2 : 1),
+                        Unit = "Lượt",
+                        FlagActive = "1",
+                        LogLUDTimeUTC = nowUtc,
+                        LogLUBy = "admin@htv.vn"
+                    });
+                }
+            }
+            db.MstPromotionProgramSpecs.AddRange(
+                new MstPromotionProgramSpecEntity { PrProgramCode = "PRM-TIRE-2026", DLCode = "DL001", NetworkID = "3253935000", OrgID = "3253935001", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn" },
+                new MstPromotionProgramSpecEntity { PrProgramCode = "PRM-TIRE-2026", DLCode = "DL002", NetworkID = "3253935000", OrgID = "3253935002", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        // 4. Bổ sung 8 Voucher Hội viên (Crd_MemberVoucher) -> tổng 11 Voucher
+        if (!await db.CrdMemberVouchers.AnyAsync(v => v.VoucherNo == "VC-XM-2026-0009"))
+        {
+            var extraVouchers = new (string MemberNo, string VoucherNo, double Total, double Remain, double Limit, int QtyLimit, int QtyRemain)[]
+            {
+                ("HV000009", "VC-XM-2026-0009", 3000, 2500, 1000, 5, 4),
+                ("HV000010", "VC-XM-2026-0010", 2500, 2500, 800, 4, 4),
+                ("HV000011", "VC-XM-2026-0011", 2000, 1400, 600, 4, 3),
+                ("HV000012", "VC-XM-2026-0012", 1800, 1800, 600, 3, 3),
+                ("HV000013", "VC-XM-2026-0013", 1200, 900, 400, 3, 2),
+                ("HV000014", "VC-XM-2026-0014", 1000, 1000, 500, 2, 2),
+                ("HV000015", "VC-XM-2026-0015", 800, 500, 400, 2, 1),
+                ("HV000016", "VC-XM-2026-0016", 600, 600, 300, 2, 2),
+            };
+            foreach (var v in extraVouchers)
+            {
+                db.CrdMemberVouchers.Add(new CrdMemberVoucherEntity
+                {
+                    MemberNo = v.MemberNo,
+                    VoucherNo = v.VoucherNo,
+                    NetworkID = "3253935000",
+                    PointVCTotal = v.Total,
+                    PointActualVCTotal = v.Total,
+                    PointVCRemain = v.Remain,
+                    PointActualVCRemain = v.Remain,
+                    PointVCLimit = v.Limit,
+                    PointExpireDate = expireNextYear,
+                    QtyUseVCLimit = v.QtyLimit,
+                    QtyUseVCRemain = v.QtyRemain,
+                    FlagActive = "1",
+                    CreateDTimeUTC = nowUtc,
+                    CreateBy = "admin@htv.vn",
+                    LUDTimeUTC = nowUtc,
+                    LUBy = "admin@htv.vn",
+                    LogLUDTimeUTC = nowUtc,
+                    LogLUBy = "admin@htv.vn"
+                });
+            }
+            await db.SaveChangesAsync();
+        }
+
+        // 5. Bổ sung 8 Quyết toán RO (Crd_DealSerRO + Dtl) & 16 Giao dịch điểm -> tổng 9 RO, 24+ Giao dịch điểm
+        if (!await db.CrdDealSerRos.AnyAsync(r => r.DealSerRONo == "RO-2026-0002"))
+        {
+            var roSeeds = new (string RoNo, string Dealer, string Org, string MemberNo, string Rank, double Amount, double Points, double Discount, string Remark)[]
+            {
+                ("RO-2026-0002", "DL001", "3253935001", "HV000009", "P", 24000000, 12000, 2400000, "Bảo dưỡng cấp lớn 80.000km Palisade"),
+                ("RO-2026-0003", "DL001", "3253935001", "HV000010", "P", 18500000, 9250, 1850000, "Thay bộ lốp & cân chỉnh thước lái SantaFe"),
+                ("RO-2026-0004", "DL002", "3253935002", "HV000011", "G", 12000000, 3600, 960000, "Bảo dưỡng định kỳ 40.000km Tucson Turbo"),
+                ("RO-2026-0005", "DL002", "3253935002", "HV000012", "G", 9800000, 2940, 784000, "Kiểm tra hệ thống lạnh & phanh Custin"),
+                ("RO-2026-0006", "DL002", "3253935002", "HV000013", "S", 6400000, 1280, 320000, "Thay dầu hộp số & lọc gió Creta"),
+                ("RO-2026-0007", "DL001", "3253935001", "HV000014", "S", 4500000, 900, 225000, "Bảo dưỡng 20.000km Accent"),
+                ("RO-2026-0008", "DL001", "3253935001", "HV000015", "N", 3200000, 320, 96000, "Thay dầu động cơ & kiểm tra gầm Elantra"),
+                ("RO-2026-0009", "DL002", "3253935002", "HV000016", "N", 2800000, 280, 84000, "Bảo dưỡng 10.000km Stargazer X"),
+            };
+
+            foreach (var ro in roSeeds)
+            {
+                db.CrdDealSerRos.Add(new CrdDealSerRoEntity
+                {
+                    DealSerRONo = ro.RoNo,
+                    NetworkID = "3253935000",
+                    OrgID = ro.Org,
+                    DLCode = ro.Dealer,
+                    MemberNo = ro.MemberNo,
+                    CardNo = $"{ro.MemberNo}-01",
+                    DealPointType = LoyaltyConst.DealPointType.Consumption,
+                    CardType = ro.Rank,
+                    CardTypeExpect = ro.Rank,
+                    PolicyCode = "PMPS-2026",
+                    ParamCode = "UNITPOINTTOMONEY",
+                    TotalAmountRO = ro.Amount,
+                    AmountRO = ro.Amount,
+                    AmountUse = 0,
+                    AmountEnd = ro.Points,
+                    AmountTotal = ro.Points,
+                    PointTotal = ro.Points,
+                    PointAvail = ro.Points,
+                    PointEnd = ro.Points,
+                    PointRankTotal = ro.Points,
+                    PolicyPointUnit = ro.Rank == "P" ? 5 : (ro.Rank == "G" ? 3 : 2),
+                    PolicyAmountUnit = 1000,
+                    ParamPointUnit = 1,
+                    ParamAmountUnit = 1,
+                    TotalDiscount = ro.Discount,
+                    TotalAmountForDC = ro.Amount,
+                    EffDateEnd = expireNextYear,
+                    DealSerROStatus = LoyaltyConst.CardStatus.Approve,
+                    FlagOnlyPoint = "0",
+                    FlagNoServiceTurn = "0",
+                    Remark = ro.Remark,
+                    CreateDTimeUTC = nowUtc,
+                    CreateBy = "admin@htv.vn",
+                    LUDTimeUTC = nowUtc,
+                    LUBy = "admin@htv.vn",
+                    ApprDTimeUTC = nowUtc,
+                    ApprBy = "admin@htv.vn",
+                    LogLUDTimeUTC = nowUtc,
+                    LogLUBy = "admin@htv.vn"
+                });
+
+                db.CrdDealSerRoDtls.Add(new CrdDealSerRoDtlEntity
+                {
+                    DealSerRONo = ro.RoNo,
+                    ExpenseType = "ROREPAIR",
+                    NetworkID = "3253935000",
+                    OrgID = ro.Org,
+                    PolicyExpenseTypeNo = "PET-2026",
+                    Amount = ro.Amount,
+                    FlagPoint = "1",
+                    AmountRate = 1.0,
+                    FlagDiscount = "1",
+                    DiscountRate = 100.0,
+                    AmountForDC = ro.Amount,
+                    FunctionName = "Crd_DealSerRO_Add",
+                    FunctionActionType = "ADD",
+                    RefType = "CRD_DEALSERRO",
+                    DealSerROStatusDtl = LoyaltyConst.CardStatus.Approve,
+                    CreateDTimeUTC = nowUtc,
+                    CreateBy = "admin@htv.vn",
+                    LogLUDTimeUTC = nowUtc,
+                    LogLUBy = "admin@htv.vn"
+                });
+            }
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.CrdCardTransactions.AnyAsync(t => t.RefNo == "RO-2026-0002"))
+        {
+            var txSeeds = new (string RefNo, string Dealer, string Org, string MemberNo, string Rank, string DealType, double Pt, double Amt, string Remark)[]
+            {
+                ("RO-2026-0002", "DL001", "3253935001", "HV000009", "P", LoyaltyConst.DealPointType.PointIncrease, 12000, 24000000, "Tích điểm RO-2026-0002 Palisade"),
+                ("RO-2026-0003", "DL001", "3253935001", "HV000010", "P", LoyaltyConst.DealPointType.PointIncrease, 9250, 18500000, "Tích điểm RO-2026-0003 SantaFe"),
+                ("USE-2026-0002", "DL001", "3253935001", "HV000009", "P", LoyaltyConst.DealPointType.PointUse, -2400, -2400000, "Tiêu điểm thanh toán phụ kiện chính hãng"),
+                ("RO-2026-0004", "DL002", "3253935002", "HV000011", "G", LoyaltyConst.DealPointType.PointIncrease, 3600, 12000000, "Tích điểm RO-2026-0004 Tucson"),
+                ("USE-2026-0003", "DL002", "3253935002", "HV000011", "G", LoyaltyConst.DealPointType.PointUse, -1200, -1200000, "Tiêu điểm bảo dưỡng kỳ 40.000km"),
+                ("RO-2026-0005", "DL002", "3253935002", "HV000012", "G", LoyaltyConst.DealPointType.PointIncrease, 2940, 9800000, "Tích điểm RO-2026-0005 Custin"),
+                ("RO-2026-0006", "DL002", "3253935002", "HV000013", "S", LoyaltyConst.DealPointType.PointIncrease, 1280, 6400000, "Tích điểm RO-2026-0006 Creta"),
+                ("USE-2026-0004", "DL002", "3253935002", "HV000010", "P", LoyaltyConst.DealPointType.PointUse, -1500, -1500000, "Đổi điểm dịch vụ chăm sóc xe"),
+                ("RO-2026-0007", "DL001", "3253935001", "HV000014", "S", LoyaltyConst.DealPointType.PointIncrease, 900, 4500000, "Tích điểm RO-2026-0007 Accent"),
+                ("RO-2026-0008", "DL001", "3253935001", "HV000015", "N", LoyaltyConst.DealPointType.PointIncrease, 320, 3200000, "Tích điểm RO-2026-0008 Elantra"),
+                ("RO-2026-0009", "DL002", "3253935002", "HV000016", "N", LoyaltyConst.DealPointType.PointIncrease, 280, 2800000, "Tích điểm RO-2026-0009 Stargazer"),
+                ("INTRO-2026-0001", "DL001", "3253935001", "HV000009", "P", LoyaltyConst.DealPointType.Introduction, 1500, 1500000, "Thưởng giới thiệu khách mua SantaFe"),
+                ("INTRO-2026-0002", "DL002", "3253935002", "HV000011", "G", LoyaltyConst.DealPointType.Introduction, 1000, 1000000, "Thưởng giới thiệu khách mua Creta"),
+                ("SN-2026-0009", "DL001", "3253935001", "HV000009", "P", LoyaltyConst.DealPointType.BirthDay, 2000, 2000000, "Tặng điểm sinh nhật hạng Bạch kim"),
+                ("USE-2026-0005", "DL001", "3253935001", "HV000012", "G", LoyaltyConst.DealPointType.PointUse, -850, -850000, "Tiêu điểm thay lọc gió điều hòa"),
+                ("PRM-2026-0002", "DL001", "3253935001", "HV000009", "P", LoyaltyConst.DealPointType.PrProgram, 500, 500000, "Ưu đãi bảo dưỡng phanh 4 bánh"),
+                ("RO-2026-0010", "DL001", "3253935001", "HV000009", "P", LoyaltyConst.DealPointType.PointIncrease, 2000, 4000000, "Tích điểm thay bộ phanh & bảo dưỡng Palisade"),
+            };
+            foreach (var tx in txSeeds)
+            {
+                db.CrdCardTransactions.Add(new CrdCardTransactionEntity
+                {
+                    RefNo = tx.RefNo,
+                    ProjectCode = "LOYALTY",
+                    NetworkID = "3253935000",
+                    OrgID = tx.Org,
+                    DLCode = tx.Dealer,
+                    MemberNo = tx.MemberNo,
+                    CardNo = $"{tx.MemberNo}-01",
+                    CardSourceCode = LoyaltyConst.CardSourceCode.New,
+                    CardTypeUse = tx.Rank,
+                    CardTypeInit = tx.Rank,
+                    DealPointType = tx.DealType,
+                    EffDateStart = effStart,
+                    EffDateEnd = expireNextYear,
+                    PointChTotal = tx.Pt,
+                    AmountChTotal = tx.Amt,
+                    QtyVisitChTotal = tx.DealType == LoyaltyConst.DealPointType.PointIncrease ? 1 : 0,
+                    PointRef = Math.Abs(tx.Pt),
+                    AmountRef = Math.Abs(tx.Amt),
+                    PointChRankTotal = tx.Pt > 0 ? tx.Pt : 0,
+                    PolicyPointUnit = 1,
+                    PolicyAmountUnit = 1000,
+                    PolicyCode = "PMPS-2026",
+                    ParamPointUnit = 1,
+                    ParamAmountUnit = 1000,
+                    ParamCode = "UNITPOINTTOMONEY",
+                    FlagViewUI = "1",
+                    FlagPoint = "1",
+                    FlagAmount = "1",
+                    FunctionName = "SeedEnterpriseRichDataAsync",
+                    FunctionActionType = tx.Pt >= 0 ? "ADD" : "USE",
+                    FunctionRemark = tx.Remark,
+                    CreateDTimeUTC = nowUtc,
+                    CreateBy = "admin@htv.vn",
+                    LUDTimeUTC = nowUtc,
+                    LUBy = "admin@htv.vn",
+                    LogLUDTimeUTC = nowUtc,
+                    LogLUBy = "admin@htv.vn"
+                });
+            }
             await db.SaveChangesAsync();
         }
     }

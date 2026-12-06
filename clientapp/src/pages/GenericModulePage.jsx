@@ -100,7 +100,7 @@ export default function GenericModulePage() {
       <div className="card-header">
         <div>
           <h1 className="card-title">{mod.title} <span className="pill">port 1:1 {mod.code}Controller.cs — {mod.code}</span></h1>
-          <div className="muted">API: <span className="mono">{mod.listMethod} {mod.listPath}</span> · Nhóm: {mod.group}</div>
+          <div className="muted">Phân hệ danh mục nghiệp vụ · Nhóm: {mod.group}</div>
         </div>
         <div className="row">
           <button

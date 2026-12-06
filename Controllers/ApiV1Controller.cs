@@ -7,14 +7,21 @@ using MiniLoyalty.Services;
 namespace MiniLoyalty.Controllers;
 
 /// <summary>
-/// API JSON cho SPA React. DTO phẳng. Dashboard cache Redis 20s theo tenant (X-Cache).
-/// Khách hàng thân thiết: hội viên + hạng thẻ (tự xếp theo điểm trọn đời), tích/đổi điểm, quà. API POST /api/earn (MiniDMS gọi) giữ nguyên.
+/// API JSON cho ứng dụng SPA React Hyundai Membership Loyalty.
+/// DTO phẳng, cache Dashboard 20s theo tenant (X-Cache), tích hợp dịch vụ tổng hợp KPI và cổng thông tin hệ thống.
 /// </summary>
 [ApiController]
 [Route("api/v1")]
 [Produces("application/json")]
-public class ApiV1Controller(ILoyaltyService svc, ICache cache, ITenantContext tenant, AppDbContext db) : ControllerBase
+public class ApiV1Controller(
+    ILoyaltyService svc,
+    ILoyaltySummaryService summarySvc,
+    ISystemInfoService systemInfoSvc,
+    ICache cache,
+    ITenantContext tenant,
+    AppDbContext db) : ControllerBase
 {
+    /// <summary>Lấy số liệu tổng quan nhanh của phân hệ Loyalty cơ bản (có cache theo tenant).</summary>
     [HttpGet("dashboard")]
     public async Task<IActionResult> Dashboard()
     {
@@ -29,10 +36,12 @@ public class ApiV1Controller(ILoyaltyService svc, ICache cache, ITenantContext t
         return Ok(dto);
     }
 
+    /// <summary>Danh sách hạng thẻ Loyalty cơ bản.</summary>
     [HttpGet("ranks")]
     public async Task<IActionResult> Ranks()
         => Ok((await svc.RanksAsync()).Select(r => new { r.Id, r.Name, r.MinLifetimePoints, r.DiscountPercent, r.ColorHex }));
 
+    /// <summary>Tìm kiếm danh sách hội viên nhanh (/api/v1/members).</summary>
     [HttpGet("members")]
     public async Task<IActionResult> Members([FromQuery] string? q, [FromQuery] int? rankId)
         => Ok((await svc.MembersAsync(q, rankId)).Select(m => new
@@ -41,6 +50,7 @@ public class ApiV1Controller(ILoyaltyService svc, ICache cache, ITenantContext t
             rank = m.RankTier?.Name, rankColor = m.RankTier?.ColorHex, discount = m.RankTier?.DiscountPercent, m.JoinedAt
         }));
 
+    /// <summary>Xem chi tiết hội viên và 50 giao dịch gần nhất.</summary>
     [HttpGet("members/{id:int}")]
     public async Task<IActionResult> Member(int id)
     {
@@ -54,6 +64,7 @@ public class ApiV1Controller(ILoyaltyService svc, ICache cache, ITenantContext t
         });
     }
 
+    /// <summary>Tạo mới hội viên Loyalty nhanh.</summary>
     [HttpPost("members")]
     public async Task<IActionResult> Create([FromBody] MemberReq r)
     {
@@ -62,6 +73,7 @@ public class ApiV1Controller(ILoyaltyService svc, ICache cache, ITenantContext t
         return Ok(new { id });
     }
 
+    /// <summary>Tích điểm từ giá trị mua hàng hoặc điều chỉnh điểm thủ công.</summary>
     [HttpPost("members/{id:int}/earn")]
     public async Task<IActionResult> Earn(int id, [FromBody] EarnReq r)
     {
@@ -70,6 +82,7 @@ public class ApiV1Controller(ILoyaltyService svc, ICache cache, ITenantContext t
         return Ok(new { points = t.Points, balance = t.BalanceAfter });
     }
 
+    /// <summary>Đổi quà tặng bằng điểm khả dụng.</summary>
     [HttpPost("members/{id:int}/redeem")]
     public async Task<IActionResult> Redeem(int id, [FromBody] RedeemReq r)
     {
@@ -77,10 +90,12 @@ public class ApiV1Controller(ILoyaltyService svc, ICache cache, ITenantContext t
         return ok ? Ok(new { ok, msg }) : BadRequest(new { ok, error = msg });
     }
 
+    /// <summary>Danh sách quà tặng đổi điểm.</summary>
     [HttpGet("rewards")]
     public async Task<IActionResult> Rewards()
         => Ok((await svc.RewardsAsync(false)).Select(r => new { r.Id, r.Name, r.PointCost, r.Description, r.Stock, r.IsActive }));
 
+    /// <summary>Đăng nhập xác thực tài khoản Sys_User cho SPA React.</summary>
     [HttpPost("auth/login")]
     public async Task<IActionResult> Login([FromBody] LoginReq? req)
     {
@@ -120,6 +135,7 @@ public class ApiV1Controller(ILoyaltyService svc, ICache cache, ITenantContext t
         });
     }
 
+    /// <summary>Danh sách tài khoản mẫu hoạt động phục vụ đăng nhập nhanh.</summary>
     [HttpGet("auth/users-demo")]
     public async Task<IActionResult> DemoUsers()
     {
@@ -132,70 +148,46 @@ public class ApiV1Controller(ILoyaltyService svc, ICache cache, ITenantContext t
         return Ok(new { success = true, users });
     }
 
+    /// <summary>Tổng hợp KPI điều hành, biểu đồ tích/tiêu điểm, phân bổ hạng thẻ và giao dịch VIP gần nhất.</summary>
     [HttpGet("loyalty-summary")]
-    public async Task<IActionResult> LoyaltySummary()
+    public async Task<IActionResult> LoyaltySummary(CancellationToken ct)
+        => Ok(await summarySvc.GetSummaryAsync(ct));
+
+    /// <summary>Thông tin giới thiệu nền tảng Hyundai Membership Loyalty (port 1:1 Home/About.cshtml).</summary>
+    [HttpGet("system/about")]
+    public async Task<IActionResult> SystemAbout(CancellationToken ct)
+        => Ok(await systemInfoSvc.GetAboutAsync(ct));
+
+    /// <summary>Thông tin tổng đài hỗ trợ &amp; danh bạ đại lý 3S (port 1:1 Home/Contact.cshtml).</summary>
+    [HttpGet("system/contact")]
+    public async Task<IActionResult> SystemContact(CancellationToken ct)
+        => Ok(await systemInfoSvc.GetContactAsync(ct));
+
+    /// <summary>Thông tin cổng dịch vụ WebAPI &amp; danh mục tích hợp DMS (port 1:1 Home/Index.cshtml).</summary>
+    [HttpGet("system/portal")]
+    public async Task<IActionResult> SystemPortal(CancellationToken ct)
+        => Ok(await systemInfoSvc.GetPortalAsync(ct));
+
+    /// <summary>Gửi phiếu yêu cầu hỗ trợ vận hành hoặc tích hợp API.</summary>
+    [HttpPost("system/contact-inquiry")]
+    public IActionResult SubmitContactInquiry([FromBody] ContactInquiryReq? req)
     {
-        var crdMembers = await db.CrdMembers.CountAsync();
-        var crdMembersApproved = await db.CrdMembers.CountAsync(m => m.MemberStatus == LoyaltyConst.MemberStatus.Approve);
-        var crdMembersPending = await db.CrdMembers.CountAsync(m => m.RegisStatus == LoyaltyConst.RegisStatus.Pending || m.RegisStatus == LoyaltyConst.RegisStatus.Approve1 || m.RegisStatus == LoyaltyConst.RegisStatus.Approve2);
-        var crdCards = await db.CrdCards.CountAsync();
-        var crdCardsApproved = await db.CrdCards.CountAsync(c => c.CardStatus == LoyaltyConst.CardStatus.Approve);
-        var totalPointAvail = await db.CrdCards.Where(c => c.CardStatus == LoyaltyConst.CardStatus.Approve).SumAsync(c => c.PointAvail ?? 0);
-        var totalPointRank = await db.CrdCards.Where(c => c.CardStatus == LoyaltyConst.CardStatus.Approve).SumAsync(c => c.PointCardRank ?? 0);
-        var promotions = await db.MstPromotionPrograms.CountAsync();
-        var voucherPrograms = await db.PrmVoucherNewCars.CountAsync();
-        var vouchersActive = await db.CrdMemberVouchers.CountAsync(v => v.FlagActive == "1");
-        var roDeals = await db.CrdDealSerRos.CountAsync();
-        var cardTxCount = await db.CrdCardTransactions.CountAsync();
-        var dealers = await db.MstDealerCps.CountAsync();
-        var reqRegs = await db.ReqMemberRegisters.CountAsync();
-        var sysUsers = await db.SysUsers.CountAsync();
-
-        var cardTypes = await db.MstCardTypes.AsNoTracking().OrderBy(t => t.Value).ToListAsync();
-        var cardGroups = await db.CrdCards.AsNoTracking()
-            .GroupBy(c => c.CardTypeUse)
-            .Select(g => new { CardType = g.Key, Count = g.Count(), PointAvail = g.Sum(x => x.PointAvail ?? 0) })
-            .ToListAsync();
-        var byCardType = cardTypes.Select(ct =>
-        {
-            var g = cardGroups.FirstOrDefault(x => string.Equals(x.CardType, ct.CardType, StringComparison.OrdinalIgnoreCase));
-            return new { ct.CardType, ct.CardTypeName, count = g?.Count ?? 0, pointAvail = g?.PointAvail ?? 0 };
-        }).ToList();
-
-        var recentTx = await db.CrdCardTransactions.AsNoTracking()
-            .OrderByDescending(t => t.AutoId)
-            .Take(8)
-            .Select(t => new { t.AutoId, t.RefNo, t.MemberNo, t.CardNo, t.CardTypeUse, t.DealPointType, t.PointChTotal, t.AmountChTotal, t.DLCode, t.CreateDTimeUTC })
-            .ToListAsync();
-
-        return Ok(new
-        {
-            success = true,
-            crdMembers,
-            crdMembersApproved,
-            crdMembersPending,
-            crdCards,
-            crdCardsApproved,
-            totalPointAvail,
-            totalPointRank,
-            promotions,
-            voucherPrograms,
-            vouchersActive,
-            roDeals,
-            cardTxCount,
-            dealers,
-            reqRegs,
-            sysUsers,
-            byCardType,
-            recentTx
-        });
+        if (req == null || string.IsNullOrWhiteSpace(req.FullName) || string.IsNullOrWhiteSpace(req.Email) || string.IsNullOrWhiteSpace(req.Subject))
+            return BadRequest(new { success = false, error = "Vui lòng nhập đầy đủ Họ tên, Email và Tiêu đề yêu cầu." });
+        return Ok(new { success = true, data = systemInfoSvc.SubmitInquiry(req) });
     }
 }
 
+/// <summary>DTO thống kê dashboard Loyalty cơ bản.</summary>
 public record DashDto(int Members, int ActivePoints, int LifetimeIssued, List<RankCountDto> ByRank);
+/// <summary>DTO số lượng hội viên theo từng hạng.</summary>
 public record RankCountDto(string Rank, string Color, int Count);
 
+/// <summary>DTO tạo hội viên mới qua API v1.</summary>
 public class MemberReq { public string Name { get; set; } = ""; public string? Phone { get; set; } public string? Email { get; set; } public DateTime? Dob { get; set; } }
+/// <summary>DTO yêu cầu tích điểm hoặc điều chỉnh điểm thủ công.</summary>
 public class EarnReq { public int Points { get; set; } public decimal Amount { get; set; } public string? Note { get; set; } public string? RefNo { get; set; } }
+/// <summary>DTO yêu cầu đổi quà.</summary>
 public class RedeemReq { public int RewardId { get; set; } }
+/// <summary>DTO đăng nhập hệ thống.</summary>
 public class LoginReq { public string? UserCode { get; set; } public string? Password { get; set; } }

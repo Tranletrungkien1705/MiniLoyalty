@@ -1,6 +1,19 @@
+/**
+ * CrdCardsPage.jsx — Quản lý Thẻ Hội viên (Crd_Card) & Xét Hạng Thẻ (Crd_CardRank).
+ * Hỗ trợ phê duyệt thẻ, đặc cách đa đại lý với WorkflowStepper và in thẻ hội viên chuẩn Gold-Amber.
+ */
 import React, { useEffect, useState } from 'react'
 import { api, downloadCsv, fmtNum } from '../api'
+import { Icon, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
 import { Flash, Modal, Pager, PickerField, PopupPickerModal, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
+
+const CARD_STEPS = ['Khởi tạo (PENDING)', 'Phê duyệt / Đặc cách', 'Hiệu lực (APPROVE)']
+function cardStepIndex(status) {
+  const s = String(status || '').toUpperCase()
+  if (s === 'APPROVE' || s === 'FINISH') return 3
+  if (s === 'PENDING') return 1
+  return 0
+}
 
 export default function CrdCardsPage() {
   const [tab, setTab] = useState('cards')
@@ -97,7 +110,7 @@ function CardsTab({ flash }) {
             </tr>
           </thead>
           <tbody>
-            {loading && <tr><td colSpan={9} className="center muted" style={{ padding: 20 }}>Đang tải...</td></tr>}
+            {loading && <SkeletonRows cols={9} rows={5} />}
             {!loading && rows.length === 0 && <tr><td colSpan={9} className="center muted" style={{ padding: 20 }}>Chưa có thẻ.</td></tr>}
             {!loading && rows.map(c => (
               <tr key={c.cardNo} className="clickable" onClick={() => setDetail(c)}>
@@ -154,7 +167,35 @@ function CardsTab({ flash }) {
       )}
 
       {detail && (
-        <Modal title={`Chi tiết Thẻ ${detail.cardNo}`} size="xl" onClose={() => setDetail(null)}>
+        <Modal
+          title={`Chi tiết Thẻ Hội viên ${detail.cardNo}`}
+          size="xl"
+          onClose={() => setDetail(null)}
+          footer={
+            <>
+              <button type="button" className="btn ghost no-print" onClick={() => window.print()}>
+                <Icon name="printer" size={15} /> In thẻ Hội viên
+              </button>
+              <button type="button" className="btn gray no-print" onClick={() => setDetail(null)}>Đóng</button>
+            </>
+          }
+        >
+          <WorkflowStepper steps={CARD_STEPS} currentIdx={cardStepIndex(detail.cardStatus)} />
+          <div className="print-card-preview">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+              <div>
+                <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.2, color: '#fde68a', fontWeight: 700 }}>Hyundai Membership Card</div>
+                <div style={{ fontSize: 20, fontWeight: 800, marginTop: 4 }}>{detail.memberName || detail.memberNo}</div>
+                <div className="mono" style={{ fontSize: 14, color: '#fef3c7', marginTop: 2 }}>Số thẻ: {detail.cardNo} · Mã HV: {detail.memberNo}</div>
+                <div style={{ fontSize: 12, color: '#fde68a', marginTop: 4 }}>Hiệu lực: {detail.effDateStart || '—'} → {detail.effDateEnd || '—'}</div>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <RankBadge rank={detail.cardTypeUse} />
+                <div style={{ fontSize: 22, fontWeight: 800, marginTop: 6 }}>{fmtNum(detail.pointAvail)} <span style={{ fontSize: 12, fontWeight: 500 }}>điểm KD</span></div>
+                <div style={{ fontSize: 11.5, color: '#fde68a' }}>Điểm XH: {fmtNum(detail.pointCardRank)} · Lượt DV: {fmtNum(detail.qtyVisitAvail)}</div>
+              </div>
+            </div>
+          </div>
           <div className="dl">
             {Object.entries(detail).map(([k, v]) => (
               <div className="dl-item" key={k}><span className="k">{k}</span><span className="v">{Array.isArray(v) ? v.join(', ') : (v ?? '—').toString()}</span></div>
@@ -225,6 +266,7 @@ function RequestExceptionModal({ card, onClose, onSaved }) {
   return (
     <Modal title={`Yêu cầu Đặc cách Thẻ ${card.cardNo}`} onClose={onClose} footer={<><button type="button" className="btn gray" onClick={onClose}>Hủy</button><button type="submit" form="exc-form" className="btn">Gửi yêu cầu đặc cách</button></>}>
       <form id="exc-form" onSubmit={submit}>
+        <WorkflowStepper steps={['Chọn hạng đặc cách', 'Chỉ định đại lý', 'HTV phê duyệt']} currentIdx={1} />
         {err && <Flash msg={{ ok: false, text: err }} />}
         <div className="form-grid">
           <div>

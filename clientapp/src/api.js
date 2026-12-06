@@ -159,6 +159,12 @@ export const api = {
   dashboard: () => apiFetch('/dashboard'),
   loyaltySummary: () => apiFetch('/loyalty-summary'),
 
+  // Cổng thông tin hệ thống (port 1:1 Home/About, Home/Contact, Home/Index)
+  systemAbout: () => apiFetch('/system/about'),
+  systemContact: () => apiFetch('/system/contact'),
+  systemPortal: () => apiFetch('/system/portal'),
+  systemContactInquiry: (b) => apiFetch('/system/contact-inquiry', { method: 'POST', body: b }),
+
   // Quick Legacy Loyalty (/api/v1)
   ranks: () => apiFetch('/ranks'),
   quickMembers: (q, rankId) => apiFetch('/members' + qs({ q, rankId })),

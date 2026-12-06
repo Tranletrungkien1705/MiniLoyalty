@@ -22,6 +22,8 @@ builder.Services.AddDbContext<AppDbContext>(o =>
 });
 builder.Services.AddScoped<ITenantContext, TenantContext>();   // multi-tenant: ngữ cảnh org/request
 builder.Services.AddScoped<ILoyaltyService, LoyaltyService>();
+builder.Services.AddScoped<ISystemInfoService, SystemInfoService>();
+builder.Services.AddScoped<ILoyaltySummaryService, LoyaltySummaryService>();
 builder.Services.AddFleetObs();
 builder.Services.AddControllersWithViews();
 

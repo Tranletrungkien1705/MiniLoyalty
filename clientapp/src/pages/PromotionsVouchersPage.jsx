@@ -1,5 +1,10 @@
+/**
+ * PromotionsVouchersPage.jsx — Quản lý Chương trình Ưu đãi, Voucher Xe mới,
+ * Voucher Hội viên (kèm In E-Voucher) và Sử dụng Ưu đãi.
+ */
 import React, { useEffect, useState } from 'react'
 import { api, downloadCsv, exportRowsToCsv, fmtNum, todayIso } from '../api'
+import { Icon } from '../components/EnterprisePrimitives'
 import { Flash, Modal, PickerField, PopupPickerModal, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
 
 export default function PromotionsVouchersPage() {
@@ -345,6 +350,7 @@ function MemberVoucherTab({ flash }) {
   const [vouchers, setVouchers] = useState([])
   const [txs, setTxs] = useState([])
   const [showIssue, setShowIssue] = useState(false)
+  const [printVc, setPrintVc] = useState(null)
 
   const load = async () => {
     try {
@@ -363,7 +369,7 @@ function MemberVoucherTab({ flash }) {
       </div>
       <div className="table-wrap" style={{ marginBottom: 16 }}>
         <table>
-          <thead><tr><th>Mã Voucher</th><th>Hội viên</th><th className="right">Tổng điểm</th><th className="right">Còn lại</th><th className="right">Giới hạn/lần</th><th>Lượt còn</th><th>Hết hạn</th><th>TT</th></tr></thead>
+          <thead><tr><th>Mã Voucher</th><th>Hội viên</th><th className="right">Tổng điểm</th><th className="right">Còn lại</th><th className="right">Giới hạn/lần</th><th>Lượt còn</th><th>Hết hạn</th><th>TT</th><th>Thao tác</th></tr></thead>
           <tbody>
             {vouchers.map(v => (
               <tr key={`${v.memberNo}_${v.voucherNo}`}>
@@ -375,9 +381,14 @@ function MemberVoucherTab({ flash }) {
                 <td>{v.qtyUseVCRemain}/{v.qtyUseVCLimit}</td>
                 <td className="mono">{v.pointExpireDate}</td>
                 <td><StatusBadge value={v.flagActive} /></td>
+                <td>
+                  <button type="button" className="btn ghost xs" onClick={() => setPrintVc(v)}>
+                    <Icon name="printer" size={13} /> In Voucher
+                  </button>
+                </td>
               </tr>
             ))}
-            {vouchers.length === 0 && <tr><td colSpan={8} className="center muted">Chưa có voucher.</td></tr>}
+            {vouchers.length === 0 && <tr><td colSpan={9} className="center muted">Chưa có voucher.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -400,6 +411,32 @@ function MemberVoucherTab({ flash }) {
       </div>
 
       {showIssue && <IssueVoucherModal onClose={() => setShowIssue(false)} onSaved={() => { setShowIssue(false); flash(true, 'Đã phát hành voucher!'); load() }} />}
+      {printVc && (
+        <Modal
+          title={`Phiếu E-Voucher Hyundai — ${printVc.voucherNo}`}
+          onClose={() => setPrintVc(null)}
+          footer={
+            <>
+              <button type="button" className="btn no-print" onClick={() => window.print()}>
+                <Icon name="printer" size={15} /> In Phiếu Voucher
+              </button>
+              <button type="button" className="btn gray no-print" onClick={() => setPrintVc(null)}>Đóng</button>
+            </>
+          }
+        >
+          <div className="print-card-preview">
+            <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.2, color: '#fde68a', fontWeight: 700 }}>Hyundai Membership E-Voucher</div>
+            <div style={{ fontSize: 22, fontWeight: 800, marginTop: 4 }} className="mono">{printVc.voucherNo}</div>
+            <div style={{ marginTop: 8, fontSize: 14 }}>Chủ sở hữu: <b>{printVc.memberName || printVc.memberNo}</b> (<span className="mono">{printVc.memberNo}</span>)</div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 14, paddingTop: 10, borderTop: '1px solid rgba(255,255,255,0.2)' }}>
+              <div><div style={{ fontSize: 11, color: '#fde68a' }}>Giá trị còn lại</div><div style={{ fontSize: 18, fontWeight: 800 }}>{fmtNum(printVc.pointVCRemain)} điểm</div></div>
+              <div><div style={{ fontSize: 11, color: '#fde68a' }}>Hạn mức / lần</div><div style={{ fontSize: 18, fontWeight: 800 }}>{fmtNum(printVc.pointVCLimit)} điểm</div></div>
+              <div><div style={{ fontSize: 11, color: '#fde68a' }}>Hết hạn</div><div style={{ fontSize: 15, fontWeight: 700 }} className="mono">{printVc.pointExpireDate}</div></div>
+            </div>
+          </div>
+          <div className="muted">Áp dụng tại toàn bộ xưởng dịch vụ 3S Hyundai Thành Công trên toàn quốc.</div>
+        </Modal>
+      )}
     </>
   )
 }
@@ -483,7 +520,7 @@ function DealUsePromotionTab({ flash }) {
       </div>
 
       {eligible.length > 0 && (
-        <div className="card" style={{ background: '#fdf2f8' }}>
+        <div className="card" style={{ background: 'var(--brand-soft)' }}>
           <div className="section-h" style={{ marginTop: 0 }}>
             <span>Ưu đãi đủ điều kiện cho thẻ <span className="mono">{cardNo}</span></span>
             <button type="button" className="btn sm" onClick={saveUse}>Xác nhận Sử dụng ưu đãi</button>
