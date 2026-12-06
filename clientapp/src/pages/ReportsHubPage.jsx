@@ -77,8 +77,8 @@ export default function ReportsHubPage() {
       <div className="card">
         <div className="card-header">
           <div>
-            <h1 className="card-title">{active.title} <span className="pill">port 1:1 {active.code}</span></h1>
-            <div className="muted">API: <span className="mono">{active.path}</span></div>
+            <h1 className="card-title">{active.title} <span className="pill">{active.code}</span></h1>
+            <div className="muted">Đối soát số liệu và kết xuất báo cáo chuẩn vận hành đại lý</div>
           </div>
           <div className="row">
             <button type="button" className="btn sm" onClick={() => run(active, filters)}>Chạy báo cáo</button>

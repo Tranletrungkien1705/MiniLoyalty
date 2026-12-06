@@ -84,7 +84,7 @@ export default function LoginPage({ onLoggedIn }) {
 
         {demos.length > 0 && (
           <div style={{ marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
-            <div className="muted" style={{ fontSize: 11.5, marginBottom: 6 }}>Tài khoản trải nghiệm nhanh (chọn để điền sẵn thông tin):</div>
+            <div className="muted" style={{ fontSize: 11.5, marginBottom: 6 }}>Tài khoản đăng nhập nhanh:</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {demos.map(u => (
                 <button

@@ -1,42 +1,57 @@
 /**
  * PromotionsVouchersPage.jsx — Quản lý Chương trình Ưu đãi, Voucher Xe mới,
- * Voucher Hội viên (kèm In E-Voucher) và Sử dụng Ưu đãi.
+ * CT Tặng điểm Xe mới, Voucher Hội viên và Ghi nhận Sử dụng Ưu đãi.
  */
 import React, { useEffect, useState } from 'react'
-import { api, downloadCsv, exportRowsToCsv, fmtNum, todayIso } from '../api'
-import { Icon } from '../components/EnterprisePrimitives'
+import { api, downloadCsv, exportRowsToCsv, fmtDate, fmtDateTime, fmtNum, todayIso } from '../api'
+import { CollapsibleFilterBar, DetailDrawer, Icon, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
 import { Flash, Modal, PickerField, PopupPickerModal, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
 
-export default function PromotionsVouchersPage() {
-  const [tab, setTab] = useState('promo')
+const PRM_STEPS = ['Khởi tạo', 'Phê duyệt (A)', 'Hiệu lực (F)']
+function prmStepIndex(status) {
+  const s = String(status || '').toUpperCase()
+  if (s === 'FINISH') return 3
+  if (s === 'APPROVE') return 2
+  if (s === 'PENDING') return 1
+  return 0
+}
+
+export default function PromotionsVouchersPage({ initialTab = 'promo' }) {
+  const [tab, setTab] = useState(initialTab)
   const [msg, setMsg] = useState(null)
   const flash = (ok, text) => { setMsg({ ok, text }); if (ok) setTimeout(() => setMsg(null), 5000) }
+
+  useEffect(() => {
+    setTab(initialTab)
+  }, [initialTab])
 
   return (
     <div>
       <div className="card">
         <div className="card-header">
           <div>
-            <h1 className="card-title">Chương trình Ưu đãi &amp; Voucher <span className="pill">port 1:1 Mst_PromotionProgram, Prm_VoucherNewCar, Crd_MemberVoucher</span></h1>
-            <div className="muted">Cấu hình CT Ưu đãi đa dòng theo hạng thẻ · Voucher Xe mới · Phát hành &amp; Sử dụng Voucher hội viên</div>
+            <h1 className="card-title">Chương trình Ưu đãi &amp; Voucher</h1>
+            <div className="muted">Thiết lập chương trình ưu đãi theo hạng thẻ, tặng Voucher / điểm mua xe mới và ghi nhận sử dụng ưu đãi tại xưởng 3S</div>
           </div>
           <div className="row">
-            {tab === 'voucherNew' && <button type="button" className="btn ghost sm" onClick={() => downloadCsv('/api/prm-voucher-new-car/export', {})}>Xuất CSV Voucher XM</button>}
-            {tab === 'memberVc' && <button type="button" className="btn ghost sm" onClick={() => downloadCsv('/api/crd-member-voucher-tx/export-rpt', {})}>Xuất CSV GD Voucher</button>}
+            {tab === 'voucherNew' && <button type="button" className="btn ghost sm" onClick={() => downloadCsv('/api/prm-voucher-new-car/export', {})}>Xuất Excel Voucher XM</button>}
+            {tab === 'memberVc' && <button type="button" className="btn ghost sm" onClick={() => downloadCsv('/api/crd-member-voucher-tx/export-rpt', {})}>Xuất Excel GD Voucher</button>}
           </div>
         </div>
 
         <div className="tabs">
-          <button type="button" id="tab-promo" className={`tab-btn ${tab === 'promo' ? 'active' : ''}`} onClick={() => setTab('promo')}>CT Ưu đãi (Mst_PromotionProgram)</button>
-          <button type="button" id="tab-vnew" className={`tab-btn ${tab === 'voucherNew' ? 'active' : ''}`} onClick={() => setTab('voucherNew')}>Voucher Xe mới (Prm_VoucherNewCar)</button>
-          <button type="button" id="tab-mvc" className={`tab-btn ${tab === 'memberVc' ? 'active' : ''}`} onClick={() => setTab('memberVc')}>Voucher Hội viên (Crd_MemberVoucher)</button>
-          <button type="button" id="tab-usep" className={`tab-btn ${tab === 'usePromo' ? 'active' : ''}`} onClick={() => setTab('usePromo')}>Sử dụng Ưu đãi (Crd_DealUsePromotion)</button>
+          <button type="button" id="tab-promo" className={`tab-btn ${tab === 'promo' ? 'active' : ''}`} onClick={() => setTab('promo')}>Quản lý CT Ưu đãi</button>
+          <button type="button" id="tab-vnew" className={`tab-btn ${tab === 'voucherNew' ? 'active' : ''}`} onClick={() => setTab('voucherNew')}>CT tặng Voucher xe mới</button>
+          <button type="button" id="tab-carnew" className={`tab-btn ${tab === 'carNew' ? 'active' : ''}`} onClick={() => setTab('carNew')}>CT tặng điểm xe mới</button>
+          <button type="button" id="tab-mvc" className={`tab-btn ${tab === 'memberVc' ? 'active' : ''}`} onClick={() => setTab('memberVc')}>Voucher Hội viên</button>
+          <button type="button" id="tab-usep" className={`tab-btn ${tab === 'usePromo' ? 'active' : ''}`} onClick={() => setTab('usePromo')}>Ghi nhận sử dụng ưu đãi</button>
         </div>
 
         <Flash msg={msg} onClose={() => setMsg(null)} />
 
         {tab === 'promo' && <PromoProgramsTab flash={flash} />}
         {tab === 'voucherNew' && <VoucherNewCarTab flash={flash} />}
+        {tab === 'carNew' && <CarNewPointsTab flash={flash} />}
         {tab === 'memberVc' && <MemberVoucherTab flash={flash} />}
         {tab === 'usePromo' && <DealUsePromotionTab flash={flash} />}
       </div>
@@ -44,56 +59,80 @@ export default function PromotionsVouchersPage() {
   )
 }
 
+/* ============================================================================
+   TAB 1: Chương trình Ưu đãi (Mst_PromotionProgram)
+   ============================================================================ */
 function PromoProgramsTab({ flash }) {
   const [rows, setRows] = useState([])
   const [dtls, setDtls] = useState([])
   const [specs, setSpecs] = useState([])
   const [kw, setKw] = useState('')
+  const [flagActive, setFlagActive] = useState('')
+  const [loading, setLoading] = useState(false)
   const [showCreate, setShowCreate] = useState(false)
   const [selected, setSelected] = useState(null)
 
-  const load = async (q = kw) => {
+  const load = async (q = kw, active = flagActive) => {
+    setLoading(true)
     try {
-      const r = await api.promoGet({ KeyWord: q })
+      const r = await api.promoGet({ KeyWord: q, FlagActive: active })
       setRows(r.lst_Mst_PromotionProgram || [])
       setDtls(r.lst_Mst_PromotionProgramDtl || [])
       setSpecs(r.lst_Mst_PromotionProgramSpec || [])
     } catch (e) { flash(false, e.message) }
+    finally { setLoading(false) }
   }
-  useEffect(() => { load('') }, [])
+  useEffect(() => { load('', '') }, [])
 
   const del = async (code) => {
     try {
       await api.promoDelete({ PrProgramCode: code })
       flash(true, `Đã xóa chương trình ${code}!`)
-      load(kw)
+      setSelected(null)
+      load(kw, flagActive)
     } catch (e) { flash(false, e.message) }
   }
 
   return (
     <>
-      <div className="filter-bar">
-        <div className="f-item" style={{ minWidth: 240 }}><label>Tìm kiếm mã / tên CT</label><input value={kw} onChange={e => setKw(e.target.value)} onKeyDown={e => e.key === 'Enter' && load(kw)} placeholder="PRM-..." /></div>
-        <button type="button" className="btn sm" onClick={() => load(kw)}>Tra cứu</button>
-        <div className="sp" />
-        <button type="button" className="btn ghost sm" onClick={() => exportRowsToCsv('Mst_PromotionProgram.csv', rows)}>Xuất CSV</button>
-        <button type="button" id="btn-new-promo" className="btn sm" onClick={() => setShowCreate(true)}>+ Tạo Chương trình Ưu đãi</button>
-      </div>
+      <CollapsibleFilterBar
+        title="Bộ lọc chương trình ưu đãi"
+        activeCount={(kw ? 1 : 0) + (flagActive ? 1 : 0)}
+        onSearch={() => load(kw, flagActive)}
+        onReset={() => { setKw(''); setFlagActive(''); load('', '') }}
+        headerActions={
+          <div className="row" style={{ gap: 6 }}>
+            <button type="button" className="btn ghost xs" onClick={() => exportRowsToCsv('ChuongTrinhUuDai.csv', rows)}>Xuất CSV</button>
+            <button type="button" id="btn-new-promo" className="btn xs" onClick={() => setShowCreate(true)}>+ Tạo Chương trình Ưu đãi</button>
+          </div>
+        }
+      >
+        <div><label>Mã / Tên chương trình</label><input value={kw} onChange={e => setKw(e.target.value)} onKeyDown={e => e.key === 'Enter' && load(kw, flagActive)} placeholder="PRM-..." /></div>
+        <div>
+          <label>Trạng thái hiệu lực</label>
+          <select value={flagActive} onChange={e => setFlagActive(e.target.value)}>
+            <option value="">Tất cả</option>
+            <option value="1">Đang hoạt động</option>
+            <option value="0">Ngưng áp dụng</option>
+          </select>
+        </div>
+      </CollapsibleFilterBar>
 
       <div className="table-wrap">
         <table>
-          <thead><tr><th>Mã CT</th><th>Tên chương trình</th><th>Hiệu lực</th><th>Phạm vi ĐL</th><th>Chi tiết hạng</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <thead><tr><th>Mã CT</th><th>Tên chương trình</th><th>Hiệu lực</th><th>Phạm vi ĐL</th><th>Định mức theo hạng</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
           <tbody>
-            {rows.map(p => {
+            {loading && <SkeletonRows cols={7} rows={4} />}
+            {!loading && rows.map(p => {
               const pDtls = dtls.filter(d => d.prProgramCode === p.prProgramCode)
               const pSpecs = specs.filter(s => s.prProgramCode === p.prProgramCode)
               return (
                 <tr key={p.prProgramCode} className="clickable" onClick={() => setSelected({ p, pDtls, pSpecs })}>
-                  <td className="mono"><b>{p.prProgramCode}</b></td>
+                  <td><button type="button" className="code-link" onClick={e => { e.stopPropagation(); setSelected({ p, pDtls, pSpecs }) }}>{p.prProgramCode}</button></td>
                   <td><b>{p.prProgramName}</b><div className="muted" style={{ fontSize: 11.5 }}>{p.remark || ''}</div></td>
-                  <td className="mono" style={{ fontSize: 12 }}>{p.effDateStart} → {p.effDateEnd}</td>
+                  <td className="mono" style={{ fontSize: 12 }}>{fmtDate(p.effDateStart)} → {fmtDate(p.effDateEnd)}</td>
                   <td>{p.flagAllDL === '1' ? <span className="pill">Tất cả ĐL</span> : `${pSpecs.length} ĐL`}</td>
-                  <td style={{ fontSize: 12 }}>{pDtls.map(d => `${d.cardType}:${d.qty}${d.unit}`).join(' · ') || '—'}</td>
+                  <td style={{ fontSize: 12 }}>{pDtls.map(d => `${d.cardType}: ${d.qty} ${d.unit}`).join(' · ') || '—'}</td>
                   <td><StatusBadge value={p.flagActive} /></td>
                   <td onClick={e => e.stopPropagation()}>
                     <button type="button" className="btn danger xs" onClick={() => del(p.prProgramCode)}>Xóa</button>
@@ -101,7 +140,7 @@ function PromoProgramsTab({ flash }) {
                 </tr>
               )
             })}
-            {rows.length === 0 && <tr><td colSpan={7} className="center muted" style={{ padding: 20 }}>Chưa có chương trình ưu đãi.</td></tr>}
+            {!loading && rows.length === 0 && <tr><td colSpan={7} className="center muted" style={{ padding: 20 }}>Chưa có chương trình ưu đãi.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -109,23 +148,29 @@ function PromoProgramsTab({ flash }) {
       {showCreate && (
         <PromoCreateModal
           onClose={() => setShowCreate(false)}
-          onSaved={(code) => { setShowCreate(false); flash(true, `Đã lưu chương trình ${code}!`); load(kw) }}
+          onSaved={(code) => { setShowCreate(false); flash(true, `Đã lưu chương trình ${code}!`); load(kw, flagActive) }}
         />
       )}
 
       {selected && (
-        <Modal title={`Chi tiết CT Ưu đãi ${selected.p.prProgramCode}`} size="wide" onClose={() => setSelected(null)}>
+        <DetailDrawer
+          title={`Chi tiết Chương trình Ưu đãi — ${selected.p.prProgramCode}`}
+          subtitle={selected.p.prProgramName}
+          narrow
+          onClose={() => setSelected(null)}
+        >
           <div className="dl">
             <div className="dl-item"><span className="k">Mã CT</span><span className="v mono">{selected.p.prProgramCode}</span></div>
             <div className="dl-item"><span className="k">Tên chương trình</span><span className="v">{selected.p.prProgramName}</span></div>
-            <div className="dl-item"><span className="k">Hiệu lực</span><span className="v">{selected.p.effDateStart} → {selected.p.effDateEnd}</span></div>
-            <div className="dl-item"><span className="k">Ghi chú</span><span className="v">{selected.p.remark || '—'}</span></div>
+            <div className="dl-item"><span className="k">Hiệu lực</span><span className="v mono">{fmtDate(selected.p.effDateStart)} → {fmtDate(selected.p.effDateEnd)}</span></div>
+            <div className="dl-item"><span className="k">Trạng thái</span><span className="v"><StatusBadge value={selected.p.flagActive} /></span></div>
+            <div className="dl-item" style={{ gridColumn: '1 / -1' }}><span className="k">Ghi chú</span><span className="v">{selected.p.remark || '—'}</span></div>
           </div>
           <div className="section-h">Định mức theo Hạng thẻ ({selected.pDtls.length})</div>
-          <div className="table-wrap" style={{ marginBottom: 12 }}>
+          <div className="table-wrap" style={{ marginBottom: 14 }}>
             <table>
               <thead><tr><th>Hạng thẻ</th><th className="right">Số lượng</th><th>ĐVT</th><th>Trạng thái</th></tr></thead>
-              <tbody>{selected.pDtls.map((d, i) => <tr key={i}><td><RankBadge rank={d.cardType} /></td><td className="right">{d.qty}</td><td>{d.unit}</td><td><StatusBadge value={d.flagActive} /></td></tr>)}</tbody>
+              <tbody>{selected.pDtls.map((d, i) => <tr key={i}><td><RankBadge rank={d.cardType} /></td><td className="right tnum">{d.qty}</td><td>{d.unit}</td><td><StatusBadge value={d.flagActive} /></td></tr>)}</tbody>
             </table>
           </div>
           {selected.p.flagAllDL !== '1' && (
@@ -134,7 +179,7 @@ function PromoProgramsTab({ flash }) {
               <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>{selected.pSpecs.map((s, i) => <span key={i} className="pill">{s.dlCode}</span>)}</div>
             </>
           )}
-        </Modal>
+        </DetailDrawer>
       )}
     </>
   )
@@ -174,7 +219,7 @@ function PromoCreateModal({ onClose, onSaved }) {
 
   return (
     <Modal
-      title="Tạo Chương trình Ưu đãi đa dòng (Mst_PromotionProgram)"
+      title="Tạo Chương trình Ưu đãi đa dòng"
       size="wide"
       onClose={onClose}
       footer={
@@ -194,15 +239,15 @@ function PromoCreateModal({ onClose, onSaved }) {
           <div>
             <label>Phạm vi đại lý</label>
             <select value={hdr.FlagAllDL} onChange={e => setHdr({ ...hdr, FlagAllDL: e.target.value })}>
-              <option value="1">Áp dụng tất cả đại lý (1)</option>
-              <option value="0">Chỉ đại lý chỉ định (0)</option>
+              <option value="1">Áp dụng tất cả đại lý</option>
+              <option value="0">Chỉ đại lý chỉ định</option>
             </select>
           </div>
           <div><label>Ghi chú</label><input value={hdr.Remark} onChange={e => setHdr({ ...hdr, Remark: e.target.value })} /></div>
         </div>
 
         <div className="section-h">
-          <span>Định mức theo Hạng thẻ (Lst_Mst_PromotionProgramDtl)</span>
+          <span>Định mức theo Hạng thẻ</span>
           <button type="button" className="btn ghost xs" onClick={() => setDtls(p => [...p, { CardType: 'S', Qty: 1, Unit: 'Lần' }])}>+ Thêm dòng hạng</button>
         </div>
         <div className="table-wrap" style={{ marginBottom: 12 }}>
@@ -213,7 +258,7 @@ function PromoCreateModal({ onClose, onSaved }) {
                 <tr key={i}>
                   <td>
                     <select value={d.CardType} onChange={e => setDtls(p => p.map((x, idx) => idx === i ? { ...x, CardType: e.target.value } : x))}>
-                      <option value="I">I</option><option value="N">N</option><option value="S">S</option><option value="G">G</option><option value="P">P</option>
+                      <option value="I">I — Tiêu chuẩn</option><option value="N">N — Xe mới</option><option value="S">S — Bạc</option><option value="G">G — Vàng</option><option value="P">P — Bạch kim</option>
                     </select>
                   </td>
                   <td><input type="number" value={d.Qty} onChange={e => setDtls(p => p.map((x, idx) => idx === i ? { ...x, Qty: e.target.value } : x))} /></td>
@@ -229,7 +274,7 @@ function PromoCreateModal({ onClose, onSaved }) {
           <div>
             <div className="row" style={{ marginBottom: 6 }}>
               <label style={{ margin: 0 }}>Đại lý áp dụng ({specs.length})</label>
-              <button type="button" className="btn ghost xs" onClick={() => setShowPickDl(true)}>+ Chọn Đại lý (Popup)</button>
+              <button type="button" className="btn ghost xs" onClick={() => setShowPickDl(true)}>+ Chọn Đại lý</button>
             </div>
             <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
               {specs.map(dl => <span key={dl} className="pill">{dl}</span>)}
@@ -249,47 +294,85 @@ function PromoCreateModal({ onClose, onSaved }) {
   )
 }
 
+/* ============================================================================
+   TAB 2: Chương trình Tặng Voucher Xe mới (Prm_VoucherNewCar)
+   ============================================================================ */
 function VoucherNewCarTab({ flash }) {
   const [rows, setRows] = useState([])
+  const [filter, setFilter] = useState({ KeyWord: '', PrmVoucherStatus: '', CreateDTimeUTCFrom: '' })
+  const [loading, setLoading] = useState(false)
   const [showCreate, setShowCreate] = useState(false)
+  const [detail, setDetail] = useState(null)
 
-  const load = async () => {
+  const load = async (f = filter) => {
+    setLoading(true)
     try {
-      const r = await api.prmVoucherNewCarGet({ Ft_PageIndex: 0, Ft_PageSize: 50 })
+      const clean = { Ft_PageIndex: 0, Ft_PageSize: 50 }
+      for (const [k, v] of Object.entries(f)) if (v) clean[k] = v
+      const r = await api.prmVoucherNewCarGet(clean)
       setRows(r.lst_Prm_VoucherNewCar || [])
     } catch (e) { flash(false, e.message) }
+    finally { setLoading(false) }
   }
-  useEffect(() => { load() }, [])
+  useEffect(() => { load(filter) }, [])
+
+  const openDetail = async (code) => {
+    try {
+      const r = await api.prmVoucherNewCarByCode(code)
+      setDetail(r.data)
+    } catch (e) { flash(false, e.message) }
+  }
 
   const act = async (code, type) => {
     try {
       if (type === 'approve') await api.prmVoucherNewCarApprove({ PrmVoucherCode: code })
       else if (type === 'finish') await api.prmVoucherNewCarFinish({ PrmVoucherCode: code })
       else await api.prmVoucherNewCarCancel({ PrmVoucherCode: code })
-      flash(true, `Đã ${type} CT Voucher ${code}!`)
-      load()
+      flash(true, `Đã xử lý CT Voucher ${code}!`)
+      setDetail(null)
+      load(filter)
     } catch (e) { flash(false, e.message) }
   }
 
   return (
     <>
-      <div className="toolbar">
-        <span className="muted">Quản lý chương trình Voucher tặng khi mua xe mới (Prm_VoucherNewCar)</span>
-        <div className="sp" />
-        <button type="button" className="btn sm" onClick={() => setShowCreate(true)}>+ Tạo CT Voucher Xe mới</button>
-      </div>
+      <CollapsibleFilterBar
+        title="Điều kiện tra cứu CT tặng Voucher xe mới"
+        activeCount={Object.values(filter).filter(Boolean).length}
+        onSearch={() => load(filter)}
+        onReset={() => { const nf = { KeyWord: '', PrmVoucherStatus: '', CreateDTimeUTCFrom: '' }; setFilter(nf); load(nf) }}
+        headerActions={
+          <button type="button" id="btn-new-voucher-car" className="btn xs" onClick={() => setShowCreate(true)}>+ Tạo CT Voucher Xe mới</button>
+        }
+      >
+        <div><label>Ngày tạo từ</label><input type="date" value={filter.CreateDTimeUTCFrom} onChange={e => setFilter({ ...filter, CreateDTimeUTCFrom: e.target.value })} /></div>
+        <div><label>Mã / Tên chương trình</label><input value={filter.KeyWord} onChange={e => setFilter({ ...filter, KeyWord: e.target.value })} placeholder="PRM-VNC-..." /></div>
+        <div>
+          <label>Trạng thái CT</label>
+          <select value={filter.PrmVoucherStatus} onChange={e => setFilter({ ...filter, PrmVoucherStatus: e.target.value })}>
+            <option value="">Tất cả</option>
+            <option value="PENDING">Chờ duyệt</option>
+            <option value="APPROVE">Đã duyệt</option>
+            <option value="FINISH">Hoàn tất</option>
+            <option value="CANCEL">Đã hủy</option>
+          </select>
+        </div>
+      </CollapsibleFilterBar>
+
       <div className="table-wrap">
         <table>
-          <thead><tr><th>Mã CT</th><th>Tên chương trình</th><th>Hiệu lực</th><th>Điểm AllModel</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <thead><tr><th>Mã CT</th><th>Tên chương trình</th><th>Hiệu lực</th><th>Phạm vi / Điểm</th><th>Ngày duyệt</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
           <tbody>
-            {rows.map(r => (
-              <tr key={r.prmVoucherCode}>
-                <td className="mono"><b>{r.prmVoucherCode}</b></td>
-                <td>{r.prmVoucherName}</td>
-                <td className="mono" style={{ fontSize: 12 }}>{r.effDateStart} → {r.effDateEnd || '∞'}</td>
-                <td className="right">{r.flagAllModel === '1' ? fmtNum(r.pointVoucherAllModel) : 'Theo dòng xe'}</td>
+            {loading && <SkeletonRows cols={7} rows={4} />}
+            {!loading && rows.map(r => (
+              <tr key={r.prmVoucherCode} className="clickable" onClick={() => openDetail(r.prmVoucherCode)}>
+                <td><button type="button" className="code-link" onClick={e => { e.stopPropagation(); openDetail(r.prmVoucherCode) }}>{r.prmVoucherCode}</button></td>
+                <td><b>{r.prmVoucherName}</b></td>
+                <td className="mono" style={{ fontSize: 12 }}>{fmtDate(r.effDateStart)} → {r.effDateEnd ? fmtDate(r.effDateEnd) : '∞'}</td>
+                <td className="tnum">{r.flagAllModel === '1' ? `${fmtNum(r.pointVoucherAllModel)} điểm (Tất cả Model)` : 'Theo từng Model xe'}</td>
+                <td className="mono" style={{ fontSize: 12 }}>{fmtDateTime(r.apprDTimeUTC || r.finishDTimeUTC)}</td>
                 <td><StatusBadge value={r.prmVoucherStatus} /></td>
-                <td>
+                <td onClick={e => e.stopPropagation()}>
                   <div className="row" style={{ gap: 4 }}>
                     {r.prmVoucherStatus === 'PENDING' && <button type="button" className="btn info xs" onClick={() => act(r.prmVoucherCode, 'approve')}>Duyệt</button>}
                     {r.prmVoucherStatus === 'APPROVE' && <button type="button" className="btn success xs" onClick={() => act(r.prmVoucherCode, 'finish')}>Hoàn tất</button>}
@@ -298,11 +381,74 @@ function VoucherNewCarTab({ flash }) {
                 </td>
               </tr>
             ))}
-            {rows.length === 0 && <tr><td colSpan={6} className="center muted" style={{ padding: 20 }}>Chưa có CT Voucher.</td></tr>}
+            {!loading && rows.length === 0 && <tr><td colSpan={7} className="center muted" style={{ padding: 20 }}>Chưa có chương trình Voucher xe mới.</td></tr>}
           </tbody>
         </table>
       </div>
-      {showCreate && <VoucherNewCarCreateModal onClose={() => setShowCreate(false)} onSaved={() => { setShowCreate(false); flash(true, 'Đã tạo CT Voucher xe mới!'); load() }} />}
+
+      {showCreate && (
+        <VoucherNewCarCreateModal
+          onClose={() => setShowCreate(false)}
+          onSaved={(approved) => {
+            setShowCreate(false)
+            flash(true, `Đã ${approved ? 'Lưu và Duyệt' : 'Lưu'} CT Voucher xe mới thành công!`)
+            load(filter)
+          }}
+        />
+      )}
+
+      {detail && (
+        <DetailDrawer
+          title={`Chi tiết CT Voucher Xe mới — ${detail.prm_VoucherNewCar?.prmVoucherCode}`}
+          subtitle={detail.prm_VoucherNewCar?.prmVoucherName}
+          narrow
+          onClose={() => setDetail(null)}
+          headerExtra={
+            <div className="row" style={{ gap: 6 }}>
+              {detail.prm_VoucherNewCar?.prmVoucherStatus === 'PENDING' && (
+                <button type="button" className="btn info sm" onClick={() => act(detail.prm_VoucherNewCar.prmVoucherCode, 'approve')}>Duyệt chương trình</button>
+              )}
+              {detail.prm_VoucherNewCar?.prmVoucherStatus === 'APPROVE' && (
+                <button type="button" className="btn success sm" onClick={() => act(detail.prm_VoucherNewCar.prmVoucherCode, 'finish')}>Hoàn tất hiệu lực</button>
+              )}
+            </div>
+          }
+        >
+          <WorkflowStepper steps={PRM_STEPS} currentIdx={prmStepIndex(detail.prm_VoucherNewCar?.prmVoucherStatus)} />
+          <div className="dl">
+            <div className="dl-item"><span className="k">Mã chương trình</span><span className="v mono">{detail.prm_VoucherNewCar?.prmVoucherCode}</span></div>
+            <div className="dl-item"><span className="k">Tên chương trình</span><span className="v">{detail.prm_VoucherNewCar?.prmVoucherName}</span></div>
+            <div className="dl-item"><span className="k">Hiệu lực</span><span className="v mono">{fmtDate(detail.prm_VoucherNewCar?.effDateStart)} → {detail.prm_VoucherNewCar?.effDateEnd ? fmtDate(detail.prm_VoucherNewCar?.effDateEnd) : '∞'}</span></div>
+            <div className="dl-item"><span className="k">Giới hạn từ ngày giao xe</span><span className="v">{detail.prm_VoucherNewCar?.qtyDayLimitFDlvDate} ngày</span></div>
+            <div className="dl-item"><span className="k">Thời hạn Voucher</span><span className="v">{detail.prm_VoucherNewCar?.validityPeriod} tháng</span></div>
+            <div className="dl-item"><span className="k">Phạm vi Model</span><span className="v">{detail.prm_VoucherNewCar?.flagAllModel === '1' ? 'Tất cả Model' : 'Theo dòng xe chỉ định'}</span></div>
+          </div>
+
+          <div className="section-h">Chi tiết định mức Voucher theo Model ({(detail.lst_Prm_VoucherNewCarDtl || []).length})</div>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>STT</th><th>Model áp dụng</th><th className="right">Điểm tặng xe mới</th><th className="right">Dùng tối đa/lần DV</th><th>Mô tả</th></tr></thead>
+              <tbody>
+                {(detail.lst_Prm_VoucherNewCarDtl || []).map((d, i) => {
+                  const spec = (detail.lst_Prm_VoucherNewCarSpec || []).find(s => s.idx === d.idx)
+                  return (
+                    <tr key={i}>
+                      <td>{d.idx}</td>
+                      <td className="mono">{spec?.modelCode || 'Tất cả Model'}</td>
+                      <td className="right tnum"><b>{fmtNum(d.pointVoucher)}</b></td>
+                      <td className="right tnum">{fmtNum(d.pointUseLimit)}</td>
+                      <td>{d.remark || '—'}</td>
+                    </tr>
+                  )
+                })}
+                {(detail.lst_Prm_VoucherNewCarDtl || []).length === 0 && (
+                  <tr><td colSpan={5} className="center muted">Áp dụng chung toàn bộ Model: {fmtNum(detail.prm_VoucherNewCar?.pointVoucherAllModel)} điểm (tối đa {fmtNum(detail.prm_VoucherNewCar?.pointUseLimitAllModel)} điểm/lần).</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </DetailDrawer>
+      )}
     </>
   )
 }
@@ -310,80 +456,456 @@ function VoucherNewCarTab({ flash }) {
 function VoucherNewCarCreateModal({ onClose, onSaved }) {
   const [hdr, setHdr] = useState({
     PrmVoucherCode: `PRM-VNC-${Date.now().toString().slice(-5)}`,
-    PrmVoucherName: '', EffDateStart: todayIso(), EffDateEnd: '2027-12-31',
-    FlagAllModel: '1', PointVoucherAllModel: 1000, PointUseLimitAllModel: 500, ValidityPeriod: 12, QtyDayLimitFDlvDate: 30
+    PrmVoucherName: '',
+    EffDateStart: todayIso(),
+    EffDateEnd: '2027-12-31',
+    FlagAllModel: '0',
+    PointVoucherAllModel: 1000,
+    PointUseLimitAllModel: 500,
+    ValidityPeriod: 12,
+    QtyDayLimitFDlvDate: 30,
+    Remark: ''
   })
+  const [modelRows, setModelRows] = useState([
+    { ModelCode: 'SU2ID-CKD', PointVoucher: 1500, PointUseLimit: 500, Remark: 'Ưu đãi Creta thế hệ mới' }
+  ])
   const [err, setErr] = useState('')
-  const submit = async (e) => {
-    e.preventDefault(); setErr('')
+  const [saving, setSaving] = useState(false)
+
+  const submit = async (approveAfter) => {
+    setErr('')
+    if (!hdr.PrmVoucherName.trim()) return setErr('Vui lòng nhập Tên chương trình.')
+    if (hdr.FlagAllModel === '0' && modelRows.some(r => !r.ModelCode.trim() || Number(r.PointVoucher) <= 0 || Number(r.PointUseLimit) <= 0 || Number(r.PointUseLimit) > Number(r.PointVoucher))) {
+      return setErr('Mỗi dòng chi tiết cần chọn Model áp dụng, Điểm tặng > 0 và Điểm dùng tối đa <= Điểm tặng.')
+    }
+    setSaving(true)
     try {
+      const dtlList = hdr.FlagAllModel === '1'
+        ? []
+        : modelRows.map((r, i) => ({
+          Idx: i + 1,
+          PointVoucher: Number(r.PointVoucher) || 0,
+          PointUseLimit: Number(r.PointUseLimit) || 0,
+          Remark: r.Remark || ''
+        }))
+      const specList = hdr.FlagAllModel === '1'
+        ? []
+        : modelRows.map((r, i) => ({ Idx: i + 1, ModelCode: r.ModelCode.trim() }))
+
       await api.prmVoucherNewCarSave({
         Prm_VoucherNewCar: {
           ...hdr,
+          QtyDayLimitFDlvDate: Number(hdr.QtyDayLimitFDlvDate) || 30,
+          ValidityPeriod: Number(hdr.ValidityPeriod) || 12,
           PointVoucherAllModel: Number(hdr.PointVoucherAllModel) || 0,
           PointUseLimitAllModel: Number(hdr.PointUseLimitAllModel) || 0,
         },
-        Lst_Prm_VoucherNewCarDtl: [],
-        Lst_Prm_VoucherNewCarSpec: []
+        Lst_Prm_VoucherNewCarDtl: dtlList,
+        Lst_Prm_VoucherNewCarSpec: specList
       })
-      onSaved()
+      if (approveAfter) {
+        await api.prmVoucherNewCarApprove({ PrmVoucherCode: hdr.PrmVoucherCode })
+      }
+      onSaved(approveAfter)
     } catch (ex) { setErr(ex.message) }
+    finally { setSaving(false) }
   }
+
   return (
-    <Modal title="Tạo CT Voucher Xe mới (Prm_VoucherNewCar)" onClose={onClose} footer={<><button type="button" className="btn gray" onClick={onClose}>Hủy</button><button type="submit" form="vnc-form" className="btn">Lưu CT Voucher</button></>}>
-      <form id="vnc-form" onSubmit={submit}>
-        {err && <Flash msg={{ ok: false, text: err }} />}
+    <Modal
+      title="Tạo Chương trình tặng Voucher Xe mới"
+      size="xl"
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className="btn gray" onClick={onClose}>Đóng</button>
+          <button type="button" className="btn ghost" disabled={saving} onClick={() => submit(false)}>Lưu nháp</button>
+          <button type="button" className="btn" disabled={saving} onClick={() => submit(true)}>{saving ? 'Đang lưu...' : 'Lưu và Duyệt'}</button>
+        </>
+      }
+    >
+      {err && <Flash msg={{ ok: false, text: err }} />}
+      <div className="form-grid">
+        <div><label>Mã chương trình *</label><input value={hdr.PrmVoucherCode} onChange={e => setHdr({ ...hdr, PrmVoucherCode: e.target.value })} required /></div>
+        <div><label>Tên chương trình *</label><input value={hdr.PrmVoucherName} onChange={e => setHdr({ ...hdr, PrmVoucherName: e.target.value })} placeholder="Tặng Voucher bảo dưỡng xe mới" required /></div>
+        <div><label>Ngày giới hạn từ ngày giao xe *</label><input type="number" value={hdr.QtyDayLimitFDlvDate} onChange={e => setHdr({ ...hdr, QtyDayLimitFDlvDate: e.target.value })} /></div>
+        <div><label>Hiệu lực từ *</label><input type="date" value={hdr.EffDateStart} onChange={e => setHdr({ ...hdr, EffDateStart: e.target.value })} required /></div>
+        <div><label>Hiệu lực đến *</label><input type="date" value={hdr.EffDateEnd} onChange={e => setHdr({ ...hdr, EffDateEnd: e.target.value })} required /></div>
+        <div><label>Thời hạn Voucher (tháng) *</label><input type="number" value={hdr.ValidityPeriod} onChange={e => setHdr({ ...hdr, ValidityPeriod: e.target.value })} /></div>
+      </div>
+
+      <div className="row" style={{ marginBottom: 12, gap: 16 }}>
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, margin: 0, cursor: 'pointer' }}>
+          <input type="checkbox" checked={hdr.FlagAllModel === '1'} onChange={e => setHdr({ ...hdr, FlagAllModel: e.target.checked ? '1' : '0' })} />
+          <span>Áp dụng tất cả Model xe</span>
+        </label>
+      </div>
+
+      {hdr.FlagAllModel === '1' ? (
         <div className="form-grid">
-          <div><label>Mã CT *</label><input value={hdr.PrmVoucherCode} onChange={e => setHdr({ ...hdr, PrmVoucherCode: e.target.value })} required /></div>
-          <div><label>Tên CT *</label><input value={hdr.PrmVoucherName} onChange={e => setHdr({ ...hdr, PrmVoucherName: e.target.value })} required /></div>
-          <div><label>Hiệu lực từ *</label><input type="date" value={hdr.EffDateStart} onChange={e => setHdr({ ...hdr, EffDateStart: e.target.value })} required /></div>
-          <div><label>Hiệu lực đến *</label><input type="date" value={hdr.EffDateEnd} onChange={e => setHdr({ ...hdr, EffDateEnd: e.target.value })} required /></div>
-          <div><label>Điểm tặng (AllModel)</label><input type="number" value={hdr.PointVoucherAllModel} onChange={e => setHdr({ ...hdr, PointVoucherAllModel: e.target.value })} /></div>
-          <div><label>Giới hạn dùng/lần</label><input type="number" value={hdr.PointUseLimitAllModel} onChange={e => setHdr({ ...hdr, PointUseLimitAllModel: e.target.value })} /></div>
+          <div><label>Điểm tặng xe mới (Tất cả Model) *</label><input type="number" value={hdr.PointVoucherAllModel} onChange={e => setHdr({ ...hdr, PointVoucherAllModel: e.target.value })} /></div>
+          <div><label>Điểm sử dụng tối đa / lần dịch vụ *</label><input type="number" value={hdr.PointUseLimitAllModel} onChange={e => setHdr({ ...hdr, PointUseLimitAllModel: e.target.value })} /></div>
         </div>
-      </form>
+      ) : (
+        <div>
+          <div className="section-h">
+            <span>Chi tiết Model áp dụng &amp; định mức Voucher ({modelRows.length} dòng)</span>
+            <button
+              type="button"
+              className="btn ghost xs"
+              onClick={() => setModelRows(p => [...p, { ModelCode: '', PointVoucher: 1000, PointUseLimit: 500, Remark: '' }])}
+            >
+              + Thêm Model
+            </button>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Model áp dụng *</th><th>Điểm tặng xe mới *</th><th>Điểm dùng tối đa/lần *</th><th>Mô tả</th><th style={{ width: 60 }}>Xóa</th></tr></thead>
+              <tbody>
+                {modelRows.map((row, idx) => (
+                  <tr key={idx}>
+                    <td style={{ minWidth: 210 }}>
+                      <PickerField
+                        type="carModel"
+                        value={row.ModelCode}
+                        onChange={v => setModelRows(p => p.map((x, i) => i === idx ? { ...x, ModelCode: v } : x))}
+                      />
+                    </td>
+                    <td><input type="number" value={row.PointVoucher} onChange={e => setModelRows(p => p.map((x, i) => i === idx ? { ...x, PointVoucher: e.target.value } : x))} /></td>
+                    <td><input type="number" value={row.PointUseLimit} onChange={e => setModelRows(p => p.map((x, i) => i === idx ? { ...x, PointUseLimit: e.target.value } : x))} /></td>
+                    <td><input value={row.Remark} onChange={e => setModelRows(p => p.map((x, i) => i === idx ? { ...x, Remark: e.target.value } : x))} placeholder="Ghi chú dòng xe" /></td>
+                    <td>
+                      <button type="button" className="btn danger xs" disabled={modelRows.length <= 1} onClick={() => setModelRows(p => p.filter((_, i) => i !== idx))}>×</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </Modal>
   )
 }
 
-function MemberVoucherTab({ flash }) {
-  const [vouchers, setVouchers] = useState([])
-  const [txs, setTxs] = useState([])
-  const [showIssue, setShowIssue] = useState(false)
-  const [printVc, setPrintVc] = useState(null)
+/* ============================================================================
+   TAB 3: CT Tặng điểm xe mới (Prm_CarNew) — Đầy đủ Model detail & Approval
+   ============================================================================ */
+export function CarNewPointsTab({ flash }) {
+  const [rows, setRows] = useState([])
+  const [filter, setFilter] = useState({ KeyWord: '', DLCPCode: '', PRMCNStatus: '', CreateDTimeUTCFrom: '' })
+  const [loading, setLoading] = useState(false)
+  const [showCreate, setShowCreate] = useState(false)
+  const [detail, setDetail] = useState(null)
 
-  const load = async () => {
+  const load = async (f = filter) => {
+    setLoading(true)
     try {
-      const [v, t] = await Promise.all([api.memberVoucherList({}), api.memberVoucherTxSearch({})])
-      setVouchers(v.items || []); setTxs(t.items || [])
+      const clean = { Ft_PageIndex: 0, Ft_PageSize: 50 }
+      for (const [k, v] of Object.entries(f)) if (v) clean[k] = v
+      const r = await api.prmCarNewGet(clean)
+      setRows(r.lst_Prm_CarNew || [])
+    } catch (e) { flash(false, e.message) }
+    finally { setLoading(false) }
+  }
+  useEffect(() => { load(filter) }, [])
+
+  const openDetail = async (codeSys) => {
+    try {
+      const r = await api.prmCarNewByCode(codeSys)
+      setDetail(r.data)
     } catch (e) { flash(false, e.message) }
   }
-  useEffect(() => { load() }, [])
+
+  const act = async (codeSys, type) => {
+    try {
+      if (type === 'approve') await api.prmCarNewApprove({ PRMCNCodeSys: codeSys })
+      else if (type === 'finish') await api.prmCarNewFinish({ PRMCNCodeSys: codeSys })
+      else await api.prmCarNewCancel({ PRMCNCodeSys: codeSys })
+      flash(true, `Đã xử lý CT tặng điểm xe mới ${codeSys}!`)
+      setDetail(null)
+      load(filter)
+    } catch (e) { flash(false, e.message) }
+  }
 
   return (
     <>
-      <div className="toolbar">
-        <span className="muted">Voucher hiện có của hội viên: <b>{vouchers.length}</b></span>
-        <div className="sp" />
-        <button type="button" className="btn sm" onClick={() => setShowIssue(true)}>+ Phát hành Voucher (VOUCHERXM)</button>
+      <CollapsibleFilterBar
+        title="Điều kiện tra cứu CT tặng điểm xe mới"
+        activeCount={Object.values(filter).filter(Boolean).length}
+        onSearch={() => load(filter)}
+        onReset={() => { const nf = { KeyWord: '', DLCPCode: '', PRMCNStatus: '', CreateDTimeUTCFrom: '' }; setFilter(nf); load(nf) }}
+        headerActions={
+          <button type="button" id="btn-new-car-points" className="btn xs" onClick={() => setShowCreate(true)}>+ Tạo CT Tặng điểm xe mới</button>
+        }
+      >
+        <div><label>Ngày tạo từ</label><input type="date" value={filter.CreateDTimeUTCFrom} onChange={e => setFilter({ ...filter, CreateDTimeUTCFrom: e.target.value })} /></div>
+        <PickerField label="Đại lý áp dụng" type="dealer" value={filter.DLCPCode} onChange={v => setFilter({ ...filter, DLCPCode: v })} />
+        <div><label>Mã / Tên chương trình</label><input value={filter.KeyWord} onChange={e => setFilter({ ...filter, KeyWord: e.target.value })} placeholder="PRMCN..." /></div>
+        <div>
+          <label>Trạng thái CT</label>
+          <select value={filter.PRMCNStatus} onChange={e => setFilter({ ...filter, PRMCNStatus: e.target.value })}>
+            <option value="">Tất cả</option>
+            <option value="PENDING">Chờ duyệt</option>
+            <option value="APPROVE">Đã duyệt</option>
+            <option value="FINISH">Hoàn tất</option>
+            <option value="CANCEL">Đã hủy</option>
+          </select>
+        </div>
+      </CollapsibleFilterBar>
+
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>Đại lý</th><th>Mã CT</th><th>Tên chương trình</th><th>Hiệu lực</th><th>Điểm / Model</th><th>Ngày duyệt</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody>
+            {loading && <SkeletonRows cols={8} rows={4} />}
+            {!loading && rows.map(r => (
+              <tr key={r.prmcnCodeSys} className="clickable" onClick={() => openDetail(r.prmcnCodeSys)}>
+                <td className="mono">{r.dlcpCode}</td>
+                <td><button type="button" className="code-link" onClick={e => { e.stopPropagation(); openDetail(r.prmcnCodeSys) }}>{r.prmcnCode || r.prmcnCodeSys}</button></td>
+                <td><b>{r.prmcnName}</b></td>
+                <td className="mono" style={{ fontSize: 12 }}>{fmtDate(r.effDateStart)} → {r.effDateEnd ? fmtDate(r.effDateEnd) : '∞'}</td>
+                <td className="tnum">{r.flagAllModel === '1' ? `${fmtNum(r.pointValAllModel)} điểm (Tất cả Model)` : 'Theo từng Model xe'}</td>
+                <td className="mono" style={{ fontSize: 12 }}>{fmtDateTime(r.apprDTimeUTC || r.finishDTimeUTC)}</td>
+                <td><StatusBadge value={r.prmcnStatus} /></td>
+                <td onClick={e => e.stopPropagation()}>
+                  <div className="row" style={{ gap: 4 }}>
+                    {r.prmcnStatus === 'PENDING' && <button type="button" className="btn info xs" onClick={() => act(r.prmcnCodeSys, 'approve')}>Duyệt</button>}
+                    {r.prmcnStatus === 'APPROVE' && <button type="button" className="btn success xs" onClick={() => act(r.prmcnCodeSys, 'finish')}>Hoàn tất</button>}
+                    {(r.prmcnStatus === 'PENDING' || r.prmcnStatus === 'APPROVE') && <button type="button" className="btn gray xs" onClick={() => act(r.prmcnCodeSys, 'cancel')}>Hủy</button>}
+                  </div>
+                </td>
+              </tr>
+            ))}
+            {!loading && rows.length === 0 && <tr><td colSpan={8} className="center muted" style={{ padding: 20 }}>Chưa có chương trình tặng điểm xe mới.</td></tr>}
+          </tbody>
+        </table>
       </div>
+
+      {showCreate && (
+        <CarNewCreateModal
+          onClose={() => setShowCreate(false)}
+          onSaved={(approved) => {
+            setShowCreate(false)
+            flash(true, `Đã ${approved ? 'Lưu và Duyệt' : 'Lưu'} CT Tặng điểm xe mới thành công!`)
+            load(filter)
+          }}
+        />
+      )}
+
+      {detail && (
+        <DetailDrawer
+          title={`Chi tiết CT Tặng điểm Xe mới — ${detail.prm_CarNew?.prmcnCode || detail.prm_CarNew?.prmcnCodeSys}`}
+          subtitle={detail.prm_CarNew?.prmcnName}
+          narrow
+          onClose={() => setDetail(null)}
+          headerExtra={
+            <div className="row" style={{ gap: 6 }}>
+              {detail.prm_CarNew?.prmcnStatus === 'PENDING' && (
+                <button type="button" className="btn info sm" onClick={() => act(detail.prm_CarNew.prmcnCodeSys, 'approve')}>Duyệt chương trình</button>
+              )}
+              {detail.prm_CarNew?.prmcnStatus === 'APPROVE' && (
+                <button type="button" className="btn success sm" onClick={() => act(detail.prm_CarNew.prmcnCodeSys, 'finish')}>Hoàn tất hiệu lực</button>
+              )}
+            </div>
+          }
+        >
+          <WorkflowStepper steps={PRM_STEPS} currentIdx={prmStepIndex(detail.prm_CarNew?.prmcnStatus)} />
+          <div className="dl">
+            <div className="dl-item"><span className="k">Mã chương trình</span><span className="v mono">{detail.prm_CarNew?.prmcnCode}</span></div>
+            <div className="dl-item"><span className="k">Đại lý áp dụng</span><span className="v mono">{detail.prm_CarNew?.dlcpCode}</span></div>
+            <div className="dl-item"><span className="k">Tên chương trình</span><span className="v">{detail.prm_CarNew?.prmcnName}</span></div>
+            <div className="dl-item"><span className="k">Hiệu lực</span><span className="v mono">{fmtDate(detail.prm_CarNew?.effDateStart)} → {detail.prm_CarNew?.effDateEnd ? fmtDate(detail.prm_CarNew?.effDateEnd) : '∞'}</span></div>
+          </div>
+
+          <div className="section-h">Chi tiết điểm tặng theo Model ({(detail.lst_Prm_CarNewDtl || []).length})</div>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>STT</th><th>Model áp dụng</th><th className="right">Điểm tặng xe mới</th><th>Mô tả</th></tr></thead>
+              <tbody>
+                {(detail.lst_Prm_CarNewDtl || []).map((d, i) => {
+                  const spec = (detail.lst_Prm_CarNewSpec || []).find(s => s.idx === d.idx)
+                  return (
+                    <tr key={i}>
+                      <td>{d.idx}</td>
+                      <td className="mono">{spec?.modelCode || 'Tất cả Model'}</td>
+                      <td className="right tnum"><b>{fmtNum(d.pointVal)}</b></td>
+                      <td>{d.remark || '—'}</td>
+                    </tr>
+                  )
+                })}
+                {(detail.lst_Prm_CarNewDtl || []).length === 0 && (
+                  <tr><td colSpan={4} className="center muted">Áp dụng chung toàn bộ Model: {fmtNum(detail.prm_CarNew?.pointValAllModel)} điểm.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </DetailDrawer>
+      )}
+    </>
+  )
+}
+
+function CarNewCreateModal({ onClose, onSaved }) {
+  const [hdr, setHdr] = useState({
+    PRMCNCodeSys: `PRMCN.${Date.now().toString().slice(-6)}`,
+    PRMCNCode: `CT-XM-${Date.now().toString().slice(-4)}`,
+    PRMCNName: '',
+    DLCPCode: 'DL001',
+    EffDateStart: todayIso(),
+    EffDateEnd: '2027-12-31',
+    FlagAllModel: '0',
+    PointValAllModel: 1000,
+    Remark: ''
+  })
+  const [modelRows, setModelRows] = useState([
+    { ModelCode: 'SU2ID-CKD', PointVal: 1200, Remark: 'Tặng điểm mua mới Creta' }
+  ])
+  const [err, setErr] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  const submit = async (approveAfter) => {
+    setErr('')
+    if (!hdr.PRMCNName.trim()) return setErr('Vui lòng nhập Tên chương trình.')
+    if (hdr.FlagAllModel === '0' && modelRows.some(r => !r.ModelCode.trim() || Number(r.PointVal) <= 0)) {
+      return setErr('Mỗi dòng chi tiết cần chọn Model áp dụng và Điểm tặng > 0.')
+    }
+    setSaving(true)
+    try {
+      const dtlList = hdr.FlagAllModel === '1'
+        ? []
+        : modelRows.map((r, i) => ({ Idx: i + 1, PointVal: Number(r.PointVal) || 0, Remark: r.Remark || '' }))
+      const specList = hdr.FlagAllModel === '1'
+        ? []
+        : modelRows.map((r, i) => ({ Idx: i + 1, ModelCode: r.ModelCode.trim() }))
+
+      const r = await api.prmCarNewSave({
+        Prm_CarNew: { ...hdr, PointValAllModel: Number(hdr.PointValAllModel) || 0 },
+        Lst_Prm_CarNewDtl: dtlList,
+        Lst_Prm_CarNewSpec: specList
+      })
+      const codeSys = r.data?.prmcnCodeSys || hdr.PRMCNCodeSys
+      if (approveAfter) await api.prmCarNewApprove({ PRMCNCodeSys: codeSys })
+      onSaved(approveAfter)
+    } catch (ex) { setErr(ex.message) }
+    finally { setSaving(false) }
+  }
+
+  return (
+    <Modal
+      title="Tạo Chương trình Tặng điểm xe mới"
+      size="xl"
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className="btn gray" onClick={onClose}>Đóng</button>
+          <button type="button" className="btn ghost" disabled={saving} onClick={() => submit(false)}>Lưu nháp</button>
+          <button type="button" className="btn" disabled={saving} onClick={() => submit(true)}>{saving ? 'Đang lưu...' : 'Lưu và Duyệt'}</button>
+        </>
+      }
+    >
+      {err && <Flash msg={{ ok: false, text: err }} />}
+      <div className="form-grid">
+        <div><label>Mã chương trình *</label><input value={hdr.PRMCNCode} onChange={e => setHdr({ ...hdr, PRMCNCode: e.target.value })} required /></div>
+        <div><label>Tên chương trình *</label><input value={hdr.PRMCNName} onChange={e => setHdr({ ...hdr, PRMCNName: e.target.value })} required /></div>
+        <PickerField label="Đại lý áp dụng" type="dealer" value={hdr.DLCPCode} onChange={v => setHdr({ ...hdr, DLCPCode: v })} />
+        <div><label>Hiệu lực từ *</label><input type="date" value={hdr.EffDateStart} onChange={e => setHdr({ ...hdr, EffDateStart: e.target.value })} /></div>
+        <div><label>Hiệu lực đến *</label><input type="date" value={hdr.EffDateEnd} onChange={e => setHdr({ ...hdr, EffDateEnd: e.target.value })} /></div>
+      </div>
+
+      <div className="row" style={{ marginBottom: 12 }}>
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, margin: 0, cursor: 'pointer' }}>
+          <input type="checkbox" checked={hdr.FlagAllModel === '1'} onChange={e => setHdr({ ...hdr, FlagAllModel: e.target.checked ? '1' : '0' })} />
+          <span>Áp dụng tất cả Model xe</span>
+        </label>
+      </div>
+
+      {hdr.FlagAllModel === '1' ? (
+        <div className="form-grid">
+          <div><label>Điểm tặng (Tất cả Model) *</label><input type="number" value={hdr.PointValAllModel} onChange={e => setHdr({ ...hdr, PointValAllModel: e.target.value })} /></div>
+        </div>
+      ) : (
+        <div>
+          <div className="section-h">
+            <span>Chi tiết Model áp dụng &amp; điểm tặng ({modelRows.length} dòng)</span>
+            <button type="button" className="btn ghost xs" onClick={() => setModelRows(p => [...p, { ModelCode: '', PointVal: 1000, Remark: '' }])}>+ Thêm Model</button>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Model áp dụng *</th><th>Điểm tặng xe mới *</th><th>Mô tả</th><th style={{ width: 60 }}>Xóa</th></tr></thead>
+              <tbody>
+                {modelRows.map((row, idx) => (
+                  <tr key={idx}>
+                    <td style={{ minWidth: 210 }}>
+                      <PickerField
+                        type="carModel"
+                        value={row.ModelCode}
+                        onChange={v => setModelRows(p => p.map((x, i) => i === idx ? { ...x, ModelCode: v } : x))}
+                      />
+                    </td>
+                    <td><input type="number" value={row.PointVal} onChange={e => setModelRows(p => p.map((x, i) => i === idx ? { ...x, PointVal: e.target.value } : x))} /></td>
+                    <td><input value={row.Remark} onChange={e => setModelRows(p => p.map((x, i) => i === idx ? { ...x, Remark: e.target.value } : x))} /></td>
+                    <td><button type="button" className="btn danger xs" disabled={modelRows.length <= 1} onClick={() => setModelRows(p => p.filter((_, i) => i !== idx))}>×</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </Modal>
+  )
+}
+
+/* ============================================================================
+   TAB 4: Voucher Hội viên (Crd_MemberVoucher)
+   ============================================================================ */
+function MemberVoucherTab({ flash }) {
+  const [vouchers, setVouchers] = useState([])
+  const [txs, setTxs] = useState([])
+  const [q, setQ] = useState('')
+  const [showIssue, setShowIssue] = useState(false)
+  const [printVc, setPrintVc] = useState(null)
+
+  const load = async (kw = q) => {
+    try {
+      const [v, t] = await Promise.all([api.memberVoucherList({ Q: kw }), api.memberVoucherTxSearch({})])
+      setVouchers(v.items || []); setTxs(t.items || [])
+    } catch (e) { flash(false, e.message) }
+  }
+  useEffect(() => { load('') }, [])
+
+  return (
+    <>
+      <CollapsibleFilterBar
+        title="Bộ lọc Voucher hội viên"
+        activeCount={q ? 1 : 0}
+        onSearch={() => load(q)}
+        onReset={() => { setQ(''); load('') }}
+        headerActions={
+          <button type="button" className="btn xs" onClick={() => setShowIssue(true)}>+ Phát hành Voucher</button>
+        }
+      >
+        <div><label>Mã Voucher / Mã hội viên</label><input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && load(q)} placeholder="VC-XM-..." /></div>
+      </CollapsibleFilterBar>
+
       <div className="table-wrap" style={{ marginBottom: 16 }}>
         <table>
-          <thead><tr><th>Mã Voucher</th><th>Hội viên</th><th className="right">Tổng điểm</th><th className="right">Còn lại</th><th className="right">Giới hạn/lần</th><th>Lượt còn</th><th>Hết hạn</th><th>TT</th><th>Thao tác</th></tr></thead>
+          <thead><tr><th>Mã Voucher</th><th>Hội viên</th><th className="right">Tổng điểm</th><th className="right">Còn lại</th><th className="right">Giới hạn/lần</th><th>Lượt còn</th><th>Hết hạn</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
           <tbody>
             {vouchers.map(v => (
-              <tr key={`${v.memberNo}_${v.voucherNo}`}>
-                <td className="mono"><b>{v.voucherNo}</b></td>
+              <tr key={`${v.memberNo}_${v.voucherNo}`} className="clickable" onClick={() => setPrintVc(v)}>
+                <td><button type="button" className="code-link" onClick={e => { e.stopPropagation(); setPrintVc(v) }}>{v.voucherNo}</button></td>
                 <td><span className="mono">{v.memberNo}</span> · {v.memberName}</td>
-                <td className="right">{fmtNum(v.pointVCTotal)}</td>
-                <td className="right" style={{ fontWeight: 700, color: 'var(--success)' }}>{fmtNum(v.pointVCRemain)}</td>
-                <td className="right">{fmtNum(v.pointVCLimit)}</td>
-                <td>{v.qtyUseVCRemain}/{v.qtyUseVCLimit}</td>
-                <td className="mono">{v.pointExpireDate}</td>
+                <td className="right tnum">{fmtNum(v.pointVCTotal)}</td>
+                <td className="right tnum" style={{ fontWeight: 700, color: 'var(--ok)' }}>{fmtNum(v.pointVCRemain)}</td>
+                <td className="right tnum">{fmtNum(v.pointVCLimit)}</td>
+                <td className="tnum">{v.qtyUseVCRemain}/{v.qtyUseVCLimit}</td>
+                <td className="mono">{fmtDate(v.pointExpireDate)}</td>
                 <td><StatusBadge value={v.flagActive} /></td>
-                <td>
+                <td onClick={e => e.stopPropagation()}>
                   <button type="button" className="btn ghost xs" onClick={() => setPrintVc(v)}>
-                    <Icon name="printer" size={13} /> In Voucher
+                    <Icon name="printer" size={13} /> In E-Voucher
                   </button>
                 </td>
               </tr>
@@ -396,32 +918,31 @@ function MemberVoucherTab({ flash }) {
       <div className="section-h"><span>Sổ cái Giao dịch Voucher ({txs.length})</span></div>
       <div className="table-wrap">
         <table>
-          <thead><tr><th>RefNo</th><th>Hội viên</th><th>Loại GD</th><th className="right">Biến động</th><th className="right">Còn lại</th><th>Ngày GD</th></tr></thead>
+          <thead><tr><th>Số giao dịch</th><th>Hội viên</th><th>Loại GD</th><th className="right">Biến động</th><th className="right">Còn lại</th><th>Ngày giao dịch</th></tr></thead>
           <tbody>
             {txs.slice(0, 30).map((t, i) => (
               <tr key={t.autoId || i}>
                 <td className="mono">{t.refNo}</td><td className="mono">{t.memberNo}</td>
                 <td><StatusBadge value={t.dealPointType} /></td>
-                <td className="right">{fmtNum(t.pointChTotal)}</td><td className="right">{fmtNum(t.pointVCRemain)}</td>
-                <td className="muted">{t.createDTimeUTC}</td>
+                <td className="right tnum">{fmtNum(t.pointChTotal)}</td><td className="right tnum">{fmtNum(t.pointVCRemain)}</td>
+                <td className="muted mono">{fmtDateTime(t.createDTimeUTC)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      {showIssue && <IssueVoucherModal onClose={() => setShowIssue(false)} onSaved={() => { setShowIssue(false); flash(true, 'Đã phát hành voucher!'); load() }} />}
+      {showIssue && <IssueVoucherModal onClose={() => setShowIssue(false)} onSaved={() => { setShowIssue(false); flash(true, 'Đã phát hành voucher!'); load(q) }} />}
       {printVc && (
-        <Modal
+        <DetailDrawer
           title={`Phiếu E-Voucher Hyundai — ${printVc.voucherNo}`}
+          subtitle={printVc.memberName || printVc.memberNo}
+          narrow
           onClose={() => setPrintVc(null)}
-          footer={
-            <>
-              <button type="button" className="btn no-print" onClick={() => window.print()}>
-                <Icon name="printer" size={15} /> In Phiếu Voucher
-              </button>
-              <button type="button" className="btn gray no-print" onClick={() => setPrintVc(null)}>Đóng</button>
-            </>
+          headerExtra={
+            <button type="button" className="btn sm" onClick={() => window.print()}>
+              <Icon name="printer" size={14} /> In Phiếu Voucher
+            </button>
           }
         >
           <div className="print-card-preview">
@@ -431,11 +952,11 @@ function MemberVoucherTab({ flash }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 14, paddingTop: 10, borderTop: '1px solid rgba(255,255,255,0.2)' }}>
               <div><div style={{ fontSize: 11, color: '#fde68a' }}>Giá trị còn lại</div><div style={{ fontSize: 18, fontWeight: 800 }}>{fmtNum(printVc.pointVCRemain)} điểm</div></div>
               <div><div style={{ fontSize: 11, color: '#fde68a' }}>Hạn mức / lần</div><div style={{ fontSize: 18, fontWeight: 800 }}>{fmtNum(printVc.pointVCLimit)} điểm</div></div>
-              <div><div style={{ fontSize: 11, color: '#fde68a' }}>Hết hạn</div><div style={{ fontSize: 15, fontWeight: 700 }} className="mono">{printVc.pointExpireDate}</div></div>
+              <div><div style={{ fontSize: 11, color: '#fde68a' }}>Hết hạn</div><div style={{ fontSize: 15, fontWeight: 700 }} className="mono">{fmtDate(printVc.pointExpireDate)}</div></div>
             </div>
           </div>
-          <div className="muted">Áp dụng tại toàn bộ xưởng dịch vụ 3S Hyundai Thành Công trên toàn quốc.</div>
-        </Modal>
+          <div className="muted">Áp dụng tại toàn bộ xưởng dịch vụ 3S Hyundai trên toàn quốc.</div>
+        </DetailDrawer>
       )}
     </>
   )
@@ -456,7 +977,7 @@ function IssueVoucherModal({ onClose, onSaved }) {
     } catch (ex) { setErr(ex.message) }
   }
   return (
-    <Modal title="Phát hành Voucher cho Hội viên (VOUCHERXM)" onClose={onClose} footer={<><button type="button" className="btn gray" onClick={onClose}>Hủy</button><button type="submit" form="iv-form" className="btn">Phát hành</button></>}>
+    <Modal title="Phát hành Voucher cho Hội viên" onClose={onClose} footer={<><button type="button" className="btn gray" onClick={onClose}>Hủy</button><button type="submit" form="iv-form" className="btn">Phát hành</button></>}>
       <form id="iv-form" onSubmit={submit}>
         {err && <Flash msg={{ ok: false, text: err }} />}
         <div className="form-grid">
@@ -472,81 +993,140 @@ function IssueVoucherModal({ onClose, onSaved }) {
   )
 }
 
+/* ============================================================================
+   TAB 5: Ghi nhận sử dụng ưu đãi — Lookup theo SĐT hoặc Mã HV + Grid SL nhận lần này
+   ============================================================================ */
 function DealUsePromotionTab({ flash }) {
   const [deals, setDeals] = useState([])
+  const [phoneNo, setPhoneNo] = useState('')
   const [memberNo, setMemberNo] = useState('HV000007')
-  const [eligible, setEligible] = useState([])
-  const [cardNo, setCardNo] = useState('')
   const [dlCode, setDlCode] = useState('DL001')
+  const [dealNo, setDealNo] = useState(() => `DUP-${Date.now().toString().slice(-6)}`)
+  const [cardInfo, setCardInfo] = useState(null)
+  const [eligible, setEligible] = useState([])
+  const [saving, setSaving] = useState(false)
 
   const loadDeals = async () => {
     try {
       const r = await api.dealUsePromoDeals({})
-      setDeals(r.data?.lst_Crd_DealUsePromotion || r.lst_Crd_DealUsePromotion || [])
+      setDeals(r.data?.lst_Crd_DealUsePromotion || r.data?.dataList || r.lst_Crd_DealUsePromotion || [])
     } catch (e) { flash(false, e.message) }
   }
   useEffect(() => { loadDeals() }, [])
 
-  const checkEligible = async () => {
+  const lookupByPhone = async () => {
+    if (!phoneNo.trim()) return flash(false, 'Vui lòng nhập Số điện thoại để tra cứu.')
     try {
-      const r = await api.dealUsePromoForMember({ MemberNo: memberNo })
-      const list = r.data?.lst_Mst_PromotionProgram || r.lst_Mst_PromotionProgram || []
-      setEligible(list.map(x => ({ ...x, qtyUse: 1 })))
-      if (list.length > 0) setCardNo(list[0].cardNo || '')
-      else flash(false, 'Hội viên không có ưu đãi khả dụng.')
-    } catch (e) { flash(false, e.message) }
+      const r = await api.dealUsePromoByPhone(phoneNo.trim())
+      const d = r.data || {}
+      const c = d.crd_Card || null
+      const list = d.lst_Crd_DealUsePromotionDtl || []
+      setCardInfo(c)
+      if (c?.memberNo) setMemberNo(c.memberNo)
+      setEligible(list.map(x => ({ ...x, qtyUse: 0 })))
+      if (list.length === 0) flash(false, 'Hội viên không có ưu đãi khả dụng trong kỳ hiện tại.')
+    } catch (e) { setCardInfo(null); setEligible([]); flash(false, e.message) }
+  }
+
+  const lookupByMember = async () => {
+    if (!memberNo.trim()) return flash(false, 'Vui lòng nhập hoặc chọn Mã hội viên.')
+    try {
+      const r = await api.dealUsePromoByMember(memberNo.trim())
+      const d = r.data || {}
+      const c = d.crd_Card || null
+      const list = d.lst_Crd_DealUsePromotionDtl || []
+      setCardInfo(c)
+      if (c?.phoneNo) setPhoneNo(c.phoneNo)
+      setEligible(list.map(x => ({ ...x, qtyUse: 0 })))
+      if (list.length === 0) flash(false, 'Hội viên không có ưu đãi khả dụng trong kỳ hiện tại.')
+    } catch (e) { setCardInfo(null); setEligible([]); flash(false, e.message) }
   }
 
   const saveUse = async () => {
-    const items = eligible.filter(x => Number(x.qtyUse) > 0).map(x => ({ PrProgramCode: x.prProgramCode, QtyPrChTotal: Number(x.qtyUse), Remark: 'Dùng ưu đãi qua SPA' }))
-    if (items.length === 0) return
+    const items = eligible
+      .filter(x => Number(x.qtyUse) > 0)
+      .map(x => ({ PrProgramCode: x.prProgramCode, QtyPrChTotal: Number(x.qtyUse), Remark: 'Ghi nhận sử dụng ưu đãi tại xưởng' }))
+    if (items.length === 0) return flash(false, 'Nhập SL nhận lần này > 0 cho ít nhất 1 ưu đãi.')
+    setSaving(true)
     try {
-      await api.dealUsePromoSave({ CardNo: cardNo, DLCPCode: dlCode, Lst_Crd_DealUsePromotionDtl: items })
+      await api.dealUsePromoSave({ CardNo: cardInfo?.cardNo, DLCPCode: dlCode, Lst_Crd_DealUsePromotionDtl: items })
       flash(true, 'Đã ghi nhận sử dụng ưu đãi thành công!')
-      setEligible([]); loadDeals()
+      setDealNo(`DUP-${Date.now().toString().slice(-6)}`)
+      setEligible([]); setCardInfo(null); loadDeals()
     } catch (e) { flash(false, e.message) }
+    finally { setSaving(false) }
   }
 
   return (
     <div>
-      <div className="filter-bar">
-        <div className="f-item" style={{ minWidth: 210 }}>
-          <PickerField label="Kiểm tra ưu đãi cho Hội viên" type="activeMember" value={memberNo} onChange={setMemberNo} />
+      <div className="cfb-card">
+        <div className="cfb-head">
+          <div className="cfb-title"><Icon name="gift" size={14} /><span>Tra cứu hội viên ghi nhận sử dụng ưu đãi</span></div>
+          <button type="button" className="btn sm" disabled={eligible.length === 0 || saving} onClick={saveUse}>
+            {saving ? 'Đang lưu...' : 'Lưu ghi nhận ưu đãi'}
+          </button>
         </div>
-        <div className="f-item" style={{ minWidth: 180 }}>
-          <PickerField label="Đại lý thực hiện" type="dealer" value={dlCode} onChange={setDlCode} />
+        <div className="cfb-body">
+          <div className="cfb-grid">
+            <div><label>Mã lần ghi nhận</label><input value={dealNo} readOnly /></div>
+            <div>
+              <label>Số điện thoại *</label>
+              <div className="picker-box">
+                <input id="dup-phone-input" value={phoneNo} onChange={e => setPhoneNo(e.target.value)} onKeyDown={e => e.key === 'Enter' && lookupByPhone()} placeholder="0901..." />
+                <button type="button" id="btn-dup-phone-lookup" className="btn sm" onClick={lookupByPhone} title="Tra cứu theo Số điện thoại"><Icon name="search" size={14} /></button>
+              </div>
+            </div>
+            <div>
+              <label>Mã hội viên *</label>
+              <div className="picker-box">
+                <input id="dup-member-input" value={memberNo} onChange={e => setMemberNo(e.target.value)} onKeyDown={e => e.key === 'Enter' && lookupByMember()} placeholder="HV000007" />
+                <button type="button" id="btn-dup-member-lookup" className="btn sm" onClick={lookupByMember} title="Tra cứu theo Mã hội viên"><Icon name="search" size={14} /></button>
+              </div>
+            </div>
+            <PickerField label="Đại lý ghi nhận" type="dealer" value={dlCode} onChange={setDlCode} />
+            <div><label>Tên khách hàng</label><input id="dup-membername-input" value={cardInfo?.memberName || ''} readOnly placeholder="Tự điền khi tra cứu" /></div>
+            <div><label>Mã kỳ xét hạng</label><input id="dup-cardno-input" value={cardInfo?.cardNo || ''} readOnly /></div>
+            <div><label>Biển số xe</label><input id="dup-carno-input" value={cardInfo?.carNo || ''} readOnly /></div>
+            <div><label>Số khung (VIN)</label><input id="dup-vin-input" value={cardInfo?.vin || ''} readOnly /></div>
+            <div><label>Hạng sử dụng</label><input id="dup-rank-input" value={cardInfo?.cardTypeUse || ''} readOnly /></div>
+          </div>
         </div>
-        <button type="button" className="btn sm" onClick={checkEligible}>Kiểm tra ưu đãi khả dụng</button>
       </div>
 
       {eligible.length > 0 && (
-        <div className="card" style={{ background: 'var(--brand-soft)' }}>
+        <div className="card" style={{ background: 'var(--brand-soft)', borderColor: 'var(--brand-border)' }}>
           <div className="section-h" style={{ marginTop: 0 }}>
-            <span>Ưu đãi đủ điều kiện cho thẻ <span className="mono">{cardNo}</span></span>
-            <button type="button" className="btn sm" onClick={saveUse}>Xác nhận Sử dụng ưu đãi</button>
+            <span>Thông tin ưu đãi khả dụng — Thẻ <span className="mono">{cardInfo?.cardNo}</span> (<RankBadge rank={cardInfo?.cardTypeUse} />)</span>
+            <button type="button" className="btn sm" disabled={saving} onClick={saveUse}>Lưu xác nhận sử dụng</button>
           </div>
-          <table>
-            <thead><tr><th>Mã CT</th><th>Tên ưu đãi</th><th>Còn lại</th><th>Số lượng dùng</th></tr></thead>
-            <tbody>
-              {eligible.map((x, i) => (
-                <tr key={x.prProgramCode}>
-                  <td className="mono">{x.prProgramCode}</td><td>{x.prProgramName}</td>
-                  <td>{x.qtyRemain} {x.unit}</td>
-                  <td style={{ width: 140 }}><input type="number" min="0" max={x.qtyRemain} value={x.qtyUse} onChange={e => setEligible(p => p.map((r, idx) => idx === i ? { ...r, qtyUse: e.target.value } : r))} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>STT</th><th>Mã chương trình</th><th>Tên chương trình</th><th>Hiệu lực</th><th className="right">SL ưu đãi</th><th className="right">SL còn lại</th><th style={{ width: 150 }}>SL nhận lần này</th></tr></thead>
+              <tbody>
+                {eligible.map((x, i) => (
+                  <tr key={x.prProgramCode}>
+                    <td>{i + 1}</td>
+                    <td className="mono"><b>{x.prProgramCode}</b></td>
+                    <td><b>{x.prProgramName}</b><div className="muted" style={{ fontSize: 11.5 }}>{x.remark || ''}</div></td>
+                    <td className="mono" style={{ fontSize: 12 }}>{fmtDate(x.effDateStart)} → {fmtDate(x.effDateEnd)}</td>
+                    <td className="right tnum">{fmtNum(x.qtyPr)} {x.unit}</td>
+                    <td className="right tnum" style={{ fontWeight: 700, color: 'var(--ok)' }}>{fmtNum(x.qtyRemain)} {x.unit}</td>
+                    <td><input type="number" min="0" max={x.qtyRemain} value={x.qtyUse} onChange={e => setEligible(p => p.map((r, idx) => idx === i ? { ...r, qtyUse: e.target.value } : r))} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       <div className="section-h"><span>Lịch sử Phiếu sử dụng ưu đãi ({deals.length})</span></div>
       <div className="table-wrap">
         <table>
-          <thead><tr><th>Số phiếu</th><th>Số thẻ</th><th>Hội viên</th><th>Đại lý</th><th>Thời gian</th></tr></thead>
+          <thead><tr><th>Số phiếu</th><th>Mã kỳ thẻ</th><th>Hội viên</th><th>Đại lý</th><th>Thời gian</th></tr></thead>
           <tbody>
             {deals.map((d, i) => (
-              <tr key={d.dealUsePrmNo || i}><td className="mono">{d.dealUsePrmNo}</td><td className="mono">{d.cardNo}</td><td>{d.memberNo} · {d.memberName}</td><td className="mono">{d.dlcpCode}</td><td className="muted">{d.usePrmDTime}</td></tr>
+              <tr key={d.dealUsePrmNo || i}><td className="mono"><b>{d.dealUsePrmNo}</b></td><td className="mono">{d.cardNo}</td><td>{d.memberNo} · {d.memberName}</td><td className="mono">{d.dlcpCode}</td><td className="muted mono">{fmtDateTime(d.usePrmDTime)}</td></tr>
             ))}
             {deals.length === 0 && <tr><td colSpan={5} className="center muted">Chưa có phiếu sử dụng ưu đãi.</td></tr>}
           </tbody>

@@ -1,8 +1,7 @@
 /**
- * App.jsx — Khung ứng dụng 2 tầng eCore+ (eCore+ 2-Level Clean Enterprise Shell) cho Hyundai Membership.
+ * App.jsx — Khung ứng dụng 2 tầng cho Hyundai Membership Loyalty.
  * - Top Navbar (#00703c, 56px): Brand Hyundai Membership + 5 Tab phân hệ chính + Ctrl+K + Cổng Khách hàng + User/Đăng xuất.
- * - Sub-Sidebar trái nền trắng (#ffffff, 236px, thu gọn được): CHỈ hiển thị các mục con của Tab đang chọn + ô lọc nhanh.
- * - Bảo toàn 100% routes, CommandPalette (Ctrl+K), 79 phân hệ CATALOG_REGISTRY và luồng đăng nhập.
+ * - Sub-Sidebar trái nền trắng (#ffffff, 236px, thu gọn được): hiển thị các mục con của Tab đang chọn + ô lọc nhanh.
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import { NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
@@ -18,6 +17,7 @@ import ReportsHubPage from './pages/ReportsHubPage'
 import QuickLoyaltyPage from './pages/QuickLoyaltyPage'
 import GenericModulePage from './pages/GenericModulePage'
 import SystemPortalPage from './pages/SystemPortalPage'
+import MemberChangeInfoPage from './pages/MemberChangeInfoPage'
 
 /** Chọn icon SVG nét mảnh phù hợp cho từng nhóm danh bạ phân hệ. */
 function groupIcon(groupTitle = '') {
@@ -372,7 +372,7 @@ function Shell({ user, onLogout }) {
 
           <div className="ecore-sidebar-foot">
             <span>{totalTabItems} chức năng</span>
-            <a href="/Home/About" target="_blank" rel="noreferrer">Cổng MVC</a>
+            <NavLink to="/system/about">Thông tin nền tảng</NavLink>
           </div>
         </aside>
 
@@ -446,6 +446,10 @@ export default function App() {
         <Route path="/system/about" element={<SystemPortalPage initialTab="about" />} />
         <Route path="/system/contact" element={<SystemPortalPage initialTab="contact" />} />
         <Route path="/system/api-portal" element={<SystemPortalPage initialTab="portal" />} />
+        <Route path="/catalog/crd-member-change-info" element={<MemberChangeInfoPage />} />
+        <Route path="/catalog/prm-car-new" element={<PromotionsVouchersPage initialTab="carNew" />} />
+        <Route path="/catalog/prm-voucher-new-car" element={<PromotionsVouchersPage initialTab="voucherNew" />} />
+        <Route path="/catalog/crd-deal-use-promotion" element={<PromotionsVouchersPage initialTab="usePromo" />} />
         <Route path="/catalog/:moduleId" element={<GenericModulePage />} />
         <Route path="*" element={<DashboardPage />} />
       </Route>

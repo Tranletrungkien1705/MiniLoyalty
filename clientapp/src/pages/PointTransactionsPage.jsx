@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import { api, downloadCsv, exportRowsToCsv, fmtMoney, fmtNum } from '../api'
+import { api, downloadCsv, exportRowsToCsv, fmtDateTime, fmtMoney, fmtNum } from '../api'
+import { CollapsibleFilterBar, DetailDrawer } from '../components/EnterprisePrimitives'
 import { Flash, Modal, Pager, PickerField, PopupPickerModal, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
 
 export default function PointTransactionsPage() {
@@ -12,8 +13,8 @@ export default function PointTransactionsPage() {
       <div className="card">
         <div className="card-header">
           <div>
-            <h1 className="card-title">Giao dịch Điểm &amp; Quyết toán Dịch vụ RO <span className="pill">port 1:1 Crd_CardTransaction &amp; Crd_DealSerRO</span></h1>
-            <div className="muted">Tích/Tiêu điểm (1 điểm = 1.000₫) · Form đa dòng RO (Dtl + Voucher) · Tính thử Calc &amp; Quyết toán Add</div>
+            <h1 className="card-title">Giao dịch Điểm &amp; Quyết toán Dịch vụ RO</h1>
+            <div className="muted">Tích/Tiêu điểm (1 điểm = 1.000₫) · Phiếu dịch vụ RO đa dòng &amp; Voucher · Tính thử và Quyết toán</div>
           </div>
           <div className="row">
             {tab === 'tx' && <button type="button" className="btn ghost sm" onClick={() => downloadCsv('/api/crd-card-transaction/export', {})}>Xuất CSV GD</button>}
@@ -21,8 +22,8 @@ export default function PointTransactionsPage() {
         </div>
 
         <div className="tabs">
-          <button type="button" id="tab-tx" className={`tab-btn ${tab === 'tx' ? 'active' : ''}`} onClick={() => setTab('tx')}>Sổ cái Điểm (Crd_CardTransaction)</button>
-          <button type="button" id="tab-ro" className={`tab-btn ${tab === 'ro' ? 'active' : ''}`} onClick={() => setTab('ro')}>Quyết toán RO đa dòng (Crd_DealSerRO)</button>
+          <button type="button" id="tab-tx" className={`tab-btn ${tab === 'tx' ? 'active' : ''}`} onClick={() => setTab('tx')}>Sổ cái Điểm</button>
+          <button type="button" id="tab-ro" className={`tab-btn ${tab === 'ro' ? 'active' : ''}`} onClick={() => setTab('ro')}>Quyết toán RO đa dòng</button>
           <button type="button" id="tab-batch" className={`tab-btn ${tab === 'batch' ? 'active' : ''}`} onClick={() => setTab('batch')}>Tích điểm Mua xe &amp; Sinh nhật</button>
         </div>
 
@@ -58,26 +59,33 @@ function CardTransactionsTab({ flash }) {
 
   return (
     <>
-      <div className="filter-bar">
-        <div className="f-item" style={{ minWidth: 180 }}><PickerField label="Số thẻ" type="card" value={filter.CardNo} onChange={v => setFilter({ ...filter, CardNo: v })} /></div>
-        <div className="f-item" style={{ minWidth: 180 }}><PickerField label="Hội viên" type="member" value={filter.MemberNo} onChange={v => setFilter({ ...filter, MemberNo: v })} /></div>
-        <div className="f-item">
+      <CollapsibleFilterBar
+        title="Điều kiện tra cứu sổ cái điểm"
+        activeCount={Object.entries(filter).filter(([k, v]) => !k.startsWith('Ft_') && v !== '').length}
+        onSearch={() => { const nf = { ...filter, Ft_PageIndex: 0 }; setFilter(nf); load(nf, false) }}
+        onReset={() => { const nf = { CardNo: '', MemberNo: '', DealPointType: '', DLCode: '', Ft_PageIndex: 0, Ft_PageSize: 20 }; setFilter(nf); load(nf, false) }}
+        headerActions={
+          <div className="row" style={{ gap: 6 }}>
+            <button type="button" className="btn ghost xs" onClick={() => load(filter, true)}>Lọc giao dịch ưu đãi</button>
+            <button type="button" id="btn-open-create-tx" className="btn xs" onClick={() => setShowCreate(true)}>+ Phát sinh giao dịch điểm</button>
+          </div>
+        }
+      >
+        <PickerField label="Số thẻ" type="card" value={filter.CardNo} onChange={v => setFilter({ ...filter, CardNo: v })} />
+        <PickerField label="Hội viên" type="member" value={filter.MemberNo} onChange={v => setFilter({ ...filter, MemberNo: v })} />
+        <div>
           <label>Loại giao dịch</label>
           <select value={filter.DealPointType} onChange={e => setFilter({ ...filter, DealPointType: e.target.value })}>
             <option value="">Tất cả</option>
-            <option value="POINTINCREASE">POINTINCREASE (Tích điểm)</option>
-            <option value="POINTUSE">POINTUSE (Tiêu điểm)</option>
-            <option value="SALES">SALES (Mua xe)</option>
-            <option value="PRPROGRAM">PRPROGRAM (Ưu đãi)</option>
-            <option value="INTRODUCTION">INTRODUCTION (Giới thiệu)</option>
+            <option value="POINTINCREASE">Tích điểm dịch vụ</option>
+            <option value="POINTUSE">Tiêu điểm</option>
+            <option value="SALES">Mua xe</option>
+            <option value="PRPROGRAM">Ưu đãi</option>
+            <option value="INTRODUCTION">Giới thiệu</option>
           </select>
         </div>
-        <div className="f-item" style={{ minWidth: 165 }}><PickerField label="Đại lý" type="dealer" value={filter.DLCode} onChange={v => setFilter({ ...filter, DLCode: v })} /></div>
-        <button type="button" className="btn sm" onClick={() => { const nf = { ...filter, Ft_PageIndex: 0 }; setFilter(nf); load(nf, false) }}>Tra cứu</button>
-        <button type="button" className="btn ghost sm" onClick={() => load(filter, true)}>Lọc KM</button>
-        <div className="sp" />
-        <button type="button" id="btn-open-create-tx" className="btn sm" onClick={() => setShowCreate(true)}>+ Phát sinh giao dịch điểm</button>
-      </div>
+        <PickerField label="Đại lý" type="dealer" value={filter.DLCode} onChange={v => setFilter({ ...filter, DLCode: v })} />
+      </CollapsibleFilterBar>
 
       <div className="table-wrap">
         <table>
@@ -122,13 +130,13 @@ function CardTransactionsTab({ flash }) {
       )}
 
       {detail && (
-        <Modal title={`Chi tiết Giao dịch ${detail.refNo}`} size="xl" onClose={() => setDetail(null)}>
+        <DetailDrawer title={`Chi tiết Giao dịch — ${detail.refNo}`} subtitle={detail.cardNo} narrow onClose={() => setDetail(null)}>
           <div className="dl">
             {Object.entries(detail).map(([k, v]) => (
               <div className="dl-item" key={k}><span className="k">{k}</span><span className="v">{v ?? '—'}</span></div>
             ))}
           </div>
-        </Modal>
+        </DetailDrawer>
       )}
     </>
   )
@@ -157,7 +165,7 @@ function CreateCardTxModal({ onClose, onSaved }) {
 
   return (
     <Modal
-      title="Phát sinh Giao dịch Điểm (Crd_CardTransaction/Create)"
+      title="Phát sinh Giao dịch Điểm"
       size="wide"
       onClose={onClose}
       footer={
@@ -279,7 +287,7 @@ function DealSerRoTab({ flash }) {
       )}
 
       {detail && (
-        <Modal title={`Chi tiết RO ${detail.crd_DealSerRO?.dealSerRONo}`} size="xl" onClose={() => setDetail(null)}>
+        <DetailDrawer title={`Chi tiết Quyết toán RO — ${detail.crd_DealSerRO?.dealSerRONo}`} subtitle={detail.crd_DealSerRO?.cardNo} narrow onClose={() => setDetail(null)}>
           <div className="dl">
             {Object.entries(detail.crd_DealSerRO || {}).map(([k, v]) => (
               <div className="dl-item" key={k}><span className="k">{k}</span><span className="v">{v ?? '—'}</span></div>
@@ -288,7 +296,7 @@ function DealSerRoTab({ flash }) {
           <div className="section-h">Chi tiết Đối tượng Thanh toán ({(detail.lst_Crd_DealSerRODtl || []).length} dòng)</div>
           <div className="table-wrap" style={{ marginBottom: 12 }}>
             <table>
-              <thead><tr><th>ExpenseType</th><th className="right">Số tiền</th><th className="right">Điểm tích</th><th className="right">Chiết khấu</th></tr></thead>
+              <thead><tr><th>Đối tượng TT</th><th className="right">Số tiền</th><th className="right">Điểm tích</th><th className="right">Chiết khấu</th></tr></thead>
               <tbody>
                 {(detail.lst_Crd_DealSerRODtl || []).map((d, i) => (
                   <tr key={i}><td className="mono">{d.expenseType}</td><td className="right">{fmtMoney(d.amount)}</td><td className="right">{fmtNum(d.pointTotal)}</td><td className="right">{fmtMoney(d.discountAmount)}</td></tr>
@@ -299,7 +307,7 @@ function DealSerRoTab({ flash }) {
           <div className="section-h">Voucher áp dụng ({(detail.lst_Crd_DealSerROVoucher || []).length} dòng)</div>
           <div className="table-wrap">
             <table>
-              <thead><tr><th>VoucherNo</th><th className="right">Điểm sử dụng</th></tr></thead>
+              <thead><tr><th>Mã Voucher</th><th className="right">Điểm sử dụng</th></tr></thead>
               <tbody>
                 {(detail.lst_Crd_DealSerROVoucher || []).map((v, i) => (
                   <tr key={i}><td className="mono">{v.voucherNo}</td><td className="right">{fmtNum(v.pointVCUse)}</td></tr>
@@ -308,7 +316,7 @@ function DealSerRoTab({ flash }) {
               </tbody>
             </table>
           </div>
-        </Modal>
+        </DetailDrawer>
       )}
     </div>
   )
@@ -353,7 +361,7 @@ function DealSerRoCreateModal({ onClose, onSaved }) {
 
   return (
     <Modal
-      title="Quyết toán Báo giá Dịch vụ RO đa dòng (Crd_DealSerRO)"
+      title="Quyết toán Báo giá Dịch vụ RO đa dòng"
       size="xl"
       onClose={onClose}
       footer={
@@ -509,14 +517,14 @@ function BatchPointTab({ flash }) {
     <div className="form-grid">
       <div className="card">
         <div className="card-header">
-          <h3 className="card-title">Quét Tích điểm Mua xe (PerformAddPoint)</h3>
+          <h3 className="card-title">Quét Tích điểm Mua xe</h3>
           <button type="button" className="btn sm" onClick={runAddPoint}>Chạy quét ngay</button>
         </div>
         <div className="muted">Ứng viên chờ tích điểm mua xe: <b>{addCands.length}</b> hội viên</div>
       </div>
       <div className="card">
         <div className="card-header">
-          <h3 className="card-title">Quét Tặng điểm Sinh nhật (PerformBirthday)</h3>
+          <h3 className="card-title">Quét Tặng điểm Sinh nhật</h3>
           <button type="button" className="btn sm" onClick={runBdayPoint}>Chạy tặng điểm SN</button>
         </div>
         <div className="muted">Chính sách sinh nhật hiệu lực: <b>{bdayCands.length}</b> chính sách</div>

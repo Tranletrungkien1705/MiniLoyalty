@@ -68,10 +68,10 @@ export default function SystemPortalPage({ initialTab }) {
   }
 
   const provenanceLabel = tab === 'about'
-    ? 'port 1:1 About.cshtml — Home'
+    ? 'Giới thiệu nền tảng'
     : tab === 'contact'
-      ? 'port 1:1 Contact.cshtml — Home'
-      : 'port 1:1 Index.cshtml — Home'
+      ? 'Liên hệ & Tổng đài 3S'
+      : 'Cổng WebAPI & Tích hợp DMS'
 
   return (
     <div>
@@ -88,9 +88,9 @@ export default function SystemPortalPage({ initialTab }) {
             </div>
           </div>
           <div className="row">
-            <a href="/Home/About" target="_blank" rel="noreferrer" className="btn ghost sm">Xem trang About MVC</a>
-            <a href="/Home/Contact" target="_blank" rel="noreferrer" className="btn ghost sm">Xem trang Contact MVC</a>
-            <a href="/Home/ApiPortal" target="_blank" rel="noreferrer" className="btn ghost sm">Xem trang WebAPI MVC</a>
+            <button type="button" className="btn ghost sm" onClick={() => switchTab('about')}>Giới thiệu</button>
+            <button type="button" className="btn ghost sm" onClick={() => switchTab('contact')}>Tổng đài 3S</button>
+            <button type="button" className="btn ghost sm" onClick={() => switchTab('portal')}>Danh mục WebAPI</button>
           </div>
         </div>
 

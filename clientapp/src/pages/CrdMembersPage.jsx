@@ -1,14 +1,16 @@
 /**
- * CrdMembersPage.jsx — Quản lý Hồ sơ Đăng ký & Hội viên Loyalty (Crd_Member).
- * Hỗ trợ tìm kiếm đa điều kiện, luồng phê duyệt 2 cấp với WorkflowStepper,
- * in thẻ thành viên và chỉnh sửa thông tin 89 trường nghiệp vụ.
+ * CrdMembersPage.jsx — Quản lý Đăng ký & Thông tin Hội viên Loyalty.
+ * - Thanh lọc đa cột thu gọn được chuẩn điều hành.
+ * - Mọi Mã hội viên & mỗi dòng bảng mở Ngăn kéo Chi tiết Hội viên 9 Tab.
+ * - Quy trình 2 bước (Lưu nháp / Lưu và Duyệt) & phê duyệt 2 cấp Đại lý → HTV → Hoàn tất.
  */
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { api, downloadCsv, fmtNum } from '../api'
-import { Icon, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
+import { CollapsibleFilterBar, Icon, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
+import MemberDetailDrawer from '../components/MemberDetailDrawer'
 import { Flash, Modal, Pager, PickerField, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
 
-const MEMBER_STEPS = ['Khởi tạo (PENDING)', 'Đại lý duyệt (APPROVE1)', 'HTV duyệt (APPROVE2)', 'Kích hoạt thẻ (FINISH)']
+const MEMBER_STEPS = ['Khởi tạo', 'Đại lý duyệt', 'HTV duyệt', 'Kích hoạt thẻ']
 function memberStepIndex(status) {
   const s = String(status || '').toUpperCase()
   if (s === 'FINISH' || s === 'APPROVE') return 4
@@ -21,9 +23,10 @@ export default function CrdMembersPage() {
   const [rows, setRows] = useState([])
   const [total, setTotal] = useState(0)
   const [onlyActive, setOnlyActive] = useState(false)
+  const [onlyException, setOnlyException] = useState(false)
   const [filter, setFilter] = useState({
     MemberNo: '', MemberName: '', PhoneNo: '', CarNo: '', VIN: '',
-    DLCodeRegis: '', RegisStatus: '', cm_FlagShow: '', SourceRegisType: '',
+    DLCodeRegis: '', RegisStatus: '', CardTypeUse: '', SourceRegisType: '',
     Ft_PageIndex: 0, Ft_PageSize: 20
   })
   const [loading, setLoading] = useState(false)
@@ -34,6 +37,15 @@ export default function CrdMembersPage() {
 
   const flash = (ok, text) => { setMsg({ ok, text }); if (ok) setTimeout(() => setMsg(null), 4500) }
 
+  const activeFilterCount = useMemo(() => {
+    let n = onlyException ? 1 : 0
+    for (const [k, v] of Object.entries(filter)) {
+      if (k === 'Ft_PageIndex' || k === 'Ft_PageSize') continue
+      if (v !== '' && v !== null && v !== undefined) n++
+    }
+    return n
+  }, [filter, onlyException])
+
   const load = async (f = filter, activeOnly = onlyActive) => {
     setLoading(true)
     try {
@@ -42,13 +54,17 @@ export default function CrdMembersPage() {
         if (v !== '' && v !== null && v !== undefined) clean[k] = v
       }
       const r = activeOnly ? await api.crdMembersActive(clean) : await api.crdMembersSearch(clean)
-      setRows(r.items || [])
-      setTotal(r.total || 0)
+      let items = r.items || []
+      if (onlyException) {
+        items = items.filter(x => x.flagExceptionally === '1')
+      }
+      setRows(items)
+      setTotal(onlyException ? items.length : (r.total || items.length))
     } catch (e) { flash(false, e.message) }
     finally { setLoading(false) }
   }
 
-  useEffect(() => { load(filter, onlyActive) }, [filter.Ft_PageIndex, onlyActive])
+  useEffect(() => { load(filter, onlyActive) }, [filter.Ft_PageIndex, onlyActive, onlyException])
 
   const doAction = async (memberNo, action, label) => {
     try {
@@ -59,10 +75,22 @@ export default function CrdMembersPage() {
         cancel: api.crdMemberCancel,
         delete: api.crdMemberDelete,
       }[action]
-      await fn({ MemberNo: memberNo, Remark: `${label} từ React SPA` })
+      await fn({ MemberNo: memberNo, Remark: `${label} từ hệ thống quản trị` })
       flash(true, `Đã ${label} hội viên ${memberNo}!`)
       load(filter, onlyActive)
     } catch (e) { flash(false, e.message) }
+  }
+
+  const resetFilters = () => {
+    const empty = {
+      MemberNo: '', MemberName: '', PhoneNo: '', CarNo: '', VIN: '',
+      DLCodeRegis: '', RegisStatus: '', CardTypeUse: '', SourceRegisType: '',
+      Ft_PageIndex: 0, Ft_PageSize: 20
+    }
+    setFilter(empty)
+    setOnlyActive(false)
+    setOnlyException(false)
+    load(empty, false)
   }
 
   return (
@@ -70,59 +98,92 @@ export default function CrdMembersPage() {
       <div className="card">
         <div className="card-header">
           <div>
-            <h1 className="card-title">Quản lý Đăng ký &amp; Hội viên Loyalty <span className="pill">port 1:1 Crd_MemberController.cs — Crd_Member</span></h1>
-            <div className="muted">89 cột DB Crd_Member · Luồng duyệt 2 cấp (PENDING → APPROVE1 → APPROVE2 → FINISH) · Tự sinh thẻ Crd_Card</div>
+            <h1 className="card-title">Quản lý Thông tin &amp; Đăng ký Hội viên</h1>
+            <div className="muted">Tra cứu hồ sơ 3S, luồng phê duyệt 2 cấp (Đại lý → HTV → Hoàn tất) và xem chi tiết 9 phân mục hội viên</div>
           </div>
           <div className="row">
-            <button type="button" className="btn ghost sm" onClick={() => downloadCsv('/api/crd-member/export', filter)}>Xuất CSV (24 cột)</button>
-            <button type="button" className="btn sm" onClick={() => setShowCreate(true)}>+ Đăng ký Hội viên</button>
+            <button type="button" className="btn ghost sm" onClick={() => downloadCsv('/api/crd-member/export', filter)}>Xuất Excel / CSV</button>
+            <button type="button" id="btn-open-member-create" className="btn sm" onClick={() => setShowCreate(true)}>+ Đăng ký Hội viên</button>
           </div>
         </div>
 
         <Flash msg={msg} onClose={() => setMsg(null)} />
 
-        <div className="filter-bar">
-          <div className="f-item"><label>Mã HV</label><input value={filter.MemberNo} onChange={e => setFilter({ ...filter, MemberNo: e.target.value })} placeholder="HV000001" /></div>
-          <div className="f-item"><label>Tên hội viên</label><input value={filter.MemberName} onChange={e => setFilter({ ...filter, MemberName: e.target.value })} placeholder="Nguyễn..." /></div>
-          <div className="f-item"><label>SĐT</label><input value={filter.PhoneNo} onChange={e => setFilter({ ...filter, PhoneNo: e.target.value })} placeholder="090..." /></div>
-          <div className="f-item"><label>Biển số xe</label><input value={filter.CarNo} onChange={e => setFilter({ ...filter, CarNo: e.target.value })} placeholder="30A-..." /></div>
-          <div className="f-item"><label>Số VIN</label><input value={filter.VIN} onChange={e => setFilter({ ...filter, VIN: e.target.value })} placeholder="17 ký tự" /></div>
-          <div className="f-item" style={{ minWidth: 185 }}>
-            <PickerField label="Đại lý ĐK" type="dealer" value={filter.DLCodeRegis} onChange={v => setFilter({ ...filter, DLCodeRegis: v })} />
+        <CollapsibleFilterBar
+          title="Điều kiện tra cứu hội viên"
+          activeCount={activeFilterCount}
+          searchLabel="Tìm kiếm"
+          onSearch={() => { const nf = { ...filter, Ft_PageIndex: 0 }; setFilter(nf); setOnlyActive(false); load(nf, false) }}
+          onReset={resetFilters}
+          headerActions={
+            <button
+              type="button"
+              className={`btn xs ${onlyActive ? 'info' : 'ghost'}`}
+              onClick={() => { const nf = { ...filter, Ft_PageIndex: 0 }; setFilter(nf); setOnlyActive(a => !a) }}
+            >
+              {onlyActive ? 'Đang lọc: Hội viên hiệu lực' : 'Chỉ hội viên hiệu lực'}
+            </button>
+          }
+          extraRail={
+            <label style={{ display: 'flex', alignItems: 'center', gap: 6, margin: 0, fontSize: 12, cursor: 'pointer' }}>
+              <input type="checkbox" checked={onlyException} onChange={e => setOnlyException(e.target.checked)} />
+              <span>Hội viên đặc cách</span>
+            </label>
+          }
+        >
+          <div><label>Mã hội viên</label><input value={filter.MemberNo} onChange={e => setFilter({ ...filter, MemberNo: e.target.value })} placeholder="HV000001" /></div>
+          <div><label>Tên hội viên</label><input value={filter.MemberName} onChange={e => setFilter({ ...filter, MemberName: e.target.value })} placeholder="Nguyễn..." /></div>
+          <div><label>Số điện thoại</label><input value={filter.PhoneNo} onChange={e => setFilter({ ...filter, PhoneNo: e.target.value })} placeholder="090..." /></div>
+          <div><label>Biển số xe</label><input value={filter.CarNo} onChange={e => setFilter({ ...filter, CarNo: e.target.value })} placeholder="30A-..." /></div>
+          <div><label>Số khung (VIN)</label><input value={filter.VIN} onChange={e => setFilter({ ...filter, VIN: e.target.value })} placeholder="17 ký tự" /></div>
+          <PickerField label="Đại lý phát hành" type="dealer" value={filter.DLCodeRegis} onChange={v => setFilter({ ...filter, DLCodeRegis: v })} />
+          <div>
+            <label>Hạng sử dụng</label>
+            <select value={filter.CardTypeUse} onChange={e => setFilter({ ...filter, CardTypeUse: e.target.value })}>
+              <option value="">Tất cả hạng</option>
+              <option value="I">I — Tiêu chuẩn</option>
+              <option value="N">N — Xe mới</option>
+              <option value="S">S — Bạc</option>
+              <option value="G">G — Vàng</option>
+              <option value="P">P — Bạch kim</option>
+            </select>
           </div>
-          <div className="f-item">
-            <label>Trạng thái ĐK</label>
+          <div>
+            <label>Trạng thái đăng ký</label>
             <select value={filter.RegisStatus} onChange={e => setFilter({ ...filter, RegisStatus: e.target.value })}>
               <option value="">Tất cả</option>
-              <option value="PENDING">PENDING</option>
-              <option value="APPROVE1">APPROVE1</option>
-              <option value="APPROVE2">APPROVE2</option>
-              <option value="FINISH">FINISH</option>
-              <option value="CANCEL">CANCEL</option>
+              <option value="PENDING">Chờ duyệt</option>
+              <option value="APPROVE1">Đại lý đã duyệt</option>
+              <option value="APPROVE2">HTV đã duyệt</option>
+              <option value="FINISH">Hoàn tất</option>
+              <option value="CANCEL">Đã hủy</option>
             </select>
           </div>
-          <div className="f-item">
-            <label>Nguồn ĐK</label>
+          <div>
+            <label>Nguồn mở thẻ</label>
             <select value={filter.SourceRegisType} onChange={e => setFilter({ ...filter, SourceRegisType: e.target.value })}>
               <option value="">Tất cả</option>
-              <option value="OFF">OFF (Đại lý)</option>
-              <option value="ON">ON (HyundaiMe)</option>
+              <option value="OFF">Tại đại lý (Offline)</option>
+              <option value="ON">Trực tuyến (Online)</option>
             </select>
           </div>
-          <button type="button" className="btn sm" onClick={() => { const nf = { ...filter, Ft_PageIndex: 0 }; setFilter(nf); setOnlyActive(false); load(nf, false) }}>Tìm ĐK</button>
-          <button type="button" className="btn info sm" onClick={() => { const nf = { ...filter, Ft_PageIndex: 0 }; setFilter(nf); setOnlyActive(true); load(nf, true) }}>Chỉ Active (APPROVE)</button>
+        </CollapsibleFilterBar>
+
+        <div className="toolbar">
+          <span style={{ fontWeight: 700, fontSize: 13.5 }}>Danh sách hội viên ({fmtNum(total)} hội viên)</span>
+          <span className="muted">Nhấn vào Mã hội viên hoặc dòng bất kỳ để mở hồ sơ chi tiết 9 tab</span>
         </div>
 
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Mã HV / Thẻ</th>
+                <th>Mã hội viên / Kỳ thẻ</th>
                 <th>Khách hàng &amp; SĐT</th>
-                <th>Xe (Biển số / VIN)</th>
-                <th>Đại lý ĐK</th>
-                <th>Hạng</th>
-                <th className="right">Điểm KD</th>
+                <th>Xe (Biển số / Số khung)</th>
+                <th>Đại lý phát hành</th>
+                <th>Hạng SD / Thực</th>
+                <th className="right">Điểm khả dụng</th>
                 <th>Trạng thái</th>
                 <th>Thao tác luồng</th>
               </tr>
@@ -131,9 +192,16 @@ export default function CrdMembersPage() {
               {loading && <SkeletonRows cols={8} rows={5} />}
               {!loading && rows.length === 0 && <tr><td colSpan={8} className="center muted" style={{ padding: 20 }}>Không có hội viên phù hợp.</td></tr>}
               {!loading && rows.map(m => (
-                <tr key={m.memberNo} className="clickable" onClick={() => setDetailRow(m)}>
+                <tr key={m.memberNo} className="clickable" data-member-no={m.memberNo} onClick={() => setDetailRow(m)}>
                   <td>
-                    <div className="mono"><b>{m.memberNo}</b></div>
+                    <button
+                      type="button"
+                      className="code-link"
+                      data-testid={`member-code-${m.memberNo}`}
+                      onClick={e => { e.stopPropagation(); setDetailRow(m) }}
+                    >
+                      {m.memberNo}
+                    </button>
                     <div className="muted mono" style={{ fontSize: 11.5 }}>{m.cc_CardNo || 'Chưa cấp thẻ'}</div>
                   </td>
                   <td>
@@ -148,11 +216,18 @@ export default function CrdMembersPage() {
                     <div className="mono">{m.dlCodeRegis}</div>
                     <div className="muted" style={{ fontSize: 11 }}>{m.mdcp_DLCPName || ''}</div>
                   </td>
-                  <td><RankBadge rank={m.cardTypeUse} /></td>
-                  <td className="right"><b>{fmtNum(m.pointAvail)}</b></td>
+                  <td>
+                    <div className="row" style={{ gap: 4 }}>
+                      <RankBadge rank={m.cardTypeUse} />
+                      {m.cardTypeInit && m.cardTypeInit !== m.cardTypeUse && (
+                        <span className="muted" style={{ fontSize: 11 }}>Thực: {m.cardTypeInit}</span>
+                      )}
+                    </div>
+                  </td>
+                  <td className="right tnum"><b>{fmtNum(m.pointAvail)}</b></td>
                   <td>
                     <div><StatusBadge value={m.regisStatus} /></div>
-                    <div style={{ marginTop: 2 }}><StatusBadge value={m.memberStatus} /></div>
+                    <div style={{ marginTop: 3 }}><StatusBadge value={m.memberStatus} /></div>
                   </td>
                   <td onClick={e => e.stopPropagation()}>
                     <div className="row" style={{ flexWrap: 'wrap', gap: 4 }}>
@@ -192,7 +267,7 @@ export default function CrdMembersPage() {
           onClose={() => setShowCreate(false)}
           onSaved={(m, approved) => {
             setShowCreate(false)
-            flash(true, `Đã ${approved ? 'Lưu & Duyệt' : 'Lưu nháp'} hội viên ${m?.memberNo || ''} thành công!`)
+            flash(true, `Đã ${approved ? 'Lưu và Duyệt' : 'Lưu nháp'} hội viên ${m?.memberNo || ''} thành công!`)
             load(filter, onlyActive)
           }}
         />
@@ -211,45 +286,11 @@ export default function CrdMembersPage() {
       )}
 
       {detailRow && (
-        <Modal
-          title={`Hồ sơ Hội viên — ${detailRow.memberNo} (${detailRow.memberName})`}
-          size="xl"
+        <MemberDetailDrawer
+          member={detailRow}
           onClose={() => setDetailRow(null)}
-          footer={
-            <>
-              <button type="button" className="btn ghost no-print" onClick={() => window.print()}>
-                <Icon name="printer" size={15} /> In thẻ &amp; Hồ sơ
-              </button>
-              <button type="button" className="btn gray no-print" onClick={() => setDetailRow(null)}>Đóng</button>
-            </>
-          }
-        >
-          <WorkflowStepper steps={MEMBER_STEPS} currentIdx={memberStepIndex(detailRow.regisStatus)} />
-          <div className="print-card-preview">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
-              <div>
-                <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.2, color: '#fde68a', fontWeight: 700 }}>Hyundai Membership Loyalty Card</div>
-                <div style={{ fontSize: 20, fontWeight: 800, marginTop: 4 }}>{detailRow.memberName}</div>
-                <div className="mono" style={{ fontSize: 13.5, color: '#fef3c7', marginTop: 2 }}>
-                  Mã HV: {detailRow.memberNo} · Số thẻ: {detailRow.cc_CardNo || `${detailRow.memberNo}-01`}
-                </div>
-              </div>
-              <div style={{ textAlign: 'right' }}>
-                <RankBadge rank={detailRow.cardTypeUse} />
-                <div style={{ fontSize: 22, fontWeight: 800, marginTop: 6 }}>{fmtNum(detailRow.pointAvail)} <span style={{ fontSize: 12, fontWeight: 500 }}>điểm</span></div>
-                <div style={{ fontSize: 11.5, color: '#fde68a' }}>Biển số: {detailRow.carNo || '—'} · ĐL: {detailRow.dlCodeRegis || '—'}</div>
-              </div>
-            </div>
-          </div>
-          <div className="dl">
-            {Object.entries(detailRow).map(([k, v]) => (
-              <div className="dl-item" key={k}>
-                <span className="k">{k}</span>
-                <span className="v">{v === null || v === undefined || v === '' ? '—' : String(v)}</span>
-              </div>
-            ))}
-          </div>
-        </Modal>
+          onChanged={() => load(filter, onlyActive)}
+        />
       )}
     </div>
   )
@@ -302,15 +343,15 @@ function MemberCreateModal({ onClose, onSaved }) {
 
   return (
     <Modal
-      title="Đăng ký Hội viên Loyalty mới (Crd_Member)"
+      title="Tạo mới Đăng ký Hội viên Loyalty"
       size="xl"
       onClose={onClose}
       footer={
         <>
           <button type="button" className="btn gray" onClick={onClose}>Đóng</button>
-          <button type="button" id="btn-member-save-draft" className="btn ghost" disabled={saving} onClick={() => submit(false)}>Lưu nháp (Save)</button>
+          <button type="button" id="btn-member-save-draft" className="btn ghost" disabled={saving} onClick={() => submit(false)}>Lưu</button>
           <button type="button" id="btn-member-save-approve" className="btn" disabled={saving} onClick={() => submit(true)}>
-            {saving ? 'Đang lưu...' : 'Lưu & Duyệt (SaveAndApprove)'}
+            {saving ? 'Đang lưu...' : 'Lưu và Duyệt'}
           </button>
         </>
       }
@@ -318,21 +359,21 @@ function MemberCreateModal({ onClose, onSaved }) {
       {err && <Flash msg={{ ok: false, text: err }} onClose={() => setErr('')} />}
       <WorkflowStepper steps={MEMBER_STEPS} currentIdx={0} />
       <div className="form-grid">
-        <div><label>Tên hội viên *</label><input id="cm-name" value={f.MemberName} onChange={e => up('MemberName', e.target.value)} placeholder="Nguyễn Văn A" /></div>
+        <div><label>Họ và tên *</label><input id="cm-name" value={f.MemberName} onChange={e => up('MemberName', e.target.value)} placeholder="Nguyễn Văn A" /></div>
         <div><label>Số điện thoại *</label><input id="cm-phone" value={f.PhoneNo} onChange={e => up('PhoneNo', e.target.value)} placeholder="0901234567" /></div>
         <div><label>CMT / CCCD</label><input id="cm-idcard" value={f.IDCardNo} onChange={e => up('IDCardNo', e.target.value)} placeholder="001090123456" /></div>
         <div>
           <label>Giới tính</label>
           <select value={f.MemberGender} onChange={e => up('MemberGender', e.target.value)}>
-            <option value="M">Nam (M)</option>
-            <option value="F">Nữ (F)</option>
+            <option value="M">Nam</option>
+            <option value="F">Nữ</option>
           </select>
         </div>
         <div><label>Ngày sinh</label><input type="date" value={f.DateOfBirth} onChange={e => up('DateOfBirth', e.target.value)} /></div>
         <div><label>Biển số xe *</label><input id="cm-carno" value={f.CarNo} onChange={e => up('CarNo', e.target.value)} placeholder="30H-888.99" /></div>
         <div><label>Số khung VIN (17 ký tự) *</label><input id="cm-vin" value={f.VIN} onChange={e => up('VIN', e.target.value)} placeholder="RLHJF202600000888" maxLength={17} /></div>
         <PickerField
-          label="Dòng xe (ModelCode)"
+          label="Mã dòng xe"
           type="carModel"
           value={f.ModelCode}
           onChange={v => up('ModelCode', v)}
@@ -346,39 +387,39 @@ function MemberCreateModal({ onClose, onSaved }) {
           onChange={v => up('DLCodeRegis', v)}
           onPickRow={row => up('OrgID', getPropCI(row, 'orgID') || f.OrgID)}
         />
-        <div><label>OrgID</label><input value={f.OrgID} onChange={e => up('OrgID', e.target.value)} /></div>
+        <div><label>Mã đơn vị</label><input value={f.OrgID} onChange={e => up('OrgID', e.target.value)} /></div>
         <div>
-          <label>Hạng sử dụng (CardTypeUse)</label>
+          <label>Hạng sử dụng</label>
           <select value={f.CardTypeUse} onChange={e => up('CardTypeUse', e.target.value)}>
-            <option value="I">I — Tiêu chuẩn</option><option value="N">N — Mới</option>
+            <option value="I">I — Tiêu chuẩn</option><option value="N">N — Xe mới</option>
             <option value="S">S — Bạc</option><option value="G">G — Vàng</option><option value="P">P — Bạch kim</option>
           </select>
         </div>
         <div>
-          <label>Hạng thực (CardTypeInit)</label>
+          <label>Hạng thực</label>
           <select value={f.CardTypeInit} onChange={e => up('CardTypeInit', e.target.value)}>
-            <option value="I">I — Tiêu chuẩn</option><option value="N">N — Mới</option>
+            <option value="I">I — Tiêu chuẩn</option><option value="N">N — Xe mới</option>
             <option value="S">S — Bạc</option><option value="G">G — Vàng</option><option value="P">P — Bạch kim</option>
           </select>
         </div>
         <div>
-          <label>Loại mua xe</label>
+          <label>Hình thức mua xe</label>
           <select value={f.PurchaseType} onChange={e => up('PurchaseType', e.target.value)}>
-            <option value="BUYNEW">BUYNEW (Mua mới)</option><option value="BUYADD">BUYADD (Mua thêm)</option>
-            <option value="BUYUSED">BUYUSED (Xe cũ)</option><option value="EXCHANGE">EXCHANGE (Đổi xe)</option>
+            <option value="BUYNEW">Mua xe mới</option><option value="BUYADD">Mua thêm xe</option>
+            <option value="BUYUSED">Xe đã qua sử dụng</option><option value="EXCHANGE">Đổi xe</option>
           </select>
         </div>
         <div>
           <label>Nguồn mở thẻ</label>
           <select value={f.SourceRegisType} onChange={e => up('SourceRegisType', e.target.value)}>
-            <option value="OFF">OFF (Tại đại lý)</option><option value="ON">ON (HyundaiMe)</option>
+            <option value="OFF">Tại đại lý (Offline)</option><option value="ON">Trực tuyến (Online)</option>
           </select>
         </div>
         <div><label>Điểm mua xe</label><input type="number" value={f.PointBuyCar} onChange={e => up('PointBuyCar', e.target.value)} /></div>
         <div><label>Điểm giới thiệu</label><input type="number" value={f.PointIntro} onChange={e => up('PointIntro', e.target.value)} /></div>
         <PickerField label="HV giới thiệu" type="activeMember" value={f.MemberNoIntro} onChange={v => up('MemberNoIntro', v)} />
         <div>
-          <label>Điểm KM Creta</label>
+          <label>Điểm KM xe mới</label>
           <div className="picker-box">
             <input type="number" value={f.PointBuyCreta} onChange={e => up('PointBuyCreta', e.target.value)} />
             <button type="button" className="btn gray sm" onClick={calcCreta}>Tính</button>
@@ -388,7 +429,7 @@ function MemberCreateModal({ onClose, onSaved }) {
         <PickerField label="Tỉnh/TP" type="province" value={f.ProvinceCode} onChange={v => up('ProvinceCode', v)} />
         <PickerField label="Quận/Huyện" type="district" value={f.DistrictCode} onChange={v => up('DistrictCode', v)} />
         <div><label>Địa chỉ</label><input value={f.MemAddress} onChange={e => up('MemAddress', e.target.value)} /></div>
-        <div><label>Hồ sơ đính kèm (bắt buộc nếu đặc cách)</label><input value={f.MemberFilePath} onChange={e => up('MemberFilePath', e.target.value)} placeholder="/uploads/hs.pdf" /></div>
+        <div><label>File đính kèm (bắt buộc nếu đặc cách)</label><input value={f.MemberFilePath} onChange={e => up('MemberFilePath', e.target.value)} placeholder="/uploads/hoso.pdf" /></div>
         <div><label>Ghi chú</label><input value={f.Remark} onChange={e => up('Remark', e.target.value)} /></div>
       </div>
     </Modal>
@@ -421,7 +462,7 @@ function MemberEditModal({ member, onClose, onSaved }) {
 
   return (
     <Modal
-      title={`Cập nhật Hội viên ${member.memberNo} (${member.regisStatus === 'PENDING' ? 'Update' : 'UpdateInfor'})`}
+      title={`Cập nhật thông tin Hội viên ${member.memberNo}`}
       onClose={onClose}
       footer={
         <>
@@ -434,7 +475,7 @@ function MemberEditModal({ member, onClose, onSaved }) {
         {err && <Flash msg={{ ok: false, text: err }} />}
         <div className="form-grid">
           <div><label>Tên hội viên</label><input value={f.MemberName} onChange={e => setF({ ...f, MemberName: e.target.value })} /></div>
-          <div><label>SĐT</label><input value={f.PhoneNo} onChange={e => setF({ ...f, PhoneNo: e.target.value })} /></div>
+          <div><label>Số điện thoại</label><input value={f.PhoneNo} onChange={e => setF({ ...f, PhoneNo: e.target.value })} /></div>
           <div><label>CMT/CCCD</label><input value={f.IDCardNo} onChange={e => setF({ ...f, IDCardNo: e.target.value })} /></div>
           <div><label>Biển số xe</label><input value={f.CarNo} onChange={e => setF({ ...f, CarNo: e.target.value })} /></div>
           <div><label>Dòng xe</label><input value={f.ModelName} onChange={e => setF({ ...f, ModelName: e.target.value })} /></div>

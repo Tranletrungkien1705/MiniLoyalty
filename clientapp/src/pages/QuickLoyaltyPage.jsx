@@ -26,8 +26,8 @@ export default function QuickLoyaltyPage() {
     <div className="card">
       <div className="card-header">
         <div>
-          <h1 className="card-title">Loyalty Cơ bản (/api/v1) <span className="pill">Member · Reward · RankTier</span></h1>
-          <div className="muted">Tích/đổi điểm nhanh &amp; xếp hạng tự động (tích hợp `/api/earn` từ MiniDMS)</div>
+          <h1 className="card-title">Loyalty Cơ bản &amp; Đổi quà <span className="pill">Hội viên · Quà tặng · Hạng thẻ</span></h1>
+          <div className="muted">Tích / đổi điểm nhanh và xếp hạng tự động theo giá trị giao dịch</div>
         </div>
         <button type="button" className="btn sm" onClick={() => setShowCreate(true)}>+ Thêm hội viên nhanh</button>
       </div>
@@ -158,7 +158,7 @@ function QuickMemberForm({ onClose, onSaved }) {
     catch (ex) { setErr(ex.message) }
   }
   return (
-    <Modal title="Thêm hội viên nhanh (/api/v1/members)" onClose={onClose} footer={<><button type="button" className="btn gray" onClick={onClose}>Hủy</button><button type="submit" form="qm-form" className="btn">Lưu</button></>}>
+    <Modal title="Thêm hội viên nhanh" onClose={onClose} footer={<><button type="button" className="btn gray" onClick={onClose}>Hủy</button><button type="submit" form="qm-form" className="btn">Lưu</button></>}>
       <form id="qm-form" onSubmit={submit}>
         {err && <Flash msg={{ ok: false, text: err }} />}
         <div className="form-grid">

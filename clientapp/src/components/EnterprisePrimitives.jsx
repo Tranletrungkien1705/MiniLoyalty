@@ -43,6 +43,13 @@ export function Icon({ name, size = 16 }) {
     case 'info':      return <svg {...props}><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
     case 'phone':     return <svg {...props}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
     case 'globe':     return <svg {...props}><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    case 'chevronUp': return <svg {...props}><polyline points="18 15 12 9 6 15"/></svg>
+    case 'chevronDown': return <svg {...props}><polyline points="6 9 12 15 18 9"/></svg>
+    case 'close':     return <svg {...props}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    case 'filter':    return <svg {...props}><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+    case 'history':   return <svg {...props}><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+    case 'ticket':    return <svg {...props}><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+    case 'sparkles':  return <svg {...props}><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
     default:          return <svg {...props}><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
   }
 }
@@ -217,5 +224,97 @@ export function SkeletonRows({ cols = 6, rows = 5 }) {
         </tr>
       ))}
     </>
+  )
+}
+
+/**
+ * Thanh lọc đa cột thu gọn được chuẩn giao diện điều hành Loyalty.
+ */
+export function CollapsibleFilterBar({
+  title = 'Bộ lọc tra cứu',
+  activeCount = 0,
+  defaultCollapsed = false,
+  onSearch,
+  onReset,
+  searchLabel = 'Tìm kiếm',
+  extraRail = null,
+  headerActions = null,
+  children
+}) {
+  const [collapsed, setCollapsed] = useState(defaultCollapsed)
+  return (
+    <div className={`cfb-card ${collapsed ? 'collapsed' : ''}`}>
+      <div className="cfb-head">
+        <div className="cfb-title">
+          <Icon name="filter" size={14} />
+          <span>{title}</span>
+          {activeCount > 0 && <span className="badge primary">{activeCount} đang lọc</span>}
+        </div>
+        <div className="row" style={{ gap: 6 }}>
+          {headerActions}
+          {onReset && (
+            <button type="button" className="btn gray xs" onClick={onReset}>Làm mới</button>
+          )}
+          <button
+            type="button"
+            className="btn ghost xs"
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? 'Mở rộng bộ lọc' : 'Thu gọn bộ lọc'}
+            onClick={() => setCollapsed(c => !c)}
+          >
+            <Icon name={collapsed ? 'chevronDown' : 'chevronUp'} size={14} />
+            <span>{collapsed ? 'Mở bộ lọc' : 'Thu gọn'}</span>
+          </button>
+        </div>
+      </div>
+      {!collapsed && (
+        <div className="cfb-body">
+          <div className="cfb-grid">{children}</div>
+          <div className="cfb-rail">
+            {onSearch && (
+              <button type="button" className="btn cfb-search-btn" onClick={onSearch} title={searchLabel} aria-label={searchLabel}>
+                <Icon name="search" size={15} />
+                <span>{searchLabel}</span>
+              </button>
+            )}
+            {extraRail}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/**
+ * Ngăn kéo chi tiết trượt ngang (Slide-Over Drawer) hỗ trợ phím Esc để đóng.
+ */
+export function DetailDrawer({ title, subtitle, narrow = false, onClose, headerExtra = null, footer = null, children }) {
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose?.() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  return (
+    <div className="drawer-bg" onClick={onClose} role="dialog" aria-modal="true" aria-label={title || 'Chi tiết'}>
+      <div className={`drawer-panel ${narrow ? 'narrow' : ''}`} onClick={e => e.stopPropagation()}>
+        <div className="drawer-head">
+          <div>
+            <div className="drawer-crumb">
+              <strong>{title}</strong>
+              {subtitle && <span className="muted">· {subtitle}</span>}
+            </div>
+          </div>
+          <div className="row" style={{ gap: 8 }}>
+            {headerExtra}
+            <button type="button" className="btn gray sm" onClick={onClose} aria-label="Đóng ngăn chi tiết">
+              <Icon name="close" size={14} /> Đóng
+            </button>
+          </div>
+        </div>
+        <div className="drawer-body">{children}</div>
+        {footer && <div className="modal-foot">{footer}</div>}
+      </div>
+    </div>
   )
 }

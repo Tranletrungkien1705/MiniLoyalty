@@ -159,7 +159,7 @@ export const api = {
   dashboard: () => apiFetch('/dashboard'),
   loyaltySummary: () => apiFetch('/loyalty-summary'),
 
-  // Cổng thông tin hệ thống (port 1:1 Home/About, Home/Contact, Home/Index)
+  // Cổng thông tin hệ thống
   systemAbout: () => apiFetch('/system/about'),
   systemContact: () => apiFetch('/system/contact'),
   systemPortal: () => apiFetch('/system/portal'),
@@ -191,6 +191,7 @@ export const api = {
 
   // 2. Crd_Card & Crd_CardRank
   crdCardsSearch: (b) => apiFetch('/api/crd-card/search', { method: 'POST', body: b }).then(r => extractList(r, 'dataList')),
+  crdCardDetailMember: (memberNo, cardNo) => apiFetch('/api/crd-card/detail-member' + qs({ memberNo, cardNo })),
   crdCardCreate: (b) => apiFetch('/api/crd-card/create', { method: 'POST', body: b }),
   crdCardUpdate: (b) => apiFetch('/api/crd-card/update', { method: 'POST', body: b }),
   crdCardApprove: (b) => apiFetch('/api/crd-card/approve', { method: 'POST', body: b }),
@@ -203,15 +204,20 @@ export const api = {
   crdCardRankApproveKeep: (b) => apiFetch('/api/crd-card-rank/approve-rank-keep', { method: 'POST', body: b }),
   crdCardRankApproveDown: (b) => apiFetch('/api/crd-card-rank/approve-rank-down', { method: 'POST', body: b }),
   crdCardRankApproveUp: (b) => apiFetch('/api/crd-card-rank/approve-rank-up', { method: 'POST', body: b }),
+  rankPolicies: () => apiFetch('/api/mst-rank-policy/get' + qs({ FlagActive: '1', Ft_PageSize: 50 })).then(r => extractList(r, 'lst_Mst_RankPolicy')),
 
   // 3. Crd_CardTransaction & Crd_DealSerRO
   crdTxSearch: (b) => apiFetch('/api/crd-card-transaction/search', { method: 'POST', body: b }).then(r => extractList(r, 'dataList')),
   crdTxSearchPromo: (b) => apiFetch('/api/crd-card-transaction/search-promotion', { method: 'POST', body: b }).then(r => extractList(r, 'dataList')),
   crdTxCreate: (b) => apiFetch('/api/crd-card-transaction/create', { method: 'POST', body: b }),
+  crdTxServiceTurn: (p) => apiFetch('/api/crd-card-tx-serviceturn/search' + qs(p)).then(r => extractList(r, 'lst_Crd_CardTransactionServiceTurn')),
   dealSerRoSearch: (b) => apiFetch('/api/crd-deal-ser-ro/search', { method: 'POST', body: b }),
   dealSerRoDetail: (no) => apiFetch(`/api/crd-deal-ser-ro/detail/${encodeURIComponent(no)}`),
   dealSerRoCalc: (b) => apiFetch('/api/crd-deal-ser-ro/calc', { method: 'POST', body: b }),
   dealSerRoAdd: (b) => apiFetch('/api/crd-deal-ser-ro/add', { method: 'POST', body: b }),
+  mapQueryDealerMember: (p) => apiFetch('/api/map-query-dealer-member/get' + qs(p)).then(r => extractList(r, 'lst_Map_QueryDealer_Member')),
+  memberDiscountTxSearch: (p) => apiFetch('/api/crd-member-discount-tx/search' + qs(p)).then(r => extractList(r, 'lst_Crd_MemberDiscountTransaction')),
+  memberChangeHistory: (p) => apiFetch('/api/crd-member-change-info/history' + qs(p)),
 
   // 4. Promotions & Vouchers
   promoGet: (p) => apiFetch('/api/mst-promotion-program/get' + qs(p)),
@@ -220,11 +226,28 @@ export const api = {
   promoDelete: (b) => apiFetch('/api/mst-promotion-program/delete', { method: 'POST', body: b }),
 
   prmVoucherNewCarGet: (b) => apiFetch('/api/prm-voucher-new-car/get', { method: 'POST', body: b }),
+  prmVoucherNewCarByCode: (code) => apiFetch('/api/prm-voucher-new-car/by-code' + qs({ PrmVoucherCode: code })),
   prmVoucherNewCarSave: (b) => apiFetch('/api/prm-voucher-new-car/save', { method: 'POST', body: b }),
   prmVoucherNewCarApprove: (b) => apiFetch('/api/prm-voucher-new-car/approve', { method: 'POST', body: b }),
   prmVoucherNewCarFinish: (b) => apiFetch('/api/prm-voucher-new-car/finish', { method: 'POST', body: b }),
   prmVoucherNewCarCancel: (b) => apiFetch('/api/prm-voucher-new-car/cancel', { method: 'POST', body: b }),
   prmVoucherNewCarCalc: (p) => apiFetch('/api/prm-voucher-new-car/calc-prm' + qs(p)),
+
+  prmCarNewGet: (b) => apiFetch('/api/prm-car-new/get', { method: 'POST', body: b }),
+  prmCarNewByCode: (code) => apiFetch('/api/prm-car-new/by-code' + qs({ PRMCNCodeSys: code })),
+  prmCarNewSave: (b) => apiFetch('/api/prm-car-new/save', { method: 'POST', body: b }),
+  prmCarNewApprove: (b) => apiFetch('/api/prm-car-new/approve', { method: 'POST', body: b }),
+  prmCarNewFinish: (b) => apiFetch('/api/prm-car-new/finish', { method: 'POST', body: b }),
+  prmCarNewCancel: (b) => apiFetch('/api/prm-car-new/cancel', { method: 'POST', body: b }),
+
+  memberChangeSearch: (p) => apiFetch('/api/crd-member-change-info/search' + qs(p)),
+  memberChangeByRequest: (requestNo) => apiFetch('/api/crd-member-change-info/by-request' + qs({ RequestNo: requestNo })),
+  memberChangeColumns: () => apiFetch('/api/crd-member-change-info/columns'),
+  memberChangeSave: (b) => apiFetch('/api/crd-member-change-info/add', { method: 'POST', body: b }),
+  memberChangeApprove: (b) => apiFetch('/api/crd-member-change-info/approve', { method: 'POST', body: b }),
+  memberChangeFinish: (b) => apiFetch('/api/crd-member-change-info/finish', { method: 'POST', body: b }),
+  memberChangeReject: (b) => apiFetch('/api/crd-member-change-info/reject', { method: 'POST', body: b }),
+  memberChangeDelete: (b) => apiFetch('/api/crd-member-change-info/delete', { method: 'POST', body: b }),
 
   memberVoucherList: (p) => apiFetch('/api/crd-member-voucher/list' + qs(p)).then(r => extractList(r, 'lst_Crd_MemberVoucher')),
   memberVoucherWaGet: (memberNo) => apiFetch('/api/crd-member-voucher/wa-get' + qs({ MemberNo: memberNo })).then(r => extractList(r, 'lst_Crd_MemberVoucher')),
@@ -234,6 +257,8 @@ export const api = {
 
   dealUsePromoDeals: (p) => apiFetch('/api/crd-deal-use-promotion/deals' + qs(p)),
   dealUsePromoForMember: (p) => apiFetch('/api/crd-deal-use-promotion/get-for-member' + qs(p)),
+  dealUsePromoByMember: (memberNo) => apiFetch('/api/crd-deal-use-promotion/get-by-member' + qs({ MemberNo: memberNo })),
+  dealUsePromoByPhone: (phoneNo) => apiFetch('/api/crd-deal-use-promotion/get-by-phone' + qs({ PhoneNo: phoneNo })),
   dealUsePromoSave: (b) => apiFetch('/api/crd-deal-use-promotion/save', { method: 'POST', body: b }),
 
   // 5. Generic fetch for catalog modules & reports

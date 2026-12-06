@@ -128,7 +128,7 @@ export default function DashboardPage() {
             <h1 className="card-title" style={{ fontSize: 18 }}>
               <Icon name="dashboard" size={19} />
               Bảng Điều hành Hyundai Membership Loyalty
-              <span className="pill">port 1:1 2022.7.Loyalty — Index.cshtml</span>
+              <span className="pill">Trung tâm Điều hành 3S</span>
             </h1>
             <div className="muted" style={{ marginTop: 4 }}>
               Trung tâm giám sát hội viên, phân hạng thẻ I/N/S/G/P, lưu lượng tích/tiêu điểm xưởng dịch vụ RO &amp; đối soát kỳ HTV.
