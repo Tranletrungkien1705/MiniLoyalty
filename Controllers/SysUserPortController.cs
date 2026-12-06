@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
+using MiniLoyalty.Services;
 
 namespace MiniLoyalty.Controllers;
 
@@ -305,7 +306,6 @@ public class SysUserController(AppDbContext db) : Controller
             NetworkID = string.IsNullOrWhiteSpace(req.NetworkID) ? "3253935000" : req.NetworkID.Trim(),
             OrgID = orgId,
             UserName = req.UserName.Trim(),
-            UserPassword = password,
             PhoneNo = req.PhoneNo?.Trim(),
             EMail = email ?? userCode,
             MST = mst,
@@ -330,6 +330,7 @@ public class SysUserController(AppDbContext db) : Controller
             LogLUDTimeUTC = now,
             LogLUBy = actor
         };
+        entity.UserPassword = PasswordSecurity.Hash(entity, password);
         db.SysUsers.Add(entity);
         await db.SaveChangesAsync();
 
@@ -376,7 +377,7 @@ public class SysUserController(AppDbContext db) : Controller
         if (req.OrgID != null) entity.OrgID = req.OrgID.Trim();
         if (req.mdcpo_DLCPCode != null) entity.mdcpo_DLCPCode = req.mdcpo_DLCPCode.Trim();
         if (req.ACAvatar != null) entity.ACAvatar = req.ACAvatar.Trim();
-        if (!string.IsNullOrWhiteSpace(req.UserPasswordNew)) entity.UserPassword = req.UserPasswordNew.Trim();
+        if (!string.IsNullOrWhiteSpace(req.UserPasswordNew)) entity.UserPassword = PasswordSecurity.Hash(entity, req.UserPasswordNew.Trim());
 
         var now = NowUtc();
         entity.UpdateDTimeUTC = now;
@@ -475,13 +476,12 @@ public class SysUserController(AppDbContext db) : Controller
             if (await db.SysUsers.AnyAsync(u => u.UserCode == uc))
                 return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Sys_User_DuplicateUserCode, Message = $"Trùng mã tài khoản: {uc}" });
 
-            db.SysUsers.Add(new SysUserEntity
+            var importedUser = new SysUserEntity
             {
                 UserCode = uc,
                 NetworkID = nnt.NetworkID,
                 OrgID = nnt.OrgID,
                 UserName = r.UserName!.Trim(),
-                UserPassword = r.UserPassword!.Trim(),
                 EMail = uc,
                 MST = nnt.MST,
                 mdcpo_DLCPCode = dl,
@@ -497,7 +497,9 @@ public class SysUserController(AppDbContext db) : Controller
                 UpdateDTimeUTC = now,
                 LogLUDTimeUTC = now,
                 LogLUBy = "IMPORT"
-            });
+            };
+            importedUser.UserPassword = PasswordSecurity.Hash(importedUser, r.UserPassword!.Trim());
+            db.SysUsers.Add(importedUser);
             imported++;
         }
         await db.SaveChangesAsync();

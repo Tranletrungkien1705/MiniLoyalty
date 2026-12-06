@@ -25,6 +25,7 @@ builder.Services.AddScoped<ILoyaltyService, LoyaltyService>();
 builder.Services.AddScoped<ISystemInfoService, SystemInfoService>();
 builder.Services.AddScoped<ILoyaltySummaryService, LoyaltySummaryService>();
 builder.Services.AddFleetObs();
+builder.Services.AddDataProtection();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

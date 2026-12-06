@@ -1,3 +1,5 @@
+using System.Text.Json;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -19,8 +21,19 @@ public class ApiV1Controller(
     ISystemInfoService systemInfoSvc,
     ICache cache,
     ITenantContext tenant,
-    AppDbContext db) : ControllerBase
+    AppDbContext db,
+    IDataProtectionProvider? dataProtection = null) : ControllerBase
 {
+    public const string SessionCookieName = "loyalty_session";
+    private const string SessionProtectorPurpose = "MiniLoyalty.AuthSession.v1";
+
+    private IDataProtector GetProtector()
+    {
+        var provider = dataProtection
+            ?? HttpContext?.RequestServices?.GetService<IDataProtectionProvider>()
+            ?? DataProtectionProvider.Create("MiniLoyalty");
+        return provider.CreateProtector(SessionProtectorPurpose);
+    }
     /// <summary>Lấy số liệu tổng quan nhanh của phân hệ Loyalty cơ bản (có cache theo tenant).</summary>
     [HttpGet("dashboard")]
     public async Task<IActionResult> Dashboard()
@@ -95,7 +108,7 @@ public class ApiV1Controller(
     public async Task<IActionResult> Rewards()
         => Ok((await svc.RewardsAsync(false)).Select(r => new { r.Id, r.Name, r.PointCost, r.Description, r.Stock, r.IsActive }));
 
-    /// <summary>Đăng nhập xác thực tài khoản Sys_User cho SPA React.</summary>
+    /// <summary>Đăng nhập xác thực tài khoản Sys_User cho SPA React (xác thực PasswordHasher + cấp signed cookie).</summary>
     [HttpPost("auth/login")]
     public async Task<IActionResult> Login([FromBody] LoginReq? req)
     {
@@ -105,14 +118,42 @@ public class ApiV1Controller(
             return BadRequest(new { success = false, error = "Vui lòng nhập tài khoản và mật khẩu." });
 
         var low = code.ToLowerInvariant();
-        var user = await db.SysUsers.AsNoTracking()
-            .FirstOrDefaultAsync(u => (u.UserCode.ToLower() == low || (u.EMail != null && u.EMail.ToLower() == low)));
+        var user = await db.SysUsers
+            .FirstOrDefaultAsync(u => u.UserCode.ToLower() == low || (u.EMail != null && u.EMail.ToLower() == low));
         if (user == null)
             return Unauthorized(new { success = false, error = $"Không tìm thấy tài khoản '{code}'." });
         if (user.FlagActive != "1")
             return Unauthorized(new { success = false, error = $"Tài khoản '{code}' đang bị khóa (FlagActive = 0)." });
-        if (!string.Equals(user.UserPassword, pwd, StringComparison.Ordinal))
+
+        if (!PasswordSecurity.Verify(user, pwd, out var needsRehash))
             return Unauthorized(new { success = false, error = "Mật khẩu không chính xác." });
+
+        if (needsRehash)
+        {
+            user.UserPassword = PasswordSecurity.Hash(user, pwd);
+            await db.SaveChangesAsync();
+        }
+
+        // Cấp signed session cookie qua IDataProtectionProvider
+        if (Response != null)
+        {
+            var expiresAt = DateTimeOffset.UtcNow.AddHours(8);
+            var sessionPayload = JsonSerializer.Serialize(new AuthSessionPayload(
+                user.UserCode,
+                user.OrgID,
+                user.FlagSysAdmin,
+                user.FlagDLAdmin,
+                expiresAt.ToUnixTimeSeconds()));
+            var signedCookie = GetProtector().Protect(sessionPayload);
+            Response.Cookies.Append(SessionCookieName, signedCookie, new CookieOptions
+            {
+                HttpOnly = true,
+                SameSite = SameSiteMode.Lax,
+                Secure = Request?.IsHttps ?? false,
+                Path = "/",
+                Expires = expiresAt
+            });
+        }
 
         return Ok(new
         {
@@ -134,6 +175,63 @@ public class ApiV1Controller(
             }
         });
     }
+
+    /// <summary>Kiểm tra phiên đăng nhập từ signed session cookie.</summary>
+    [HttpGet("auth/me")]
+    public async Task<IActionResult> Me()
+    {
+        if (Request?.Cookies.TryGetValue(SessionCookieName, out var token) != true || string.IsNullOrWhiteSpace(token))
+            return Unauthorized(new { success = false, error = "Chưa đăng nhập." });
+
+        AuthSessionPayload? payload;
+        try
+        {
+            var json = GetProtector().Unprotect(token);
+            payload = JsonSerializer.Deserialize<AuthSessionPayload>(json);
+        }
+        catch
+        {
+            return Unauthorized(new { success = false, error = "Phiên đăng nhập không hợp lệ." });
+        }
+
+        if (payload == null || payload.Exp <= DateTimeOffset.UtcNow.ToUnixTimeSeconds())
+            return Unauthorized(new { success = false, error = "Phiên đăng nhập đã hết hạn." });
+
+        var user = await db.SysUsers.AsNoTracking()
+            .FirstOrDefaultAsync(u => u.UserCode == payload.UserCode && u.FlagActive == "1");
+        if (user == null)
+            return Unauthorized(new { success = false, error = "Tài khoản không khả dụng." });
+
+        return Ok(new
+        {
+            success = true,
+            user = new
+            {
+                user.UserCode,
+                user.UserName,
+                email = user.EMail,
+                user.OrgID,
+                user.NetworkID,
+                user.DepartmentCode,
+                user.Position,
+                user.FlagSysAdmin,
+                user.FlagDLAdmin,
+                user.FlagNNTAdmin,
+                dlcpCode = user.mdcpo_DLCPCode,
+                dlcpName = user.mdcp_DLCPName
+            }
+        });
+    }
+
+    /// <summary>Đăng xuất và xóa signed session cookie.</summary>
+    [HttpPost("auth/logout")]
+    public IActionResult Logout()
+    {
+        Response?.Cookies.Delete(SessionCookieName, new CookieOptions { Path = "/" });
+        return Ok(new { success = true });
+    }
+
+    private sealed record AuthSessionPayload(string UserCode, string? OrgID, string? FlagSysAdmin, string? FlagDLAdmin, long Exp);
 
     /// <summary>Danh sách tài khoản mẫu hoạt động phục vụ đăng nhập nhanh.</summary>
     [HttpGet("auth/users-demo")]

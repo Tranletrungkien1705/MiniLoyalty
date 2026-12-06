@@ -284,22 +284,6 @@ public class CrdCardTransactionController(AppDbContext db) : Controller
         if (string.IsNullOrWhiteSpace(dealType) || !ValidDealPointTypes.Contains(dealType))
             return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_CardTransaction_InvalidDealPointType, Message = $"DealPointType '{req.DealPointType}' không hợp lệ." });
 
-        var card = await db.CrdCards.FirstOrDefaultAsync(c => c.CardNo == req.CardNo.Trim());
-        if (card == null)
-            return NotFound(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Card_CheckDB_CardNotFound, Message = $"Không tìm thấy thẻ {req.CardNo}." });
-        if (!string.Equals(card.CardStatus, LoyaltyConst.CardStatus.Approve, StringComparison.OrdinalIgnoreCase))
-            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Card_CheckDB_CardStatusNotMatched, Message = $"Thẻ {card.CardNo} chưa APPROVE ({card.CardStatus})." });
-
-        var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
-        if (!string.IsNullOrWhiteSpace(card.EffDateStart) && string.Compare(today, card.EffDateStart, StringComparison.Ordinal) < 0)
-            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Card_CheckDB_InvalidEffDateStartAfterSysDate, Message = $"Thẻ {card.CardNo} chưa tới ngày hiệu lực ({card.EffDateStart})." });
-        if (!string.IsNullOrWhiteSpace(card.EffDateEnd) && string.Compare(today, card.EffDateEnd, StringComparison.Ordinal) > 0)
-            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Card_CheckDB_InvalidEffDateEndBeforeSysDate, Message = $"Thẻ {card.CardNo} đã hết hạn ({card.EffDateEnd})." });
-
-        var member = await db.CrdMembers.FirstOrDefaultAsync(m => m.MemberNo == card.MemberNo);
-        if (member == null)
-            return NotFound(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_CheckDB_MemberNotFound, Message = $"Không tìm thấy hội viên {card.MemberNo}." });
-
         // Công thức quy đổi điểm từ AmountChTotal theo UNITPOINTTOMONEY (1 điểm / 1.000 VNĐ)
         double amount = Math.Abs(req.AmountChTotal ?? 0);
         double points = Math.Abs(req.PointRef ?? 0);
@@ -314,6 +298,26 @@ public class CrdCardTransactionController(AppDbContext db) : Controller
         bool isUse = string.Equals(dealType, LoyaltyConst.DealPointType.PointUse, StringComparison.OrdinalIgnoreCase)
             || string.Equals(dealType, LoyaltyConst.DealPointType.PointExpiry, StringComparison.OrdinalIgnoreCase);
         bool isEarn = EarnPointTypes.Contains(dealType);
+
+        var useTx = db.Database.IsRelational() && db.Database.CurrentTransaction == null;
+        await using var txScope = useTx ? await db.Database.BeginTransactionAsync() : null;
+
+        var cardNo = req.CardNo.Trim();
+        var card = await db.CrdCards.FirstOrDefaultAsync(c => c.CardNo == cardNo);
+        if (card == null)
+            return NotFound(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Card_CheckDB_CardNotFound, Message = $"Không tìm thấy thẻ {req.CardNo}." });
+        if (!string.Equals(card.CardStatus, LoyaltyConst.CardStatus.Approve, StringComparison.OrdinalIgnoreCase))
+            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Card_CheckDB_CardStatusNotMatched, Message = $"Thẻ {card.CardNo} chưa APPROVE ({card.CardStatus})." });
+
+        var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        if (!string.IsNullOrWhiteSpace(card.EffDateStart) && string.Compare(today, card.EffDateStart, StringComparison.Ordinal) < 0)
+            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Card_CheckDB_InvalidEffDateStartAfterSysDate, Message = $"Thẻ {card.CardNo} chưa tới ngày hiệu lực ({card.EffDateStart})." });
+        if (!string.IsNullOrWhiteSpace(card.EffDateEnd) && string.Compare(today, card.EffDateEnd, StringComparison.Ordinal) > 0)
+            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Card_CheckDB_InvalidEffDateEndBeforeSysDate, Message = $"Thẻ {card.CardNo} đã hết hạn ({card.EffDateEnd})." });
+
+        var member = await db.CrdMembers.FirstOrDefaultAsync(m => m.MemberNo == card.MemberNo);
+        if (member == null)
+            return NotFound(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_CheckDB_MemberNotFound, Message = $"Không tìm thấy hội viên {card.MemberNo}." });
 
         var curAvail = card.PointAvail ?? 0;
         if (isUse && points > curAvail)
@@ -372,7 +376,7 @@ public class CrdCardTransactionController(AppDbContext db) : Controller
             CreateDTimeUTC = now, CreateBy = actor, LUDTimeUTC = now, LUBy = actor, LogLUDTimeUTC = now, LogLUBy = actor
         };
 
-        // Cập nhật số dư trên Crd_Card & Crd_Member (side-effect giao dịch)
+        // Cập nhật số dư trên Crd_Card & Crd_Member (atomic guard PointAvail >= points khi tiêu điểm trong transaction)
         if (isEarn)
         {
             card.PointTotal = (card.PointTotal ?? 0) + points;
@@ -383,6 +387,7 @@ public class CrdCardTransactionController(AppDbContext db) : Controller
             card.PointCardRank = (card.PointCardRank ?? 0) + rankPointDelta;
             card.QtyVisitTotal = (card.QtyVisitTotal ?? 0) + visitDelta;
             card.QtyVisitAvail = (card.QtyVisitAvail ?? 0) + visitDelta;
+            card.LUDTimeUTC = now; card.LUBy = actor; card.LogLUDTimeUTC = now; card.LogLUBy = actor;
 
             member.PointTotal = (member.PointTotal ?? 0) + points;
             member.PointAvail = (member.PointAvail ?? 0) + points;
@@ -398,16 +403,45 @@ public class CrdCardTransactionController(AppDbContext db) : Controller
         }
         else if (isUse)
         {
-            card.PointAvail = (card.PointAvail ?? 0) - points;
+            if (db.Database.IsRelational())
+            {
+                var cardUpdated = await db.CrdCards
+                    .Where(c => c.CardNo == card.CardNo && (c.PointAvail ?? 0) >= points)
+                    .ExecuteUpdateAsync(s => s
+                        .SetProperty(c => c.PointAvail, c => (c.PointAvail ?? 0) - points)
+                        .SetProperty(c => c.LUDTimeUTC, now)
+                        .SetProperty(c => c.LUBy, actor)
+                        .SetProperty(c => c.LogLUDTimeUTC, now)
+                        .SetProperty(c => c.LogLUBy, actor));
+                if (cardUpdated == 0)
+                {
+                    var latestAvail = await db.CrdCards.AsNoTracking()
+                        .Where(c => c.CardNo == card.CardNo)
+                        .Select(c => c.PointAvail ?? 0)
+                        .FirstOrDefaultAsync();
+                    return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_CardTransaction_InsufficientPoint, Message = $"Số dư khả dụng ({latestAvail}) không đủ để trừ {points} điểm." });
+                }
+                await db.Entry(card).ReloadAsync();
+            }
+            else
+            {
+                card.PointAvail = (card.PointAvail ?? 0) - points;
+                card.LUDTimeUTC = now; card.LUBy = actor; card.LogLUDTimeUTC = now; card.LogLUBy = actor;
+            }
+
             member.PointAvail = Math.Max(0, (member.PointAvail ?? 0) - points);
             member.PointEnd = Math.Max(0, (member.PointEnd ?? 0) - points);
         }
+        else
+        {
+            card.LUDTimeUTC = now; card.LUBy = actor; card.LogLUDTimeUTC = now; card.LogLUBy = actor;
+        }
 
-        card.LUDTimeUTC = now; card.LUBy = actor; card.LogLUDTimeUTC = now; card.LogLUBy = actor;
         member.LUDTimeUTC = now; member.LUBy = actor; member.LogLUDTimeUTC = now; member.LogLUBy = actor;
 
         db.CrdCardTransactions.Add(tx);
         await db.SaveChangesAsync();
+        if (txScope != null) await txScope.CommitAsync();
 
         var proj = await ProjectTransactionsAsync([tx]);
         return Ok(new

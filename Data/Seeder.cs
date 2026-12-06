@@ -3,6 +3,7 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using MiniLoyalty.Models;
+using MiniLoyalty.Services;
 
 namespace MiniLoyalty.Data;
 
@@ -1210,11 +1211,12 @@ public static class Seeder
         // 2. Seed Sys_User & Sys_UserInGroup
         if (!await db.SysUsers.AnyAsync())
         {
-            db.SysUsers.AddRange(
+            var seededUsers = new[]
+            {
                 new SysUserEntity
                 {
                     UserCode = "admin@htv.vn", NetworkID = "3253935000", OrgID = "3253935000",
-                    UserName = "Quản trị viên HTV", UserPassword = "idocNet@123", PhoneNo = "0901000001", EMail = "admin@htv.vn",
+                    UserName = "Quản trị viên HTV", PhoneNo = "0901000001", EMail = "admin@htv.vn",
                     MST = "0100100001", DepartmentCode = "IT", Position = "Quản trị hệ thống",
                     FlagDLAdmin = "0", FlagSysAdmin = "1", FlagNNTAdmin = "1", FlagActive = "1",
                     ACLanguage = "vi", ACTimeZone = "7", ACName = "Quản trị viên HTV", ACEmail = "admin@htv.vn", ACPhone = "0901000001",
@@ -1224,7 +1226,7 @@ public static class Seeder
                 new SysUserEntity
                 {
                     UserCode = "dl001@hyundaidongdo.vn", NetworkID = "3253935000", OrgID = "3253935001",
-                    UserName = "Nguyễn Thu Hà (Đông Đô)", UserPassword = "idocNet@123", PhoneNo = "0912000111", EMail = "dl001@hyundaidongdo.vn",
+                    UserName = "Nguyễn Thu Hà (Đông Đô)", PhoneNo = "0912000111", EMail = "dl001@hyundaidongdo.vn",
                     MST = "0100100001-001", DepartmentCode = "CSKH", Position = "Trưởng phòng CSKH",
                     FlagDLAdmin = "1", FlagSysAdmin = "0", FlagNNTAdmin = "1", FlagActive = "1",
                     ACLanguage = "vi", ACTimeZone = "7", ACName = "Nguyễn Thu Hà", ACEmail = "dl001@hyundaidongdo.vn", ACPhone = "0912000111",
@@ -1234,7 +1236,7 @@ public static class Seeder
                 new SysUserEntity
                 {
                     UserCode = "dl002@hyundaigiadinh.vn", NetworkID = "3253935000", OrgID = "3253935002",
-                    UserName = "Lê Kim Ngân (Gia Định)", UserPassword = "idocNet@123", PhoneNo = "0912000222", EMail = "dl002@hyundaigiadinh.vn",
+                    UserName = "Lê Kim Ngân (Gia Định)", PhoneNo = "0912000222", EMail = "dl002@hyundaigiadinh.vn",
                     MST = "0100100001-002", DepartmentCode = "CSKH", Position = "Nhân viên Loyalty",
                     FlagDLAdmin = "1", FlagSysAdmin = "0", FlagNNTAdmin = "0", FlagActive = "1",
                     ACLanguage = "vi", ACTimeZone = "7", ACName = "Lê Kim Ngân", ACEmail = "dl002@hyundaigiadinh.vn", ACPhone = "0912000222",
@@ -1244,14 +1246,17 @@ public static class Seeder
                 new SysUserEntity
                 {
                     UserCode = "inactive@htv.vn", NetworkID = "3253935000", OrgID = "3253935001",
-                    UserName = "Nhân viên Đã Nghỉ", UserPassword = "idocNet@123", PhoneNo = "0909999888", EMail = "inactive@htv.vn",
+                    UserName = "Nhân viên Đã Nghỉ", PhoneNo = "0909999888", EMail = "inactive@htv.vn",
                     MST = "0100100001-001", DepartmentCode = "SALES", Position = "TVBH",
                     FlagDLAdmin = "0", FlagSysAdmin = "0", FlagNNTAdmin = "0", FlagActive = "0",
                     ACLanguage = "vi", ACTimeZone = "7", ACName = "Nhân viên Đã Nghỉ", ACEmail = "inactive@htv.vn", ACPhone = "0909999888",
                     mdcpo_DLCPCode = "DL001", mdcp_DLCPName = "Hyundai Đông Đô", mnnt_DealerType = "DEALER",
                     CreateDTimeUTC = nowUtc, UpdateDTimeUTC = nowUtc, LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
                 }
-            );
+            };
+            foreach (var u in seededUsers)
+                u.UserPassword = PasswordSecurity.Hash(u, "idocNet@123");
+            db.SysUsers.AddRange(seededUsers);
             db.SysUserInGroups.AddRange(
                 new SysUserInGroupEntity { GroupCode = "SYSADMIN", UserCode = "admin@htv.vn", MST = "0100100001", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new SysUserInGroupEntity { GroupCode = "DEALER_ADMIN", UserCode = "dl001@hyundaidongdo.vn", MST = "0100100001-001", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },

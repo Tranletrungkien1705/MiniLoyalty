@@ -29,7 +29,28 @@ public class LoyaltyService(AppDbContext db) : ILoyaltyService
     {
         var query = db.Members.Include(m => m.RankTier).AsQueryable();
         if (rankId.HasValue) query = query.Where(m => m.RankTierId == rankId.Value);
-        if (!string.IsNullOrWhiteSpace(q)) query = query.Where(m => m.Name.Contains(q) || m.Code.Contains(q) || (m.Phone ?? "").Contains(q));
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var escaped = q.Trim()
+                .Replace("\\", "\\\\")
+                .Replace("%", "\\%")
+                .Replace("_", "\\_");
+            var pat = $"%{escaped}%";
+            if (db.Database.IsNpgsql())
+            {
+                query = query.Where(m =>
+                    EF.Functions.ILike(m.Name, pat, "\\") ||
+                    EF.Functions.ILike(m.Code, pat, "\\") ||
+                    (m.Phone != null && EF.Functions.ILike(m.Phone, pat, "\\")));
+            }
+            else
+            {
+                query = query.Where(m =>
+                    EF.Functions.Like(m.Name, pat, "\\") ||
+                    EF.Functions.Like(m.Code, pat, "\\") ||
+                    (m.Phone != null && EF.Functions.Like(m.Phone, pat, "\\")));
+            }
+        }
         var list = await query.ToListAsync();
         return list.OrderByDescending(m => m.LifetimePoints).ToList();
     }
@@ -72,16 +93,68 @@ public class LoyaltyService(AppDbContext db) : ILoyaltyService
 
     public async Task<(bool ok, string msg)> RedeemAsync(int memberId, int rewardId)
     {
-        var m = await db.Members.FirstOrDefaultAsync(x => x.Id == memberId) ?? throw new KeyNotFoundException();
-        var r = await db.Rewards.FirstOrDefaultAsync(x => x.Id == rewardId);
+        if (!db.Database.IsRelational())
+        {
+            var mFallback = await db.Members.FirstOrDefaultAsync(x => x.Id == memberId) ?? throw new KeyNotFoundException();
+            var rFallback = await db.Rewards.FirstOrDefaultAsync(x => x.Id == rewardId);
+            if (rFallback == null || !rFallback.IsActive) return (false, "Quà không khả dụng.");
+            if (rFallback.Stock <= 0) return (false, "Quà đã hết.");
+            if (mFallback.Points < rFallback.PointCost) return (false, $"Không đủ điểm (cần {rFallback.PointCost}, có {mFallback.Points}).");
+
+            mFallback.Points -= rFallback.PointCost;
+            rFallback.Stock--;
+            db.PointTransactions.Add(new PointTransaction { MemberId = memberId, Type = PointTxType.Redeem, Points = -rFallback.PointCost, BalanceAfter = mFallback.Points, Note = $"Đổi: {rFallback.Name}" });
+            await db.SaveChangesAsync();
+            return (true, $"Đã đổi \"{rFallback.Name}\" (-{rFallback.PointCost} điểm).");
+        }
+
+        if (!await db.Members.AsNoTracking().AnyAsync(x => x.Id == memberId))
+            throw new KeyNotFoundException();
+
+        await using var tx = db.Database.CurrentTransaction == null
+            ? await db.Database.BeginTransactionAsync()
+            : null;
+
+        var r = await db.Rewards.AsNoTracking().FirstOrDefaultAsync(x => x.Id == rewardId);
         if (r == null || !r.IsActive) return (false, "Quà không khả dụng.");
         if (r.Stock <= 0) return (false, "Quà đã hết.");
-        if (m.Points < r.PointCost) return (false, $"Không đủ điểm (cần {r.PointCost}, có {m.Points}).");
 
-        m.Points -= r.PointCost;
-        r.Stock--;
-        db.PointTransactions.Add(new PointTransaction { MemberId = memberId, Type = PointTxType.Redeem, Points = -r.PointCost, BalanceAfter = m.Points, Note = $"Đổi: {r.Name}" });
+        // Trừ điểm có điều kiện (Points >= cost) ngay trên DB trong transaction để chống TOCTOU double-spend
+        var mUpdated = await db.Members
+            .Where(x => x.Id == memberId && x.Points >= r.PointCost)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.Points, x => x.Points - r.PointCost));
+        if (mUpdated == 0)
+        {
+            var curPoints = await db.Members.AsNoTracking().Where(x => x.Id == memberId).Select(x => x.Points).FirstAsync();
+            return (false, $"Không đủ điểm (cần {r.PointCost}, có {curPoints}).");
+        }
+
+        // Trừ tồn kho quà có điều kiện (Stock > 0) trong cùng transaction
+        var rUpdated = await db.Rewards
+            .Where(x => x.Id == rewardId && x.IsActive && x.Stock > 0)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.Stock, x => x.Stock - 1));
+        if (rUpdated == 0)
+            return (false, "Quà đã hết.");
+
+        var newBalance = await db.Members.AsNoTracking().Where(x => x.Id == memberId).Select(x => x.Points).FirstAsync();
+
+        // Đồng bộ lại các entity đang được track trong ChangeTracker (nếu có) tránh đọc giá trị cũ sau ExecuteUpdateAsync
+        var trackedMember = db.ChangeTracker.Entries<Member>().FirstOrDefault(e => e.Entity.Id == memberId);
+        if (trackedMember != null) await trackedMember.ReloadAsync();
+        var trackedReward = db.ChangeTracker.Entries<Reward>().FirstOrDefault(e => e.Entity.Id == rewardId);
+        if (trackedReward != null) await trackedReward.ReloadAsync();
+
+        db.PointTransactions.Add(new PointTransaction
+        {
+            MemberId = memberId,
+            Type = PointTxType.Redeem,
+            Points = -r.PointCost,
+            BalanceAfter = newBalance,
+            Note = $"Đổi: {r.Name}"
+        });
         await db.SaveChangesAsync();
+        if (tx != null) await tx.CommitAsync();
+
         return (true, $"Đã đổi \"{r.Name}\" (-{r.PointCost} điểm).");
     }
 
