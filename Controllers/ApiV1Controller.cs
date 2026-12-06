@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
 using MiniLoyalty.Services;
@@ -12,7 +13,7 @@ namespace MiniLoyalty.Controllers;
 [ApiController]
 [Route("api/v1")]
 [Produces("application/json")]
-public class ApiV1Controller(ILoyaltyService svc, ICache cache, ITenantContext tenant) : ControllerBase
+public class ApiV1Controller(ILoyaltyService svc, ICache cache, ITenantContext tenant, AppDbContext db) : ControllerBase
 {
     [HttpGet("dashboard")]
     public async Task<IActionResult> Dashboard()
@@ -79,6 +80,116 @@ public class ApiV1Controller(ILoyaltyService svc, ICache cache, ITenantContext t
     [HttpGet("rewards")]
     public async Task<IActionResult> Rewards()
         => Ok((await svc.RewardsAsync(false)).Select(r => new { r.Id, r.Name, r.PointCost, r.Description, r.Stock, r.IsActive }));
+
+    [HttpPost("auth/login")]
+    public async Task<IActionResult> Login([FromBody] LoginReq? req)
+    {
+        var code = req?.UserCode?.Trim() ?? "";
+        var pwd = req?.Password?.Trim() ?? "";
+        if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(pwd))
+            return BadRequest(new { success = false, error = "Vui lòng nhập tài khoản và mật khẩu." });
+
+        var low = code.ToLowerInvariant();
+        var user = await db.SysUsers.AsNoTracking()
+            .FirstOrDefaultAsync(u => (u.UserCode.ToLower() == low || (u.EMail != null && u.EMail.ToLower() == low)));
+        if (user == null)
+            return Unauthorized(new { success = false, error = $"Không tìm thấy tài khoản '{code}'." });
+        if (user.FlagActive != "1")
+            return Unauthorized(new { success = false, error = $"Tài khoản '{code}' đang bị khóa (FlagActive = 0)." });
+        if (!string.Equals(user.UserPassword, pwd, StringComparison.Ordinal))
+            return Unauthorized(new { success = false, error = "Mật khẩu không chính xác." });
+
+        return Ok(new
+        {
+            success = true,
+            user = new
+            {
+                user.UserCode,
+                user.UserName,
+                email = user.EMail,
+                user.OrgID,
+                user.NetworkID,
+                user.DepartmentCode,
+                user.Position,
+                user.FlagSysAdmin,
+                user.FlagDLAdmin,
+                user.FlagNNTAdmin,
+                dlcpCode = user.mdcpo_DLCPCode,
+                dlcpName = user.mdcp_DLCPName
+            }
+        });
+    }
+
+    [HttpGet("auth/users-demo")]
+    public async Task<IActionResult> DemoUsers()
+    {
+        var users = await db.SysUsers.AsNoTracking()
+            .Where(u => u.FlagActive == "1")
+            .OrderBy(u => u.UserCode)
+            .Take(6)
+            .Select(u => new { u.UserCode, u.UserName, u.Position, dlcpCode = u.mdcpo_DLCPCode, u.FlagSysAdmin, u.FlagDLAdmin })
+            .ToListAsync();
+        return Ok(new { success = true, users });
+    }
+
+    [HttpGet("loyalty-summary")]
+    public async Task<IActionResult> LoyaltySummary()
+    {
+        var crdMembers = await db.CrdMembers.CountAsync();
+        var crdMembersApproved = await db.CrdMembers.CountAsync(m => m.MemberStatus == LoyaltyConst.MemberStatus.Approve);
+        var crdMembersPending = await db.CrdMembers.CountAsync(m => m.RegisStatus == LoyaltyConst.RegisStatus.Pending || m.RegisStatus == LoyaltyConst.RegisStatus.Approve1 || m.RegisStatus == LoyaltyConst.RegisStatus.Approve2);
+        var crdCards = await db.CrdCards.CountAsync();
+        var crdCardsApproved = await db.CrdCards.CountAsync(c => c.CardStatus == LoyaltyConst.CardStatus.Approve);
+        var totalPointAvail = await db.CrdCards.Where(c => c.CardStatus == LoyaltyConst.CardStatus.Approve).SumAsync(c => c.PointAvail ?? 0);
+        var totalPointRank = await db.CrdCards.Where(c => c.CardStatus == LoyaltyConst.CardStatus.Approve).SumAsync(c => c.PointCardRank ?? 0);
+        var promotions = await db.MstPromotionPrograms.CountAsync();
+        var voucherPrograms = await db.PrmVoucherNewCars.CountAsync();
+        var vouchersActive = await db.CrdMemberVouchers.CountAsync(v => v.FlagActive == "1");
+        var roDeals = await db.CrdDealSerRos.CountAsync();
+        var cardTxCount = await db.CrdCardTransactions.CountAsync();
+        var dealers = await db.MstDealerCps.CountAsync();
+        var reqRegs = await db.ReqMemberRegisters.CountAsync();
+        var sysUsers = await db.SysUsers.CountAsync();
+
+        var cardTypes = await db.MstCardTypes.AsNoTracking().OrderBy(t => t.Value).ToListAsync();
+        var cardGroups = await db.CrdCards.AsNoTracking()
+            .GroupBy(c => c.CardTypeUse)
+            .Select(g => new { CardType = g.Key, Count = g.Count(), PointAvail = g.Sum(x => x.PointAvail ?? 0) })
+            .ToListAsync();
+        var byCardType = cardTypes.Select(ct =>
+        {
+            var g = cardGroups.FirstOrDefault(x => string.Equals(x.CardType, ct.CardType, StringComparison.OrdinalIgnoreCase));
+            return new { ct.CardType, ct.CardTypeName, count = g?.Count ?? 0, pointAvail = g?.PointAvail ?? 0 };
+        }).ToList();
+
+        var recentTx = await db.CrdCardTransactions.AsNoTracking()
+            .OrderByDescending(t => t.AutoId)
+            .Take(8)
+            .Select(t => new { t.AutoId, t.RefNo, t.MemberNo, t.CardNo, t.CardTypeUse, t.DealPointType, t.PointChTotal, t.AmountChTotal, t.DLCode, t.CreateDTimeUTC })
+            .ToListAsync();
+
+        return Ok(new
+        {
+            success = true,
+            crdMembers,
+            crdMembersApproved,
+            crdMembersPending,
+            crdCards,
+            crdCardsApproved,
+            totalPointAvail,
+            totalPointRank,
+            promotions,
+            voucherPrograms,
+            vouchersActive,
+            roDeals,
+            cardTxCount,
+            dealers,
+            reqRegs,
+            sysUsers,
+            byCardType,
+            recentTx
+        });
+    }
 }
 
 public record DashDto(int Members, int ActivePoints, int LifetimeIssued, List<RankCountDto> ByRank);
@@ -87,3 +198,4 @@ public record RankCountDto(string Rank, string Color, int Count);
 public class MemberReq { public string Name { get; set; } = ""; public string? Phone { get; set; } public string? Email { get; set; } public DateTime? Dob { get; set; } }
 public class EarnReq { public int Points { get; set; } public decimal Amount { get; set; } public string? Note { get; set; } public string? RefNo { get; set; } }
 public class RedeemReq { public int RewardId { get; set; } }
+public class LoginReq { public string? UserCode { get; set; } public string? Password { get; set; } }

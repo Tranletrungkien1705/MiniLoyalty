@@ -1,24 +1,241 @@
-const base = '/api/v1'
-async function req(path, opts = {}) {
-  const res = await fetch(base + path, {
-    headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
-    ...opts, body: opts.body ? JSON.stringify(opts.body) : undefined
+const V1_BASE = '/api/v1'
+
+export function qs(params = {}) {
+  const sp = new URLSearchParams()
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && String(v).trim() !== '') {
+      sp.set(k, String(v).trim())
+    }
+  }
+  const s = sp.toString()
+  return s ? `?${s}` : ''
+}
+
+export async function apiFetch(path, opts = {}) {
+  const url = path.startsWith('/api/') ? path : V1_BASE + path
+  const res = await fetch(url, {
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+    ...opts,
+    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
   })
-  const text = await res.text(); const data = text ? JSON.parse(text) : null
-  if (!res.ok) throw new Error(data?.error || `Lỗi ${res.status}`)
-  return { data, cache: res.headers.get('X-Cache') }
+  const text = await res.text()
+  let data = null
+  try { data = text ? JSON.parse(text) : null } catch { data = text }
+  if (!res.ok || (data && typeof data === 'object' && data.success === false)) {
+    const code = data?.errorCode || data?.ErrorCode ? `[${data.errorCode || data.ErrorCode}] ` : ''
+    const msg = data?.error || data?.errorMessage || data?.ErrorMessage || data?.message || data?.Message || data?.title || (typeof data === 'string' && data) || `Lỗi HTTP ${res.status}`
+    throw new Error(code + msg)
+  }
+  return data
 }
+
+export function extractList(res, preferredKey = '') {
+  if (!res) return { items: [], total: 0, raw: res }
+  if (Array.isArray(res)) return { items: res, total: res.length, raw: res }
+
+  const findArr = (obj) => {
+    if (!obj || typeof obj !== 'object') return null
+    if (preferredKey) {
+      const lowPref = preferredKey.toLowerCase()
+      for (const k of Object.keys(obj)) {
+        if (k.toLowerCase() === lowPref && Array.isArray(obj[k])) return obj[k]
+      }
+    }
+    const stdKeys = ['dataList', 'DataList', 'items', 'Items', 'rows', 'Rows', 'results', 'Results']
+    for (const k of stdKeys) {
+      if (Array.isArray(obj[k])) return obj[k]
+    }
+    for (const k of Object.keys(obj)) {
+      if (k.toLowerCase().startsWith('lst_') && Array.isArray(obj[k])) return obj[k]
+    }
+    if (Array.isArray(obj.data)) return obj.data
+    if (Array.isArray(obj.Data)) return obj.Data
+    return null
+  }
+
+  let items = findArr(res)
+  if (!items && res.data && typeof res.data === 'object') items = findArr(res.data)
+  if (!items && res.Data && typeof res.Data === 'object') items = findArr(res.Data)
+  if (!items) items = []
+
+  const total =
+    res.data?.itemCount ?? res.data?.ItemCount ?? res.data?.total ?? res.data?.Total ??
+    res.mySummaryTable?.myCount ?? res.MySummaryTable?.MyCount ??
+    res.myCount ?? res.MyCount ?? res.total ?? res.Total ?? res.count ?? res.Count ?? items.length
+
+  return { items: Array.isArray(items) ? items : [], total: Number(total) || items.length, raw: res }
+}
+
+export function downloadCsv(path, params = {}) {
+  const url = (path.startsWith('/api/') ? path : V1_BASE + path) + qs(params)
+  window.open(url, '_blank')
+}
+
+export function exportRowsToCsv(filename, rows) {
+  if (!rows || rows.length === 0) return
+  const cols = Object.keys(rows[0]).filter(k => rows[0][k] === null || typeof rows[0][k] !== 'object')
+  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
+  const lines = [cols.map(esc).join(',')]
+  for (const r of rows) {
+    lines.push(cols.map(c => esc(r[c])).join(','))
+  }
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(a.href)
+}
+
+export function fmtMoney(n) {
+  if (n === null || n === undefined || n === '') return '—'
+  const v = Number(n)
+  return Number.isNaN(v) ? String(n) : v.toLocaleString('vi-VN') + 'đ'
+}
+
+export function fmtNum(n) {
+  if (n === null || n === undefined || n === '') return '—'
+  const v = Number(n)
+  return Number.isNaN(v) ? String(n) : v.toLocaleString('vi-VN')
+}
+
+export function fmtDate(s) {
+  if (!s) return '—'
+  const str = String(s)
+  if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10)
+  const d = new Date(str)
+  return Number.isNaN(d.getTime()) ? str : d.toLocaleDateString('vi-VN')
+}
+
+export function fmtDateTime(s) {
+  if (!s) return '—'
+  const str = String(s)
+  if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(str)) return str.replace('T', ' ').slice(0, 19)
+  const d = new Date(str)
+  return Number.isNaN(d.getTime()) ? str : d.toLocaleString('vi-VN')
+}
+
+export function todayIso() {
+  return new Date().toISOString().slice(0, 10)
+}
+
+export function monthIso() {
+  return new Date().toISOString().slice(0, 7)
+}
+
+export function addDaysIso(days) {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+// Lookups used by Popup Pickers across MiniLoyalty
+export const lookups = {
+  members: (q = '') => apiFetch('/api/crd-member/search', { method: 'POST', body: { MemberName: q || null, Ft_PageIndex: 0, Ft_PageSize: 100 } }).then(r => extractList(r, 'dataList')),
+  activeMembers: (q = '') => apiFetch('/api/crd-member/get', { method: 'POST', body: { MemberName: q || null, Ft_PageIndex: 0, Ft_PageSize: 100 } }).then(r => extractList(r, 'lst_Crd_Member')),
+  cards: (q = '') => apiFetch('/api/crd-card/search', { method: 'POST', body: { CardNo: q || null, Ft_PageIndex: 0, Ft_PageSize: 100 } }).then(r => extractList(r, 'dataList')),
+  dealers: (q = '') => apiFetch('/api/mst-dealercp/get', { method: 'POST', body: { KeyWord: q || null, FlagActive: '1', Ft_PageIndex: 0, Ft_PageSize: 100 } }).then(r => extractList(r, 'lst_Mst_DealerCP')),
+  nnts: (q = '') => apiFetch('/api/mst-nnt/get', { method: 'POST', body: { KeyWord: q || null, Ft_PageIndex: 0, Ft_PageSize: 100 } }).then(r => extractList(r, 'lst_Mst_NNT')),
+  promotions: (q = '') => apiFetch('/api/mst-promotion-program/get' + qs({ KeyWord: q, Ft_PageSize: 100 })).then(r => extractList(r, 'lst_Mst_PromotionProgram')),
+  voucherPrograms: (q = '') => apiFetch('/api/prm-voucher-new-car/get', { method: 'POST', body: { KeyWord: q || null, Ft_PageIndex: 0, Ft_PageSize: 100 } }).then(r => extractList(r, 'lst_Prm_VoucherNewCar')),
+  memberVouchers: (q = '') => apiFetch('/api/crd-member-voucher/list' + qs({ Q: q, FlagActive: '1' })).then(r => extractList(r, 'lst_Crd_MemberVoucher')),
+  expenseTypes: (q = '') => apiFetch('/api/mst-expense-type/get' + qs({ KeyWord: q, FlagActive: '1', Ft_PageSize: 100 })).then(r => extractList(r, 'lst_Mst_ExpenseType')),
+  cardTypes: (q = '') => apiFetch('/api/mst-card-type/get', { method: 'POST', body: { KeyWord: q || null, Ft_PageIndex: 0, Ft_PageSize: 50 } }).then(r => extractList(r, 'lst_Mst_CardType')),
+  carModels: (q = '') => apiFetch('/api/mst-car-model/get' + qs({ KeyWord: q, Ft_PageSize: 100 })).then(r => extractList(r, 'lst_Mst_CarModel')),
+  provinces: (q = '') => apiFetch('/api/mst-province/get' + qs({ KeyWord: q, Ft_PageSize: 100 })).then(r => extractList(r, 'lst_Mst_Province')),
+  districts: (q = '') => apiFetch('/api/mst-district/get' + qs({ KeyWord: q, Ft_PageSize: 100 })).then(r => extractList(r, 'lst_Mst_District')),
+  sysUsers: (q = '') => apiFetch('/api/sys-user/search' + qs({ KeyWord: q, Ft_PageSize: 100 })).then(r => extractList(r, 'dataList')),
+  sysGroups: (q = '') => apiFetch('/api/sys-group/get' + qs({ KeyWord: q, Ft_PageSize: 100 })).then(r => extractList(r, 'lst_Sys_Group')),
+  customers: (q = '') => apiFetch('/api/mst-customer/get', { method: 'POST', body: { KeyWord: q || null, Ft_PageIndex: 0, Ft_PageSize: 100 } }).then(r => extractList(r, 'lst_Mst_Customer')),
+}
+
 export const api = {
-  dashboard: () => req('/dashboard'),
-  ranks: () => req('/ranks'),
-  members: (q, rankId) => req(`/members?${q ? `q=${encodeURIComponent(q)}&` : ''}${rankId ? `rankId=${rankId}` : ''}`),
-  member: (id) => req(`/members/${id}`),
-  create: (b) => req('/members', { method: 'POST', body: b }),
-  earn: (id, b) => req(`/members/${id}/earn`, { method: 'POST', body: b }),
-  redeem: (id, rewardId) => req(`/members/${id}/redeem`, { method: 'POST', body: { rewardId } }),
-  rewards: () => req('/rewards')
+  // Auth & Dashboard
+  login: (b) => apiFetch('/auth/login', { method: 'POST', body: b }),
+  demoUsers: () => apiFetch('/auth/users-demo'),
+  dashboard: () => apiFetch('/dashboard'),
+  loyaltySummary: () => apiFetch('/loyalty-summary'),
+
+  // Quick Legacy Loyalty (/api/v1)
+  ranks: () => apiFetch('/ranks'),
+  quickMembers: (q, rankId) => apiFetch('/members' + qs({ q, rankId })),
+  quickMemberGet: (id) => apiFetch(`/members/${id}`),
+  quickMemberCreate: (b) => apiFetch('/members', { method: 'POST', body: b }),
+  quickMemberEarn: (id, b) => apiFetch(`/members/${id}/earn`, { method: 'POST', body: b }),
+  quickMemberRedeem: (id, rewardId) => apiFetch(`/members/${id}/redeem`, { method: 'POST', body: { rewardId } }),
+  rewards: () => apiFetch('/rewards'),
+
+  // 1. Crd_Member (Hội viên 1:1)
+  crdMembersSearch: (b) => apiFetch('/api/crd-member/search', { method: 'POST', body: b }).then(r => extractList(r, 'dataList')),
+  crdMembersActive: (b) => apiFetch('/api/crd-member/get', { method: 'POST', body: b }).then(r => extractList(r, 'lst_Crd_Member')),
+  crdMemberByNo: (memberNo) => apiFetch('/api/crd-member/register-by-member-no' + qs({ memberNo })),
+  crdMemberSave: (b) => apiFetch('/api/crd-member/save', { method: 'POST', body: b }),
+  crdMemberSaveAndApprove: (b) => apiFetch('/api/crd-member/save-and-approve', { method: 'POST', body: b }),
+  crdMemberUpdate: (b) => apiFetch('/api/crd-member/update', { method: 'POST', body: b }),
+  crdMemberUpdateInfor: (b) => apiFetch('/api/crd-member/update-infor', { method: 'POST', body: b }),
+  crdMemberApproveByDealer: (b) => apiFetch('/api/crd-member/approve-by-dealer', { method: 'POST', body: b }),
+  crdMemberApprove: (b) => apiFetch('/api/crd-member/approve', { method: 'POST', body: b }),
+  crdMemberFinish: (b) => apiFetch('/api/crd-member/finish', { method: 'POST', body: b }),
+  crdMemberCancel: (b) => apiFetch('/api/crd-member/cancel', { method: 'POST', body: b }),
+  crdMemberDelete: (b) => apiFetch('/api/crd-member/delete', { method: 'POST', body: b }),
+  crdMemberCalcCreta: (b) => apiFetch('/api/crd-member/calc-point-buy-creta', { method: 'POST', body: b }),
+
+  // 2. Crd_Card & Crd_CardRank
+  crdCardsSearch: (b) => apiFetch('/api/crd-card/search', { method: 'POST', body: b }).then(r => extractList(r, 'dataList')),
+  crdCardCreate: (b) => apiFetch('/api/crd-card/create', { method: 'POST', body: b }),
+  crdCardUpdate: (b) => apiFetch('/api/crd-card/update', { method: 'POST', body: b }),
+  crdCardApprove: (b) => apiFetch('/api/crd-card/approve', { method: 'POST', body: b }),
+  crdCardCancel: (b) => apiFetch('/api/crd-card/cancel', { method: 'POST', body: b }),
+  crdCardDelete: (b) => apiFetch('/api/crd-card/delete', { method: 'POST', body: b }),
+  crdCardRequestException: (b) => apiFetch('/api/crd-card/request-exception', { method: 'POST', body: b }),
+  crdCardApprException: (b) => apiFetch('/api/crd-card/appr-exception', { method: 'POST', body: b }),
+  crdCardRankSearch: (b) => apiFetch('/api/crd-card-rank/search', { method: 'POST', body: b }).then(r => extractList(r, 'dataList')),
+  crdCardRankForMember: (b) => apiFetch('/api/crd-card-rank/search-for-member', { method: 'POST', body: b }),
+  crdCardRankApproveKeep: (b) => apiFetch('/api/crd-card-rank/approve-rank-keep', { method: 'POST', body: b }),
+  crdCardRankApproveDown: (b) => apiFetch('/api/crd-card-rank/approve-rank-down', { method: 'POST', body: b }),
+  crdCardRankApproveUp: (b) => apiFetch('/api/crd-card-rank/approve-rank-up', { method: 'POST', body: b }),
+
+  // 3. Crd_CardTransaction & Crd_DealSerRO
+  crdTxSearch: (b) => apiFetch('/api/crd-card-transaction/search', { method: 'POST', body: b }).then(r => extractList(r, 'dataList')),
+  crdTxSearchPromo: (b) => apiFetch('/api/crd-card-transaction/search-promotion', { method: 'POST', body: b }).then(r => extractList(r, 'dataList')),
+  crdTxCreate: (b) => apiFetch('/api/crd-card-transaction/create', { method: 'POST', body: b }),
+  dealSerRoSearch: (b) => apiFetch('/api/crd-deal-ser-ro/search', { method: 'POST', body: b }),
+  dealSerRoDetail: (no) => apiFetch(`/api/crd-deal-ser-ro/detail/${encodeURIComponent(no)}`),
+  dealSerRoCalc: (b) => apiFetch('/api/crd-deal-ser-ro/calc', { method: 'POST', body: b }),
+  dealSerRoAdd: (b) => apiFetch('/api/crd-deal-ser-ro/add', { method: 'POST', body: b }),
+
+  // 4. Promotions & Vouchers
+  promoGet: (p) => apiFetch('/api/mst-promotion-program/get' + qs(p)),
+  promoSave: (b) => apiFetch('/api/mst-promotion-program/save', { method: 'POST', body: b }),
+  promoUpdate: (b) => apiFetch('/api/mst-promotion-program/update', { method: 'POST', body: b }),
+  promoDelete: (b) => apiFetch('/api/mst-promotion-program/delete', { method: 'POST', body: b }),
+
+  prmVoucherNewCarGet: (b) => apiFetch('/api/prm-voucher-new-car/get', { method: 'POST', body: b }),
+  prmVoucherNewCarSave: (b) => apiFetch('/api/prm-voucher-new-car/save', { method: 'POST', body: b }),
+  prmVoucherNewCarApprove: (b) => apiFetch('/api/prm-voucher-new-car/approve', { method: 'POST', body: b }),
+  prmVoucherNewCarFinish: (b) => apiFetch('/api/prm-voucher-new-car/finish', { method: 'POST', body: b }),
+  prmVoucherNewCarCancel: (b) => apiFetch('/api/prm-voucher-new-car/cancel', { method: 'POST', body: b }),
+  prmVoucherNewCarCalc: (p) => apiFetch('/api/prm-voucher-new-car/calc-prm' + qs(p)),
+
+  memberVoucherList: (p) => apiFetch('/api/crd-member-voucher/list' + qs(p)).then(r => extractList(r, 'lst_Crd_MemberVoucher')),
+  memberVoucherWaGet: (memberNo) => apiFetch('/api/crd-member-voucher/wa-get' + qs({ MemberNo: memberNo })).then(r => extractList(r, 'lst_Crd_MemberVoucher')),
+  memberVoucherIssue: (b) => apiFetch('/api/crd-member-voucher/issue', { method: 'POST', body: b }),
+  memberVoucherUse: (b) => apiFetch('/api/crd-member-voucher/use', { method: 'POST', body: b }),
+  memberVoucherTxSearch: (p) => apiFetch('/api/crd-member-voucher-tx/search' + qs(p)).then(r => extractList(r, 'dataList')),
+
+  dealUsePromoDeals: (p) => apiFetch('/api/crd-deal-use-promotion/deals' + qs(p)),
+  dealUsePromoForMember: (p) => apiFetch('/api/crd-deal-use-promotion/get-for-member' + qs(p)),
+  dealUsePromoSave: (b) => apiFetch('/api/crd-deal-use-promotion/save', { method: 'POST', body: b }),
+
+  // 5. Generic fetch for catalog modules & reports
+  call: (path, method = 'GET', paramsOrBody = undefined) => {
+    const m = method.toUpperCase()
+    if (m === 'GET' || m === 'DELETE') {
+      return apiFetch(path + qs(paramsOrBody || {}), { method: m })
+    }
+    return apiFetch(path, { method: m, body: paramsOrBody || {} })
+  }
 }
-export const fmtMoney = (n) => (n ?? 0).toLocaleString('vi-VN') + 'đ'
-export const fmtNum = (n) => (n ?? 0).toLocaleString('vi-VN')
-export const fmtDate = (s) => s ? new Date(s).toLocaleDateString('vi-VN') : '—'
-export const fmtDateTime = (s) => s ? new Date(s).toLocaleString('vi-VN') : '—'
