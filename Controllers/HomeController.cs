@@ -9,9 +9,10 @@ namespace MiniLoyalty.Controllers;
 public class HomeController(ISystemInfoService sysInfo) : Controller
 {
     /// <summary>
-    /// Điều hướng gốc "/" về ứng dụng React SPA Hyundai Membership Loyalty.
+    /// Phục vụ trực tiếp ứng dụng React SPA Hyundai Membership Loyalty tại "/" (HTTP 200, không redirect /index.html).
     /// </summary>
-    public IActionResult Index() => Redirect("/index.html");
+    public IActionResult Index([FromServices] IWebHostEnvironment env)
+        => PhysicalFile(Path.Combine(env.WebRootPath, "index.html"), "text/html; charset=utf-8");
 
     /// <summary>
     /// Cổng thông tin WebAPI &amp; tích hợp DMS/HyundaiMe (port 1:1 01.Realse/Views/Home/Index.cshtml).
