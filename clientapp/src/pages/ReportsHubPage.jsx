@@ -85,6 +85,34 @@ export default function ReportsHubPage() {
             <button
               type="button"
               className="btn ghost sm"
+              disabled={rows.length === 0}
+              onClick={() => api.exportTableXlsx({
+                title: active.title,
+                sheetName: active.code,
+                fileName: `${active.code}.xlsx`,
+                columns: cols.map(c => ({ header: c, key: c, width: 20 })),
+                rows
+              }).catch(e => setErr(e.message))}
+            >
+              Xuất Excel (.xlsx)
+            </button>
+            <button
+              type="button"
+              className="btn ghost sm"
+              disabled={rows.length === 0}
+              onClick={() => api.exportTablePdf({
+                title: active.title,
+                subtitle: `Mã báo cáo: ${active.code} · ${rows.length} dòng`,
+                fileName: `${active.code}.pdf`,
+                columns: cols.slice(0, 10).map(c => ({ header: c, key: c, width: 16 })),
+                rows
+              }).catch(e => setErr(e.message))}
+            >
+              In / Tải PDF
+            </button>
+            <button
+              type="button"
+              className="btn ghost sm"
               onClick={() => active.exportPath ? downloadCsv(active.exportPath, filters) : exportRowsToCsv(`${active.code}.csv`, rows)}
             >
               Xuất CSV

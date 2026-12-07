@@ -17,6 +17,8 @@ export default function PointTransactionsPage() {
             <div className="muted">Tích/Tiêu điểm (1 điểm = 1.000₫) · Phiếu dịch vụ RO đa dòng &amp; Voucher · Tính thử và Quyết toán</div>
           </div>
           <div className="row">
+            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyXlsx().catch(e => flash(false, e.message))}>Xuất Excel (.xlsx)</button>
+            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyPdf().catch(e => flash(false, e.message))}>In / Tải PDF</button>
             {tab === 'tx' && <button type="button" className="btn ghost sm" onClick={() => downloadCsv('/api/crd-card-transaction/export', {})}>Xuất CSV GD</button>}
           </div>
         </div>

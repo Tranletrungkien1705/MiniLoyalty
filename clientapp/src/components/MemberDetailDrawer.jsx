@@ -408,6 +408,9 @@ export default function MemberDetailDrawer({ member, initialTab = 'info', onClos
               >
                 <Icon name="gift" size={14} /> Đổi ưu đãi
               </button>
+              <button type="button" className="btn ghost sm" onClick={() => api.exportMemberCardPdf(memberNo).catch(e => notify(false, e.message))}>
+                <Icon name="printer" size={14} /> In / Tải PDF Sao kê
+              </button>
               <button type="button" className="btn ghost sm" onClick={() => window.print()}>
                 <Icon name="printer" size={14} /> In thẻ
               </button>

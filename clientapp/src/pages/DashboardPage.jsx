@@ -135,6 +135,8 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="row">
+            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyXlsx().catch(e => setErr(e.message))}>Xuất Excel (.xlsx)</button>
+            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyPdf().catch(e => setErr(e.message))}>In / Tải PDF</button>
             <button type="button" className="btn sm" onClick={() => nav('/crd-members')}>+ Đăng ký Hội viên</button>
             <button type="button" className="btn ghost sm" onClick={() => nav('/transactions')}>+ Quyết toán RO</button>
             <button type="button" className="btn ghost sm" onClick={() => nav('/promotions')}>CT Ưu đãi &amp; Voucher</button>

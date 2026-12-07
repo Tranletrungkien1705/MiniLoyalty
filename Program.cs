@@ -2,8 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
 using MiniLoyalty.Services;
+using QuestPDF.Infrastructure;
 using Serilog;
 
+QuestPDF.Settings.License = LicenseType.Community;
 // Npgsql: DateTime (Kind Local/Unspecified) '' timestamp without time zone (khong phai timestamptz)
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
@@ -26,6 +28,7 @@ builder.Services.AddScoped<ITenantContext, TenantContext>();   // multi-tenant: 
 builder.Services.AddScoped<ILoyaltyService, LoyaltyService>();
 builder.Services.AddScoped<ISystemInfoService, SystemInfoService>();
 builder.Services.AddScoped<ILoyaltySummaryService, LoyaltySummaryService>();
+builder.Services.AddScoped<ILoyaltyExportService, LoyaltyExportService>();
 builder.Services.AddFleetObs();
 builder.Services.AddDataProtection();
 builder.Services.AddControllersWithViews();

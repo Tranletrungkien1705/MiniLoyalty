@@ -72,6 +72,32 @@ export function downloadCsv(path, params = {}) {
   window.open(url, '_blank')
 }
 
+export async function downloadBlob(path, fallbackName, opts = {}) {
+  const url = path.startsWith('/api/') ? path : V1_BASE + path
+  const res = await fetch(url, {
+    credentials: 'same-origin',
+    method: opts.method || 'GET',
+    headers: opts.body !== undefined ? { 'Content-Type': 'application/json', ...(opts.headers || {}) } : opts.headers,
+    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
+  })
+  if (!res.ok) {
+    const txt = await res.text().catch(() => '')
+    throw new Error(txt || `Lỗi xuất tệp (${res.status})`)
+  }
+  const blob = await res.blob()
+  const cd = res.headers.get('Content-Disposition') || ''
+  const m = /filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i.exec(cd)
+  const fileName = m ? decodeURIComponent(m[1] || m[2]) : fallbackName
+  const objUrl = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = objUrl
+  a.download = fileName
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  setTimeout(() => URL.revokeObjectURL(objUrl), 1500)
+}
+
 export function exportRowsToCsv(filename, rows) {
   if (!rows || rows.length === 0) return
   const cols = Object.keys(rows[0]).filter(k => rows[0][k] === null || typeof rows[0][k] !== 'object')
@@ -268,5 +294,12 @@ export const api = {
       return apiFetch(path + qs(paramsOrBody || {}), { method: m })
     }
     return apiFetch(path, { method: m, body: paramsOrBody || {} })
-  }
+  },
+
+  // 6. Export Excel (.xlsx) & PDF (.pdf)
+  exportLoyaltyXlsx: () => downloadBlob('/export/loyalty.xlsx', 'hoi-vien-loyalty.xlsx'),
+  exportLoyaltyPdf: () => downloadBlob('/export/loyalty.pdf', 'bao-cao-loyalty.pdf'),
+  exportMemberCardPdf: (memberId) => downloadBlob(`/export/members/${encodeURIComponent(memberId)}/card.pdf`, `sao-ke-hoi-vien-${memberId}.pdf`),
+  exportTableXlsx: (payload) => downloadBlob('/export/table.xlsx', payload?.fileName || 'du-lieu-loyalty.xlsx', { method: 'POST', body: payload }),
+  exportTablePdf: (payload) => downloadBlob('/export/table.pdf', payload?.fileName || 'bao-cao-loyalty.pdf', { method: 'POST', body: payload })
 }

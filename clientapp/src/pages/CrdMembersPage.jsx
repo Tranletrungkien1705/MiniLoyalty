@@ -102,7 +102,9 @@ export default function CrdMembersPage() {
             <div className="muted">Tra cứu hồ sơ 3S, luồng phê duyệt 2 cấp (Đại lý → HTV → Hoàn tất) và xem chi tiết 9 phân mục hội viên</div>
           </div>
           <div className="row">
-            <button type="button" className="btn ghost sm" onClick={() => downloadCsv('/api/crd-member/export', filter)}>Xuất Excel / CSV</button>
+            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyXlsx().catch(e => flash(false, e.message))}>Xuất Excel (.xlsx)</button>
+            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyPdf().catch(e => flash(false, e.message))}>In / Tải PDF</button>
+            <button type="button" className="btn ghost sm" onClick={() => downloadCsv('/api/crd-member/export', filter)}>Xuất CSV</button>
             <button type="button" id="btn-open-member-create" className="btn sm" onClick={() => setShowCreate(true)}>+ Đăng ký Hội viên</button>
           </div>
         </div>

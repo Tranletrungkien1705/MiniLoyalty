@@ -5,6 +5,7 @@
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import { NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { api } from './api'
 import { CATALOG_REGISTRY } from './data/catalogRegistry'
 import { CommandPalette, Icon } from './components/EnterprisePrimitives'
 import LoginPage from './pages/LoginPage'
@@ -386,6 +387,8 @@ function Shell({ user, onLogout }) {
               <strong>{activeCrumb.label}</strong>
             </div>
             <div className="row">
+              <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyXlsx().catch(e => alert(e.message))}>Xuất Excel (.xlsx)</button>
+              <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyPdf().catch(e => alert(e.message))}>In / Tải PDF</button>
               <button type="button" className="btn ghost sm" onClick={() => nav('/crd-members')}>+ Hội viên</button>
               <button type="button" className="btn ghost sm" onClick={() => nav('/transactions')}>+ Tích điểm / RO</button>
               <button type="button" className="btn sm" onClick={() => nav('/reports')}>Báo cáo</button>

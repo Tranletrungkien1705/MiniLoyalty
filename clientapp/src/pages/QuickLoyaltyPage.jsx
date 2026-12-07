@@ -29,7 +29,11 @@ export default function QuickLoyaltyPage() {
           <h1 className="card-title">Loyalty Cơ bản &amp; Đổi quà <span className="pill">Hội viên · Quà tặng · Hạng thẻ</span></h1>
           <div className="muted">Tích / đổi điểm nhanh và xếp hạng tự động theo giá trị giao dịch</div>
         </div>
-        <button type="button" className="btn sm" onClick={() => setShowCreate(true)}>+ Thêm hội viên nhanh</button>
+        <div className="row">
+          <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyXlsx().catch(e => flash(false, e.message))}>Xuất Excel (.xlsx)</button>
+          <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyPdf().catch(e => flash(false, e.message))}>In / Tải PDF</button>
+          <button type="button" className="btn sm" onClick={() => setShowCreate(true)}>+ Thêm hội viên nhanh</button>
+        </div>
       </div>
 
       <div className="tabs">
@@ -136,6 +140,8 @@ function QuickMemberDetail({ id, onClose, onChanged }) {
         <span className="pill">Điểm: {fmtNum(m.points)}</span>
         <span className="pill">Trọn đời: {fmtNum(m.lifetimePoints)}</span>
         <span className="muted">SĐT: {m.phone || '—'} · Tham gia: {fmtDate(m.joinedAt)}</span>
+        <div className="sp" />
+        <button type="button" className="btn ghost xs" onClick={() => api.exportMemberCardPdf(m.id).catch(e => setMsg({ ok: false, text: e.message }))}>In / Tải PDF Sao kê</button>
       </div>
       <div className="form-grid">
         <div><label>Tích từ giá trị mua (1đ / 1.000đ)</label><div className="picker-box"><input type="number" value={amount} onChange={e => setAmount(e.target.value)} /><button type="button" className="btn sm" onClick={earnPurchase} disabled={!amount}>Tích điểm</button></div></div>
