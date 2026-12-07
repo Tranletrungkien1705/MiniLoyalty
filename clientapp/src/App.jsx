@@ -43,7 +43,7 @@ function HamburgerIcon() {
 }
 
 /**
- * Xây dựng cây 5 Top-Level Tabs theo cấu trúc eCore+ 2 tầng từ route trọng tâm & CATALOG_REGISTRY.
+ * Xây dựng cây 5 Top-Level Tabs theo cấu trúc 2 tầng Enterprise từ route trọng tâm & CATALOG_REGISTRY.
  */
 function buildTopTabs() {
   const byGroup = new Map()
@@ -142,10 +142,26 @@ function buildTopTabs() {
     },
     {
       key: 'admin',
-      label: 'Quản trị & Danh mục',
+      label: 'Danh mục Master',
       icon: 'settings',
       defaultPath: '/catalog/mst-card-type',
       sections: [
+        {
+          title: 'Danh mục Master cốt lõi',
+          items: [
+            { to: '/catalog/mst-card-type', label: 'Hạng thẻ (Mst_CardType)', sub: 'Mst_CardType', icon: 'card' },
+            { to: '/catalog/mst-dealer-cp', label: 'Đại lý 3S (Mst_DealerCP)', sub: 'Mst_DealerCP', icon: 'car' },
+            { to: '/catalog/mst-customer', label: 'Khách hàng (Mst_Customer)', sub: 'Mst_Customer', icon: 'users' },
+            { to: '/catalog/mst-customer-group', label: 'Nhóm KH (Mst_CustomerGroup)', sub: 'Mst_CustomerGroup', icon: 'users' },
+            { to: '/catalog/mst-car-brand', label: 'Nhãn hiệu xe (Mst_CarBrand)', sub: 'Mst_CarBrand', icon: 'car' },
+            { to: '/catalog/mst-car-model', label: 'Dòng xe (Mst_CarModel)', sub: 'Mst_CarModel', icon: 'car' },
+            { to: '/catalog/mst-promotion-program', label: 'CT Ưu đãi (Mst_PromotionProgram)', sub: 'Mst_PromotionProgram', icon: 'gift' },
+            { to: '/catalog/mst-rank-policy', label: 'CS Xếp hạng (Mst_RankPolicy)', sub: 'Mst_RankPolicy', icon: 'shield' },
+            { to: '/catalog/mst-province', label: 'Tỉnh/Thành phố (Mst_Province)', sub: 'Mst_Province', icon: 'layers' },
+            { to: '/catalog/mst-district', label: 'Quận/Huyện (Mst_District)', sub: 'Mst_District', icon: 'layers' },
+            { to: '/catalog/mst-ward', label: 'Phường/Xã (Mst_Ward)', sub: 'Mst_Ward', icon: 'layers' },
+          ]
+        },
         { title: 'Chính sách & Tham số (Mst_*)', items: mapCatalog(grpPolicy) },
         { title: 'Đại lý, KH & Ánh xạ', items: mapCatalog(grpDealer) },
         { title: 'Hệ thống & Phân quyền (Sys_*)', items: mapCatalog(grpSystem) },

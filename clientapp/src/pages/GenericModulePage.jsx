@@ -111,9 +111,35 @@ export default function GenericModulePage() {
           <button
             type="button"
             className="btn ghost sm"
+            onClick={() => api.exportTableXlsx({
+              title: mod.title,
+              sheetName: mod.code || 'DanhMucMaster',
+              fileName: `${mod.code || mod.id}.xlsx`,
+              columns: cols,
+              rows: rows.map(r => cols.map(c => String(r[c] ?? '')))
+            }).catch(e => flash(false, e.message))}
+          >
+            Xuất Excel (.xlsx)
+          </button>
+          <button
+            type="button"
+            className="btn ghost sm"
+            onClick={() => api.exportTablePdf({
+              title: mod.title,
+              sheetName: mod.code || 'DanhMucMaster',
+              fileName: `${mod.code || mod.id}.pdf`,
+              columns: cols,
+              rows: rows.map(r => cols.map(c => String(r[c] ?? '')))
+            }).catch(e => flash(false, e.message))}
+          >
+            Tải PDF
+          </button>
+          <button
+            type="button"
+            className="btn ghost sm"
             onClick={() => mod.exportPath ? downloadCsv(mod.exportPath, filters) : exportRowsToCsv(`${mod.code}.csv`, rows)}
           >
-            Xuất Excel / CSV
+            Xuất CSV
           </button>
           {mod.createPath && (
             <button type="button" className="btn sm" onClick={() => {

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiniLoyalty — Liên hệ &amp; Tổng đài 3S (port 1:1 Contact.cshtml)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+  <style>
+    body { background: #faf5f8; font-family: "Be Vietnam Pro", "Segoe UI", sans-serif; font-size: 14px; color: #0f172a; }
+    .topbar { background: #00703c; color: #fff; padding: 12px 24px; }
+    .card { border: none; border-radius: 12px; box-shadow: 0 1px 4px rgba(2, 6, 23, .08); }
+  </style>
+</head>
+<body>
+<!-- port 1:1 Contact.cshtml — 2022.7.Loyalty/11.BackEnd/V10/01.RealseAPI/Views/Home/Contact.cshtml -->
+<header class="topbar d-flex justify-content-between align-items-center flex-wrap gap-2">
+  <div>
+    <div class="fw-bold fs-6">Liên hệ &amp; Tổng đài Hỗ trợ Đại lý 3S</div>
+    <div class="small text-white-50">port 1:1 Contact.cshtml — 2022.7.Loyalty</div>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <button type="button" class="btn btn-sm btn-light fw-semibold" onclick="exportDealers('xlsx')"><i class="bi bi-file-earmark-excel me-1"></i>Xuất Danh bạ (.xlsx)</button>
+    <button type="button" class="btn btn-sm btn-danger" onclick="exportDealers('pdf')"><i class="bi bi-file-earmark-pdf me-1"></i>Xuất Danh bạ (.pdf)</button>
+    <a href="/screens/index.html" class="btn btn-sm btn-outline-light">Index (1:1)</a>
+    <a href="/screens/about.html" class="btn btn-sm btn-outline-light">About (1:1)</a>
+    <a href="/#/system/contact" class="btn btn-sm btn-warning fw-semibold">Mở React SPA</a>
+  </div>
+</header>
+
+<main class="container py-4">
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="card p-3 h-100">
+        <h6 class="fw-bold">Thông tin Tổng đài &amp; Trụ sở</h6>
+        <div class="small"><strong>Trụ sở:</strong> <span id="c-hq">—</span></div>
+        <div class="small mt-1"><strong>Hotline:</strong> <span id="c-hotline">—</span></div>
+        <div class="small mt-1"><strong>Giờ làm việc:</strong> <span id="c-hours">—</span></div>
+        <div class="small mt-1"><strong>Email CSKH:</strong> <span id="c-sup">—</span></div>
+        <div class="small mt-1"><strong>Email Tích hợp:</strong> <span id="c-int">—</span></div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card p-3 h-100">
+        <h6 class="fw-bold">Gửi Yêu cầu Hỗ trợ Kỹ thuật</h6>
+        <div id="inq-msg" class="small mb-2 d-none"></div>
+        <form onsubmit="submitInquiry(event)" class="row g-2">
+          <div class="col-6"><input id="q-name" class="form-control form-control-sm" placeholder="Họ tên *" required /></div>
+          <div class="col-6"><input id="q-email" type="email" class="form-control form-control-sm" placeholder="Email *" required /></div>
+          <div class="col-12"><input id="q-subj" class="form-control form-control-sm" placeholder="Tiêu đề *" required /></div>
+          <div class="col-12"><input id="q-body" class="form-control form-control-sm" placeholder="Nội dung *" required /></div>
+          <div class="col-12"><button type="submit" class="btn btn-success btn-sm">Gửi yêu cầu</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="card p-3">
+    <h6 class="fw-bold mb-2">Danh bạ Đại lý 3S</h6>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0">
+        <thead class="table-light"><tr><th>Mã ĐL</th><th>Tên Đại lý</th><th>Điện thoại</th><th>Email</th><th>Địa chỉ</th><th>Trạng thái</th></tr></thead>
+        <tbody id="tbody-dl"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script>
+let dealersData = [];
+fetch('/api/v1/system/contact').then(r => r.json()).then(c => {
+  document.getElementById('c-hq').textContent = c.headquarters || '';
+  document.getElementById('c-hotline').textContent = c.hotline || '';
+  document.getElementById('c-hours').textContent = c.workingHours || '';
+  document.getElementById('c-sup').textContent = c.supportEmail || '';
+  document.getElementById('c-int').textContent = c.integrationEmail || '';
+  dealersData = c.dealers || [];
+  document.getElementById('tbody-dl').innerHTML = dealersData.map(d => `<tr>
+    <td class="font-monospace fw-semibold">${d.dealerCode}</td>
+    <td>${d.dealerName}</td>
+    <td class="font-monospace">${d.phone}</td>
+    <td class="small">${d.email}</td>
+    <td class="small">${d.address}</td>
+    <td><span class="badge bg-success">${d.status}</span></td>
+  </tr>`).join('');
+});
+
+async function submitInquiry(e) {
+  e.preventDefault();
+  const msg = document.getElementById('inq-msg');
+  const res = await fetch('/api/v1/system/contact-inquiry', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fullName: document.getElementById('q-name').value,
+      email: document.getElementById('q-email').value,
+      dealerCode: 'DL001',
+      subject: document.getElementById('q-subj').value,
+      content: document.getElementById('q-body').value
+    })
+  });
+  const json = await res.json().catch(() => ({}));
+  msg.textContent = json?.data?.message || (res.ok ? 'Đã gửi yêu cầu hỗ trợ thành công.' : 'Lỗi gửi yêu cầu.');
+  msg.className = `small mb-2 ${res.ok ? 'text-success fw-semibold' : 'text-danger'}`;
+}
+
+async function exportDealers(fmt) {
+  const isPdf = fmt === 'pdf';
+  const res = await fetch(isPdf ? '/api/v1/export/table.pdf' : '/api/v1/export/table.xlsx', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      title: 'Danh bạ Đại lý 3S (MiniLoyalty)',
+      sheetName: 'DaiLy3S',
+      fileName: `DaiLy3S.${fmt}`,
+      columns: ['Mã ĐL', 'Tên Đại lý', 'Điện thoại', 'Email', 'Địa chỉ', 'Trạng thái'],
+      rows: dealersData.map(d => [d.dealerCode, d.dealerName, d.phone, d.email, d.address, d.status])
+    })
+  });
+  if (!res.ok) return alert('Lỗi xuất tệp: HTTP ' + res.status);
+  const blob = await res.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `DaiLy3S.${fmt}`;
+  a.click();
+}
+</script>
+</body>
+</html>

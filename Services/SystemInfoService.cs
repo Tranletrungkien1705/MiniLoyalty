@@ -157,7 +157,7 @@ public sealed class SystemInfoService(AppDbContext db) : ISystemInfoService
         return new SystemContactDto(
             Hotline: "1900 5612 12 (Nhánh 2 — Loyalty & CSKH)",
             SupportEmail: "loyalty-support@hyundai.thanhcong.vn",
-            IntegrationEmail: "api-dms@idocnet.com",
+            IntegrationEmail: "api-dms@hyundaime.vn",
             Headquarters: "Tầng 12, Tòa nhà Thành Công, 79 Dịch Vọng Hậu, Cầu Giấy, Hà Nội",
             WorkingHours: "Thứ 2 – Thứ 7 · 08:00 – 17:30 (GMT+7)",
             Dealers: dealers);

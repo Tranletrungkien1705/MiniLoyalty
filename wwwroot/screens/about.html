@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiniLoyalty — Giới thiệu Hệ thống (port 1:1 About.cshtml)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+  <style>
+    body { background: #faf5f8; font-family: "Be Vietnam Pro", "Segoe UI", sans-serif; font-size: 14px; color: #0f172a; }
+    .topbar { background: #00703c; color: #fff; padding: 12px 24px; }
+    .card { border: none; border-radius: 12px; box-shadow: 0 1px 4px rgba(2, 6, 23, .08); }
+  </style>
+</head>
+<body>
+<!-- port 1:1 About.cshtml — 2022.7.Loyalty/11.BackEnd/V10/01.RealseAPI/Views/Home/About.cshtml -->
+<header class="topbar d-flex justify-content-between align-items-center flex-wrap gap-2">
+  <div>
+    <div class="fw-bold fs-6">Giới thiệu Nền tảng Hyundai Membership Loyalty</div>
+    <div class="small text-white-50">port 1:1 About.cshtml — 2022.7.Loyalty</div>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="/api/v1/export/loyalty.xlsx" class="btn btn-sm btn-light fw-semibold"><i class="bi bi-file-earmark-excel me-1"></i>Xuất Excel (.xlsx)</a>
+    <a href="/api/v1/export/loyalty.pdf" class="btn btn-sm btn-danger"><i class="bi bi-file-earmark-pdf me-1"></i>Xuất PDF (.pdf)</a>
+    <a href="/screens/index.html" class="btn btn-sm btn-outline-light">Index (1:1)</a>
+    <a href="/screens/contact.html" class="btn btn-sm btn-outline-light">Contact (1:1)</a>
+    <a href="/#/system/about" class="btn btn-sm btn-warning fw-semibold">Mở React SPA</a>
+  </div>
+</header>
+
+<main class="container py-4">
+  <div class="card p-4 mb-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+      <h4 class="fw-bold mb-0" id="a-prod">Hyundai Membership Loyalty</h4>
+      <span class="badge bg-success-subtle text-success border border-success-subtle" id="a-ver">v10.2.0</span>
+    </div>
+    <p class="text-muted mb-2" id="a-op">Hyundai Thành Công Việt Nam (HTV)</p>
+    <p id="a-desc" class="mb-3">Đang tải thông tin nền tảng...</p>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-3"><div class="p-3 border rounded bg-light"><div class="small text-muted">Đại lý 3S hoạt động</div><div class="h4 fw-bold mb-0" id="a-dealers">—</div></div></div>
+      <div class="col-md-3"><div class="p-3 border rounded bg-light"><div class="small text-muted">Hội viên Loyalty</div><div class="h4 fw-bold mb-0" id="a-members">—</div></div></div>
+      <div class="col-md-3"><div class="p-3 border rounded bg-light"><div class="small text-muted">Thẻ thành viên</div><div class="h4 fw-bold mb-0" id="a-cards">—</div></div></div>
+      <div class="col-md-3"><div class="p-3 border rounded bg-light"><div class="small text-muted">CT Ưu đãi hiệu lực</div><div class="h4 fw-bold mb-0" id="a-promos">—</div></div></div>
+    </div>
+
+    <h6 class="fw-bold">Năng lực nghiệp vụ cốt lõi</h6>
+    <ul id="a-caps" class="mb-0"></ul>
+  </div>
+</main>
+
+<script>
+fetch('/api/v1/system/about').then(r => r.json()).then(a => {
+  document.getElementById('a-prod').textContent = a.productName || 'Hyundai Membership Loyalty';
+  document.getElementById('a-ver').textContent = `${a.version || ''} · ${a.sourceOrigin || 'port 1:1 About.cshtml'}`;
+  document.getElementById('a-op').textContent = a.operatorName || '';
+  document.getElementById('a-desc').textContent = a.description || '';
+  document.getElementById('a-dealers').textContent = Number(a.totalDealers || 0).toLocaleString('vi-VN');
+  document.getElementById('a-members').textContent = Number(a.totalMembers || 0).toLocaleString('vi-VN');
+  document.getElementById('a-cards').textContent = Number(a.totalCards || 0).toLocaleString('vi-VN');
+  document.getElementById('a-promos').textContent = Number(a.activePromotions || 0).toLocaleString('vi-VN');
+  document.getElementById('a-caps').innerHTML = (a.coreCapabilities || []).map(c => `<li>${c}</li>`).join('');
+});
+</script>
+</body>
+</html>
