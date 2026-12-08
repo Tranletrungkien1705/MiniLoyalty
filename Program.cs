@@ -4,6 +4,7 @@ using MiniLoyalty.Data;
 using MiniLoyalty.Models;
 using MiniLoyalty.Services;
 using Serilog;
+using VinaCore.Core;
 
 // Npgsql: DateTime (Kind Local/Unspecified) '' timestamp without time zone (khong phai timestamptz)
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
@@ -32,6 +33,7 @@ builder.Services.AddScoped<IFifoPointExpiryService, FifoPointExpiryService>();
 builder.Services.AddScoped<ILoyaltyBiService, LoyaltyBiService>();
 builder.Services.AddFleetObs();
 builder.Services.AddDataProtection();
+builder.Services.AddMiniLoyaltyVinaPlatform(conn);
 builder.Services.AddControllers();
 
 var app = builder.Build();
@@ -179,6 +181,7 @@ app.MapPost("/api/import/members", async (List<ImportMemberDto> rows, AppDbConte
 });
 
 app.MapControllers();
+app.UseVinaCorePlatform();
 app.MapFallbackToFile("index.html");
 app.Run();
 

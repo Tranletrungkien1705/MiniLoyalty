@@ -19,6 +19,8 @@ import QuickLoyaltyPage from './pages/QuickLoyaltyPage'
 import GenericModulePage from './pages/GenericModulePage'
 import SystemPortalPage from './pages/SystemPortalPage'
 import MemberChangeInfoPage from './pages/MemberChangeInfoPage'
+import './vinacore-ui/styles/vinacore-responsive.css'
+import { VinaCopilotDrawer, VinaConsentCheckbox, submitVinaConsent } from './vinacore-ui'
 
 /** Chọn icon SVG nét mảnh phù hợp cho từng nhóm danh bạ phân hệ. */
 function groupIcon(groupTitle = '') {
@@ -194,6 +196,9 @@ function Shell({ user, onLogout }) {
   const [cmdOpen, setCmdOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [consentOpen, setConsentOpen] = useState(false)
+  const [consentVal, setConsentVal] = useState({ consentProfileAndLogin: true, consentPreferencesAndAiHistory: true })
+  const [consentMsg, setConsentMsg] = useState('')
   const loc = useLocation()
   const nav = useNavigate()
 
@@ -415,6 +420,7 @@ function Shell({ user, onLogout }) {
               <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyPdf().catch(e => alert(e.message))}>In / Tải PDF</button>
               <button type="button" className="btn ghost sm" onClick={() => nav('/crd-members')}>+ Hội viên</button>
               <button type="button" className="btn ghost sm" onClick={() => nav('/transactions')}>+ Tích điểm / RO</button>
+              <button type="button" className="btn ghost sm" onClick={() => { setConsentMsg(''); setConsentOpen(true) }}>NĐ 13/2023</button>
               <button type="button" className="btn sm" onClick={() => nav('/reports')}>Báo cáo</button>
             </div>
           </div>
@@ -424,6 +430,58 @@ function Shell({ user, onLogout }) {
           </main>
         </div>
       </div>
+
+      {consentOpen && (
+        <div className="modal-bg top" onClick={() => setConsentOpen(false)}>
+          <div className="modal" role="dialog" aria-modal="true" aria-label="Đồng thuận NĐ 13/2023" onClick={e => e.stopPropagation()}>
+            <div className="modal-head">
+              <h2>Quản lý Đồng thuận Dữ liệu Cá nhân (NĐ 13/2023)</h2>
+              <button type="button" className="btn gray sm" onClick={() => setConsentOpen(false)}>Đóng</button>
+            </div>
+            <div className="modal-body" style={{ display: 'grid', gap: 12 }}>
+              <div className="muted">Hội viên / Quản trị viên: <strong>{user?.userName || user?.userCode}</strong></div>
+              {consentMsg && <div className="flash ok" role="status"><span>{consentMsg}</span></div>}
+              <VinaConsentCheckbox
+                consentProfileAndLogin={consentVal.consentProfileAndLogin}
+                consentPreferencesAndAiHistory={consentVal.consentPreferencesAndAiHistory}
+                onChange={setConsentVal}
+              />
+            </div>
+            <div className="modal-foot">
+              <button type="button" className="btn gray sm" onClick={() => setConsentOpen(false)}>Đóng</button>
+              <button
+                type="button"
+                className="btn sm"
+                disabled={!consentVal.consentProfileAndLogin}
+                onClick={async () => {
+                  try {
+                    await submitVinaConsent('', {
+                      userId: user?.userCode || 'loyalty-user',
+                      email: user?.email || (String(user?.userCode || '').includes('@') ? user.userCode : `${user?.userCode || 'user'}@loyalty.vn`),
+                      fullName: user?.userName || user?.userCode || 'Loyalty User',
+                      role: user?.position || 'Loyalty',
+                      systemCode: 'MiniLoyalty',
+                      consentProfileAndLogin: consentVal.consentProfileAndLogin,
+                      consentPreferencesAndAiHistory: consentVal.consentPreferencesAndAiHistory
+                    })
+                    setConsentMsg('Đã lưu cập nhật đồng thuận NĐ 13/2023.')
+                  } catch (ex) {
+                    setConsentMsg(ex?.message || 'Lỗi lưu đồng thuận.')
+                  }
+                }}
+              >
+                Lưu đồng thuận
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <VinaCopilotDrawer
+        key={user?.userCode || 'loyalty'}
+        botName="LoyaltyCopilot"
+        roleLabel={user?.position || user?.userCode || 'CRM · Hội viên'}
+      />
 
       <CommandPalette
         open={cmdOpen}

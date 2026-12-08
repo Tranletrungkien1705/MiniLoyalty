@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react'
 import { api } from '../api'
 import { Icon } from '../components/EnterprisePrimitives'
 import { Flash } from '../components/UiKit'
+import { VinaConsentCheckbox, submitVinaConsent } from '../vinacore-ui'
 
 /**
  * Trang đăng nhập xác thực tài khoản quản trị HTV hoặc Đại lý 3S.
@@ -14,6 +15,8 @@ export default function LoginPage({ onLoggedIn }) {
   const [userCode, setUserCode] = useState('admin@htv.vn')
   const [password, setPassword] = useState('Admin@123')
   const [demos, setDemos] = useState([])
+  const [consent, setConsent] = useState({ consentProfileAndLogin: false, consentPreferencesAndAiHistory: false })
+  const [showConsentError, setShowConsentError] = useState(false)
   const [loading, setLoading] = useState(false)
   const [err, setErr] = useState('')
 
@@ -23,10 +26,23 @@ export default function LoginPage({ onLoggedIn }) {
 
   const submit = async (e) => {
     e.preventDefault()
+    if (!consent.consentProfileAndLogin) {
+      setShowConsentError(true)
+      return
+    }
     setErr(''); setLoading(true)
     try {
       const res = await api.login({ userCode, password })
       if (res?.user) {
+        await submitVinaConsent('', {
+          userId: res.user.userCode,
+          email: res.user.email || (String(res.user.userCode).includes('@') ? res.user.userCode : `${res.user.userCode}@loyalty.vn`),
+          fullName: res.user.userName || res.user.userCode,
+          role: res.user.position || 'Loyalty',
+          systemCode: 'MiniLoyalty',
+          consentProfileAndLogin: consent.consentProfileAndLogin,
+          consentPreferencesAndAiHistory: consent.consentPreferencesAndAiHistory
+        }).catch(() => {})
         onLoggedIn(res.user)
       } else {
         setErr('Đăng nhập không thành công.')
@@ -77,7 +93,16 @@ export default function LoginPage({ onLoggedIn }) {
               required
             />
           </div>
-          <button id="login-submit" type="submit" className="btn" style={{ width: '100%', padding: '10px 14px' }} disabled={loading}>
+          <div style={{ marginBottom: 14 }}>
+            <VinaConsentCheckbox
+              consentProfileAndLogin={consent.consentProfileAndLogin}
+              consentPreferencesAndAiHistory={consent.consentPreferencesAndAiHistory}
+              onChange={(next) => { setConsent(next); if (next.consentProfileAndLogin) setShowConsentError(false) }}
+              showError={showConsentError}
+              disabled={loading}
+            />
+          </div>
+          <button id="login-submit" type="submit" className="btn" style={{ width: '100%', padding: '10px 14px' }} disabled={loading || !consent.consentProfileAndLogin}>
             {loading ? 'Đang xác thực...' : 'Đăng nhập hệ thống'}
           </button>
         </form>
