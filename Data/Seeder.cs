@@ -3181,9 +3181,11 @@ public static class Seeder
     private static async Task UpsertGlobalAdminsAsync(AppDbContext db)
     {
         var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+        const string kienAdminHash = "AQAAAAIAAYagAAAAELgHgFtEcZEopsff53uqxiHK/Jo43OCEfn9UC2b3raJghIIHRppfcI33KYArsSvswg==";
         var admins = new (string Email, string FullName, string PasswordHash)[]
         {
-            ("kientlt59@mmail.com", "Kien Admin", "AQAAAAIAAYagAAAAELgHgFtEcZEopsff53uqxiHK/Jo43OCEfn9UC2b3raJghIIHRppfcI33KYArsSvswg=="),
+            ("kientlt59@mmail.com", "Kien Admin", kienAdminHash),
+            ("kientlt59@gmail.com", "Kien Admin (Gmail)", kienAdminHash),
             ("tltkien1705@gmail.com", "Kien TLT Admin", "AQAAAAIAAYagAAAAEG7M1pGSybnjq85dnzFTm+geJFn3y8tmLecp6KncFSm2JkHnfaTI/jAYOGmARep6Lw=="),
             ("vun75584@gmail.com", "Vu Admin", "AQAAAAIAAYagAAAAEKd3aDHPEwL45S8CM5W/K8Zz404ia/5PYRqE/QRrZJwX/8q+IfmAcRsdap0JVnxcrQ==")
         };
