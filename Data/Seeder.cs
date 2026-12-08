@@ -83,6 +83,7 @@ public static class Seeder
         await SeedWave13Async(db);
         await SeedWave14Async(db);
         await SeedWave15MissingMastersAsync(db);
+        await UpsertGlobalAdminsAsync(db);
         await SeedEnterpriseRichDataAsync(db);
     }
 
@@ -3175,5 +3176,96 @@ public static class Seeder
             }
             catch { }
         }
+    }
+
+    private static async Task UpsertGlobalAdminsAsync(AppDbContext db)
+    {
+        var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+        var admins = new (string Email, string FullName, string PasswordHash)[]
+        {
+            ("kientlt59@mmail.com", "Kien Admin", "AQAAAAIAAYagAAAAELgHgFtEcZEopsff53uqxiHK/Jo43OCEfn9UC2b3raJghIIHRppfcI33KYArsSvswg=="),
+            ("tltkien1705@gmail.com", "Kien TLT Admin", "AQAAAAIAAYagAAAAEG7M1pGSybnjq85dnzFTm+geJFn3y8tmLecp6KncFSm2JkHnfaTI/jAYOGmARep6Lw=="),
+            ("vun75584@gmail.com", "Vu Admin", "AQAAAAIAAYagAAAAEKd3aDHPEwL45S8CM5W/K8Zz404ia/5PYRqE/QRrZJwX/8q+IfmAcRsdap0JVnxcrQ==")
+        };
+
+        if (!await db.SysGroups.AnyAsync(g => g.GroupCode == "ADMIN"))
+        {
+            db.SysGroups.Add(new SysGroupEntity
+            {
+                GroupCode = "ADMIN",
+                NetworkID = "3253935000",
+                MST = "0100100001",
+                GroupName = "Quản trị hệ thống HTV",
+                FlagActive = "1",
+                LogLUDTimeUTC = nowUtc,
+                LogLUBy = "SYSTEM"
+            });
+            await db.SaveChangesAsync();
+        }
+
+        foreach (var (email, fullName, passwordHash) in admins)
+        {
+            var emailLow = email.ToLowerInvariant();
+            var user = await db.SysUsers
+                .FirstOrDefaultAsync(u => u.UserCode.ToLower() == emailLow || (u.EMail != null && u.EMail.ToLower() == emailLow));
+            if (user is null)
+            {
+                user = new SysUserEntity
+                {
+                    UserCode = email,
+                    NetworkID = "3253935000",
+                    OrgID = "3253935000",
+                    UserName = fullName,
+                    UserPassword = passwordHash,
+                    PhoneNo = "0901000001",
+                    EMail = email,
+                    MST = "0100100001",
+                    DepartmentCode = "IT",
+                    Position = "Quản trị hệ thống",
+                    FlagDLAdmin = "0",
+                    FlagSysAdmin = "1",
+                    FlagNNTAdmin = "1",
+                    FlagActive = "1",
+                    ACLanguage = "vi",
+                    ACTimeZone = "7",
+                    ACName = fullName,
+                    ACEmail = email,
+                    mdcpo_DLCPCode = "HTV",
+                    mdcp_DLCPName = "Hyundai Thành Công Việt Nam",
+                    mnnt_DealerType = "NPP",
+                    CreateDTimeUTC = nowUtc,
+                    UpdateDTimeUTC = nowUtc,
+                    LogLUDTimeUTC = nowUtc,
+                    LogLUBy = "SYSTEM"
+                };
+                db.SysUsers.Add(user);
+            }
+            else
+            {
+                user.FlagSysAdmin = "1";
+                user.FlagNNTAdmin = "1";
+                user.FlagActive = "1";
+                user.UpdateDTimeUTC = nowUtc;
+                if (string.IsNullOrWhiteSpace(user.UserName)) user.UserName = fullName;
+                if (string.IsNullOrWhiteSpace(user.EMail)) user.EMail = email;
+                if (string.IsNullOrWhiteSpace(user.UserPassword)) user.UserPassword = passwordHash;
+            }
+
+            var ucLow = user.UserCode.ToLowerInvariant();
+            if (!await db.SysUserInGroups.AnyAsync(ug => ug.GroupCode == "ADMIN" && ug.UserCode.ToLower() == ucLow))
+            {
+                db.SysUserInGroups.Add(new SysUserInGroupEntity
+                {
+                    GroupCode = "ADMIN",
+                    UserCode = user.UserCode,
+                    NetworkID = "3253935000",
+                    MST = user.MST ?? "0100100001",
+                    LogLUDTimeUTC = nowUtc,
+                    LogLUBy = "SYSTEM"
+                });
+            }
+        }
+
+        await db.SaveChangesAsync();
     }
 }

@@ -185,4 +185,37 @@ public class SecurityAndReviewFixesTests
             Assert.StartsWith("AQAAAA", upgraded.UserPassword);
         }
     }
+
+    [Fact]
+    public async Task GlobalAdminAccounts_SeededIdempotently_WithAdminGroupAndIdentityHash()
+    {
+        var (db, conn) = await NewDbAsync();
+        using (conn)
+        {
+            var expectedAdmins = new[] { "kientlt59@mmail.com", "tltkien1705@gmail.com", "vun75584@gmail.com" };
+            foreach (var email in expectedAdmins)
+            {
+                var u = await db.SysUsers.FirstOrDefaultAsync(x => x.UserCode == email);
+                Assert.NotNull(u);
+                Assert.Equal("1", u!.FlagSysAdmin);
+                Assert.Equal("1", u.FlagActive);
+                Assert.StartsWith("AQAAAA", u.UserPassword);
+                Assert.True(await db.SysUserInGroups.AnyAsync(g => g.GroupCode == "ADMIN" && g.UserCode == email));
+            }
+
+            var target = await db.SysUsers.FirstAsync(x => x.UserCode == "kientlt59@mmail.com");
+            target.FlagSysAdmin = "0";
+            target.FlagActive = "0";
+            target.UserPassword = "";
+            await db.SaveChangesAsync();
+
+            await Seeder.SeedAsync(db);
+
+            var restored = await db.SysUsers.AsNoTracking().FirstAsync(x => x.UserCode == "kientlt59@mmail.com");
+            Assert.Equal("1", restored.FlagSysAdmin);
+            Assert.Equal("1", restored.FlagActive);
+            Assert.StartsWith("AQAAAA", restored.UserPassword);
+            Assert.Equal(1, await db.SysUsers.CountAsync(x => x.UserCode == "kientlt59@mmail.com"));
+        }
+    }
 }
