@@ -167,7 +167,7 @@ export const CATALOG_REGISTRY = [
     "wrapMode": "flat",
     "wrapKey": "",
     "extraWrap": {},
-    "keyParam": "CardNo",
+    "keyParam": "CardRankNo",
     "filters": [
       {
         "name": "EffDateEnd",
@@ -197,20 +197,74 @@ export const CATALOG_REGISTRY = [
     ],
     "fields": [
       {
-        "name": "CardNo",
-        "label": "CardNo",
+        "name": "CardRankNo",
+        "label": "Số phiếu xét hạng",
         "type": "text",
         "required": true
       },
       {
+        "name": "CardNo",
+        "label": "Số thẻ",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "MemberNo",
+        "label": "Mã hội viên",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "CardSourceCode",
+        "label": "Loại kỳ thẻ (NEW/UP/KEEP/DOWN)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "CardTypeUse",
+        "label": "Hạng sử dụng",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "CardTypeInit",
+        "label": "Hạng thực tế",
+        "type": "text",
+        "required": false
+      },
+      {
         "name": "CardTypeUseExpect",
-        "label": "CardTypeUseExpect",
+        "label": "Hạng SD dự kiến",
         "type": "text",
         "required": false
       },
       {
         "name": "CardTypeInitExpect",
-        "label": "CardTypeInitExpect",
+        "label": "Hạng thực dự kiến",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "PointCardRank",
+        "label": "Điểm xét hạng",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "AmountAvail",
+        "label": "Doanh thu xét hạng",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "EffDateEnd",
+        "label": "Hiệu lực đến",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "CardStatus",
+        "label": "Trạng thái thẻ",
         "type": "text",
         "required": false
       }
@@ -233,7 +287,7 @@ export const CATALOG_REGISTRY = [
     "wrapMode": "flat",
     "wrapKey": "",
     "extraWrap": {},
-    "keyParam": "id",
+    "keyParam": "AutoId",
     "filters": [
       {
         "name": "AutoId",
@@ -261,7 +315,74 @@ export const CATALOG_REGISTRY = [
         "type": "text"
       }
     ],
-    "fields": []
+    "fields": [
+      {
+        "name": "AutoId",
+        "label": "Mã bút toán (AutoId)",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "RefNo",
+        "label": "Mã tham chiếu (RefNo)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "MemberNo",
+        "label": "Mã hội viên",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "MemberName",
+        "label": "Tên hội viên",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "DLCode",
+        "label": "Mã đại lý",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "DealPointType",
+        "label": "Loại giao dịch",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "PointChTotal",
+        "label": "Điểm tăng ban đầu",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "PointRemain",
+        "label": "Điểm còn lại FIFO",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "AmountChTotal",
+        "label": "Giá trị giao dịch (VNĐ)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "PointExpiryDTime",
+        "label": "Hạn sử dụng điểm",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "CreateDTimeUTC",
+        "label": "Thời gian tạo UTC",
+        "type": "text",
+        "required": false
+      }
+    ]
   },
   {
     "id": "crd-card-transaction",
@@ -388,7 +509,7 @@ export const CATALOG_REGISTRY = [
     "wrapMode": "flat",
     "wrapKey": "",
     "extraWrap": {},
-    "keyParam": "id",
+    "keyParam": "RefNo",
     "filters": [
       {
         "name": "MemberNo",
@@ -416,7 +537,74 @@ export const CATALOG_REGISTRY = [
         "type": "date"
       }
     ],
-    "fields": []
+    "fields": [
+      {
+        "name": "RefNo",
+        "label": "Số tham chiếu RO",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "MemberNo",
+        "label": "Mã hội viên",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "MemberName",
+        "label": "Tên hội viên",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "CardNo",
+        "label": "Số thẻ",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "DLCode",
+        "label": "Mã đại lý",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "QtyVisitChTotal",
+        "label": "Số lượt dịch vụ",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "AmountAvailPrevious",
+        "label": "Số dư khả dụng kỳ trước",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "AmountUse",
+        "label": "Tiền tiêu điểm RO",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "RoRepairAmount",
+        "label": "Tổng tiền sửa chữa RO",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "FlagPointUse",
+        "label": "Trạng thái dùng điểm",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "CreateDTimeUTC",
+        "label": "Thời gian tạo UTC",
+        "type": "text",
+        "required": false
+      }
+    ]
   },
   {
     "id": "crd-deal-ser-ro",
@@ -835,7 +1023,7 @@ export const CATALOG_REGISTRY = [
     "wrapMode": "flat",
     "wrapKey": "",
     "extraWrap": {},
-    "keyParam": "id",
+    "keyParam": "AutoId",
     "filters": [
       {
         "name": "MemberNo",
@@ -863,7 +1051,68 @@ export const CATALOG_REGISTRY = [
         "type": "date"
       }
     ],
-    "fields": []
+    "fields": [
+      {
+        "name": "AutoId",
+        "label": "Mã GD chiết khấu",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "RefNo",
+        "label": "Số chứng từ RO",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "MemberNo",
+        "label": "Mã hội viên",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "CardNo",
+        "label": "Số thẻ",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "DLCode",
+        "label": "Mã đại lý",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "CardTypeApply",
+        "label": "Hạng áp dụng CK",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "PolicyCode",
+        "label": "Mã chính sách",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "PolicyDiscountRate",
+        "label": "Tỷ lệ chiết khấu (%)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "AmountForDC",
+        "label": "Doanh thu tính chiết khấu",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "CreateDate",
+        "label": "Ngày giao dịch",
+        "type": "date",
+        "required": false
+      }
+    ]
   },
   {
     "id": "crd-member-perform-add-point",
@@ -882,7 +1131,7 @@ export const CATALOG_REGISTRY = [
     "wrapMode": "flat",
     "wrapKey": "",
     "extraWrap": {},
-    "keyParam": "id",
+    "keyParam": "MemberNo",
     "filters": [
       {
         "name": "KeyWord",
@@ -890,7 +1139,62 @@ export const CATALOG_REGISTRY = [
         "type": "text"
       }
     ],
-    "fields": []
+    "fields": [
+      {
+        "name": "MemberNo",
+        "label": "Mã hội viên",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "MemberName",
+        "label": "Họ và tên hội viên",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "DLCodeRegis",
+        "label": "Đại lý đăng ký",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "CarNo",
+        "label": "Biển số xe",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "VIN",
+        "label": "Số khung (VIN)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "CardTypeUse",
+        "label": "Hạng thẻ SD",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "PointBuyCar",
+        "label": "Điểm tặng mua xe mới",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "PointAvail",
+        "label": "Điểm khả dụng",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "MemberStatus",
+        "label": "Trạng thái hội viên",
+        "type": "text",
+        "required": false
+      }
+    ]
   },
   {
     "id": "crd-member-perform-birhday",
@@ -909,7 +1213,7 @@ export const CATALOG_REGISTRY = [
     "wrapMode": "flat",
     "wrapKey": "",
     "extraWrap": {},
-    "keyParam": "id",
+    "keyParam": "BirthPolicyNo",
     "filters": [
       {
         "name": "KeyWord",
@@ -917,7 +1221,50 @@ export const CATALOG_REGISTRY = [
         "type": "text"
       }
     ],
-    "fields": []
+    "fields": [
+      {
+        "name": "BirthPolicyNo",
+        "label": "Mã chính sách sinh nhật",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "NetworkID",
+        "label": "Mã mạng lưới",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "EffDateStart",
+        "label": "Hiệu lực từ",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "EffDateEnd",
+        "label": "Hiệu lực đến",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "FlagPoint",
+        "label": "Áp dụng tặng điểm",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "FlagActive",
+        "label": "Trạng thái hoạt động",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "Remark",
+        "label": "Ghi chú chính sách",
+        "type": "text",
+        "required": false
+      }
+    ]
   },
   {
     "id": "crd-member",
@@ -1150,7 +1497,7 @@ export const CATALOG_REGISTRY = [
     "wrapMode": "flat",
     "wrapKey": "",
     "extraWrap": {},
-    "keyParam": "id",
+    "keyParam": "AutoId",
     "filters": [
       {
         "name": "KeyWord",
@@ -1158,7 +1505,68 @@ export const CATALOG_REGISTRY = [
         "type": "text"
       }
     ],
-    "fields": []
+    "fields": [
+      {
+        "name": "AutoId",
+        "label": "Mã GD Voucher",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "RefNo",
+        "label": "Số tham chiếu",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "MemberNo",
+        "label": "Mã hội viên",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "MemberName",
+        "label": "Tên hội viên",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "DLCode",
+        "label": "Mã đại lý",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "PrmVoucherCode",
+        "label": "Mã CT Voucher",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "DealPointType",
+        "label": "Loại GD Voucher",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "PointChTotal",
+        "label": "Biến động điểm Voucher",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "PointVCRemain",
+        "label": "Điểm Voucher còn lại",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "CreateDate",
+        "label": "Ngày tạo",
+        "type": "date",
+        "required": false
+      }
+    ]
   },
   {
     "id": "customer-dynamic-field",
@@ -1179,7 +1587,7 @@ export const CATALOG_REGISTRY = [
     "extraWrap": {
       "Lst_Customer_DynamicField": []
     },
-    "keyParam": "CustomerDynamicFieldItemReq",
+    "keyParam": "OrgID",
     "filters": [
       {
         "name": "OrgID",
@@ -1205,25 +1613,37 @@ export const CATALOG_REGISTRY = [
     "fields": [
       {
         "name": "OrgID",
-        "label": "OrgID",
+        "label": "Mã Tổ chức (OrgID)",
         "type": "text",
-        "required": false
+        "required": true
       },
       {
         "name": "NetworkID",
-        "label": "NetworkID",
+        "label": "Mã mạng lưới",
         "type": "text",
         "required": false
       },
       {
         "name": "Detail",
-        "label": "Detail",
+        "label": "Cấu hình JSON trường mở rộng",
         "type": "text",
         "required": false
       },
       {
         "name": "FlagActive",
-        "label": "FlagActive",
+        "label": "Trạng thái hoạt động",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "LogLUDTimeUTC",
+        "label": "Cập nhật cuối UTC",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "LogLUBy",
+        "label": "Người cập nhật",
         "type": "text",
         "required": false
       }
@@ -1422,25 +1842,37 @@ export const CATALOG_REGISTRY = [
     "fields": [
       {
         "name": "DLCPCode",
-        "label": "DLCPCode",
+        "label": "Mã Đại lý (DLCPCode)",
         "type": "text",
         "required": true
       },
       {
-        "name": "OrgID",
-        "label": "OrgID",
+        "name": "DLCPName",
+        "label": "Tên Đại lý 3S",
         "type": "text",
         "required": false
       },
       {
+        "name": "OrgID",
+        "label": "Mã Tổ chức (OrgID)",
+        "type": "text",
+        "required": true
+      },
+      {
         "name": "NetworkID",
-        "label": "NetworkID",
+        "label": "Mã mạng lưới",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "mnnt_MST",
+        "label": "Mã số thuế đại lý",
         "type": "text",
         "required": false
       },
       {
         "name": "FlagActive",
-        "label": "FlagActive",
+        "label": "Trạng thái hoạt động",
         "type": "text",
         "required": false
       }
@@ -1489,19 +1921,31 @@ export const CATALOG_REGISTRY = [
     "fields": [
       {
         "name": "DLCode",
-        "label": "DLCode",
+        "label": "Mã Đại lý (DLCode)",
         "type": "text",
         "required": true
       },
       {
         "name": "DiscountCode",
-        "label": "DiscountCode",
+        "label": "Mã chính sách chiết khấu",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "FlagActive",
+        "label": "Trạng thái hoạt động",
         "type": "text",
         "required": false
       },
       {
-        "name": "FlagActive",
-        "label": "FlagActive",
+        "name": "LogLUDTimeUTC",
+        "label": "Cập nhật cuối UTC",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "LogLUBy",
+        "label": "Người cập nhật",
         "type": "text",
         "required": false
       }
@@ -1612,8 +2056,8 @@ export const CATALOG_REGISTRY = [
     "deletePath": "/api/mst-manage-notify/delete",
     "deleteMethod": "POST",
     "exportPath": "",
-    "wrapMode": "flat",
-    "wrapKey": "",
+    "wrapMode": "list",
+    "wrapKey": "Lst_Map_UserInNotifyType",
     "extraWrap": {},
     "keyParam": "UserCode",
     "filters": [
@@ -1641,19 +2085,31 @@ export const CATALOG_REGISTRY = [
     "fields": [
       {
         "name": "UserCode",
-        "label": "UserCode",
+        "label": "Tài khoản nhận thông báo",
         "type": "text",
         "required": true
       },
       {
+        "name": "UserName",
+        "label": "Họ tên người nhận",
+        "type": "text",
+        "required": false
+      },
+      {
         "name": "NotifyType",
-        "label": "NotifyType",
+        "label": "Loại thông báo",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "NotifyDesc",
+        "label": "Mô tả kênh thông báo",
         "type": "text",
         "required": false
       },
       {
         "name": "FlagNotify",
-        "label": "FlagNotify",
+        "label": "Bật nhận thông báo (1/0)",
         "type": "text",
         "required": false
       }
@@ -2309,25 +2765,37 @@ export const CATALOG_REGISTRY = [
     "fields": [
       {
         "name": "CountryCode",
-        "label": "CountryCode",
+        "label": "Mã quốc gia",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "CountryName",
+        "label": "Tên quốc gia",
         "type": "text",
         "required": true
       },
       {
         "name": "NetworkID",
-        "label": "NetworkID",
-        "type": "text",
-        "required": false
-      },
-      {
-        "name": "CountryName",
-        "label": "CountryName",
+        "label": "Mã mạng lưới",
         "type": "text",
         "required": false
       },
       {
         "name": "FlagActive",
-        "label": "FlagActive",
+        "label": "Trạng thái hoạt động",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "LogLUDTimeUTC",
+        "label": "Cập nhật cuối UTC",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "LogLUBy",
+        "label": "Người cập nhật",
         "type": "text",
         "required": false
       }
@@ -2440,10 +2908,10 @@ export const CATALOG_REGISTRY = [
     "deletePath": "",
     "deleteMethod": "POST",
     "exportPath": "",
-    "wrapMode": "flat",
-    "wrapKey": "",
+    "wrapMode": "list",
+    "wrapKey": "Lst_Mst_CustomerInArea",
     "extraWrap": {},
-    "keyParam": "MstCustomerInAreaSaveReq",
+    "keyParam": "CustomerCodeSys",
     "filters": [
       {
         "name": "OrgID",
@@ -2468,8 +2936,38 @@ export const CATALOG_REGISTRY = [
     ],
     "fields": [
       {
+        "name": "OrgID",
+        "label": "Mã Tổ chức (OrgID)",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "CustomerCodeSys",
+        "label": "Mã KH hệ thống",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "AreaCode",
+        "label": "Mã vùng thị trường",
+        "type": "text",
+        "required": true
+      },
+      {
         "name": "NetworkID",
-        "label": "NetworkID",
+        "label": "Mã mạng lưới",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "mc_CustomerName",
+        "label": "Tên khách hàng",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "ma_AreaName",
+        "label": "Tên vùng thị trường",
         "type": "text",
         "required": false
       }
@@ -2489,10 +2987,10 @@ export const CATALOG_REGISTRY = [
     "deletePath": "",
     "deleteMethod": "POST",
     "exportPath": "",
-    "wrapMode": "flat",
-    "wrapKey": "",
+    "wrapMode": "list",
+    "wrapKey": "Lst_Mst_CustomerInCustomerGroup",
     "extraWrap": {},
-    "keyParam": "MstCustomerInCustomerGroupSaveReq",
+    "keyParam": "CustomerCodeSys",
     "filters": [
       {
         "name": "OrgID",
@@ -2517,8 +3015,38 @@ export const CATALOG_REGISTRY = [
     ],
     "fields": [
       {
+        "name": "OrgID",
+        "label": "Mã Tổ chức (OrgID)",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "CustomerGrpCode",
+        "label": "Mã nhóm khách hàng",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "CustomerCodeSys",
+        "label": "Mã KH hệ thống",
+        "type": "text",
+        "required": true
+      },
+      {
         "name": "NetworkID",
-        "label": "NetworkID",
+        "label": "Mã mạng lưới",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "mc_CustomerName",
+        "label": "Tên khách hàng",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "mcg_CustomerGrpName",
+        "label": "Tên nhóm KH",
         "type": "text",
         "required": false
       }
@@ -2723,13 +3251,67 @@ export const CATALOG_REGISTRY = [
     "fields": [
       {
         "name": "DLCPCode",
-        "label": "DLCPCode",
+        "label": "Mã Đại lý 3S",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "DLCPName",
+        "label": "Tên Đại lý 3S",
         "type": "text",
         "required": true
       },
       {
         "name": "OrgID",
-        "label": "OrgID",
+        "label": "Mã Tổ chức (OrgID)",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "NetworkID",
+        "label": "Mã mạng lưới",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "DLCPCodeParent",
+        "label": "Đại lý cấp cha",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "DLCPPhoneNo",
+        "label": "Số hotline đại lý",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "MST",
+        "label": "Mã số thuế",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "ContactEmail",
+        "label": "Email liên hệ",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "FlagBirthPoints",
+        "label": "Tặng điểm sinh nhật (1/0)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "FlagActive",
+        "label": "Trạng thái hoạt động",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "Remark",
+        "label": "Ghi chú",
         "type": "text",
         "required": false
       }
@@ -3340,25 +3922,37 @@ export const CATALOG_REGISTRY = [
     "fields": [
       {
         "name": "ParamCode",
-        "label": "ParamCode",
+        "label": "Mã tham số hệ thống",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "ParamValue",
+        "label": "Giá trị tham số",
         "type": "text",
         "required": true
       },
       {
         "name": "NetworkID",
-        "label": "NetworkID",
-        "type": "text",
-        "required": false
-      },
-      {
-        "name": "ParamValue",
-        "label": "ParamValue",
+        "label": "Mã mạng lưới",
         "type": "text",
         "required": false
       },
       {
         "name": "FlagActive",
-        "label": "FlagActive",
+        "label": "Trạng thái hoạt động",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "LogLUDTimeUTC",
+        "label": "Cập nhật cuối UTC",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "LogLUBy",
+        "label": "Người cập nhật",
         "type": "text",
         "required": false
       }
@@ -3727,25 +4321,37 @@ export const CATALOG_REGISTRY = [
     "fields": [
       {
         "name": "ProvinceCode",
-        "label": "ProvinceCode",
+        "label": "Mã Tỉnh/Thành phố",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "ProvinceName",
+        "label": "Tên Tỉnh/Thành phố",
         "type": "text",
         "required": true
       },
       {
         "name": "NetworkID",
-        "label": "NetworkID",
-        "type": "text",
-        "required": false
-      },
-      {
-        "name": "ProvinceName",
-        "label": "ProvinceName",
+        "label": "Mã mạng lưới",
         "type": "text",
         "required": false
       },
       {
         "name": "FlagActive",
-        "label": "FlagActive",
+        "label": "Trạng thái hoạt động",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "LogLUDTimeUTC",
+        "label": "Cập nhật cuối UTC",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "LogLUBy",
+        "label": "Người cập nhật",
         "type": "text",
         "required": false
       }
@@ -3768,7 +4374,7 @@ export const CATALOG_REGISTRY = [
     "wrapMode": "flat",
     "wrapKey": "",
     "extraWrap": {},
-    "keyParam": "id",
+    "keyParam": "PurchaseType",
     "filters": [
       {
         "name": "PurchaseType",
@@ -3791,7 +4397,50 @@ export const CATALOG_REGISTRY = [
         "type": "text"
       }
     ],
-    "fields": []
+    "fields": [
+      {
+        "name": "PurchaseType",
+        "label": "Mã loại hình mua xe",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "PurchaseTypeName",
+        "label": "Tên loại hình mua xe",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "NetworkID",
+        "label": "Mã mạng lưới",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "Remark",
+        "label": "Ghi chú nghiệp vụ",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "FlagActive",
+        "label": "Trạng thái hoạt động",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "LogLUDTimeUTC",
+        "label": "Cập nhật cuối UTC",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "LogLUBy",
+        "label": "Người cập nhật",
+        "type": "text",
+        "required": false
+      }
+    ]
   },
   {
     "id": "mst-rank-policy",
@@ -3948,7 +4597,7 @@ export const CATALOG_REGISTRY = [
     "wrapMode": "flat",
     "wrapKey": "",
     "extraWrap": {},
-    "keyParam": "id",
+    "keyParam": "TempPrintType",
     "filters": [
       {
         "name": "TempPrintType",
@@ -3971,7 +4620,50 @@ export const CATALOG_REGISTRY = [
         "type": "text"
       }
     ],
-    "fields": []
+    "fields": [
+      {
+        "name": "TempPrintType",
+        "label": "Mã loại mẫu in",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "TempPrintName",
+        "label": "Tên loại mẫu in",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "NetworkID",
+        "label": "Mã mạng lưới",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "Remark",
+        "label": "Mô tả biểu mẫu",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "FlagActive",
+        "label": "Trạng thái hoạt động",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "LogLUDTimeUTC",
+        "label": "Cập nhật cuối UTC",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "LogLUBy",
+        "label": "Người cập nhật",
+        "type": "text",
+        "required": false
+      }
+    ]
   },
   {
     "id": "mst-ward",
@@ -4423,7 +5115,7 @@ export const CATALOG_REGISTRY = [
       "Lst_Prm_VoucherNewCarDtl": [],
       "Lst_Prm_VoucherNewCarSpec": []
     },
-    "keyParam": "PrmVoucherNewCarSaveReq",
+    "keyParam": "PrmVoucherCode",
     "filters": [
       {
         "name": "KeyWord",
@@ -4453,10 +5145,82 @@ export const CATALOG_REGISTRY = [
     ],
     "fields": [
       {
-        "name": "Prm_VoucherNewCar",
-        "label": "Prm_VoucherNewCar",
+        "name": "PrmVoucherCode",
+        "label": "Mã CT Voucher xe mới",
         "type": "text",
         "required": true
+      },
+      {
+        "name": "PrmVoucherName",
+        "label": "Tên chương trình Voucher",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "NetworkID",
+        "label": "Mã mạng lưới",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "OrgID",
+        "label": "Mã Tổ chức",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "EffDateStart",
+        "label": "Ngày bắt đầu",
+        "type": "date",
+        "required": true
+      },
+      {
+        "name": "EffDateEnd",
+        "label": "Ngày kết thúc",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "ValidityPeriod",
+        "label": "Thời hạn hiệu lực (ngày)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "QtyDayLimitFDlvDate",
+        "label": "Số ngày tối đa từ giao xe",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "FlagAllModel",
+        "label": "Áp dụng tất cả dòng xe (1/0)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "PointVoucherAllModel",
+        "label": "Điểm Voucher cấp phát",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "PointUseLimitAllModel",
+        "label": "Hạn mức tiêu tối đa/RO",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "PrmVoucherStatus",
+        "label": "Trạng thái (PENDING/APPROVE/FINISH)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "Remark",
+        "label": "Ghi chú",
+        "type": "text",
+        "required": false
       }
     ]
   },
@@ -4637,7 +5401,7 @@ export const CATALOG_REGISTRY = [
     "wrapMode": "flat",
     "wrapKey": "",
     "extraWrap": {},
-    "keyParam": "id",
+    "keyParam": "PeriodMonth",
     "filters": [
       {
         "name": "DLCode",
@@ -4665,7 +5429,74 @@ export const CATALOG_REGISTRY = [
         "type": "date"
       }
     ],
-    "fields": []
+    "fields": [
+      {
+        "name": "PeriodMonth",
+        "label": "Tháng báo cáo",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "OrgID",
+        "label": "Mã Tổ chức",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "QtyRegistrationCardS",
+        "label": "Thẻ Bạc ĐK mới",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "QtyRegistrationCardG",
+        "label": "Thẻ Vàng ĐK mới",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "QtyRegistrationCardP",
+        "label": "Thẻ Bạch kim ĐK mới",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "QtyServiceDMS",
+        "label": "Số lượt RO DMS",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "AmountPointInCrease",
+        "label": "Giá trị tích điểm (VNĐ)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "AmountPointUse",
+        "label": "Giá trị tiêu điểm (VNĐ)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "PointConsumption",
+        "label": "Điểm tiêu dùng phát sinh",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "PointUse",
+        "label": "Tổng điểm đã tiêu",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "PointExpiry",
+        "label": "Điểm hết hạn trong kỳ",
+        "type": "number",
+        "required": false
+      }
+    ]
   },
   {
     "id": "rpt-period-summary",
@@ -4684,7 +5515,7 @@ export const CATALOG_REGISTRY = [
     "wrapMode": "flat",
     "wrapKey": "",
     "extraWrap": {},
-    "keyParam": "id",
+    "keyParam": "DLCPCode",
     "filters": [
       {
         "name": "KeyWord",
@@ -4692,7 +5523,74 @@ export const CATALOG_REGISTRY = [
         "type": "text"
       }
     ],
-    "fields": []
+    "fields": [
+      {
+        "name": "PeriodMonth",
+        "label": "Kỳ đối soát",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "DLCPCode",
+        "label": "Mã Đại lý 3S",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "OrgID",
+        "label": "Mã Tổ chức",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "ACol",
+        "label": "A - Điểm tích tại ĐL (VNĐ)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "BCol",
+        "label": "B - Điểm tiêu tại ĐL (VNĐ)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "CCol",
+        "label": "C - Đặc cách phải nộp",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "DCol",
+        "label": "D - Đặc cách được nhận",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "ECol",
+        "label": "E - HTV tài trợ",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "FCol",
+        "label": "F - ĐL nộp quỹ HTV",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "GCol",
+        "label": "G - ĐL nhận bù trừ",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "LogLUBy",
+        "label": "Nguồn tính toán",
+        "type": "text",
+        "required": false
+      }
+    ]
   },
   {
     "id": "sys-access",
@@ -4708,8 +5606,8 @@ export const CATALOG_REGISTRY = [
     "deletePath": "",
     "deleteMethod": "POST",
     "exportPath": "",
-    "wrapMode": "flat",
-    "wrapKey": "",
+    "wrapMode": "list",
+    "wrapKey": "Lst_Sys_Access",
     "extraWrap": {},
     "keyParam": "GroupCode",
     "filters": [
@@ -4737,19 +5635,37 @@ export const CATALOG_REGISTRY = [
     "fields": [
       {
         "name": "GroupCode",
-        "label": "GroupCode",
+        "label": "Mã nhóm quyền",
         "type": "text",
         "required": true
       },
       {
         "name": "ObjectCode",
-        "label": "ObjectCode",
+        "label": "Mã đối tượng / Menu / Nút",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "so_ObjectName",
+        "label": "Tên chức năng",
         "type": "text",
         "required": false
       },
       {
         "name": "so_ObjectType",
-        "label": "so_ObjectType",
+        "label": "Loại đối tượng (MENU/BUTTON/FUNC)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "so_ServiceCode",
+        "label": "Phân hệ (LOYALTY/SYS)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "NetworkID",
+        "label": "Mã mạng lưới",
         "type": "text",
         "required": false
       }
@@ -4850,7 +5766,7 @@ export const CATALOG_REGISTRY = [
     "wrapMode": "flat",
     "wrapKey": "",
     "extraWrap": {},
-    "keyParam": "id",
+    "keyParam": "ObjectCode",
     "filters": [
       {
         "name": "ObjectCode",
@@ -4878,7 +5794,50 @@ export const CATALOG_REGISTRY = [
         "type": "text"
       }
     ],
-    "fields": []
+    "fields": [
+      {
+        "name": "ObjectCode",
+        "label": "Mã đối tượng chức năng",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "ObjectName",
+        "label": "Tên chức năng / Menu",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "ServiceCode",
+        "label": "Mã dịch vụ / Phân hệ",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "ObjectType",
+        "label": "Loại đối tượng (MENU/BUTTON/FUNC)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "FlagExecModal",
+        "label": "Mở dạng Modal (1/0)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "NetworkID",
+        "label": "Mã mạng lưới",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "FlagActive",
+        "label": "Trạng thái hoạt động",
+        "type": "text",
+        "required": false
+      }
+    ]
   },
   {
     "id": "sys-user-in-group",
@@ -4894,8 +5853,8 @@ export const CATALOG_REGISTRY = [
     "deletePath": "",
     "deleteMethod": "POST",
     "exportPath": "",
-    "wrapMode": "flat",
-    "wrapKey": "",
+    "wrapMode": "list",
+    "wrapKey": "Lst_Sys_UserInGroup",
     "extraWrap": {},
     "keyParam": "GroupCode",
     "filters": [
@@ -4928,13 +5887,37 @@ export const CATALOG_REGISTRY = [
     "fields": [
       {
         "name": "GroupCode",
-        "label": "GroupCode",
+        "label": "Mã nhóm quyền",
         "type": "text",
         "required": true
       },
       {
+        "name": "sg_GroupName",
+        "label": "Tên nhóm quyền",
+        "type": "text",
+        "required": false
+      },
+      {
         "name": "UserCode",
-        "label": "UserCode",
+        "label": "Tài khoản người dùng",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "su_UserName",
+        "label": "Họ tên người dùng",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "MST",
+        "label": "Mã số thuế đơn vị",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "NetworkID",
+        "label": "Mã mạng lưới",
         "type": "text",
         "required": false
       }
@@ -5065,6 +6048,333 @@ export const CATALOG_REGISTRY = [
       {
         "name": "ACLanguage",
         "label": "ACLanguage",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "mst-gov-tax-id",
+    "group": "9. Danh mục Xe & Địa bàn",
+    "code": "MstGovTaxID",
+    "title": "Cơ quan Thuế quản lý (Mst_GovTaxID)",
+    "listPath": "/api/mst-gov-tax-id/get",
+    "listMethod": "POST",
+    "createPath": "/api/mst-gov-tax-id/create",
+    "createMethod": "POST",
+    "updatePath": "/api/mst-gov-tax-id/update",
+    "updateMethod": "POST",
+    "deletePath": "/api/mst-gov-tax-id/delete",
+    "deleteMethod": "POST",
+    "exportPath": "",
+    "wrapMode": "object",
+    "wrapKey": "Mst_GovTaxID",
+    "extraWrap": {},
+    "keyParam": "GovTaxID",
+    "filters": [
+      {
+        "name": "KeyWord",
+        "label": "Từ khóa",
+        "type": "text"
+      },
+      {
+        "name": "ProvinceCode",
+        "label": "Mã Tỉnh/TP",
+        "type": "text"
+      },
+      {
+        "name": "FlagActive",
+        "label": "Trạng thái",
+        "type": "text"
+      }
+    ],
+    "fields": [
+      {
+        "name": "GovTaxID",
+        "label": "Mã cơ quan thuế",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "GovTaxName",
+        "label": "Tên cơ quan thuế",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "GovTaxIDParent",
+        "label": "Mã CQT cấp trên",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "Level",
+        "label": "Cấp quản lý",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "ProvinceCode",
+        "label": "Mã Tỉnh/TP",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "DistrictCode",
+        "label": "Mã Quận/Huyện",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "Address",
+        "label": "Địa chỉ trụ sở",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "ContactPhone",
+        "label": "Số điện thoại",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "ContactEmail",
+        "label": "Email liên hệ",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "FlagActive",
+        "label": "Trạng thái hoạt động",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "mst-inventory-block",
+    "group": "6. Đại lý, KH & Ánh xạ",
+    "code": "MstInventoryBlock",
+    "title": "Ô/Khối kho quà tặng (Mst_InventoryBlock)",
+    "listPath": "/api/mst-inventory-block/get",
+    "listMethod": "POST",
+    "createPath": "/api/mst-inventory-block/create",
+    "createMethod": "POST",
+    "updatePath": "/api/mst-inventory-block/update",
+    "updateMethod": "POST",
+    "deletePath": "/api/mst-inventory-block/delete",
+    "deleteMethod": "POST",
+    "exportPath": "",
+    "wrapMode": "object",
+    "wrapKey": "Mst_InventoryBlock",
+    "extraWrap": {},
+    "keyParam": "InvBlockCode",
+    "filters": [
+      {
+        "name": "KeyWord",
+        "label": "Từ khóa",
+        "type": "text"
+      },
+      {
+        "name": "ShelfCode",
+        "label": "Mã kệ kho",
+        "type": "text"
+      },
+      {
+        "name": "FlagActive",
+        "label": "Trạng thái",
+        "type": "text"
+      }
+    ],
+    "fields": [
+      {
+        "name": "InvBlockCode",
+        "label": "Mã ô/khối kho",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "ShelfCode",
+        "label": "Mã kệ kho",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "InvBlockDesc",
+        "label": "Mô tả khu vực kho",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "Length",
+        "label": "Chiều dài (cm)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "Width",
+        "label": "Chiều rộng (cm)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "Height",
+        "label": "Chiều cao (cm)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "Remark",
+        "label": "Ghi chú lưu kho",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "FlagActive",
+        "label": "Trạng thái hoạt động",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "mst-nnt-type",
+    "group": "6. Đại lý, KH & Ánh xạ",
+    "code": "MstNNTType",
+    "title": "Loại hình Đơn vị / NNT (Mst_NNTType)",
+    "listPath": "/api/mst-nnt-type/get",
+    "listMethod": "POST",
+    "createPath": "/api/mst-nnt-type/create",
+    "createMethod": "POST",
+    "updatePath": "/api/mst-nnt-type/update",
+    "updateMethod": "POST",
+    "deletePath": "/api/mst-nnt-type/delete",
+    "deleteMethod": "POST",
+    "exportPath": "",
+    "wrapMode": "object",
+    "wrapKey": "Mst_NNTType",
+    "extraWrap": {},
+    "keyParam": "NNTType",
+    "filters": [
+      {
+        "name": "KeyWord",
+        "label": "Từ khóa",
+        "type": "text"
+      },
+      {
+        "name": "FlagActive",
+        "label": "Trạng thái",
+        "type": "text"
+      }
+    ],
+    "fields": [
+      {
+        "name": "NNTType",
+        "label": "Mã loại hình NNT",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "NNTTypeName",
+        "label": "Tên loại hình Đơn vị",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "FlagActive",
+        "label": "Trạng thái hoạt động",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "LogLUDTimeUTC",
+        "label": "Cập nhật cuối UTC",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "LogLUBy",
+        "label": "Người cập nhật",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "sys-modules",
+    "group": "8. Hệ thống, Phân quyền & Inos",
+    "code": "SysModules",
+    "title": "Phân hệ Bản quyền Hệ thống (Sys_Modules)",
+    "listPath": "/api/sys-modules/get",
+    "listMethod": "POST",
+    "createPath": "/api/sys-modules/create",
+    "createMethod": "POST",
+    "updatePath": "/api/sys-modules/update",
+    "updateMethod": "POST",
+    "deletePath": "/api/sys-modules/delete",
+    "deleteMethod": "POST",
+    "exportPath": "",
+    "wrapMode": "object",
+    "wrapKey": "Sys_Modules",
+    "extraWrap": {},
+    "keyParam": "ModuleCode",
+    "filters": [
+      {
+        "name": "KeyWord",
+        "label": "Từ khóa",
+        "type": "text"
+      },
+      {
+        "name": "SolutionCode",
+        "label": "Mã giải pháp",
+        "type": "text"
+      },
+      {
+        "name": "FlagActive",
+        "label": "Trạng thái",
+        "type": "text"
+      }
+    ],
+    "fields": [
+      {
+        "name": "ModuleCode",
+        "label": "Mã phân hệ",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "ModuleName",
+        "label": "Tên phân hệ bản quyền",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "SolutionCode",
+        "label": "Mã giải pháp (LOYALTY/SYS)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "Description",
+        "label": "Mô tả phạm vi chức năng",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "QtyInvoice",
+        "label": "Hạn mức chứng từ / GD",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "ValCapacity",
+        "label": "Dung lượng lưu trữ (MB)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "FlagActive",
+        "label": "Trạng thái hoạt động",
         "type": "text",
         "required": false
       }

@@ -158,6 +158,12 @@ public class AppDbContext : DbContext
     public DbSet<MstSkillGroupEntity> MstSkillGroups => Set<MstSkillGroupEntity>();
     public DbSet<CrdAdjustmentRequestEntity> CrdAdjustmentRequests => Set<CrdAdjustmentRequestEntity>();
 
+    // Port 1:1 2022.7.Loyalty (Wave 15)
+    public DbSet<MstGovTaxIDEntity> MstGovTaxIDs => Set<MstGovTaxIDEntity>();
+    public DbSet<MstInventoryBlockEntity> MstInventoryBlocks => Set<MstInventoryBlockEntity>();
+    public DbSet<MstNNTTypeEntity> MstNNTTypes => Set<MstNNTTypeEntity>();
+    public DbSet<SysModulesEntity> SysModules => Set<SysModulesEntity>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         if (Database.IsNpgsql()) b.HasDefaultSchema("miniloyalty");
@@ -845,6 +851,31 @@ public class AppDbContext : DbContext
             e.HasKey(x => x.AdjId);
             e.HasIndex(x => x.RefNo);
             e.HasIndex(x => x.Status);
+        });
+
+        // --- Wave 15 ---
+        b.Entity<MstGovTaxIDEntity>(e =>
+        {
+            e.ToTable("Mst_GovTaxID");
+            e.HasKey(x => x.GovTaxID);
+            e.HasIndex(x => x.ProvinceCode);
+        });
+        b.Entity<MstInventoryBlockEntity>(e =>
+        {
+            e.ToTable("Mst_InventoryBlock");
+            e.HasKey(x => x.InvBlockCode);
+            e.HasIndex(x => x.ShelfCode);
+        });
+        b.Entity<MstNNTTypeEntity>(e =>
+        {
+            e.ToTable("Mst_NNTType");
+            e.HasKey(x => x.NNTType);
+        });
+        b.Entity<SysModulesEntity>(e =>
+        {
+            e.ToTable("Sys_Modules");
+            e.HasKey(x => x.ModuleCode);
+            e.HasIndex(x => x.SolutionCode);
         });
     }
 

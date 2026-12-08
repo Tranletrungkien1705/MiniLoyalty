@@ -332,7 +332,12 @@ function GenericEditModal({ mod, mode, initialRow, editKey, onClose, onSaved }) 
       if (mod.wrapMode === 'object' && mod.wrapKey) {
         payload = { ...(mod.extraWrap || {}), [mod.wrapKey]: item }
       } else if (mod.wrapMode === 'list' && mod.wrapKey) {
-        payload = { [mod.wrapKey]: [item], Scoped: false }
+        payload = {
+          ...(mod.extraWrap || {}),
+          ...(item[mod.keyParam] !== undefined ? { [mod.keyParam]: item[mod.keyParam] } : {}),
+          [mod.wrapKey]: [item],
+          Scoped: false
+        }
       }
 
       if (mode === 'create') {

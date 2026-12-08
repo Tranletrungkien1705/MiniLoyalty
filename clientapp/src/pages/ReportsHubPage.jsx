@@ -152,6 +152,28 @@ export default function ReportsHubPage() {
             )}
             <button
               type="button"
+              id="btn-export-phan-bo-diem-xlsx"
+              className="btn ghost sm"
+              onClick={() => api.exportBaoCaoPhanBoDiemXlsx({
+                periodMonth: filters.PeriodMonth || monthIso(),
+                dlcpCode: filters.DLCPCode || filters.DLCode || undefined
+              }).catch(e => flash(false, e.message))}
+            >
+              BaoCaoPhanBoDiem.xlsx
+            </button>
+            <button
+              type="button"
+              id="btn-export-phan-bo-diem-pdf"
+              className="btn ghost sm"
+              onClick={() => api.exportBaoCaoPhanBoDiemPdf({
+                periodMonth: filters.PeriodMonth || monthIso(),
+                dlcpCode: filters.DLCPCode || filters.DLCode || undefined
+              }).catch(e => flash(false, e.message))}
+            >
+              PDF Phân bổ Điểm
+            </button>
+            <button
+              type="button"
               className="btn ghost sm"
               disabled={rows.length === 0}
               onClick={() => api.exportTableXlsx({

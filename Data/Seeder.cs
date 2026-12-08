@@ -82,6 +82,7 @@ public static class Seeder
         await SeedWave12Async(db);
         await SeedWave13Async(db);
         await SeedWave14Async(db);
+        await SeedWave15MissingMastersAsync(db);
         await SeedEnterpriseRichDataAsync(db);
     }
 
@@ -215,7 +216,12 @@ public static class Seeder
         typeof(MstReligionCategoryEntity),
         typeof(MstResignReasonEntity),
         typeof(MstSkillGroupEntity),
-        typeof(CrdAdjustmentRequestEntity)
+        typeof(CrdAdjustmentRequestEntity),
+        // Wave 15
+        typeof(MstGovTaxIDEntity),
+        typeof(MstInventoryBlockEntity),
+        typeof(MstNNTTypeEntity),
+        typeof(SysModulesEntity)
     ];
 
     /// <summary>
@@ -264,7 +270,11 @@ public static class Seeder
             }
 
             var createSql = $"CREATE TABLE IF NOT EXISTS {fullTable} ({string.Join(", ", colDefs)})";
-            await db.Database.ExecuteSqlRawAsync(createSql);
+            using (var createCmd = conn.CreateCommand())
+            {
+                createCmd.CommandText = createSql;
+                await createCmd.ExecuteNonQueryAsync();
+            }
 
             // Kiểm tra cột còn thiếu nếu bảng đã tồn tại từ bản cũ → ALTER TABLE ADD COLUMN idempotent
             var existingCols = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -287,7 +297,13 @@ public static class Seeder
                 var alterSql = isPg
                     ? $"ALTER TABLE {fullTable} ADD COLUMN IF NOT EXISTS \"{col}\" {sqlType} {nullability}"
                     : $"ALTER TABLE {fullTable} ADD COLUMN \"{col}\" {sqlType} {nullability}";
-                try { await db.Database.ExecuteSqlRawAsync(alterSql); } catch { }
+                try
+                {
+                    using var alterCmd = conn.CreateCommand();
+                    alterCmd.CommandText = alterSql;
+                    await alterCmd.ExecuteNonQueryAsync();
+                }
+                catch { }
             }
         }
     }
@@ -3076,14 +3092,68 @@ public static class Seeder
         }
     }
 
+    private static async Task SeedWave15MissingMastersAsync(AppDbContext db)
+    {
+        var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+
+        if (!await db.MstGovTaxIDs.AnyAsync())
+        {
+            db.MstGovTaxIDs.AddRange(
+                new MstGovTaxIDEntity { GovTaxID = "10100", NetworkID = "3253935000", GovTaxIDParent = "10000", GovTaxIDBUCode = "10000.10100", GovTaxIDBUPattern = "10000.10100%", ProvinceCode = "01", DistrictCode = "005", GovTaxIDLevel = 2, GovTaxName = "Cục Thuế TP. Hà Nội", Level = "Cục Thuế", Address = "187 Giảng Võ, Đống Đa, Hà Nội", ContactEmail = "hanoi.tax@gdt.gov.vn", ContactPhone = "02438512436", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstGovTaxIDEntity { GovTaxID = "10105", NetworkID = "3253935000", GovTaxIDParent = "10100", GovTaxIDBUCode = "10000.10100.10105", GovTaxIDBUPattern = "10000.10100.10105%", ProvinceCode = "01", DistrictCode = "005", GovTaxIDLevel = 3, GovTaxName = "Chi cục Thuế Quận Cầu Giấy", Level = "Chi cục Thuế", Address = "68 Nguyễn Phong Sắc, Cầu Giấy, Hà Nội", ContactEmail = "caugiay.tax@gdt.gov.vn", ContactPhone = "02437541099", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstGovTaxIDEntity { GovTaxID = "70100", NetworkID = "3253935000", GovTaxIDParent = "10000", GovTaxIDBUCode = "10000.70100", GovTaxIDBUPattern = "10000.70100%", ProvinceCode = "79", DistrictCode = "760", GovTaxIDLevel = 2, GovTaxName = "Cục Thuế TP. Hồ Chí Minh", Level = "Cục Thuế", Address = "63 Vũ Tông Phan, TP. Thủ Đức, TP.HCM", ContactEmail = "tphcm.tax@gdt.gov.vn", ContactPhone = "02837702288", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstGovTaxIDEntity { GovTaxID = "50100", NetworkID = "3253935000", GovTaxIDParent = "10000", GovTaxIDBUCode = "10000.50100", GovTaxIDBUPattern = "10000.50100%", ProvinceCode = "48", DistrictCode = "492", GovTaxIDLevel = 2, GovTaxName = "Cục Thuế TP. Đà Nẵng", Level = "Cục Thuế", Address = "190 Phan Đăng Lưu, Hải Châu, Đà Nẵng", ContactEmail = "danang.tax@gdt.gov.vn", ContactPhone = "02363822146", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstGovTaxIDEntity { GovTaxID = "30100", NetworkID = "3253935000", GovTaxIDParent = "10000", GovTaxIDBUCode = "10000.30100", GovTaxIDBUPattern = "10000.30100%", ProvinceCode = "31", DistrictCode = "303", GovTaxIDLevel = 2, GovTaxName = "Cục Thuế TP. Hải Phòng", Level = "Cục Thuế", Address = "6 Đà Nẵng, Ngô Quyền, Hải Phòng", ContactEmail = "haiphong.tax@gdt.gov.vn", ContactPhone = "02253827564", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstInventoryBlocks.AnyAsync())
+        {
+            db.MstInventoryBlocks.AddRange(
+                new MstInventoryBlockEntity { InvBlockCode = "BLK-A1-01", ShelfCode = "SHELF-GIFT-A", NetworkID = "3253935000", InvBlockDesc = "Kho Quà tặng VIP & Phôi thẻ Bạch kim (Hà Nội)", Length = 120, Width = 80, Height = 60, FlagActive = "1", Remark = "Nhiệt độ tiêu chuẩn, kiểm đếm FIFO", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstInventoryBlockEntity { InvBlockCode = "BLK-B2-01", ShelfCode = "SHELF-VOUCHER-B", NetworkID = "3253935000", InvBlockDesc = "Kệ Ấn phẩm & Voucher vật lý Đại lý 3S", Length = 100, Width = 60, Height = 50, FlagActive = "1", Remark = "Khu vực đóng gói phát hành toàn quốc", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstInventoryBlockEntity { InvBlockCode = "BLK-C3-01", ShelfCode = "SHELF-CARE-C", NetworkID = "3253935000", InvBlockDesc = "Kho Bộ chăm sóc xe & Phụ kiện Đổi điểm", Length = 150, Width = 100, Height = 90, FlagActive = "1", Remark = "Phục vụ đổi quà tại quầy 3S", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstInventoryBlockEntity { InvBlockCode = "BLK-S1-01", ShelfCode = "SHELF-SOUTH-S", NetworkID = "3253935000", InvBlockDesc = "Kho Quà tặng Chi nhánh Miền Nam (TP.HCM)", Length = 140, Width = 90, Height = 75, FlagActive = "1", Remark = "Phân phối các đại lý miền Nam", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.MstNNTTypes.AnyAsync())
+        {
+            db.MstNNTTypes.AddRange(
+                new MstNNTTypeEntity { NNTType = "TCT", NNTTypeName = "Tổng công ty / Tập đoàn (Root)", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstNNTTypeEntity { NNTType = "NPP", NNTTypeName = "Nhà phân phối / Liên doanh chính hãng", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstNNTTypeEntity { NNTType = "DL3S", NNTTypeName = "Đại lý Ủy quyền 3S (Bán hàng - Dịch vụ - Phụ tùng)", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstNNTTypeEntity { NNTType = "DL1S", NNTTypeName = "Showroom 1S / Điểm tiếp nhận dịch vụ", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstNNTTypeEntity { NNTType = "DN", NNTTypeName = "Doanh nghiệp Khách hàng B2B / Fleet", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.SysModules.AnyAsync())
+        {
+            db.SysModules.AddRange(
+                new SysModulesEntity { ModuleCode = "LYL_MEMBER", NetworkID = "3253935000", SolutionCode = "LOYALTY", ModuleName = "Quản trị Hội viên & Thẻ (Crd_Member/Card)", Description = "Đăng ký, duyệt đa cấp, phát hành và gia hạn thẻ thành viên I/N/S/G/P", QtyInvoice = 50000, ValCapacity = 10240, FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysModulesEntity { ModuleCode = "LYL_RO_FIFO", NetworkID = "3253935000", SolutionCode = "LOYALTY", ModuleName = "Quyết toán RO & FIFO Điểm (Crd_DealSerRO)", Description = "Tích điểm/tiêu điểm tại xưởng 3S, khấu trừ FIFO và Maker-Checker RO Void", QtyInvoice = 100000, ValCapacity = 20480, FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysModulesEntity { ModuleCode = "LYL_PROMO", NetworkID = "3253935000", SolutionCode = "LOYALTY", ModuleName = "Khuyến mãi & Voucher Xe mới (Prm_*)", Description = "Phát hành E-Voucher, quà tặng sinh nhật, ưu đãi bảo dưỡng theo hạng thẻ", QtyInvoice = 30000, ValCapacity = 5120, FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysModulesEntity { ModuleCode = "LYL_BI_CLEAR", NetworkID = "3253935000", SolutionCode = "LOYALTY", ModuleName = "Đối soát Bù trừ Đại lý & BI Nghĩa vụ điểm", Description = "Báo cáo phân bổ điểm, dự phòng nợ kế toán và bù trừ A-G toàn mạng lưới", QtyInvoice = 20000, ValCapacity = 8192, FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysModulesEntity { ModuleCode = "LYL_RBAC", NetworkID = "3253935000", SolutionCode = "LOYALTY", ModuleName = "Quản trị Hệ thống & Phân quyền (Sys_*)", Description = "Quản lý người dùng, nhóm quyền, đối tượng chức năng và đồng bộ MasterServer", QtyInvoice = 10000, ValCapacity = 2048, FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+            );
+            await db.SaveChangesAsync();
+        }
+    }
+
     /// <summary>
     /// DB Postgres cloud đã tồn tại (EnsureCreated bỏ qua): tạo bảng Orgs + thêm cột OrgId nếu thiếu,
-    /// backfill dữ liệu cũ về Org mặc định. Idempotent (IF NOT EXISTS).
+    /// backfill dữ liệu cũ về Org mặc định. Idempotent (IF NOT EXISTS). Dùng ADO.NET DbCommand thuần.
     /// </summary>
     private static async Task MigratePostgresAsync(AppDbContext db)
     {
         if (!db.Database.IsNpgsql()) return;
         var def = TenantContext.DefaultOrgId;
+        var conn = db.Database.GetDbConnection();
+        if (conn.State != ConnectionState.Open) await conn.OpenAsync();
         var sql = new[]
         {
             "CREATE TABLE IF NOT EXISTS miniloyalty.\"Orgs\" (\"Id\" uuid PRIMARY KEY, \"Name\" text NOT NULL DEFAULT '', \"ApiKey\" text NOT NULL DEFAULT '', \"CreatedAt\" timestamp NOT NULL DEFAULT now())",
@@ -3096,6 +3166,14 @@ public static class Seeder
             "CREATE UNIQUE INDEX IF NOT EXISTS \"IX_Members_OrgId_Code\" ON miniloyalty.\"Members\" (\"OrgId\", \"Code\")",
         };
         foreach (var s in sql)
-            try { await db.Database.ExecuteSqlRawAsync(s); } catch { }
+        {
+            try
+            {
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = s;
+                await cmd.ExecuteNonQueryAsync();
+            }
+            catch { }
+        }
     }
 }

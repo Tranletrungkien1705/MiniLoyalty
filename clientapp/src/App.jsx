@@ -193,8 +193,11 @@ function Shell({ user, onLogout }) {
   const [navQuery, setNavQuery] = useState('')
   const [cmdOpen, setCmdOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const loc = useLocation()
   const nav = useNavigate()
+
+  useEffect(() => { setMobileNavOpen(false) }, [loc.pathname])
 
   const topTabs = useMemo(() => buildTopTabs(), [])
 
@@ -276,13 +279,18 @@ function Shell({ user, onLogout }) {
   return (
     <div className="ml-shell">
       <header className="ml-topbar">
-        <NavLink to="/" className="ml-brand">
-          <div className="ml-brand-mark">HM</div>
-          <div>
-            <div className="ml-brand-name">Hyundai Membership</div>
-            <div className="ml-brand-sub">Enterprise Loyalty Suite</div>
-          </div>
-        </NavLink>
+        <div className="row" style={{ gap: 8, flexWrap: 'nowrap', flexShrink: 0 }}>
+          <button type="button" className="ml-mobile-toggle" onClick={() => setMobileNavOpen(o => !o)} aria-label="Mở menu">
+            <HamburgerIcon />
+          </button>
+          <NavLink to="/" className="ml-brand">
+            <div className="ml-brand-mark">HM</div>
+            <div>
+              <div className="ml-brand-name">Hyundai Membership</div>
+              <div className="ml-brand-sub">Enterprise Loyalty Suite</div>
+            </div>
+          </NavLink>
+        </div>
 
         <nav className="ml-top-tabs" aria-label="Phân hệ chính">
           {topTabs.map(tab => (
@@ -334,7 +342,8 @@ function Shell({ user, onLogout }) {
       </header>
 
       <div className="ml-body">
-        <aside className={`ml-sidebar ${collapsed ? 'collapsed' : ''}`} aria-label="Menu phân hệ con">
+        {mobileNavOpen && <div className="mobile-nav-backdrop" onClick={() => setMobileNavOpen(false)} />}
+        <aside className={`ml-sidebar ${collapsed ? 'collapsed' : ''} ${mobileNavOpen ? 'mobile-open' : ''}`} aria-label="Menu phân hệ con">
           <div className="ml-sidebar-head">
             <span className="ml-sidebar-title">{currentTab.label}</span>
             <button
@@ -373,6 +382,7 @@ function Shell({ user, onLogout }) {
                       to={it.to}
                       end={it.end}
                       title={it.label}
+                      onClick={() => setMobileNavOpen(false)}
                       className={({ isActive }) => `ml-sublink ${isActive ? 'active' : ''}`}
                     >
                       <Icon name={it.icon || 'layers'} size={15} />

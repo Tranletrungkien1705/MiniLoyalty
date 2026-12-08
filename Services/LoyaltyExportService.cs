@@ -25,6 +25,8 @@ public interface ILoyaltyExportService
 {
     Task<byte[]> ExportLoyaltyXlsxAsync(CancellationToken ct = default);
     Task<byte[]> ExportLoyaltyPdfAsync(CancellationToken ct = default);
+    Task<byte[]> ExportBaoCaoPhanBoDiemXlsxAsync(string? periodMonth = null, string? dlcpCode = null, CancellationToken ct = default);
+    Task<byte[]> ExportBaoCaoPhanBoDiemPdfAsync(string? periodMonth = null, string? dlcpCode = null, CancellationToken ct = default);
     Task<byte[]?> ExportMemberCardPdfAsync(string id, CancellationToken ct = default);
     byte[] ExportTableXlsx(TableExportRequest req);
     byte[] ExportTablePdf(TableExportRequest req);
@@ -104,8 +106,22 @@ internal sealed class UnicodePdfFontResolver : IFontResolver
     }
 }
 
-public sealed class LoyaltyExportService(AppDbContext db) : ILoyaltyExportService
+public sealed class LoyaltyExportService : ILoyaltyExportService
 {
+    private readonly AppDbContext db;
+    private readonly ILoyaltyBiService biSvc;
+    private readonly IFifoPointExpiryService fifoSvc;
+
+    public LoyaltyExportService(AppDbContext db)
+        : this(db, new LoyaltyBiService(db), new FifoPointExpiryService(db)) { }
+
+    [Microsoft.Extensions.DependencyInjection.ActivatorUtilitiesConstructor]
+    public LoyaltyExportService(AppDbContext db, ILoyaltyBiService biSvc, IFifoPointExpiryService fifoSvc)
+    {
+        this.db = db;
+        this.biSvc = biSvc;
+        this.fifoSvc = fifoSvc;
+    }
     private const string PdfFontFamily = "DejaVu Sans";
     private static readonly object FontLock = new();
     private static bool _fontResolverInitialized;
@@ -415,6 +431,287 @@ public sealed class LoyaltyExportService(AppDbContext db) : ILoyaltyExportServic
             t.CreateDTimeUTC
         }).ToList();
         ctx.DrawTable(txCols, txRows, "Chưa có giao dịch điểm.");
+
+        return ctx.SaveBytes();
+    }
+
+    public async Task<byte[]> ExportBaoCaoPhanBoDiemXlsxAsync(
+        string? periodMonth = null,
+        string? dlcpCode = null,
+        CancellationToken ct = default)
+    {
+        var bi = await biSvc.GetLiabilityAndRedemptionAsync(periodMonth, dlcpCode, ct);
+        var (batches, totalRemain, expiring30d, expiredPending) = await fifoSvc.GetFifoStatusAsync(null, ct);
+        if (!string.IsNullOrWhiteSpace(dlcpCode))
+        {
+            var dl = dlcpCode.Trim();
+            batches = batches.Where(b => string.Equals(b.DLCode, dl, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+        var excRows = await db.RptPeriodSummaryTransactionExceptionallys.AsNoTracking()
+            .OrderByDescending(e => e.CreateDTimeUTC)
+            .Take(500)
+            .ToListAsync(ct);
+
+        using var wb = new XLWorkbook();
+
+        // Sheet 1: PhanBo_TongHop — Tổng hợp Nghĩa vụ Nợ điểm & Cơ cấu Hạng thẻ
+        var wsSum = wb.Worksheets.Add("PhanBo_TongHop");
+        WriteHeaderRow(wsSum, [("Chỉ tiêu Nghĩa vụ & Phân bổ Điểm", 40), ("Giá trị", 24), ("Đơn vị / Diễn giải", 34)]);
+        var kpis = new (string Label, double Val, string Format, string Unit)[]
+        {
+            ($"Kỳ đối soát ({bi.PeriodMonth})", bi.TotalMembers, "#,##0", "Tổng số hội viên tham gia"),
+            ("Tổng điểm khả dụng lưu hành", bi.TotalActivePoints, "#,##0", "Điểm (1 điểm = 1.000 VNĐ)"),
+            ("Nghĩa vụ Nợ điểm Gộp (Gross Liability)", bi.GrossPointLiabilityVnd, "#,##0", "VNĐ (Điểm tồn × 1.000 VNĐ)"),
+            ("Dự phòng Kế toán Ròng (Net Reserve)", bi.NetAccountingReserveVnd, "#,##0", "VNĐ (Sau khấu trừ Breakage)"),
+            ("Tổng điểm đã tích lũy", bi.TotalEarnedPoints, "#,##0", "Điểm"),
+            ("Tổng điểm đã tiêu (Redemption)", bi.TotalRedeemedPoints, "#,##0", $"Điểm ({bi.RedemptionRatePct:N2}%)"),
+            ("Tổng điểm hết hạn / hủy (Breakage)", bi.TotalExpiredOrCancelledPoints, "#,##0", $"Điểm ({bi.BreakageRatePct:N2}%)"),
+            ("Tổng nợ điểm ví âm (Negative Debt)", bi.TotalPointDebt, "#,##0", "Điểm (Cần thu hồi khi tích lại)"),
+            ("Điểm tồn FIFO chưa tiêu (30 ngày tới hạn)", expiring30d, "#,##0", $"Điểm (Tổng FIFO tồn: {totalRemain:N0}; Chờ hủy: {expiredPending:N0})")
+        };
+        for (var i = 0; i < kpis.Length; i++)
+        {
+            var r = i + 2;
+            wsSum.Cell(r, 1).Value = kpis[i].Label;
+            wsSum.Cell(r, 2).Value = kpis[i].Val;
+            wsSum.Cell(r, 2).Style.NumberFormat.Format = kpis[i].Format;
+            wsSum.Cell(r, 3).Value = kpis[i].Unit;
+            StyleDataRow(wsSum, r, 3, i % 2 == 1);
+        }
+
+        var tierStartRow = kpis.Length + 4;
+        wsSum.Cell(tierStartRow - 1, 1).Value = "CƠ CẤU PHÂN BỔ NGHĨA VỤ THEO HẠNG THẺ (I/N/S/G/P)";
+        wsSum.Cell(tierStartRow - 1, 1).Style.Font.Bold = true;
+        var tierHeaders = new (string Title, double Width)[]
+        {
+            ("Mã Hạng", 14), ("Tên Hạng thẻ", 28), ("Số Hội viên", 16), ("Điểm khả dụng", 18), ("Nghĩa vụ Nợ (VNĐ)", 22), ("Tỷ trọng (%)", 14)
+        };
+        for (var c = 0; c < tierHeaders.Length; c++)
+        {
+            wsSum.Column(c + 1).Width = Math.Max(wsSum.Column(c + 1).Width, tierHeaders[c].Width);
+            var hc = wsSum.Cell(tierStartRow, c + 1);
+            hc.Value = tierHeaders[c].Title;
+            hc.Style.Fill.BackgroundColor = TealBg;
+            hc.Style.Font.FontColor = XLColor.White;
+            hc.Style.Font.Bold = true;
+        }
+        var totalTierPts = Math.Max(1.0, bi.ByTier.Sum(t => t.ActivePoints));
+        for (var i = 0; i < bi.ByTier.Count; i++)
+        {
+            var r = tierStartRow + 1 + i;
+            var t = bi.ByTier[i];
+            wsSum.Cell(r, 1).Value = t.CardType;
+            wsSum.Cell(r, 2).Value = t.CardTypeName;
+            wsSum.Cell(r, 3).Value = t.MemberCount;
+            wsSum.Cell(r, 3).Style.NumberFormat.Format = "#,##0";
+            wsSum.Cell(r, 4).Value = t.ActivePoints;
+            wsSum.Cell(r, 4).Style.NumberFormat.Format = "#,##0";
+            wsSum.Cell(r, 5).Value = t.LiabilityVnd;
+            wsSum.Cell(r, 5).Style.NumberFormat.Format = "#,##0";
+            wsSum.Cell(r, 6).Value = Math.Round(t.ActivePoints / totalTierPts * 100.0, 2);
+            wsSum.Cell(r, 6).Style.NumberFormat.Format = "0.00";
+            StyleDataRow(wsSum, r, tierHeaders.Length, i % 2 == 1);
+        }
+
+        // Sheet 2: BuTru_DaiLy3S — Đối soát Phân bổ & Bù trừ A-G theo Đại lý 3S
+        var wsDl = wb.Worksheets.Add("BuTru_DaiLy3S");
+        var dlHeaders = new (string Title, double Width)[]
+        {
+            ("Mã ĐL", 12), ("Tên Đại lý 3S", 30), ("Số RO", 10),
+            ("A - Tích tại ĐL (VNĐ)", 20), ("B - Tiêu tại ĐL (VNĐ)", 20),
+            ("C - ĐC Nộp (VNĐ)", 18), ("D - ĐC Nhận (VNĐ)", 18), ("E - HTV Tài trợ (VNĐ)", 20),
+            ("Net Bù trừ (A-B+C-D+E)", 22), ("F - ĐL Nộp quỹ (VNĐ)", 20), ("G - ĐL Nhận hoàn (VNĐ)", 20),
+            ("Điểm tồn ĐL", 16), ("Nghĩa vụ Nợ ĐL (VNĐ)", 22)
+        };
+        WriteHeaderRow(wsDl, dlHeaders);
+        for (var i = 0; i < bi.ByDealer.Count; i++)
+        {
+            var r = i + 2;
+            var d = bi.ByDealer[i];
+            wsDl.Cell(r, 1).Value = d.DLCPCode;
+            wsDl.Cell(r, 2).Value = d.DLCPName;
+            wsDl.Cell(r, 3).Value = d.RoCount;
+            wsDl.Cell(r, 4).Value = d.AColEarnedVnd;
+            wsDl.Cell(r, 5).Value = d.BColRedeemedVnd;
+            wsDl.Cell(r, 6).Value = d.CColExceptionPayableVnd;
+            wsDl.Cell(r, 7).Value = d.DColExceptionReceivableVnd;
+            wsDl.Cell(r, 8).Value = d.EColHtvSubsidyVnd;
+            wsDl.Cell(r, 9).Value = d.NetClearingVnd;
+            wsDl.Cell(r, 10).Value = d.FColPayableVnd;
+            wsDl.Cell(r, 11).Value = d.GColReceivableVnd;
+            wsDl.Cell(r, 12).Value = d.OutstandingPoints;
+            wsDl.Cell(r, 13).Value = d.LiabilityVnd;
+            for (var c = 3; c <= 13; c++) wsDl.Cell(r, c).Style.NumberFormat.Format = "#,##0";
+            StyleDataRow(wsDl, r, dlHeaders.Length, i % 2 == 1);
+        }
+
+        // Sheet 3: PhanBo_FIFO_GiaoDich — Phân bổ lô điểm FIFO & tuổi điểm
+        var wsFifo = wb.Worksheets.Add("PhanBo_FIFO_GiaoDich");
+        var fifoHeaders = new (string Title, double Width)[]
+        {
+            ("AutoId", 10), ("Mã GD (RefNo)", 20), ("Mã HV", 14), ("Họ tên Hội viên", 24),
+            ("Số thẻ", 16), ("Đại lý", 12), ("Loại GD", 16), ("Điểm gốc", 14),
+            ("Đã tiêu (FIFO)", 16), ("Đã hết hạn", 14), ("Điểm còn lại", 16),
+            ("Hạn điểm", 16), ("Ngày còn lại", 14), ("Nhóm tuổi điểm", 18), ("Ngày tạo UTC", 20)
+        };
+        WriteHeaderRow(wsFifo, fifoHeaders);
+        for (var i = 0; i < batches.Count; i++)
+        {
+            var r = i + 2;
+            var b = batches[i];
+            wsFifo.Cell(r, 1).Value = b.AutoId;
+            wsFifo.Cell(r, 2).Value = b.RefNo;
+            wsFifo.Cell(r, 3).Value = b.MemberNo;
+            wsFifo.Cell(r, 4).Value = b.MemberName;
+            wsFifo.Cell(r, 5).Value = b.CardNo;
+            wsFifo.Cell(r, 6).Value = b.DLCode;
+            wsFifo.Cell(r, 7).Value = b.DealPointType;
+            wsFifo.Cell(r, 8).Value = b.PointInit;
+            wsFifo.Cell(r, 9).Value = b.PointAllocated;
+            wsFifo.Cell(r, 10).Value = b.PointExpired;
+            wsFifo.Cell(r, 11).Value = b.PointRemain;
+            wsFifo.Cell(r, 12).Value = b.PointExpiryDTime ?? "—";
+            wsFifo.Cell(r, 13).Value = b.DaysToExpiry ?? 0;
+            wsFifo.Cell(r, 14).Value = b.AgingBucket;
+            wsFifo.Cell(r, 15).Value = b.CreateDTimeUTC;
+            for (var c = 8; c <= 11; c++) wsFifo.Cell(r, c).Style.NumberFormat.Format = "#,##0";
+            StyleDataRow(wsFifo, r, fifoHeaders.Length, i % 2 == 1);
+        }
+
+        // Sheet 4: XuHuong_Thang — Xu hướng phát sinh điểm theo tháng & Giao dịch chéo ĐL
+        var wsTrend = wb.Worksheets.Add("XuHuong_Thang");
+        var trendHeaders = new (string Title, double Width)[]
+        {
+            ("Tháng", 14), ("Điểm Tích", 18), ("Điểm Tiêu", 18), ("Điểm Hết hạn", 18), ("Tỷ lệ Tiêu / Tích (%)", 22)
+        };
+        WriteHeaderRow(wsTrend, trendHeaders);
+        for (var i = 0; i < bi.MonthlyTrend.Count; i++)
+        {
+            var r = i + 2;
+            var m = bi.MonthlyTrend[i];
+            wsTrend.Cell(r, 1).Value = m.Month;
+            wsTrend.Cell(r, 2).Value = m.EarnedPoints;
+            wsTrend.Cell(r, 3).Value = m.RedeemedPoints;
+            wsTrend.Cell(r, 4).Value = m.ExpiredPoints;
+            wsTrend.Cell(r, 5).Value = m.EarnedPoints > 0 ? Math.Round(m.RedeemedPoints / m.EarnedPoints * 100.0, 2) : 0;
+            for (var c = 2; c <= 4; c++) wsTrend.Cell(r, c).Style.NumberFormat.Format = "#,##0";
+            wsTrend.Cell(r, 5).Style.NumberFormat.Format = "0.00";
+            StyleDataRow(wsTrend, r, trendHeaders.Length, i % 2 == 1);
+        }
+
+        if (excRows.Count > 0)
+        {
+            var exRow = bi.MonthlyTrend.Count + 4;
+            wsTrend.Cell(exRow - 1, 1).Value = $"GIAO DỊCH ĐẶC CÁCH CHÉO ĐẠI LÝ ({excRows.Count})";
+            wsTrend.Cell(exRow - 1, 1).Style.Font.Bold = true;
+            var exHeaders = new[] { "Kỳ", "ĐL Phát sinh", "ĐL Đặc cách", "Loại GD", "Chênh lệch (VNĐ)" };
+            for (var c = 0; c < exHeaders.Length; c++)
+            {
+                var hc = wsTrend.Cell(exRow, c + 1);
+                hc.Value = exHeaders[c];
+                hc.Style.Fill.BackgroundColor = TealBg;
+                hc.Style.Font.FontColor = XLColor.White;
+                hc.Style.Font.Bold = true;
+            }
+            for (var i = 0; i < excRows.Count; i++)
+            {
+                var r = exRow + 1 + i;
+                var e = excRows[i];
+                wsTrend.Cell(r, 1).Value = e.PeriodMonth;
+                wsTrend.Cell(r, 2).Value = e.DLCode;
+                wsTrend.Cell(r, 3).Value = e.DLCodeExceptionally;
+                wsTrend.Cell(r, 4).Value = e.DealPointType;
+                wsTrend.Cell(r, 5).Value = e.AmountChTotalDiffer ?? 0;
+                wsTrend.Cell(r, 5).Style.NumberFormat.Format = "#,##0";
+                StyleDataRow(wsTrend, r, exHeaders.Length, i % 2 == 1);
+            }
+        }
+
+        using var ms = new MemoryStream();
+        wb.SaveAs(ms);
+        return ms.ToArray();
+    }
+
+    public async Task<byte[]> ExportBaoCaoPhanBoDiemPdfAsync(
+        string? periodMonth = null,
+        string? dlcpCode = null,
+        CancellationToken ct = default)
+    {
+        var bi = await biSvc.GetLiabilityAndRedemptionAsync(periodMonth, dlcpCode, ct);
+        var (batches, totalRemain, expiring30d, _) = await fifoSvc.GetFifoStatusAsync(null, ct);
+        if (!string.IsNullOrWhiteSpace(dlcpCode))
+        {
+            var dl = dlcpCode.Trim();
+            batches = batches.Where(b => string.Equals(b.DLCode, dl, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
+        using var ctx = new PdfBuilder(
+            landscape: true,
+            title: "BÁO CÁO PHÂN BỔ ĐIỂM & NGHĨA VỤ NỢ LOYALTY (A-G)",
+            subtitle: $"Kỳ đối soát: {bi.PeriodMonth} · Bộ lọc ĐL: {(string.IsNullOrWhiteSpace(dlcpCode) ? "Toàn mạng lưới 3S" : dlcpCode.Trim())}");
+
+        ctx.DrawKpis([
+            ("Nghĩa vụ Nợ Gộp", $"{bi.GrossPointLiabilityVnd:N0} đ", BrandColor),
+            ("Dự phòng Ròng", $"{bi.NetAccountingReserveVnd:N0} đ", XColor.FromArgb(0x05, 0x96, 0x69)),
+            ("Tỷ lệ Tiêu / Breakage", $"{bi.RedemptionRatePct:N1}% / {bi.BreakageRatePct:N1}%", XColor.FromArgb(0xB4, 0x53, 0x09)),
+            ("Lô FIFO Tồn (30d)", $"{totalRemain:N0} ({expiring30d:N0})", XColor.FromArgb(0x02, 0x84, 0xC7))
+        ]);
+
+        ctx.DrawSectionTitle("1. Cơ cấu Nghĩa vụ Nợ theo Hạng thẻ (I / N / S / G / P)");
+        ctx.DrawTable(
+            [
+                ("Hạng", 0.8, false), ("Tên Hạng thẻ", 2.4, false), ("Số Hội viên", 1.1, true),
+                ("Điểm khả dụng", 1.4, true), ("Nghĩa vụ Nợ (VNĐ)", 1.6, true)
+            ],
+            bi.ByTier.Select(t => new[]
+            {
+                t.CardType,
+                t.CardTypeName,
+                t.MemberCount.ToString("N0", CultureInfo.InvariantCulture),
+                t.ActivePoints.ToString("N0", CultureInfo.InvariantCulture),
+                t.LiabilityVnd.ToString("N0", CultureInfo.InvariantCulture)
+            }).ToList(),
+            "Chưa có dữ liệu hạng thẻ.");
+
+        ctx.DrawSectionTitle("2. Bảng Phân bổ & Bù trừ Đại lý 3S (A - G)");
+        ctx.DrawTable(
+            [
+                ("Mã ĐL", 0.9, false), ("Tên Đại lý 3S", 2.0, false), ("RO", 0.6, true),
+                ("A (Tích)", 1.1, true), ("B (Tiêu)", 1.1, true), ("E (Tài trợ)", 1.1, true),
+                ("Net (A-B+C-D+E)", 1.3, true), ("Nghĩa vụ Nợ", 1.3, true)
+            ],
+            bi.ByDealer.Take(40).Select(d => new[]
+            {
+                d.DLCPCode,
+                Truncate(d.DLCPName, 36),
+                d.RoCount.ToString("N0", CultureInfo.InvariantCulture),
+                d.AColEarnedVnd.ToString("N0", CultureInfo.InvariantCulture),
+                d.BColRedeemedVnd.ToString("N0", CultureInfo.InvariantCulture),
+                d.EColHtvSubsidyVnd.ToString("N0", CultureInfo.InvariantCulture),
+                d.NetClearingVnd.ToString("N0", CultureInfo.InvariantCulture),
+                d.LiabilityVnd.ToString("N0", CultureInfo.InvariantCulture)
+            }).ToList(),
+            "Chưa có dữ liệu bù trừ đại lý.");
+
+        ctx.DrawSectionTitle("3. Phân bổ Lô điểm FIFO còn hiệu lực (Top 40 lô)");
+        ctx.DrawTable(
+            [
+                ("Mã GD", 1.4, false), ("Mã HV", 1.0, false), ("Đại lý", 0.8, false),
+                ("Điểm gốc", 1.0, true), ("Đã tiêu", 1.0, true), ("Còn lại", 1.0, true),
+                ("Hạn điểm", 1.1, false), ("Nhóm tuổi", 1.4, false)
+            ],
+            batches.Take(40).Select(b => new[]
+            {
+                b.RefNo,
+                b.MemberNo,
+                b.DLCode,
+                b.PointInit.ToString("N0", CultureInfo.InvariantCulture),
+                b.PointAllocated.ToString("N0", CultureInfo.InvariantCulture),
+                b.PointRemain.ToString("N0", CultureInfo.InvariantCulture),
+                b.PointExpiryDTime ?? "—",
+                b.AgingBucket
+            }).ToList(),
+            "Chưa có lô điểm FIFO tồn.");
 
         return ctx.SaveBytes();
     }

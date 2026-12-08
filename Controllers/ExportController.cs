@@ -24,6 +24,26 @@ public class ExportController(ILoyaltyExportService exportSvc) : ControllerBase
         return File(bytes, PdfMime, $"bao-cao-loyalty-{DateTime.Now:yyyyMMdd-HHmm}.pdf");
     }
 
+    [HttpGet("bao-cao-phan-bo-diem.xlsx")]
+    public async Task<IActionResult> BaoCaoPhanBoDiemXlsx(
+        [FromQuery] string? periodMonth = null,
+        [FromQuery] string? dlcpCode = null,
+        CancellationToken ct = default)
+    {
+        var bytes = await exportSvc.ExportBaoCaoPhanBoDiemXlsxAsync(periodMonth, dlcpCode, ct);
+        return File(bytes, XlsxMime, "BaoCaoPhanBoDiem.xlsx");
+    }
+
+    [HttpGet("bao-cao-phan-bo-diem.pdf")]
+    public async Task<IActionResult> BaoCaoPhanBoDiemPdf(
+        [FromQuery] string? periodMonth = null,
+        [FromQuery] string? dlcpCode = null,
+        CancellationToken ct = default)
+    {
+        var bytes = await exportSvc.ExportBaoCaoPhanBoDiemPdfAsync(periodMonth, dlcpCode, ct);
+        return File(bytes, PdfMime, "BaoCaoPhanBoDiem.pdf");
+    }
+
     [HttpGet("members/{id}/card.pdf")]
     public async Task<IActionResult> MemberCardPdf(string id, CancellationToken ct)
     {

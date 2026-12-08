@@ -1084,6 +1084,22 @@ public static class LoyaltyErrors
     public const string Mst_SkillGroup_CheckDB_FlagActiveNotMatched = "ErridnLoyalty.Mst_SkillGroup_CheckDB_FlagActiveNotMatched";
     public const string Mst_SkillGroup_Get = "ErridnLoyalty.Mst_SkillGroup_Get";
     public const string WAS_Mst_SkillGroup_Get = "ErridnLoyalty.WAS_Mst_SkillGroup_Get";
+
+    // Wave 15: Mst_GovTaxID, Mst_InventoryBlock, Mst_NNTType, Sys_Modules, MasterServer, ReportServer
+    public const string Mst_GovTaxID_Get = "ErridnLoyalty.Mst_GovTaxID_Get";
+    public const string Mst_GovTaxID_CheckDB_GovTaxIDExist = "ErridnLoyalty.Mst_GovTaxID_CheckDB_GovTaxIDExist";
+    public const string Mst_GovTaxID_CheckDB_GovTaxIDNotFound = "ErridnLoyalty.Mst_GovTaxID_CheckDB_GovTaxIDNotFound";
+    public const string Mst_InventoryBlock_Get = "ErridnLoyalty.Mst_InventoryBlock_Get";
+    public const string Mst_InventoryBlock_CheckDB_InvBlockCodeExist = "ErridnLoyalty.Mst_InventoryBlock_CheckDB_InvBlockCodeExist";
+    public const string Mst_InventoryBlock_CheckDB_InvBlockCodeNotFound = "ErridnLoyalty.Mst_InventoryBlock_CheckDB_InvBlockCodeNotFound";
+    public const string Mst_NNTType_Get = "ErridnLoyalty.Mst_NNTType_Get";
+    public const string Mst_NNTType_CheckDB_NNTTypeExist = "ErridnLoyalty.Mst_NNTType_CheckDB_NNTTypeExist";
+    public const string Mst_NNTType_CheckDB_NNTTypeNotFound = "ErridnLoyalty.Mst_NNTType_CheckDB_NNTTypeNotFound";
+    public const string Sys_Modules_Get = "ErridnLoyalty.Sys_Modules_Get";
+    public const string Sys_Modules_CheckDB_ModuleCodeExist = "ErridnLoyalty.Sys_Modules_CheckDB_ModuleCodeExist";
+    public const string Sys_Modules_CheckDB_ModuleCodeNotFound = "ErridnLoyalty.Sys_Modules_CheckDB_ModuleCodeNotFound";
+    public const string MasterServer_AuthFailed = "ErridnLoyalty.MasterServer_AuthFailed";
+    public const string ReportServer_QueryError = "ErridnLoyalty.ReportServer_QueryError";
 }
 
 /// <summary>
@@ -4042,4 +4058,82 @@ public class CrdAdjustmentRequestEntity
     [MaxLength(100)] public string? CheckerUserCode { get; set; }
     [MaxLength(30)] public string? CheckerDTimeUTC { get; set; }
     [MaxLength(400)] public string? CheckerRemark { get; set; }
+}
+
+/// <summary>
+/// Bảng Mst_GovTaxID (16 cột DB) — Danh mục Cơ quan Thuế quản lý theo địa bàn.
+/// Port 1:1 từ 12.Dev.Common/idn.Loyalty.Common/Models/Mst_GovTaxID.cs &amp; MstGovTaxIDController.cs.
+/// </summary>
+[Table("Mst_GovTaxID")]
+public class MstGovTaxIDEntity
+{
+    [Key, MaxLength(50)] public string GovTaxID { get; set; } = "";
+    [MaxLength(50)] public string NetworkID { get; set; } = "";
+    [MaxLength(50)] public string? GovTaxIDParent { get; set; }
+    [MaxLength(200)] public string? GovTaxIDBUCode { get; set; }
+    [MaxLength(200)] public string? GovTaxIDBUPattern { get; set; }
+    [MaxLength(50)] public string? ProvinceCode { get; set; }
+    [MaxLength(50)] public string? DistrictCode { get; set; }
+    public int GovTaxIDLevel { get; set; } = 1;
+    [MaxLength(200)] public string GovTaxName { get; set; } = "";
+    [MaxLength(50)] public string? Level { get; set; }
+    [MaxLength(400)] public string? Address { get; set; }
+    [MaxLength(200)] public string? ContactEmail { get; set; }
+    [MaxLength(50)] public string? ContactPhone { get; set; }
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }
+    [MaxLength(100)] public string? LogLUBy { get; set; }
+}
+
+/// <summary>
+/// Bảng Mst_InventoryBlock (11 cột DB) — Danh mục Ô/Khối kho vật tư &amp; quà tặng Loyalty.
+/// Port 1:1 từ 12.Dev.Common/idn.Loyalty.Common/Models/Mst_InventoryBlock.cs &amp; MstInventoryBlockController.cs.
+/// </summary>
+[Table("Mst_InventoryBlock")]
+public class MstInventoryBlockEntity
+{
+    [Key, MaxLength(50)] public string InvBlockCode { get; set; } = "";
+    [MaxLength(50)] public string ShelfCode { get; set; } = "";
+    [MaxLength(50)] public string NetworkID { get; set; } = "";
+    [MaxLength(400)] public string? InvBlockDesc { get; set; }
+    public double Length { get; set; }
+    public double Width { get; set; }
+    public double Height { get; set; }
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";
+    [MaxLength(400)] public string? Remark { get; set; }
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }
+    [MaxLength(100)] public string? LogLUBy { get; set; }
+}
+
+/// <summary>
+/// Bảng Mst_NNTType (5 cột DB) — Danh mục Loại hình Đơn vị / Tổ chức (NNT).
+/// Port 1:1 từ 12.Dev.Common/idn.Loyalty.Common/Models/Mst_NNTType.cs &amp; MstNNTTypeController.cs.
+/// </summary>
+[Table("Mst_NNTType")]
+public class MstNNTTypeEntity
+{
+    [Key, MaxLength(50)] public string NNTType { get; set; } = "";
+    [MaxLength(200)] public string NNTTypeName { get; set; } = "";
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }
+    [MaxLength(100)] public string? LogLUBy { get; set; }
+}
+
+/// <summary>
+/// Bảng Sys_Modules (10 cột DB) — Danh mục Phân hệ / Module bản quyền hệ thống.
+/// Port 1:1 từ 12.Dev.Common/idn.Loyalty.Common/Models/Sys_Modules.cs &amp; SysModulesController.cs.
+/// </summary>
+[Table("Sys_Modules")]
+public class SysModulesEntity
+{
+    [Key, MaxLength(50)] public string ModuleCode { get; set; } = "";
+    [MaxLength(50)] public string NetworkID { get; set; } = "";
+    [MaxLength(50)] public string SolutionCode { get; set; } = "LOYALTY";
+    [MaxLength(200)] public string ModuleName { get; set; } = "";
+    [MaxLength(400)] public string? Description { get; set; }
+    public int QtyInvoice { get; set; }
+    public double ValCapacity { get; set; }
+    [MaxLength(10)] public string FlagActive { get; set; } = "1";
+    [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }
+    [MaxLength(100)] public string? LogLUBy { get; set; }
 }
