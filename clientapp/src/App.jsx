@@ -44,147 +44,115 @@ function HamburgerIcon() {
   )
 }
 
-/**
- * Xây dựng cây 5 Top-Level Tabs theo cấu trúc 2 tầng Enterprise từ route trọng tâm & CATALOG_REGISTRY.
- */
-function buildTopTabs() {
+function isLinkMatched(to, loc) {
+  const [p, qs] = to.split('?')
+  if (qs) {
+    if (loc.pathname !== p) return false
+    const targetSp = new URLSearchParams(qs)
+    const curSp = new URLSearchParams(loc.search)
+    for (const [k, v] of targetSp.entries()) {
+      if (curSp.get(k) !== v) return false
+    }
+    return true
+  }
+  if (loc.pathname !== p) return false
+  if ((p === '/transactions' || p === '/promotions') && loc.search.includes('tab=')) return false
+  if (p === '/reports' && loc.search.includes('id=')) return false
+  return true
+}
+
+const MASTER_GROUP_ORDER = [
+  '2. Hội viên & Thẻ (Crd/Req)',
+  '3. Giao dịch & Tích điểm',
+  '4. Khuyến mãi & Voucher',
+  '5. Chính sách & Tham số',
+  '6. Đại lý, KH & Ánh xạ',
+  '7. Báo cáo & Đối soát (Rpt*)',
+  '8. Hệ thống, Phân quyền & Inos',
+  '9. Danh mục Xe & Địa bàn',
+]
+
+function buildProcessTiers() {
   const byGroup = new Map()
   for (const m of CATALOG_REGISTRY) {
     if (!byGroup.has(m.group)) byGroup.set(m.group, [])
     byGroup.get(m.group).push(m)
   }
 
-  const mapCatalog = (items, filterFn) =>
-    (items || [])
-      .filter(m => (filterFn ? filterFn(m) : true))
-      .map(m => ({
+  const masterGroups = MASTER_GROUP_ORDER
+    .map(gTitle => ({
+      title: gTitle,
+      items: (byGroup.get(gTitle) || []).map(m => ({
         to: `/catalog/${m.id}`,
         label: m.title,
         sub: m.code,
-        icon: groupIcon(m.group)
-      }))
+        icon: groupIcon(m.group),
+      })),
+    }))
+    .filter(g => g.items.length > 0)
 
-  const grpMembers = byGroup.get('2. Hội viên & Thẻ (Crd/Req)') || []
-  const grpTx = byGroup.get('3. Giao dịch & Tích điểm') || []
-  const grpPromo = byGroup.get('4. Khuyến mãi & Voucher') || []
-  const grpPolicy = byGroup.get('5. Chính sách & Tham số') || []
-  const grpDealer = byGroup.get('6. Đại lý, KH & Ánh xạ') || []
-  const grpReport = byGroup.get('7. Báo cáo & Đối soát (Rpt*)') || []
-  const grpSystem = byGroup.get('8. Hệ thống, Phân quyền & Inos') || []
-  const grpCarGeo = byGroup.get('9. Danh mục Xe & Địa bàn') || []
-
-  const roModule = grpTx.find(m => m.id === 'crd-deal-ser-ro')
-
-  return [
-    {
-      key: 'overview',
-      label: 'Tổng quan',
-      icon: 'dashboard',
-      defaultPath: '/',
-      sections: [
-        {
-          title: 'Điều hành & Loyalty nhanh',
-          items: [
-            { to: '/', label: 'Tổng quan Điều hành', icon: 'dashboard', end: true },
-            { to: '/quick-loyalty', label: 'Loyalty Nhanh & Đổi quà', icon: 'award' }
-          ]
-        },
-        {
-          title: 'Thông tin & Cổng API',
-          items: [
-            { to: '/system/about', label: 'Giới thiệu Hệ thống', icon: 'info' },
-            { to: '/system/contact', label: 'Liên hệ & Tổng đài 3S', icon: 'phone' },
-            { to: '/system/api-portal', label: 'Cổng WebAPI Tích hợp', icon: 'globe' }
-          ]
-        }
-      ]
-    },
-    {
-      key: 'members',
-      label: 'Thẻ hội viên',
-      icon: 'card',
-      defaultPath: '/crd-members',
-      sections: [
-        {
-          title: 'Nghiệp vụ Thẻ & Điểm',
-          items: [
-            { to: '/crd-members', label: 'Hội viên Loyalty', icon: 'users' },
-            { to: '/crd-cards', label: 'Thẻ & Xét hạng', icon: 'card' },
-            { to: '/transactions', label: 'Tích/Đổi điểm & RO đa dòng', icon: 'wrench' }
-          ]
-        },
-        {
-          title: 'Hội viên, Thẻ & Đặc cách',
-          items: mapCatalog(grpMembers)
-        },
-        {
-          title: 'Giao dịch Tích / Tiêu điểm',
-          items: mapCatalog(grpTx, m => m.id !== 'crd-deal-ser-ro')
-        }
-      ]
-    },
-    {
-      key: 'promotions',
-      label: 'Chương trình ưu đãi',
-      icon: 'gift',
-      defaultPath: '/promotions',
-      sections: [
-        {
-          title: 'Ưu đãi, Voucher & Quyết toán RO',
-          items: [
-            { to: '/promotions', label: 'CT Ưu đãi & Voucher', icon: 'gift' },
-            ...(roModule
-              ? [{ to: `/catalog/${roModule.id}`, label: 'Quyết toán RO (Crd_DealSerRO)', sub: roModule.code, icon: 'wrench' }]
-              : []),
-            ...mapCatalog(grpPromo)
-          ]
-        }
-      ]
-    },
-    {
-      key: 'admin',
-      label: 'Danh mục Master',
-      icon: 'settings',
-      defaultPath: '/catalog/mst-card-type',
-      sections: [
-        {
-          title: 'Danh mục Master cốt lõi',
-          items: [
-            { to: '/catalog/mst-card-type', label: 'Hạng thẻ (Mst_CardType)', sub: 'Mst_CardType', icon: 'card' },
-            { to: '/catalog/mst-dealer-cp', label: 'Đại lý 3S (Mst_DealerCP)', sub: 'Mst_DealerCP', icon: 'car' },
-            { to: '/catalog/mst-customer', label: 'Khách hàng (Mst_Customer)', sub: 'Mst_Customer', icon: 'users' },
-            { to: '/catalog/mst-customer-group', label: 'Nhóm KH (Mst_CustomerGroup)', sub: 'Mst_CustomerGroup', icon: 'users' },
-            { to: '/catalog/mst-car-brand', label: 'Nhãn hiệu xe (Mst_CarBrand)', sub: 'Mst_CarBrand', icon: 'car' },
-            { to: '/catalog/mst-car-model', label: 'Dòng xe (Mst_CarModel)', sub: 'Mst_CarModel', icon: 'car' },
-            { to: '/catalog/mst-promotion-program', label: 'CT Ưu đãi (Mst_PromotionProgram)', sub: 'Mst_PromotionProgram', icon: 'gift' },
-            { to: '/catalog/mst-rank-policy', label: 'CS Xếp hạng (Mst_RankPolicy)', sub: 'Mst_RankPolicy', icon: 'shield' },
-            { to: '/catalog/mst-province', label: 'Tỉnh/Thành phố (Mst_Province)', sub: 'Mst_Province', icon: 'layers' },
-            { to: '/catalog/mst-district', label: 'Quận/Huyện (Mst_District)', sub: 'Mst_District', icon: 'layers' },
-            { to: '/catalog/mst-ward', label: 'Phường/Xã (Mst_Ward)', sub: 'Mst_Ward', icon: 'layers' },
-          ]
-        },
-        { title: 'Chính sách & Tham số (Mst_*)', items: mapCatalog(grpPolicy) },
-        { title: 'Đại lý, KH & Ánh xạ', items: mapCatalog(grpDealer) },
-        { title: 'Hệ thống & Phân quyền (Sys_*)', items: mapCatalog(grpSystem) },
-        { title: 'Xe & Địa bàn (Mst_*)', items: mapCatalog(grpCarGeo) }
-      ]
-    },
-    {
-      key: 'reports',
-      label: 'Báo cáo',
-      icon: 'chart',
-      defaultPath: '/reports',
-      sections: [
-        {
-          title: 'Trung tâm Báo cáo BI & Đối soát',
-          items: [
-            { to: '/reports', label: 'BI Nghĩa vụ Điểm & 12 Báo cáo', icon: 'chart', count: 13 },
-            ...mapCatalog(grpReport)
-          ]
-        }
-      ]
-    }
-  ]
+  return {
+    topTabs: [
+      { key: 'overview', label: 'Tổng quan', icon: 'dashboard', defaultPath: '/' },
+      { key: 'tier1', label: '1. Hội viên & Chính sách', icon: 'card', defaultPath: '/crd-members' },
+      { key: 'tier2', label: '2. Tích RO & E-Voucher', icon: 'gift', defaultPath: '/transactions?tab=ro' },
+      { key: 'tier3', label: '3. Duyệt 4 mắt & Bù trừ', icon: 'finance', defaultPath: '/reports?id=biLiability' },
+      { key: 'tier4', label: '4. FIFO, BI & Master', icon: 'chart', defaultPath: '/transactions?tab=fifo' },
+    ],
+    tiers: [
+      {
+        key: 'tier1',
+        tierNo: 1,
+        phase: 'input',
+        title: 'Tầng 1 · Hội viên & Chính sách Thẻ',
+        items: [
+          { to: '/', label: 'Tổng quan Điều hành', icon: 'dashboard', end: true },
+          { to: '/crd-members', label: 'Hội viên Loyalty', icon: 'users' },
+          { to: '/crd-cards', label: 'Thẻ & Xét hạng (I/N/S/G/P)', icon: 'card' },
+          { to: '/promotions?tab=promo', label: 'Chính sách CT Ưu đãi', icon: 'gift' },
+          { to: '/promotions?tab=voucherNew', label: 'Tặng Voucher & Điểm Xe mới', icon: 'gift' },
+        ],
+      },
+      {
+        key: 'tier2',
+        tierNo: 2,
+        phase: 'process',
+        title: 'Tầng 2 · Tích điểm RO & E-Voucher',
+        items: [
+          { to: '/transactions?tab=ro', label: 'Tích điểm Lệnh Xưởng (RO)', icon: 'wrench' },
+          { to: '/promotions?tab=usePromo', label: 'Đổi điểm & Áp E-Voucher', icon: 'gift' },
+          { to: '/promotions?tab=memberVc', label: 'Voucher Hội viên', icon: 'award' },
+          { to: '/quick-loyalty', label: 'Loyalty Nhanh & Đổi quà', icon: 'award' },
+          { to: '/transactions?tab=batch', label: 'Tích điểm Mua xe & Sinh nhật', icon: 'car' },
+        ],
+      },
+      {
+        key: 'tier3',
+        tierNo: 3,
+        phase: 'approve',
+        title: 'Tầng 3 · Kiểm soát 4 mắt & Bù trừ',
+        items: [
+          { to: '/transactions?tab=tx', label: 'Sổ cái & Đảo bút toán 4 mắt', icon: 'shield' },
+          { to: '/catalog/crd-member-change-info', label: 'Duyệt Đổi thông tin Hội viên', icon: 'users' },
+          { to: '/reports?id=biLiability', label: 'Bù trừ Chéo & Công nợ ĐL', icon: 'finance' },
+          { to: '/reports?id=summary', label: 'Tổng hợp Đối soát Kỳ', icon: 'chart' },
+        ],
+      },
+      {
+        key: 'tier4',
+        tierNo: 4,
+        phase: 'done',
+        title: 'Tầng 4 · Tuổi điểm FIFO, BI & Master',
+        items: [
+          { to: '/transactions?tab=fifo', label: 'Tuổi điểm FIFO & Lô điểm', icon: 'layers' },
+          { to: '/reports', label: 'Trung tâm 13 Báo cáo BI', icon: 'chart', count: 13 },
+          { to: '/system/api-portal', label: 'Cổng WebAPI Tích hợp', icon: 'globe' },
+          { to: '/system/about', label: 'Giới thiệu & Tổng đài 3S', icon: 'info' },
+        ],
+      },
+    ],
+    masterGroups,
+  }
 }
 
 /**
@@ -201,26 +169,35 @@ function Shell({ user, onLogout }) {
   const [consentMsg, setConsentMsg] = useState('')
   const loc = useLocation()
   const nav = useNavigate()
+  const [masterOpen, setMasterOpen] = useState(() => loc.pathname.startsWith('/catalog/'))
 
-  useEffect(() => { setMobileNavOpen(false) }, [loc.pathname])
+  useEffect(() => {
+    setMobileNavOpen(false)
+    if (loc.pathname.startsWith('/catalog/')) setMasterOpen(true)
+  }, [loc.pathname])
 
-  const topTabs = useMemo(() => buildTopTabs(), [])
+  const { topTabs, tiers, masterGroups } = useMemo(() => buildProcessTiers(), [])
 
-  const findTabForPath = (pathname) => {
-    for (const tab of topTabs) {
-      for (const sec of tab.sections) {
-        if (sec.items.some(it => it.to === pathname)) return tab.key
+  const findTabForPath = (pathname, search = '') => {
+    if (pathname === '/') return 'overview'
+    for (const tier of tiers) {
+      if (tier.items.some(it => it.to !== '/' && isLinkMatched(it.to, { pathname, search }))) {
+        return tier.key
       }
     }
+    if (pathname.startsWith('/catalog/')) return 'tier4'
+    if (pathname.startsWith('/reports')) return search.includes('id=biLiability') || search.includes('id=summary') ? 'tier3' : 'tier4'
+    if (pathname.startsWith('/transactions')) return search.includes('tab=fifo') ? 'tier4' : search.includes('tab=tx') ? 'tier3' : 'tier2'
+    if (pathname.startsWith('/promotions') || pathname.startsWith('/quick-loyalty')) return search.includes('tab=promo') || search.includes('tab=voucherNew') ? 'tier1' : 'tier2'
+    if (pathname.startsWith('/crd-')) return 'tier1'
     return 'overview'
   }
 
-  const [activeTab, setActiveTab] = useState(() => findTabForPath(loc.pathname))
+  const [activeTab, setActiveTab] = useState(() => findTabForPath(loc.pathname, loc.search))
 
   useEffect(() => {
-    const owner = findTabForPath(loc.pathname)
-    setActiveTab(owner)
-  }, [loc.pathname, topTabs])
+    setActiveTab(findTabForPath(loc.pathname, loc.search))
+  }, [loc.pathname, loc.search, tiers])
 
   useEffect(() => {
     const onKey = (e) => {
@@ -235,15 +212,18 @@ function Shell({ user, onLogout }) {
 
   const paletteItems = useMemo(() => {
     const list = []
-    for (const tab of topTabs) {
-      for (const sec of tab.sections) {
-        for (const it of sec.items) {
-          list.push({ label: it.label, group: tab.label, path: it.to })
-        }
+    for (const tier of tiers) {
+      for (const it of tier.items) {
+        list.push({ label: it.label, group: tier.title, path: it.to })
+      }
+    }
+    for (const g of masterGroups) {
+      for (const it of g.items) {
+        list.push({ label: it.label, group: g.title, path: it.to })
       }
     }
     return list
-  }, [topTabs])
+  }, [tiers, masterGroups])
 
   const currentTab = useMemo(
     () => topTabs.find(t => t.key === activeTab) || topTabs[0],
@@ -251,18 +231,20 @@ function Shell({ user, onLogout }) {
   )
 
   const activeCrumb = useMemo(() => {
-    for (const tab of topTabs) {
-      for (const sec of tab.sections) {
-        const hit = sec.items.find(it => it.to === loc.pathname)
-        if (hit) return { tab: tab.label, section: sec.title, label: hit.label }
-      }
+    for (const tier of tiers) {
+      const hit = tier.items.find(it => isLinkMatched(it.to, loc))
+      if (hit) return { tab: tier.title, section: tier.title, label: hit.label }
+    }
+    for (const g of masterGroups) {
+      const hit = g.items.find(it => loc.pathname === it.to)
+      if (hit) return { tab: 'Danh mục Master', section: g.title, label: hit.label }
     }
     return { tab: currentTab.label, section: '', label: 'Bảng điều hành' }
-  }, [topTabs, loc.pathname, currentTab.label])
+  }, [tiers, masterGroups, loc, currentTab.label])
 
   const totalTabItems = useMemo(
-    () => currentTab.sections.reduce((acc, s) => acc + s.items.length, 0),
-    [currentTab]
+    () => tiers.reduce((acc, t) => acc + t.items.length, 0) + CATALOG_REGISTRY.length,
+    [tiers]
   )
 
   const q = navQuery.trim().toLowerCase()
@@ -277,6 +259,7 @@ function Shell({ user, onLogout }) {
 
   const handleSelectTab = (tab) => {
     setActiveTab(tab.key)
+    if (tab.key === 'tier4') setMasterOpen(true)
     setNavQuery('')
     nav(tab.defaultPath)
   }
@@ -350,17 +333,29 @@ function Shell({ user, onLogout }) {
         {mobileNavOpen && <div className="mobile-nav-backdrop" onClick={() => setMobileNavOpen(false)} />}
         <aside className={`ml-sidebar ${collapsed ? 'collapsed' : ''} ${mobileNavOpen ? 'mobile-open' : ''}`} aria-label="Menu phân hệ con">
           <div className="ml-sidebar-head">
-            <span className="ml-sidebar-title">{currentTab.label}</span>
-            <button
-              type="button"
-              id="btn-sidebar-toggle"
-              className="ml-collapse-btn"
-              onClick={() => setCollapsed(c => !c)}
-              aria-label={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
-              title={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
-            >
-              <HamburgerIcon />
-            </button>
+            <span className="ml-sidebar-title">Quy trình 4 Tầng · Loyalty</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <button
+                type="button"
+                id="btn-sidebar-toggle"
+                className="ml-collapse-btn"
+                onClick={() => setCollapsed(c => !c)}
+                aria-label={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+                title={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+              >
+                <HamburgerIcon />
+              </button>
+              {mobileNavOpen && (
+                <button
+                  type="button"
+                  className="ml-collapse-btn"
+                  onClick={() => setMobileNavOpen(false)}
+                  aria-label="Đóng menu"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="ml-sidebar-search">
@@ -373,28 +368,69 @@ function Shell({ user, onLogout }) {
           </div>
 
           <nav className="ml-subnav">
-            {currentTab.sections.map(sec => {
-              const visible = filterItems(sec.items)
-              if (visible.length === 0) return null
+            {tiers.map(tier => {
+              const visible = filterItems(tier.items)
+              const showMaster = tier.key === 'tier4' && (masterOpen || Boolean(q) || loc.pathname.startsWith('/catalog/'))
+              const masterMatchCount = masterGroups.reduce((acc, g) => acc + filterItems(g.items).length, 0)
+              if (visible.length === 0 && !(tier.key === 'tier4' && masterMatchCount > 0)) return null
+              const isTierActive = activeTab === tier.key
               return (
-                <div key={sec.title}>
-                  {currentTab.sections.length > 1 && (
-                    <div className="ml-subsec-title">{sec.title}</div>
+                <div key={tier.key} className={`ml-tier-block ${isTierActive ? 'tier-active' : ''}`}>
+                  <div className={`ml-tier-head tier-phase-${tier.phase}`} title={tier.title}>
+                    <span className="ml-tier-no">{tier.tierNo}</span>
+                    <span className="ml-tier-name">{tier.title.replace(/^Tầng \d+ · /, '')}</span>
+                  </div>
+                  {visible.map(it => {
+                    const active = isLinkMatched(it.to, loc)
+                    return (
+                      <NavLink
+                        key={it.to}
+                        to={it.to}
+                        end={it.end}
+                        title={it.label}
+                        onClick={() => setMobileNavOpen(false)}
+                        className={() => `ml-sublink ${active ? 'active' : ''}`}
+                      >
+                        <Icon name={it.icon || 'layers'} size={15} />
+                        <span className="ml-sublink-label">{it.label}</span>
+                        {it.count !== undefined && <span className="ml-sublink-badge">{it.count}</span>}
+                      </NavLink>
+                    )
+                  })}
+                  {tier.key === 'tier4' && (
+                    <>
+                      <button
+                        type="button"
+                        className="ml-master-toggle"
+                        onClick={() => setMasterOpen(o => !o)}
+                        aria-expanded={showMaster}
+                      >
+                        <span>Danh mục Master ({CATALOG_REGISTRY.length})</span>
+                        <span>{showMaster ? '▴' : '▾'}</span>
+                      </button>
+                      {showMaster && masterGroups.map(sec => {
+                        const mVis = filterItems(sec.items)
+                        if (mVis.length === 0) return null
+                        return (
+                          <div key={sec.title}>
+                            <div className="ml-subsec-title">{sec.title}</div>
+                            {mVis.map(it => (
+                              <NavLink
+                                key={it.to}
+                                to={it.to}
+                                title={it.label}
+                                onClick={() => setMobileNavOpen(false)}
+                                className={({ isActive }) => `ml-sublink ${isActive ? 'active' : ''}`}
+                              >
+                                <Icon name={it.icon || 'layers'} size={14} />
+                                <span className="ml-sublink-label">{it.label}</span>
+                              </NavLink>
+                            ))}
+                          </div>
+                        )
+                      })}
+                    </>
                   )}
-                  {visible.map(it => (
-                    <NavLink
-                      key={it.to}
-                      to={it.to}
-                      end={it.end}
-                      title={it.label}
-                      onClick={() => setMobileNavOpen(false)}
-                      className={({ isActive }) => `ml-sublink ${isActive ? 'active' : ''}`}
-                    >
-                      <Icon name={it.icon || 'layers'} size={15} />
-                      <span className="ml-sublink-label">{it.label}</span>
-                      {it.count !== undefined && <span className="ml-sublink-badge">{it.count}</span>}
-                    </NavLink>
-                  ))}
                 </div>
               )
             })}
@@ -481,6 +517,8 @@ function Shell({ user, onLogout }) {
         key={user?.userCode || 'loyalty'}
         botName="LoyaltyCopilot"
         roleLabel={user?.position || user?.userCode || 'CRM · Hội viên'}
+        providerLabel="Gemini 3.5 Flash"
+        onActionConfirmed={() => window.dispatchEvent(new CustomEvent('vinacore:refresh'))}
       />
 
       <CommandPalette

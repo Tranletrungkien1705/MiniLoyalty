@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { api, fmtMoney, fmtNum, monthIso } from '../api'
 import { EnterpriseBarChart, EnterpriseDonutChart, Icon } from '../components/EnterprisePrimitives'
 import { Flash, Pager, PickerField } from '../components/UiKit'
@@ -22,7 +23,14 @@ const REPORTS = [
 const TIER_COLORS = { I: '#64748b', N: '#0284c7', S: '#94a3b8', G: '#f59e0b', P: '#b45309' }
 
 export default function ReportsHubPage() {
-  const [selectedId, setSelectedId] = useState(REPORTS[0].id)
+  const [sp] = useSearchParams()
+  const urlId = sp.get('id')
+  const [selectedId, setSelectedId] = useState(REPORTS.some(r => r.id === urlId) ? urlId : REPORTS[0].id)
+
+  useEffect(() => {
+    const id = sp.get('id')
+    if (id && REPORTS.some(r => r.id === id)) setSelectedId(id)
+  }, [sp])
   const [filters, setFilters] = useState({})
   const [rows, setRows] = useState([])
   const [biData, setBiData] = useState(null)

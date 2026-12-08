@@ -3,6 +3,7 @@
  * CT Tặng điểm Xe mới, Voucher Hội viên và Ghi nhận Sử dụng Ưu đãi.
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { api, fmtDate, fmtDateTime, fmtNum, todayIso } from '../api'
 import { CollapsibleFilterBar, DetailDrawer, Icon, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
 import { Flash, Modal, Pager, PickerField, PopupPickerModal, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
@@ -17,13 +18,21 @@ function prmStepIndex(status) {
 }
 
 export default function PromotionsVouchersPage({ initialTab = 'promo' }) {
-  const [tab, setTab] = useState(initialTab)
+  const [sp] = useSearchParams()
+  const urlTab = sp.get('tab')
+  const resolvedInit = urlTab && ['promo', 'voucherNew', 'carNew', 'memberVc', 'usePromo'].includes(urlTab) ? urlTab : initialTab
+  const [tab, setTab] = useState(resolvedInit)
   const [msg, setMsg] = useState(null)
   const flash = (ok, text) => { setMsg({ ok, text }); if (ok) setTimeout(() => setMsg(null), 5000) }
 
   useEffect(() => {
-    setTab(initialTab)
-  }, [initialTab])
+    const t = sp.get('tab')
+    if (t && ['promo', 'voucherNew', 'carNew', 'memberVc', 'usePromo'].includes(t)) {
+      setTab(t)
+    } else {
+      setTab(initialTab)
+    }
+  }, [initialTab, sp])
 
   return (
     <div>

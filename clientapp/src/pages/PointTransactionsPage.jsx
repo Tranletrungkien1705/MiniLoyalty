@@ -1,12 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { api, fmtDateTime, fmtMoney, fmtNum, todayIso } from '../api'
 import { CollapsibleFilterBar, DetailDrawer } from '../components/EnterprisePrimitives'
 import { Flash, Modal, Pager, PickerField, PopupPickerModal, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
 
 export default function PointTransactionsPage() {
-  const [tab, setTab] = useState('tx')
+  const [sp] = useSearchParams()
+  const initTab = sp.get('tab') || 'tx'
+  const [tab, setTab] = useState(['tx', 'ro', 'fifo', 'batch'].includes(initTab) ? initTab : 'tx')
   const [msg, setMsg] = useState(null)
   const flash = (ok, text) => { setMsg({ ok, text }); if (ok) setTimeout(() => setMsg(null), 5000) }
+
+  useEffect(() => {
+    const t = sp.get('tab')
+    if (t && ['tx', 'ro', 'fifo', 'batch'].includes(t)) setTab(t)
+  }, [sp])
 
   return (
     <div>

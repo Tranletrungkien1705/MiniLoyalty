@@ -9,6 +9,7 @@ import { api, fmtDateTime, fmtNum } from '../api'
 import { EnterpriseBarChart, EnterpriseDonutChart, Icon } from '../components/EnterprisePrimitives'
 import { RankBadge, StatusBadge } from '../components/UiKit'
 import { CATALOG_REGISTRY } from '../data/catalogRegistry'
+import { VinaWorkflowMap } from '../vinacore-ui/index.js'
 
 const RANK_COLORS = {
   I: '#64748b',
@@ -37,7 +38,7 @@ export default function DashboardPage() {
   const [err, setErr] = useState('')
   const [flowMode, setFlowMode] = useState('earned')
 
-  useEffect(() => {
+  const loadDashboard = () => {
     setLoading(true)
     Promise.allSettled([api.loyaltySummary(), api.dashboard()])
       .then(([sRes, dRes]) => {
@@ -69,7 +70,102 @@ export default function DashboardPage() {
         }
       })
       .finally(() => setLoading(false))
+  }
+
+  useEffect(() => {
+    loadDashboard()
+    const onRefresh = () => loadDashboard()
+    window.addEventListener('vinacore:refresh', onRefresh)
+    return () => window.removeEventListener('vinacore:refresh', onRefresh)
   }, [])
+
+  const workflowSteps = useMemo(() => ([
+    {
+      id: 'b1',
+      stepNo: 1,
+      phase: 'input',
+      title: 'Đăng ký Hội viên & Cấp Thẻ Hạng',
+      subtitle: 'Tiếp nhận hồ sơ hội viên, duyệt 2 cấp Đại lý/HTV & phát hành thẻ I/N/S/G/P.',
+      role: 'CSKH',
+      count: summary?.crdMembers ?? 0,
+      countLabel: 'hội viên',
+      pendingCount: summary?.crdMembersPending ?? 0,
+      status: (summary?.crdMembersPending ?? 0) > 0 ? 'warn' : 'ok',
+      to: '/crd-members',
+    },
+    {
+      id: 'b2',
+      stepNo: 2,
+      phase: 'input',
+      title: 'Chính sách Tích/Tiêu điểm & E-Voucher',
+      subtitle: 'Thiết lập chương trình ưu đãi theo hạng thẻ, quy tắc tích điểm & cấp E-Voucher.',
+      role: 'Marketing',
+      count: (summary?.promotions ?? 0) + (summary?.vouchersActive ?? 0),
+      countLabel: 'CT & voucher',
+      status: 'ok',
+      to: '/promotions?tab=promo',
+    },
+    {
+      id: 'b3',
+      stepNo: 3,
+      phase: 'process',
+      title: 'Tích điểm từ Lệnh Xưởng (RO) / Mua hàng',
+      subtitle: 'Quyết toán đa dòng lệnh sửa chữa RO, tích điểm dịch vụ & mua xe mới.',
+      role: 'Đại lý',
+      count: summary?.roDeals ?? 0,
+      countLabel: 'lệnh RO',
+      status: 'ok',
+      to: '/transactions?tab=ro',
+    },
+    {
+      id: 'b4',
+      stepNo: 4,
+      phase: 'process',
+      title: 'Đổi điểm / Áp E-Voucher',
+      subtitle: 'Ghi nhận tiêu điểm chiết khấu, đổi quà Loyalty & áp dụng E-Voucher tại xưởng.',
+      role: 'Đại lý',
+      count: summary?.cardTxCount ?? 0,
+      countLabel: 'giao dịch',
+      status: 'ok',
+      to: '/promotions?tab=usePromo',
+    },
+    {
+      id: 'b5',
+      stepNo: 5,
+      phase: 'approve',
+      title: 'Duyệt Điều chỉnh Điểm 4 mắt',
+      subtitle: 'Kiểm soát đảo bút toán, hủy quyết toán RO & điều chỉnh điểm cần phê duyệt kép.',
+      role: 'Kiểm soát',
+      count: summary?.reqRegs ?? 0,
+      countLabel: 'hồ sơ',
+      status: 'ok',
+      to: '/transactions?tab=tx',
+    },
+    {
+      id: 'b6',
+      stepNo: 6,
+      phase: 'finance',
+      title: 'Bù trừ Chéo Đại lý & Công nợ Điểm',
+      subtitle: 'Đối soát công nợ tích/tiêu điểm chéo giữa các Đại lý 3S & hỗ trợ HTV theo kỳ.',
+      role: 'Kế toán',
+      count: summary?.dealers ?? 0,
+      countLabel: 'đại lý 3S',
+      status: 'ok',
+      to: '/reports?id=biLiability',
+    },
+    {
+      id: 'b7',
+      stepNo: 7,
+      phase: 'done',
+      title: 'Tuổi điểm FIFO & Báo cáo Nghĩa vụ',
+      subtitle: 'Theo dõi lô điểm sắp hết hạn FIFO, hạch toán nghĩa vụ điểm & xuất báo cáo BI.',
+      role: 'Quản lý',
+      count: fmtNum(summary?.totalPointAvail ?? 0),
+      countLabel: 'điểm khả dụng',
+      status: 'ok',
+      to: '/transactions?tab=fifo',
+    },
+  ]), [summary])
 
   const cards = [
     {
@@ -149,6 +245,14 @@ export default function DashboardPage() {
 
   return (
     <div>
+      <VinaWorkflowMap
+        title="Bản đồ Luồng Hội viên, Tích Điểm & Bù trừ Đại lý 7 Bước"
+        subtitle="Từ Đăng ký & Cấp thẻ → Chính sách Ưu đãi → Tích điểm RO → Đổi E-Voucher → Duyệt 4 mắt → Bù trừ Đại lý → Tuổi điểm FIFO & BI."
+        steps={workflowSteps}
+        activeStepId={(summary?.crdMembersPending ?? 0) > 0 ? 'b1' : 'b3'}
+        onSelectStep={(step) => step?.to && nav(step.to)}
+      />
+
       <div className="card">
         <div className="card-header">
           <div>
@@ -274,24 +378,6 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="card">
-        <div className="card-header">
-          <h3 className="card-title">Chuỗi Quy trình Nghiệp vụ Loyalty Chuẩn Đầu-Cuối</h3>
-        </div>
-        <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
-          <button type="button" className="btn ghost sm" onClick={() => nav('/catalog/mst-dealer-cp')}>1. Đại lý &amp; Chính sách</button>
-          <span className="muted">→</span>
-          <button type="button" className="btn ghost sm" onClick={() => nav('/crd-members')}>2. Đăng ký &amp; Duyệt 2 cấp</button>
-          <span className="muted">→</span>
-          <button type="button" className="btn ghost sm" onClick={() => nav('/crd-cards')}>3. Cấp thẻ &amp; Xét hạng</button>
-          <span className="muted">→</span>
-          <button type="button" className="btn ghost sm" onClick={() => nav('/promotions')}>4. CT Ưu đãi &amp; Voucher</button>
-          <span className="muted">→</span>
-          <button type="button" className="btn ghost sm" onClick={() => nav('/transactions')}>5. Tích/Tiêu điểm &amp; RO</button>
-          <span className="muted">→</span>
-          <button type="button" className="btn ghost sm" onClick={() => nav('/reports')}>6. Báo cáo Đối soát Kỳ</button>
-        </div>
-      </div>
     </div>
   )
 }
