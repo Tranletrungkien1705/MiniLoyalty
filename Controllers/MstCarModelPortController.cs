@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstCarModelController.cs &amp; Master.Loyalty.cs:1434-2860 — Mst_CarModel
 /// (WA_Mst_CarModel_Get / WA_Mst_CarModel_Create / WA_Mst_CarModel_Update / WA_Mst_CarModel_Delete + check BrandCode active + partial PUT anti-wipe).
 /// </summary>
-public class MstCarModelController(AppDbContext db) : Controller
+public class MstCarModelController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstCarModel")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Dòng xe (Mst_CarModel)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

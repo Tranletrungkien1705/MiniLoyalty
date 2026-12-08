@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstColumnConfigController.cs &amp; Master.1.cs:6158-6900 — Mst_ColumnConfig
 /// (WA_Mst_ColumnConfig_Get / WA_Mst_ColumnConfig_Update theo composite key OrgID + TableName + ColumnName + partial PUT anti-wipe).
 /// </summary>
-public class MstColumnConfigController(AppDbContext db) : Controller
+public class MstColumnConfigController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstColumnConfig")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Cấu hình Cột hiển thị (Mst_ColumnConfig)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

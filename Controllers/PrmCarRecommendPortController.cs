@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 Prm_CarRecommendController.cs, Promotion.cs &amp; Promotion.Calc.cs — Prm_CarRecommend
 /// (Search, Get, GetByPRMCRCodeSys, Save, Approve, Finish, Delete, Cancel, CalcPrm).
 /// </summary>
-public class PrmCarRecommendController(AppDbContext db) : Controller
+public class PrmCarRecommendController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/PrmCarRecommend")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Ưu đãi Giới thiệu Mua xe (Prm_CarRecommend)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

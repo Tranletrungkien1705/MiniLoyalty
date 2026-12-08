@@ -11,15 +11,9 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 Crd_MemberController.cs — Crd_Member (17 WebAPI actions từ 13.ClientGate/Crd_MemberController.cs
 /// kết hợp 16 Biz actions từ 11.BackEnd/CrdMemberController.cs → Card.cs LIVE + Transaction.cs).
 /// </summary>
-public class CrdMemberController(AppDbContext db) : Controller
+public class CrdMemberController(AppDbContext db) : ControllerBase
 {
     // --- MVC View ---
-    [HttpGet("/CrdMember")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Hội viên Loyalty (Crd_Member)";
-        return View();
-    }
 
     // =========================================================================
     // HELPER: Like escape (bẫy #18/#31 SQLite/Postgres), chuẩn hóa chuỗi, sinh mã, chiếu đủ 89 cột + enrich

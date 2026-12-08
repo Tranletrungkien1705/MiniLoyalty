@@ -301,5 +301,19 @@ export const api = {
   exportLoyaltyPdf: () => downloadBlob('/export/loyalty.pdf', 'bao-cao-loyalty.pdf'),
   exportMemberCardPdf: (memberId) => downloadBlob(`/export/members/${encodeURIComponent(memberId)}/card.pdf`, `sao-ke-hoi-vien-${memberId}.pdf`),
   exportTableXlsx: (payload) => downloadBlob('/export/table.xlsx', payload?.fileName || 'du-lieu-loyalty.xlsx', { method: 'POST', body: payload }),
-  exportTablePdf: (payload) => downloadBlob('/export/table.pdf', payload?.fileName || 'bao-cao-loyalty.pdf', { method: 'POST', body: payload })
+  exportTablePdf: (payload) => downloadBlob('/export/table.pdf', payload?.fileName || 'bao-cao-loyalty.pdf', { method: 'POST', body: payload }),
+
+  // 7. Deep Business Workflows (FIFO Expiry, Tier Sync, RO Void Maker-Checker, Batch Voucher, BI)
+  fifoSummary: (p) => apiFetch('/points-ledger/fifo-summary' + qs(p)),
+  runFifoExpiry: (b) => apiFetch('/points-ledger/run-expiry', { method: 'POST', body: b || {} }),
+  reverseTx: (b) => apiFetch('/points-ledger/reverse-tx', { method: 'POST', body: b }),
+  tierEval: (p) => apiFetch('/tier-rules/evaluate' + qs(p)),
+  tierSync: (b) => apiFetch('/tier-rules/sync-and-apply', { method: 'POST', body: b || {} }),
+  roVoidRequests: (p) => apiFetch('/api/crd-deal-ser-ro/void-requests' + qs(p)),
+  roVoidRequest: (b) => apiFetch('/api/crd-deal-ser-ro/void-request', { method: 'POST', body: b }),
+  roVoidApprove: (b) => apiFetch('/api/crd-deal-ser-ro/void-approve', { method: 'POST', body: b }),
+  roVoidReject: (b) => apiFetch('/api/crd-deal-ser-ro/void-reject', { method: 'POST', body: b }),
+  batchIssueVouchers: (b) => apiFetch('/api/crd-member-voucher/batch-issue', { method: 'POST', body: b }),
+  biLiabilityRedemption: (p) => apiFetch('/api/bi/liability-redemption' + qs(p)),
+  biRunPeriodClearing: (b) => apiFetch('/api/bi/period-clearing/run', { method: 'POST', body: b || {} }),
 }

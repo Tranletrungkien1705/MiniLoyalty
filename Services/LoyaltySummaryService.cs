@@ -116,14 +116,22 @@ public sealed class LoyaltySummaryService(AppDbContext db) : ILoyaltySummaryServ
             return new CardTypeBreakdownDto(ctItem.CardType, ctItem.CardTypeName, g?.Count ?? 0, g?.PointAvail ?? 0);
         }).ToList();
 
-        var allTx = await db.CrdCardTransactions.AsNoTracking()
-            .Select(t => new { t.AutoId, t.DealPointType, t.PointChTotal, t.CreateDTimeUTC })
+        var txAgg = await db.CrdCardTransactions.AsNoTracking()
+            .GroupBy(t => t.DealPointType)
+            .Select(g => new
+            {
+                DealPointType = g.Key,
+                Earned = g.Where(t => (t.PointChTotal ?? 0) > 0).Sum(t => t.PointChTotal ?? 0),
+                Redeemed = g.Where(t => (t.PointChTotal ?? 0) < 0).Sum(t => -(t.PointChTotal ?? 0)),
+                TxCount = g.Count()
+            })
             .ToListAsync(ct);
 
         var flowGroups = new (string Code, string Label)[]
         {
             (LoyaltyConst.DealPointType.Sales, "Mua xe"),
             (LoyaltyConst.DealPointType.PointIncrease, "Tích DV"),
+            (LoyaltyConst.DealPointType.Consumption, "Dịch vụ RO"),
             (LoyaltyConst.DealPointType.Introduction, "Giới thiệu"),
             (LoyaltyConst.DealPointType.BirthDay, "Sinh nhật"),
             (LoyaltyConst.DealPointType.PointUse, "Tiêu điểm"),
@@ -132,10 +140,11 @@ public sealed class LoyaltySummaryService(AppDbContext db) : ILoyaltySummaryServ
 
         var pointsFlow = flowGroups.Select(fg =>
         {
-            var matched = allTx.Where(t => string.Equals(t.DealPointType, fg.Code, StringComparison.OrdinalIgnoreCase)).ToList();
-            var earned = matched.Where(t => (t.PointChTotal ?? 0) > 0).Sum(t => t.PointChTotal ?? 0);
-            var redeemed = matched.Where(t => (t.PointChTotal ?? 0) < 0).Sum(t => Math.Abs(t.PointChTotal ?? 0));
-            return new PointsFlowItemDto(fg.Label, Math.Round(earned, 0), Math.Round(redeemed, 0), matched.Count);
+            var matched = txAgg.Where(t => string.Equals(t.DealPointType, fg.Code, StringComparison.OrdinalIgnoreCase)).ToList();
+            var earned = matched.Sum(t => t.Earned);
+            var redeemed = matched.Sum(t => t.Redeemed);
+            var count = matched.Sum(t => t.TxCount);
+            return new PointsFlowItemDto(fg.Label, Math.Round(earned, 0), Math.Round(redeemed, 0), count);
         }).ToList();
 
         var recentRaw = await db.CrdCardTransactions.AsNoTracking()

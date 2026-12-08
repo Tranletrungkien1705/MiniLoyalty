@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstProvinceController.cs &amp; Master.cs:591-1470 — Mst_Province
 /// (WA_Mst_Province_Get / WA_Mst_Province_Create / WA_Mst_Province_Update / WA_Mst_Province_Delete + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
-public class MstProvinceController(AppDbContext db) : Controller
+public class MstProvinceController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstProvince")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Tỉnh/Thành phố (Mst_Province)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

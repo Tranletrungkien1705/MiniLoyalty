@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstGradeController.cs &amp; MasterData.cs:35191-36380 — Mst_Grade
 /// (WA_Mst_Grade_Get / Create / Update / Delete / DeleteMultiple + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
-public class MstGradeController(AppDbContext db) : Controller
+public class MstGradeController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstGrade")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Trình độ / Ngạch bậc (Mst_Grade)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

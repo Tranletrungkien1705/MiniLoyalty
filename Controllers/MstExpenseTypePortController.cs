@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstExpenseTypeController.cs &amp; Master.Loyalty.cs:8933-9020 — Mst_ExpenseType
 /// (WA_Mst_ExpenseType_Get + CRUD &amp; partial PUT anti-wipe).
 /// </summary>
-public class MstExpenseTypeController(AppDbContext db) : Controller
+public class MstExpenseTypeController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstExpenseType")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Đối tượng Thanh toán (Mst_ExpenseType)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

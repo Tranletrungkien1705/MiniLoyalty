@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MapQueryDealerMemberController.cs &amp; Master.Loyalty.cs:19971-21172 — Map_QueryDealer_Member
 /// (WA_Map_QueryDealer_Member_Get / WA_Map_QueryDealer_Member_Create + partial PUT anti-wipe + Delete).
 /// </summary>
-public class MapQueryDealerMemberController(AppDbContext db) : Controller
+public class MapQueryDealerMemberController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MapQueryDealerMember")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Đại lý truy vấn hội viên (Map_QueryDealer_Member)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string TodayUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd");

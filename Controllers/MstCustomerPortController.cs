@@ -11,14 +11,8 @@ namespace MiniLoyalty.Controllers;
 /// WA_Mst_Customer_Save gồm Upsert partial-update + Delete cascade sang UserOwner_Customer,
 /// Mst_CustomerInCustomerGroup, Mst_CustomerInArea, Customer_InCustomer).
 /// </summary>
-public class MstCustomerController(AppDbContext db) : Controller
+public class MstCustomerController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstCustomer")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Khách hàng (Mst_Customer)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

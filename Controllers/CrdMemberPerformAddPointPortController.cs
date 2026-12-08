@@ -10,14 +10,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 CrdMemberPerformAddPointController.cs &amp; Transaction.AddPoint.cs:28-647
 /// — Tích điểm mua xe mới bù (SALES) cho hội viên theo PointBuyCar × UNITPOINTTOMONEY.
 /// </summary>
-public class CrdMemberPerformAddPointController(AppDbContext db) : Controller
+public class CrdMemberPerformAddPointController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/CrdMemberPerformAddPoint")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Thực hiện tích điểm mua xe (Crd_MemberPerformAddPoint)";
-        return View();
-    }
 
     [HttpGet("/api/crd-member-perform-addpoint/list")]
     public async Task<IActionResult> List([FromQuery] string? memberNo = null)

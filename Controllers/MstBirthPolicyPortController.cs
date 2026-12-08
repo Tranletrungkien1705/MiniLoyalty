@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstBirthPolicyController.cs &amp; Master.Loyalty.cs:9600-11690 — Mst_BirthPolicy &amp; Mst_BirthPolicyDtl
 /// (WA_Mst_BirthPolicy_Get / WA_Mst_BirthPolicy_Save / WA_Mst_BirthPolicy_Update + FlagPoint XOR FlagVoucher + partial anti-wipe).
 /// </summary>
-public class MstBirthPolicyController(AppDbContext db) : Controller
+public class MstBirthPolicyController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstBirthPolicy")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Chính sách Sinh nhật (Mst_BirthPolicy)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string TodayVn() => DateTime.UtcNow.AddHours(7).ToString("yyyy-MM-dd");

@@ -3,9 +3,9 @@
  * Hỗ trợ thanh lọc thu gọn, ngăn kéo chi tiết, quy trình duyệt 2 bước (Duyệt A → Hoàn tất F / Từ chối).
  */
 import React, { useEffect, useMemo, useState } from 'react'
-import { api, downloadCsv, fmtDateTime } from '../api'
+import { api, fmtDateTime } from '../api'
 import { CollapsibleFilterBar, DetailDrawer, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
-import { Flash, Modal, PickerField, RankBadge, StatusBadge } from '../components/UiKit'
+import { Flash, Modal, Pager, PickerField, RankBadge, StatusBadge } from '../components/UiKit'
 
 const CHANGE_STEPS = ['Khởi tạo', 'Duyệt cấp 1 (A)', 'Hoàn tất cập nhật (F)']
 function changeStepIndex(status) {
@@ -18,6 +18,8 @@ function changeStepIndex(status) {
 
 export default function MemberChangeInfoPage() {
   const [rows, setRows] = useState([])
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(15)
   const [loading, setLoading] = useState(false)
   const [msg, setMsg] = useState(null)
   const [filter, setFilter] = useState({
@@ -66,6 +68,11 @@ export default function MemberChangeInfoPage() {
     } catch (e) { flash(false, e.message) }
   }
 
+  const pagedRows = useMemo(() => {
+    const start = (page - 1) * pageSize
+    return rows.slice(start, start + pageSize)
+  }, [rows, page, pageSize])
+
   return (
     <div>
       <div className="card">
@@ -75,7 +82,43 @@ export default function MemberChangeInfoPage() {
             <div className="muted">Quản lý đề nghị cập nhật hồ sơ hoặc hủy thẻ hội viên theo quy trình phê duyệt 2 cấp</div>
           </div>
           <div className="row">
-            <button type="button" className="btn ghost sm" onClick={() => downloadCsv('/api/crd-member-change-info/export', filter)}>Xuất Excel / CSV</button>
+            <button
+              type="button"
+              className="btn ghost sm"
+              onClick={() => api.exportTableXlsx({
+                title: 'Đề nghị thay đổi thông tin hội viên',
+                sheetName: 'ChangeInfo',
+                fileName: 'de-nghi-doi-thong-tin.xlsx',
+                columns: [
+                  { header: 'Số đề nghị', key: 'requestNo', width: 20 },
+                  { header: 'Mã HV', key: 'memberNo', width: 16 },
+                  { header: 'Tên HV', key: 'cm_MemberName', width: 24 },
+                  { header: 'Biển số', key: 'cm_CarNo', width: 14 },
+                  { header: 'Đại lý YC', key: 'dlCodeRequest', width: 14 },
+                  { header: 'Loại', key: 'requestType', width: 16 },
+                  { header: 'Trạng thái', key: 'requestStatus', width: 14 }
+                ],
+                rows
+              }).catch(e => flash(false, e.message))}
+            >Xuất Excel (.xlsx)</button>
+            <button
+              type="button"
+              className="btn ghost sm"
+              onClick={() => api.exportTablePdf({
+                title: 'Đề nghị thay đổi thông tin hội viên',
+                subtitle: `Tổng cộng ${rows.length} đề nghị`,
+                fileName: 'de-nghi-doi-thong-tin.pdf',
+                columns: [
+                  { header: 'Số đề nghị', key: 'requestNo', width: 18 },
+                  { header: 'Mã HV', key: 'memberNo', width: 14 },
+                  { header: 'Tên HV', key: 'cm_MemberName', width: 22 },
+                  { header: 'Đại lý', key: 'dlCodeRequest', width: 12 },
+                  { header: 'Loại', key: 'requestType', width: 15 },
+                  { header: 'Trạng thái', key: 'requestStatus', width: 14 }
+                ],
+                rows
+              }).catch(e => flash(false, e.message))}
+            >In / Tải PDF</button>
             <button type="button" id="btn-new-change-req" className="btn sm" onClick={() => setShowCreate(true)}>+ Tạo đề nghị đổi TT</button>
           </div>
         </div>
@@ -120,7 +163,7 @@ export default function MemberChangeInfoPage() {
             <tbody>
               {loading && <SkeletonRows cols={8} rows={5} />}
               {!loading && rows.length === 0 && <tr><td colSpan={8} className="center muted" style={{ padding: 20 }}>Chưa có đề nghị thay đổi thông tin.</td></tr>}
-              {!loading && rows.map(r => (
+              {!loading && pagedRows.map(r => (
                 <tr key={r.requestNo} className="clickable" onClick={() => openDetail(r.requestNo)}>
                   <td>
                     <button type="button" className="code-link" onClick={e => { e.stopPropagation(); openDetail(r.requestNo) }}>{r.requestNo}</button>
@@ -166,6 +209,7 @@ export default function MemberChangeInfoPage() {
             </tbody>
           </table>
         </div>
+        <Pager page={page} pageSize={pageSize} total={rows.length} onPage={setPage} onPageSize={ps => { setPageSize(ps); setPage(1) }} />
       </div>
 
       {detail && (

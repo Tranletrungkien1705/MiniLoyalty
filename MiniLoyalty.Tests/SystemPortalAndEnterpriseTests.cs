@@ -60,24 +60,24 @@ public class SystemPortalAndEnterpriseTests
     }
 
     [Fact]
-    public async Task HomeController_AboutContactApiPortal_ReturnViewsWithModels()
+    public async Task HomeController_AboutContactApiPortal_ReturnJsonOkWithModels()
     {
         var (db, conn) = await NewDbAsync();
         using (conn)
         {
             var ctrl = new HomeController(new SystemInfoService(db));
 
-            var aboutRes = await ctrl.About() as ViewResult;
+            var aboutRes = await ctrl.About(CancellationToken.None) as OkObjectResult;
             Assert.NotNull(aboutRes);
-            Assert.IsType<SystemAboutDto>(aboutRes!.Model);
+            Assert.IsType<SystemAboutDto>(aboutRes!.Value);
 
-            var contactRes = await ctrl.Contact() as ViewResult;
+            var contactRes = await ctrl.Contact(CancellationToken.None) as OkObjectResult;
             Assert.NotNull(contactRes);
-            Assert.IsType<SystemContactDto>(contactRes!.Model);
+            Assert.IsType<SystemContactDto>(contactRes!.Value);
 
-            var portalRes = await ctrl.ApiPortal() as ViewResult;
+            var portalRes = await ctrl.ApiPortal(CancellationToken.None) as OkObjectResult;
             Assert.NotNull(portalRes);
-            Assert.Equal("~/Views/Home/Index.cshtml", portalRes!.ViewName);
+            Assert.IsType<SystemPortalDto>(portalRes!.Value);
         }
     }
 

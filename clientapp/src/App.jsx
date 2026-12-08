@@ -70,7 +70,6 @@ function buildTopTabs() {
   const grpReport = byGroup.get('7. Báo cáo & Đối soát (Rpt*)') || []
   const grpSystem = byGroup.get('8. Hệ thống, Phân quyền & Inos') || []
   const grpCarGeo = byGroup.get('9. Danh mục Xe & Địa bàn') || []
-  const grpHrm = byGroup.get('10. Danh mục HRM & Mở rộng') || []
 
   const roModule = grpTx.find(m => m.id === 'crd-deal-ser-ro')
 
@@ -165,8 +164,7 @@ function buildTopTabs() {
         { title: 'Chính sách & Tham số (Mst_*)', items: mapCatalog(grpPolicy) },
         { title: 'Đại lý, KH & Ánh xạ', items: mapCatalog(grpDealer) },
         { title: 'Hệ thống & Phân quyền (Sys_*)', items: mapCatalog(grpSystem) },
-        { title: 'Xe & Địa bàn (Mst_*)', items: mapCatalog(grpCarGeo) },
-        { title: 'Danh mục HRM & Mở rộng', items: mapCatalog(grpHrm) }
+        { title: 'Xe & Địa bàn (Mst_*)', items: mapCatalog(grpCarGeo) }
       ]
     },
     {
@@ -176,9 +174,9 @@ function buildTopTabs() {
       defaultPath: '/reports',
       sections: [
         {
-          title: 'Trung tâm Báo cáo & Xuất CSV',
+          title: 'Trung tâm Báo cáo BI & Đối soát',
           items: [
-            { to: '/reports', label: 'Trung tâm 12 Báo cáo', icon: 'chart', count: 12 },
+            { to: '/reports', label: 'BI Nghĩa vụ Điểm & 12 Báo cáo', icon: 'chart', count: 13 },
             ...mapCatalog(grpReport)
           ]
         }
@@ -188,7 +186,7 @@ function buildTopTabs() {
 }
 
 /**
- * Khung giao diện Shell 2 tầng eCore+: Topbar xanh #00703c với 5 Tab + Left Sub-Sidebar nền trắng thu gọn được.
+ * Khung giao diện Shell 2 tầng MiniLoyalty: Topbar xanh #00703c với 5 Tab + Left Sub-Sidebar nền trắng thu gọn được.
  * @param {{ user: object, onLogout: Function }} props
  */
 function Shell({ user, onLogout }) {
@@ -276,23 +274,23 @@ function Shell({ user, onLogout }) {
   }
 
   return (
-    <div className="ecore-shell">
-      <header className="ecore-topbar">
-        <NavLink to="/" className="ecore-brand">
-          <div className="ecore-brand-mark">HM</div>
+    <div className="ml-shell">
+      <header className="ml-topbar">
+        <NavLink to="/" className="ml-brand">
+          <div className="ml-brand-mark">HM</div>
           <div>
-            <div className="ecore-brand-name">Hyundai Membership</div>
-            <div className="ecore-brand-sub">Enterprise Loyalty Suite</div>
+            <div className="ml-brand-name">Hyundai Membership</div>
+            <div className="ml-brand-sub">Enterprise Loyalty Suite</div>
           </div>
         </NavLink>
 
-        <nav className="ecore-top-tabs" aria-label="Phân hệ chính">
+        <nav className="ml-top-tabs" aria-label="Phân hệ chính">
           {topTabs.map(tab => (
             <button
               key={tab.key}
               type="button"
               data-tab={tab.key}
-              className={`ecore-top-tab ${activeTab === tab.key ? 'active' : ''}`}
+              className={`ml-top-tab ${activeTab === tab.key ? 'active' : ''}`}
               onClick={() => handleSelectTab(tab)}
             >
               <Icon name={tab.icon} size={15} />
@@ -301,48 +299,48 @@ function Shell({ user, onLogout }) {
           ))}
         </nav>
 
-        <div className="ecore-top-right">
+        <div className="ml-top-right">
           <button
             type="button"
             id="btn-cmd-palette"
-            className="ecore-top-btn"
+            className="ml-top-btn"
             onClick={() => setCmdOpen(true)}
             title="Tìm nhanh phân hệ (Ctrl+K)"
           >
             <Icon name="search" size={14} />
-            <span>Tìm nhanh</span>
-            <span className="ecore-kbd">Ctrl+K</span>
+            <span className="ml-top-label">Tìm nhanh</span>
+            <span className="ml-kbd">Ctrl+K</span>
           </button>
 
           <a
             href="https://minisso.onrender.com/customer"
             target="_blank"
             rel="noreferrer"
-            className="ecore-top-btn"
+            className="ml-top-btn"
             title="Mở Cổng Khách hàng Hyundai Membership"
           >
             <Icon name="globe" size={14} />
-            <span>Cổng Khách hàng</span>
+            <span className="ml-top-label">Cổng KH</span>
           </a>
 
-          <span className="ecore-user-badge" title={user?.userCode}>
+          <span className="ml-user-badge" title={user?.userCode}>
             {user?.userName || user?.userCode}
           </span>
 
-          <button type="button" id="btn-logout" className="ecore-top-btn" onClick={onLogout}>
+          <button type="button" id="btn-logout" className="ml-top-btn" onClick={onLogout}>
             Đăng xuất
           </button>
         </div>
       </header>
 
-      <div className="ecore-body">
-        <aside className={`ecore-sidebar ${collapsed ? 'collapsed' : ''}`} aria-label="Menu phân hệ con">
-          <div className="ecore-sidebar-head">
-            <span className="ecore-sidebar-title">{currentTab.label}</span>
+      <div className="ml-body">
+        <aside className={`ml-sidebar ${collapsed ? 'collapsed' : ''}`} aria-label="Menu phân hệ con">
+          <div className="ml-sidebar-head">
+            <span className="ml-sidebar-title">{currentTab.label}</span>
             <button
               type="button"
               id="btn-sidebar-toggle"
-              className="ecore-collapse-btn"
+              className="ml-collapse-btn"
               onClick={() => setCollapsed(c => !c)}
               aria-label={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
               title={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
@@ -351,7 +349,7 @@ function Shell({ user, onLogout }) {
             </button>
           </div>
 
-          <div className="ecore-sidebar-search">
+          <div className="ml-sidebar-search">
             <input
               id="sidebar-filter-input"
               placeholder={`Lọc nhanh (${totalTabItems} mục)...`}
@@ -360,14 +358,14 @@ function Shell({ user, onLogout }) {
             />
           </div>
 
-          <nav className="ecore-subnav">
+          <nav className="ml-subnav">
             {currentTab.sections.map(sec => {
               const visible = filterItems(sec.items)
               if (visible.length === 0) return null
               return (
                 <div key={sec.title}>
                   {currentTab.sections.length > 1 && (
-                    <div className="ecore-subsec-title">{sec.title}</div>
+                    <div className="ml-subsec-title">{sec.title}</div>
                   )}
                   {visible.map(it => (
                     <NavLink
@@ -375,11 +373,11 @@ function Shell({ user, onLogout }) {
                       to={it.to}
                       end={it.end}
                       title={it.label}
-                      className={({ isActive }) => `ecore-sublink ${isActive ? 'active' : ''}`}
+                      className={({ isActive }) => `ml-sublink ${isActive ? 'active' : ''}`}
                     >
                       <Icon name={it.icon || 'layers'} size={15} />
-                      <span className="ecore-sublink-label">{it.label}</span>
-                      {it.count !== undefined && <span className="ecore-sublink-badge">{it.count}</span>}
+                      <span className="ml-sublink-label">{it.label}</span>
+                      {it.count !== undefined && <span className="ml-sublink-badge">{it.count}</span>}
                     </NavLink>
                   ))}
                 </div>
@@ -387,14 +385,14 @@ function Shell({ user, onLogout }) {
             })}
           </nav>
 
-          <div className="ecore-sidebar-foot">
+          <div className="ml-sidebar-foot">
             <span>{totalTabItems} chức năng</span>
             <NavLink to="/system/about">Thông tin nền tảng</NavLink>
           </div>
         </aside>
 
-        <div className="ecore-main">
-          <div className="ecore-subbar">
+        <div className="ml-main">
+          <div className="ml-subbar">
             <div className="breadcrumb">
               <span>Hyundai Membership</span>
               <span>/</span>

@@ -11,14 +11,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 CrdMemberDiscountTransactionController.cs, Crd_MemberDiscountTransactionController.cs &amp; Transaction.cs:5057-5631
 /// — Tra cứu &amp; kết xuất sổ cái giao dịch chiết khấu dịch vụ (DISCOUNTRO).
 /// </summary>
-public class CrdMemberDiscountTransactionController(AppDbContext db) : Controller
+public class CrdMemberDiscountTransactionController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/CrdMemberDiscountTransaction")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Giao dịch chiết khấu hội viên (Crd_MemberDiscountTransaction)";
-        return View();
-    }
 
     private static object Project(CrdMemberDiscountTransactionEntity x, string memberName, string dlName) => new
     {

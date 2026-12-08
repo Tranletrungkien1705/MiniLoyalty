@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstGovIDTypeController.cs &amp; Master.cs:32284-32600 — Mst_GovIDType
 /// (WA_Mst_GovIDType_Get + WebAPI Search/GetByGovIDType/GetAllActive/Create/Update/Delete + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
-public class MstGovIDTypeController(AppDbContext db) : Controller
+public class MstGovIDTypeController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstGovIDType")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Loại giấy tờ tùy thân (Mst_GovIDType)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

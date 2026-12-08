@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstWardController.cs &amp; Master.1.cs:5689-6155 — Mst_Ward
 /// (WA_Mst_Ward_Get / GetAllActive / GetWardDetail + Create / Update / Delete + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
-public class MstWardController(AppDbContext db) : Controller
+public class MstWardController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstWard")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Phường/Xã (Mst_Ward)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

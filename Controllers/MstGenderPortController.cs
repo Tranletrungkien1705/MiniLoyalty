@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstGenderController.cs &amp; MasterData.cs:29670-30110 — Mst_Gender
 /// (WA_Mst_Gender_Get / Search / GetAllActive).
 /// </summary>
-public class MstGenderController(AppDbContext db) : Controller
+public class MstGenderController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstGender")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Giới tính (Mst_Gender)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

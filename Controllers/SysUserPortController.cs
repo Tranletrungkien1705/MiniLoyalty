@@ -12,14 +12,8 @@ namespace MiniLoyalty.Controllers;
 /// GetByUserCode, GetByMST, CheckUserExistAccCenter, GetForCurrentUser, GetAllActive,
 /// Create, CreateCP, Update, Delete, DeleteMultiple, Import, Export, ExportTemplate).
 /// </summary>
-public class SysUserController(AppDbContext db) : Controller
+public class SysUserController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/SysUser")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Quản lý tài khoản hệ thống (Sys_User)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {
@@ -255,7 +249,7 @@ public class SysUserController(AppDbContext db) : Controller
     // =========================================================================
     // 7 & 8. Create & CreateCP (Sys_UserController.cs:565, 685)
     // =========================================================================
-    private async Task<IActionResult> CreateCoreAsync(SysUserSaveReq? req, bool isCreateCp)
+    private async Task<IActionResult> CreateInternalAsync(SysUserSaveReq? req, bool isCreateCp)
     {
         if (req == null)
             return BadRequest(new { Success = false, Message = "Payload rỗng." });
@@ -296,9 +290,9 @@ public class SysUserController(AppDbContext db) : Controller
 
         var now = NowUtc();
         var actor = Actor(req.Actor);
-        var password = req.FlagExist == "1" && string.IsNullOrWhiteSpace(req.UserPassword)
-            ? "idocNet@123"
-            : (string.IsNullOrWhiteSpace(req.UserPassword) ? "idocNet@123" : req.UserPassword.Trim());
+        var password = string.IsNullOrWhiteSpace(req.UserPassword)
+            ? Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(12))
+            : req.UserPassword.Trim();
 
         var entity = new SysUserEntity
         {
@@ -343,10 +337,10 @@ public class SysUserController(AppDbContext db) : Controller
     }
 
     [HttpPost("/api/sys-user/create"), HttpPost("/Sys_User/Create")]
-    public Task<IActionResult> Create([FromBody] SysUserSaveReq? req) => CreateCoreAsync(req, isCreateCp: false);
+    public Task<IActionResult> Create([FromBody] SysUserSaveReq? req) => CreateInternalAsync(req, isCreateCp: false);
 
     [HttpPost("/api/sys-user/create-cp"), HttpPost("/Sys_User/CreateCP")]
-    public Task<IActionResult> CreateCP([FromBody] SysUserSaveReq? req) => CreateCoreAsync(req, isCreateCp: true);
+    public Task<IActionResult> CreateCP([FromBody] SysUserSaveReq? req) => CreateInternalAsync(req, isCreateCp: true);
 
     // =========================================================================
     // 9. Update (Sys_UserController.cs:841) — Partial Update an toàn, KHÔNG wipe cột

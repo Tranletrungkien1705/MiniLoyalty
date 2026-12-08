@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 SysUserInGroupController.cs &amp; zTemp.cs:1255-1476 — Sys_UserInGroup
 /// (WA_Sys_UserInGroup_Get / WA_Sys_UserInGroup_Save + anti-wipe Scoped=true + transaction).
 /// </summary>
-public class SysUserInGroupController(AppDbContext db) : Controller
+public class SysUserInGroupController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/SysUserInGroup")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Phân nhóm Người dùng (Sys_UserInGroup)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

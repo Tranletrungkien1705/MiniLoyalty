@@ -10,14 +10,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstCustomerGroupController.cs — Mst_CustomerGroup (WA_Mst_CustomerGroup_Get,
 /// WA_Mst_CustomerGroup_Save gồm Upsert partial-update + phân cấp BU + Delete cascade sang Mst_CustomerGroupImages).
 /// </summary>
-public class MstCustomerGroupController(AppDbContext db) : Controller
+public class MstCustomerGroupController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstCustomerGroup")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Nhóm khách hàng (Mst_CustomerGroup)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

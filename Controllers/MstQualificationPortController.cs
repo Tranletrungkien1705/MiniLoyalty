@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstQualificationController.cs &amp; MasterData.cs:36846-37780 — Mst_Qualification
 /// (WA_Mst_Qualification_Get / Create / Update / Delete / DeleteMultiple + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
-public class MstQualificationController(AppDbContext db) : Controller
+public class MstQualificationController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstQualification")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Trình độ học vấn (Mst_Qualification)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

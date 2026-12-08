@@ -31,6 +31,9 @@ export default function GenericModulePage() {
   const [rows, setRows] = useState([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(15)
+  const [hiddenCols, setHiddenCols] = useState({})
+  const [showColPicker, setShowColPicker] = useState(false)
   const [filters, setFilters] = useState({})
   const [loading, setLoading] = useState(false)
   const [msg, setMsg] = useState(null)
@@ -40,10 +43,10 @@ export default function GenericModulePage() {
   const flash = (ok, text) => { setMsg({ ok, text }); if (ok) setTimeout(() => setMsg(null), 4500) }
 
   useEffect(() => {
-    setPage(1); setFilters({}); setMsg(null); setEditModal(null); setDetailRow(null)
+    setPage(1); setFilters({}); setHiddenCols({}); setMsg(null); setEditModal(null); setDetailRow(null)
   }, [mod?.id])
 
-  const load = async (p = page, f = filters) => {
+  const load = async (p = page, f = filters, ps = pageSize) => {
     if (!mod || !mod.listPath) return
     setLoading(true)
     try {
@@ -52,30 +55,38 @@ export default function GenericModulePage() {
         if (v !== undefined && v !== null && String(v).trim() !== '') clean[k] = v
       }
       clean.Ft_PageIndex = p - 1
-      clean.Ft_PageSize = 15
+      clean.Ft_PageSize = ps
       const res = await api.call(mod.listPath, mod.listMethod || 'GET', clean)
       const ext = extractList(res)
-      setRows(ext.items || [])
-      setTotal(ext.total || (ext.items || []).length)
+      const allItems = ext.items || []
+      setRows(allItems)
+      setTotal(ext.total || allItems.length)
     } catch (e) { flash(false, e.message); setRows([]); setTotal(0) }
     finally { setLoading(false) }
   }
 
-  useEffect(() => { load(page, filters) }, [mod?.id, page])
+  useEffect(() => { load(page, filters, pageSize) }, [mod?.id, page, pageSize])
 
   if (!mod) return <div className="card">Không tìm thấy phân hệ.</div>
 
-  const cols = useMemo(() => {
+  const allCols = useMemo(() => {
     if (rows.length > 0) {
-      const keys = Object.keys(rows[0]).filter(k => {
+      return Object.keys(rows[0]).filter(k => {
         const v = rows[0][k]
         if (v !== null && typeof v === 'object') return false
-        return !['networkID', 'logLUDTimeUTC', 'logLUBy', 'userPassword'].includes(k)
+        return !['userPassword'].includes(k)
       })
-      return keys.slice(0, 8)
     }
-    return mod.fields.slice(0, 7).map(f => f.name)
+    return mod.fields.map(f => f.name)
   }, [rows, mod])
+
+  const cols = useMemo(() => allCols.filter(c => !hiddenCols[c]), [allCols, hiddenCols])
+
+  const displayRows = useMemo(() => {
+    if (rows.length <= pageSize) return rows
+    const start = (page - 1) * pageSize
+    return rows.slice(start, start + pageSize)
+  }, [rows, page, pageSize])
 
   const getRowKey = (row) => {
     const val = getPropCI(row, mod.keyParam)
@@ -111,12 +122,19 @@ export default function GenericModulePage() {
           <button
             type="button"
             className="btn ghost sm"
+            onClick={() => setShowColPicker(v => !v)}
+          >
+            Cột hiển thị ({cols.length}/{allCols.length})
+          </button>
+          <button
+            type="button"
+            className="btn ghost sm"
             onClick={() => api.exportTableXlsx({
               title: mod.title,
               sheetName: mod.code || 'DanhMucMaster',
               fileName: `${mod.code || mod.id}.xlsx`,
-              columns: cols,
-              rows: rows.map(r => cols.map(c => String(r[c] ?? '')))
+              columns: cols.map(c => ({ header: c, key: c, width: 20 })),
+              rows
             }).catch(e => flash(false, e.message))}
           >
             Xuất Excel (.xlsx)
@@ -126,20 +144,14 @@ export default function GenericModulePage() {
             className="btn ghost sm"
             onClick={() => api.exportTablePdf({
               title: mod.title,
+              subtitle: `Phân hệ ${mod.code || mod.id} · ${rows.length} bản ghi`,
               sheetName: mod.code || 'DanhMucMaster',
               fileName: `${mod.code || mod.id}.pdf`,
-              columns: cols,
-              rows: rows.map(r => cols.map(c => String(r[c] ?? '')))
+              columns: cols.slice(0, 10).map(c => ({ header: c, key: c, width: 16 })),
+              rows
             }).catch(e => flash(false, e.message))}
           >
-            Tải PDF
-          </button>
-          <button
-            type="button"
-            className="btn ghost sm"
-            onClick={() => mod.exportPath ? downloadCsv(mod.exportPath, filters) : exportRowsToCsv(`${mod.code}.csv`, rows)}
-          >
-            Xuất CSV
+            In / Tải PDF
           </button>
           {mod.createPath && (
             <button type="button" className="btn sm" onClick={() => {
@@ -150,6 +162,21 @@ export default function GenericModulePage() {
           )}
         </div>
       </div>
+
+      {showColPicker && allCols.length > 0 && (
+        <div className="filter-bar" style={{ gap: 10 }}>
+          {allCols.map(c => (
+            <label key={c} className="row" style={{ margin: 0, gap: 4, fontSize: 12 }}>
+              <input
+                type="checkbox"
+                checked={!hiddenCols[c]}
+                onChange={() => setHiddenCols(prev => ({ ...prev, [c]: !prev[c] }))}
+              />
+              <span>{c}</span>
+            </label>
+          ))}
+        </div>
+      )}
 
       <Flash msg={msg} onClose={() => setMsg(null)} />
 
@@ -190,8 +217,8 @@ export default function GenericModulePage() {
           </thead>
           <tbody>
             {loading && <SkeletonRows cols={cols.length + 1} rows={5} />}
-            {!loading && rows.length === 0 && <tr><td colSpan={cols.length + 1} className="center muted" style={{ padding: 20 }}>Chưa có dữ liệu.</td></tr>}
-            {!loading && rows.map((row, idx) => (
+            {!loading && displayRows.length === 0 && <tr><td colSpan={cols.length + 1} className="center muted" style={{ padding: 20 }}>Chưa có dữ liệu.</td></tr>}
+            {!loading && displayRows.map((row, idx) => (
               <tr key={getRowKey(row) + '_' + idx} className="clickable" onClick={() => setDetailRow(row)}>
                 {cols.map((c, cIdx) => {
                   const val = row[c]
@@ -222,7 +249,13 @@ export default function GenericModulePage() {
           </tbody>
         </table>
       </div>
-      <Pager page={page} pageSize={15} total={total} onPage={setPage} />
+      <Pager
+        page={page}
+        pageSize={pageSize}
+        total={total}
+        onPage={setPage}
+        onPageSize={ps => { setPageSize(ps); setPage(1) }}
+      />
 
       {detailRow && (
         <DetailDrawer

@@ -1200,6 +1200,8 @@ public class CrdMemberEntity
     [MaxLength(50)] public string? DLCodeRequest { get; set; }      // Đại lý yêu cầu hủy/thay đổi — Card.cs:14547
     [MaxLength(30)] public string? CalcDTimeUTC { get; set; }       // Thời điểm tính toán/kích hoạt điểm — Card.cs
     public double? PointOpenCard { get; set; }                      // Điểm tặng mở thẻ mới — Card.cs:16715
+    public double? PointDebtBalance { get; set; }                   // Nợ điểm âm khi hủy RO đã tiêu — Wave 1B
+    [MaxLength(1)] public string? IsFrozen { get; set; } = "0";     // Cờ đóng băng ví điểm ('1'/'0') — Wave 1B
 }
 
 /// <summary>
@@ -1347,6 +1349,10 @@ public class CrdCardTransactionEntity
     public double? PointChTotalDiffer { get; set; }                 // Chênh lệch điểm
     public double? AmountChTotalDiffer { get; set; }                // Chênh lệch tiền
     public double? AmountAvailPrevious { get; set; }                // Tiền khả dụng trước giao dịch
+    public long? ReversalOfAutoId { get; set; }                     // AutoId bút toán gốc bị đảo — Wave 1B
+    [MaxLength(1)] public string? IsReversed { get; set; } = "0";   // Đã bị đảo bút toán ('1'/'0') — Wave 1B
+    [MaxLength(100)] public string? MakerUserCode { get; set; }     // Người lập — Wave 1B
+    [MaxLength(100)] public string? CheckerUserCode { get; set; }   // Người duyệt — Wave 1B
 }
 
 /// <summary>
@@ -1618,6 +1624,7 @@ public class CrdMemberVoucherEntity
     [MaxLength(50)] public string? LUBy { get; set; }                 // Người cập nhật — DDL:153
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật cuối — DDL:154
     [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật cuối — DDL:155
+    [MaxLength(30)] public string? VoucherStatus { get; set; } = "AVAILABLE"; // AVAILABLE / USED / EXPIRED / REVOKED — Wave 1B
 }
 
 /// <summary>
@@ -2893,6 +2900,11 @@ public class CrdDealSerRoEntity
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }              // Log thời điểm cập nhật cuối
     [MaxLength(100)] public string? LogLUBy { get; set; }                    // Log người cập nhật cuối
     [MaxLength(10)] public string FlagNoServiceTurn { get; set; } = "0";     // Cờ không tính lượt dịch vụ ('1'/'0')
+    [MaxLength(64)] public string? IdempotencyKey { get; set; }             // Khóa chống trùng RO — Wave 1B
+    [MaxLength(32)] public string? ApprovalStatus { get; set; } = "SETTLED"; // SETTLED / VOIDED — Wave 1B
+    [MaxLength(32)] public string? VoidReasonCode { get; set; }             // Mã lý do hủy RO — Wave 1B
+    [MaxLength(100)] public string? VoidedBy { get; set; }                   // Người duyệt hủy RO — Wave 1B
+    [MaxLength(30)] public string? VoidedDTimeUTC { get; set; }              // Thời điểm hủy RO — Wave 1B
 }
 
 /// <summary>
@@ -4003,4 +4015,31 @@ public class MstSkillGroupEntity
     [MaxLength(10)] public string FlagActive { get; set; } = "1";                // Cờ hoạt động ('1'/'0')
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }                   // Log thời điểm cập nhật cuối
     [MaxLength(100)] public string? LogLUBy { get; set; }                        // Log người cập nhật cuối
+}
+
+/// <summary>
+/// Bảng Crd_AdjustmentRequest — Hàng đợi phê duyệt Maker-Checker (Hủy RO / Điều chỉnh Sổ cái).
+/// </summary>
+[Table("Crd_AdjustmentRequest")]
+public class CrdAdjustmentRequestEntity
+{
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public long AdjId { get; set; }
+    [MaxLength(50)] public string AdjCode { get; set; } = "";
+    [MaxLength(30)] public string AdjType { get; set; } = "RO_VOID"; // RO_VOID | POINT_ADJUST
+    [MaxLength(100)] public string RefNo { get; set; } = "";
+    [MaxLength(50)] public string MemberNo { get; set; } = "";
+    [MaxLength(50)] public string CardNo { get; set; } = "";
+    [MaxLength(50)] public string DLCPCode { get; set; } = "";
+    public double PointsDelta { get; set; }
+    public double AmountDelta { get; set; }
+    [MaxLength(50)] public string ReasonCode { get; set; } = "ERR_BILLING";
+    [MaxLength(400)] public string? Remark { get; set; }
+    [MaxLength(20)] public string Status { get; set; } = "PENDING"; // PENDING | APPROVED | REJECTED
+    [MaxLength(100)] public string MakerUserCode { get; set; } = "";
+    [MaxLength(30)] public string MakerDTimeUTC { get; set; } = "";
+    [MaxLength(100)] public string? CheckerUserCode { get; set; }
+    [MaxLength(30)] public string? CheckerDTimeUTC { get; set; }
+    [MaxLength(400)] public string? CheckerRemark { get; set; }
 }

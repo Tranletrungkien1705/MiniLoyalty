@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstLeaveTypeController.cs &amp; MasterData.cs:31525-32785 — Mst_LeaveType
 /// (WA_Mst_LeaveType_Get / Create / Update / Delete / DeleteMultiple + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
-public class MstLeaveTypeController(AppDbContext db) : Controller
+public class MstLeaveTypeController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstLeaveType")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Loại nghỉ phép (Mst_LeaveType)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

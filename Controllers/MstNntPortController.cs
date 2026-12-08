@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstNNTController.cs — Mst_NNT (đủ 18 Biz actions từ 11.BackEnd/MstNNTController.cs
 /// → Master.cs &amp; Master.1.cs LIVE, kèm thuật toán phân cấp cây BU Mst_NNT_UpdBU).
 /// </summary>
-public class MstNNTController(AppDbContext db) : Controller
+public class MstNNTController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstNNT")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Doanh nghiệp / Đại lý (Mst_NNT)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {
@@ -237,7 +231,7 @@ public class MstNNTController(AppDbContext db) : Controller
     // CORE CREATE HELPER (port 1:1 Mst_NNT_CreateX_New20200310 — Master.1.cs:2039)
     // =========================================================================
     private async Task<(bool Ok, int Status, string? ErrorCode, string? Message, MstNntEntity? Entity)>
-        CreateCoreAsync(MstNntSaveReq? req, string mode, bool requireParent = false, bool requireContactName = false, bool requireChildRegistryFields = false, bool dryRun = false)
+        CreateInternalAsync(MstNntSaveReq? req, string mode, bool requireParent = false, bool requireContactName = false, bool requireChildRegistryFields = false, bool dryRun = false)
     {
         if (req == null || string.IsNullOrWhiteSpace(req.MST))
             return (false, 400, LoyaltyErrors.Mst_NNT_Create_InvalidMST, "Mã số thuế (MST) không được rỗng.", null);
@@ -373,7 +367,7 @@ public class MstNNTController(AppDbContext db) : Controller
     [HttpPost("/api/mst-nnt/create"), HttpPost("/MstNNT/WA_Mst_NNT_Create")]
     public async Task<IActionResult> Create([FromBody] MstNntSaveReq? req)
     {
-        var r = await CreateCoreAsync(req, "WA_Mst_NNT_Create");
+        var r = await CreateInternalAsync(req, "WA_Mst_NNT_Create");
         return r.Ok ? Ok(new { Success = true, Data = ProjectNnt(r.Entity!) }) : StatusCode(r.Status, new { Success = false, ErrorCode = r.ErrorCode, Message = r.Message });
     }
 
@@ -383,7 +377,7 @@ public class MstNNTController(AppDbContext db) : Controller
     [HttpPost("/api/mst-nnt/registry"), HttpPost("/MstNNT/WA_Mst_NNT_Registry")]
     public async Task<IActionResult> Registry([FromBody] MstNntSaveReq? req)
     {
-        var r = await CreateCoreAsync(req, "WA_Mst_NNT_Registry", requireContactName: true);
+        var r = await CreateInternalAsync(req, "WA_Mst_NNT_Registry", requireContactName: true);
         return r.Ok ? Ok(new { Success = true, Data = ProjectNnt(r.Entity!) }) : StatusCode(r.Status, new { Success = false, ErrorCode = r.ErrorCode, Message = r.Message });
     }
 
@@ -393,7 +387,7 @@ public class MstNNTController(AppDbContext db) : Controller
     [HttpPost("/api/mst-nnt/rptsv-add"), HttpPost("/MstNNT/WA_RptSv_Mst_NNT_Add")]
     public async Task<IActionResult> RptSvAdd([FromBody] MstNntSaveReq? req)
     {
-        var r = await CreateCoreAsync(req, "WA_RptSv_Mst_NNT_Add", requireContactName: true);
+        var r = await CreateInternalAsync(req, "WA_RptSv_Mst_NNT_Add", requireContactName: true);
         return r.Ok ? Ok(new { Success = true, Data = ProjectNnt(r.Entity!) }) : StatusCode(r.Status, new { Success = false, ErrorCode = r.ErrorCode, Message = r.Message });
     }
 
@@ -403,7 +397,7 @@ public class MstNNTController(AppDbContext db) : Controller
     [HttpPost("/api/mst-nnt/rptsv-calc"), HttpPost("/MstNNT/WA_RptSv_Mst_NNT_Calc")]
     public async Task<IActionResult> RptSvCalc([FromBody] MstNntSaveReq? req)
     {
-        var r = await CreateCoreAsync(req, "WA_RptSv_Mst_NNT_Calc", requireContactName: true, dryRun: true);
+        var r = await CreateInternalAsync(req, "WA_RptSv_Mst_NNT_Calc", requireContactName: true, dryRun: true);
         return r.Ok ? Ok(new { Success = true, DryRun = true, Data = ProjectNnt(r.Entity!) }) : StatusCode(r.Status, new { Success = false, ErrorCode = r.ErrorCode, Message = r.Message });
     }
 
@@ -413,7 +407,7 @@ public class MstNNTController(AppDbContext db) : Controller
     [HttpPost("/api/mst-nnt/rptsv-calc-by-user"), HttpPost("/MstNNT/WA_RptSv_Mst_NNT_CalcByUserExist")]
     public async Task<IActionResult> RptSvCalcByUserExist([FromBody] MstNntSaveReq? req)
     {
-        var r = await CreateCoreAsync(req, "WA_RptSv_Mst_NNT_CalcByUserExist", dryRun: true);
+        var r = await CreateInternalAsync(req, "WA_RptSv_Mst_NNT_CalcByUserExist", dryRun: true);
         return r.Ok ? Ok(new { Success = true, DryRun = true, UserExistFlow = true, Data = ProjectNnt(r.Entity!) }) : StatusCode(r.Status, new { Success = false, ErrorCode = r.ErrorCode, Message = r.Message });
     }
 
@@ -423,7 +417,7 @@ public class MstNNTController(AppDbContext db) : Controller
     [HttpPost("/api/mst-nnt/rptsv-add-by-user"), HttpPost("/MstNNT/WA_RptSv_Mst_NNT_AddByUserExist")]
     public async Task<IActionResult> RptSvAddByUserExist([FromBody] MstNntSaveReq? req)
     {
-        var r = await CreateCoreAsync(req, "WA_RptSv_Mst_NNT_AddByUserExist");
+        var r = await CreateInternalAsync(req, "WA_RptSv_Mst_NNT_AddByUserExist");
         return r.Ok ? Ok(new { Success = true, UserExistFlow = true, Data = ProjectNnt(r.Entity!) }) : StatusCode(r.Status, new { Success = false, ErrorCode = r.ErrorCode, Message = r.Message });
     }
 
@@ -433,7 +427,7 @@ public class MstNNTController(AppDbContext db) : Controller
     [HttpPost("/api/mst-nnt/os-add-by-user"), HttpPost("/MstNNT/WA_OS_MstSvCenter_RptSv_Mst_NNT_AddByUserExist")]
     public async Task<IActionResult> OsMstSvCenterAddByUserExist([FromBody] MstNntSaveReq? req)
     {
-        var r = await CreateCoreAsync(req, "WA_OS_MstSvCenter_RptSv_Mst_NNT_AddByUserExist");
+        var r = await CreateInternalAsync(req, "WA_OS_MstSvCenter_RptSv_Mst_NNT_AddByUserExist");
         return r.Ok ? Ok(new { Success = true, OutsideCenter = true, Data = ProjectNnt(r.Entity!) }) : StatusCode(r.Status, new { Success = false, ErrorCode = r.ErrorCode, Message = r.Message });
     }
 
@@ -441,7 +435,7 @@ public class MstNNTController(AppDbContext db) : Controller
     // CORE UPDATE HELPER (port 1:1 Mst_NNT_UpdateX_New20190822 — Master.cs:26888)
     // =========================================================================
     private async Task<(bool Ok, int Status, string? ErrorCode, string? Message, MstNntEntity? Entity)>
-        UpdateCoreAsync(MstNntSaveReq? req)
+        UpdateInternalAsync(MstNntSaveReq? req)
     {
         if (req == null || string.IsNullOrWhiteSpace(req.MST))
             return (false, 400, LoyaltyErrors.Mst_NNT_Create_InvalidMST, "Thiếu MST cần cập nhật.", null);
@@ -544,7 +538,7 @@ public class MstNNTController(AppDbContext db) : Controller
     [HttpPost("/api/mst-nnt/update"), HttpPut("/api/mst-nnt/update"), HttpPost("/MstNNT/WA_Mst_NNT_Update")]
     public async Task<IActionResult> Update([FromBody] MstNntSaveReq? req)
     {
-        var r = await UpdateCoreAsync(req);
+        var r = await UpdateInternalAsync(req);
         return r.Ok ? Ok(new { Success = true, Data = ProjectNnt(r.Entity!) }) : StatusCode(r.Status, new { Success = false, ErrorCode = r.ErrorCode, Message = r.Message });
     }
 
@@ -554,7 +548,7 @@ public class MstNNTController(AppDbContext db) : Controller
     [HttpPost("/api/mst-nnt/rptsv-update"), HttpPost("/MstNNT/WA_RptSv_Mst_NNT_Update")]
     public async Task<IActionResult> RptSvUpdate([FromBody] MstNntSaveReq? req)
     {
-        var r = await UpdateCoreAsync(req);
+        var r = await UpdateInternalAsync(req);
         return r.Ok ? Ok(new { Success = true, RptSv = true, Data = ProjectNnt(r.Entity!) }) : StatusCode(r.Status, new { Success = false, ErrorCode = r.ErrorCode, Message = r.Message });
     }
 
@@ -652,7 +646,7 @@ public class MstNNTController(AppDbContext db) : Controller
     [HttpPost("/api/mst-nnt/child-registry"), HttpPost("/MstNNT/WA_Mst_NNT_MSTChild_Registry")]
     public async Task<IActionResult> ChildRegistry([FromBody] MstNntSaveReq? req)
     {
-        var r = await CreateCoreAsync(req, "WA_Mst_NNT_MSTChild_Registry", requireParent: true, requireContactName: true, requireChildRegistryFields: true);
+        var r = await CreateInternalAsync(req, "WA_Mst_NNT_MSTChild_Registry", requireParent: true, requireContactName: true, requireChildRegistryFields: true);
         return r.Ok ? Ok(new { Success = true, ChildRegistry = true, Data = ProjectNnt(r.Entity!) }) : StatusCode(r.Status, new { Success = false, ErrorCode = r.ErrorCode, Message = r.Message });
     }
 
@@ -662,7 +656,7 @@ public class MstNNTController(AppDbContext db) : Controller
     [HttpPost("/api/mst-nnt/create-for-network"), HttpPost("/MstNNT/WA_Mst_NNT_CreateForNetwork")]
     public async Task<IActionResult> CreateForNetwork([FromBody] MstNntSaveReq? req)
     {
-        var r = await CreateCoreAsync(req, "WA_Mst_NNT_CreateForNetwork");
+        var r = await CreateInternalAsync(req, "WA_Mst_NNT_CreateForNetwork");
         return r.Ok ? Ok(new { Success = true, NetworkInit = true, Data = ProjectNnt(r.Entity!) }) : StatusCode(r.Status, new { Success = false, ErrorCode = r.ErrorCode, Message = r.Message });
     }
 
@@ -672,7 +666,7 @@ public class MstNNTController(AppDbContext db) : Controller
     [HttpPost("/api/mst-nnt/rptsv-create-for-network"), HttpPost("/MstNNT/WA_RptSv_Mst_NNT_CreateForNetwork")]
     public async Task<IActionResult> RptSvCreateForNetwork([FromBody] MstNntSaveReq? req)
     {
-        var r = await CreateCoreAsync(req, "WA_RptSv_Mst_NNT_CreateForNetwork");
+        var r = await CreateInternalAsync(req, "WA_RptSv_Mst_NNT_CreateForNetwork");
         return r.Ok ? Ok(new { Success = true, RptSv = true, NetworkInit = true, Data = ProjectNnt(r.Entity!) }) : StatusCode(r.Status, new { Success = false, ErrorCode = r.ErrorCode, Message = r.Message });
     }
 
@@ -683,7 +677,7 @@ public class MstNNTController(AppDbContext db) : Controller
     public async Task<IActionResult> CreateForNetworkCP([FromBody] MstNntSaveReq? req)
     {
         if (req != null && string.IsNullOrWhiteSpace(req.DealerType)) req.DealerType = "DEALER";
-        var r = await CreateCoreAsync(req, "WA_Mst_NNT_CreateForNetworkCP");
+        var r = await CreateInternalAsync(req, "WA_Mst_NNT_CreateForNetworkCP");
         return r.Ok ? Ok(new { Success = true, NetworkCP = true, Data = ProjectNnt(r.Entity!) }) : StatusCode(r.Status, new { Success = false, ErrorCode = r.ErrorCode, Message = r.Message });
     }
 }

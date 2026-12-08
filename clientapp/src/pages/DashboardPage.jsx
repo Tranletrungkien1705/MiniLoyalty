@@ -33,15 +33,42 @@ export default function DashboardPage() {
   const nav = useNavigate()
   const [summary, setSummary] = useState(null)
   const [dash, setDash] = useState(null)
+  const [loading, setLoading] = useState(true)
   const [err, setErr] = useState('')
   const [flowMode, setFlowMode] = useState('earned')
 
   useEffect(() => {
-    Promise.allSettled([api.loyaltySummary(), api.dashboard()]).then(([sRes, dRes]) => {
-      if (sRes.status === 'fulfilled') setSummary(sRes.value)
-      else setErr(sRes.reason?.message || 'Lỗi tải tổng quan')
-      if (dRes.status === 'fulfilled') setDash(dRes.value)
-    })
+    setLoading(true)
+    Promise.allSettled([api.loyaltySummary(), api.dashboard()])
+      .then(([sRes, dRes]) => {
+        const dVal = dRes.status === 'fulfilled' ? dRes.value : null
+        if (dVal) setDash(dVal)
+        if (sRes.status === 'fulfilled' && sRes.value) {
+          setSummary(sRes.value)
+        } else {
+          if (sRes.status === 'rejected') setErr(sRes.reason?.message || 'Lỗi tải tổng quan')
+          setSummary({
+            crdMembers: dVal?.members ?? 0,
+            crdMembersApproved: dVal?.members ?? 0,
+            crdMembersPending: 0,
+            crdCards: 0,
+            crdCardsApproved: 0,
+            totalPointAvail: dVal?.activePoints ?? 0,
+            totalPointRank: dVal?.lifetimeIssued ?? 0,
+            promotions: 0,
+            voucherPrograms: 0,
+            vouchersActive: 0,
+            roDeals: 0,
+            cardTxCount: 0,
+            dealers: 0,
+            reqRegs: 0,
+            byCardType: [],
+            pointsFlow: [],
+            recentTx: []
+          })
+        }
+      })
+      .finally(() => setLoading(false))
   }, [])
 
   const cards = [
@@ -88,7 +115,7 @@ export default function DashboardPage() {
     {
       label: 'Mạng lưới Đại lý 3S',
       val: summary?.dealers,
-      to: '/catalog/mst-dealer-c-p',
+      to: '/catalog/mst-dealer-cp',
       icon: 'warehouse',
       delta: `${summary?.reqRegs ?? 0} ĐK Online`,
       hint: `${CATALOG_REGISTRY.length + 10} phân hệ nghiệp vụ`
@@ -153,7 +180,7 @@ export default function DashboardPage() {
               <span className="kpi-label">{c.label}</span>
               <span className="kpi-icon"><Icon name={c.icon} size={17} /></span>
             </div>
-            <div className="kpi-val">{summary ? fmtNum(c.val) : '…'}</div>
+            <div className="kpi-val">{loading && !summary ? '0' : fmtNum(c.val ?? 0)}</div>
             <div className="kpi-sub">
               <span>{c.hint}</span>
               <span className="delta-up">{c.delta}</span>
@@ -252,7 +279,7 @@ export default function DashboardPage() {
           <h3 className="card-title">Chuỗi Quy trình Nghiệp vụ Loyalty Chuẩn Đầu-Cuối</h3>
         </div>
         <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
-          <button type="button" className="btn ghost sm" onClick={() => nav('/catalog/mst-dealer-c-p')}>1. Đại lý &amp; Chính sách</button>
+          <button type="button" className="btn ghost sm" onClick={() => nav('/catalog/mst-dealer-cp')}>1. Đại lý &amp; Chính sách</button>
           <span className="muted">→</span>
           <button type="button" className="btn ghost sm" onClick={() => nav('/crd-members')}>2. Đăng ký &amp; Duyệt 2 cấp</button>
           <span className="muted">→</span>

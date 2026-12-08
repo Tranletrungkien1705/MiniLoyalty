@@ -11,14 +11,8 @@ namespace MiniLoyalty.Controllers;
 /// — Tra cứu báo giá RO, tính toán thử Calc (điểm tích, xét hạng, chiết khấu, lượt DV, voucher)
 ///   và quyết toán Add (lưu RO/Dtl/Voucher, sinh Crd_CardTransaction, Crd_MemberVoucherTransaction, Crd_MemberDiscountTransaction, nâng hạng thẻ).
 /// </summary>
-public class CrdDealSerROController(AppDbContext db) : Controller
+public class CrdDealSerROController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/CrdDealSerRO")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Giao dịch báo giá dịch vụ RO (Crd_DealSerRO)";
-        return View();
-    }
 
     [HttpGet("/api/crd-deal-ser-ro/search"), HttpPost("/api/crd-deal-ser-ro/search"),
      HttpGet("/Crd_DealSerRO/Search"), HttpPost("/Crd_DealSerRO/Search"),
@@ -486,6 +480,32 @@ public class CrdDealSerROController(AppDbContext db) : Controller
     [HttpPost("/api/crd-deal-ser-ro/add"), HttpPost("/Crd_DealSerRO/Add"), HttpPost("/CrdDealSerRO/WA_Crd_DealSerRO_Add")]
     public async Task<IActionResult> Add([FromBody] DealSerRoActionReq req)
     {
+        var headerKey = Request?.Headers["Idempotency-Key"].FirstOrDefault();
+        var idemKey = !string.IsNullOrWhiteSpace(req.IdempotencyKey)
+            ? req.IdempotencyKey.Trim()
+            : (!string.IsNullOrWhiteSpace(headerKey) ? headerKey.Trim() : null);
+
+        if (!string.IsNullOrWhiteSpace(idemKey))
+        {
+            var dupRo = await db.CrdDealSerRos.AsNoTracking().FirstOrDefaultAsync(x => x.IdempotencyKey == idemKey);
+            if (dupRo != null)
+            {
+                var dupDtls = await db.CrdDealSerRoDtls.AsNoTracking().Where(d => d.DealSerRONo == dupRo.DealSerRONo).ToListAsync();
+                var dupVcs = await db.CrdDealSerRoVouchers.AsNoTracking().Where(v => v.DealSerRONo == dupRo.DealSerRONo).ToListAsync();
+                return Ok(new
+                {
+                    Success = true,
+                    IsDuplicateReplay = true,
+                    Data = new
+                    {
+                        Crd_DealSerRO = dupRo,
+                        Lst_Crd_DealSerRODtl = dupDtls,
+                        Lst_Crd_DealSerROVoucher = dupVcs
+                    }
+                });
+            }
+        }
+
         var check = await ValidateAndComputeAsync(req, isAdd: true);
         if (!check.Ok || check.Ctx == null)
             return StatusCode(check.StatusCode, new { Success = false, ErrorCode = check.ErrorCode, ErrorMessage = check.ErrorMessage });
@@ -528,6 +548,8 @@ public class CrdDealSerROController(AppDbContext db) : Controller
             TotalAmountForDC = c.TotalAmountForDC,
             EffDateEnd = c.Card.EffDateEnd,
             DealSerROStatus = "FINISH",
+            ApprovalStatus = "SETTLED",
+            IdempotencyKey = idemKey,
             FlagOnlyPoint = c.FlagOnlyPoint,
             Remark = req.Remark?.Trim(),
             CreateDTimeUTC = c.NowUtc,
@@ -834,15 +856,62 @@ public class CrdDealSerROController(AppDbContext db) : Controller
         c.Card.CardTypeInitExpect = c.CardTypeExpect;
         if (!string.Equals(c.CardTypeExpect, c.Card.CardTypeInit, StringComparison.OrdinalIgnoreCase))
         {
-            c.Card.CardTypeInitPrev = c.Card.CardTypeInit;
+            var prevInit = c.Card.CardTypeInit;
+            var prevUse = c.Card.CardTypeUse;
+            var rankNo = $"CR-{c.DealSerRONo}";
+            if (!await db.CrdCardRanks.AsNoTracking().AnyAsync(r => r.CardRankNo == rankNo))
+            {
+                db.CrdCardBefores.Add(new CrdCardBeforeEntity
+                {
+                    CardRankNo = rankNo, CardNo = c.Card.CardNo, NetworkID = c.Card.NetworkID, CardNoPrev = c.Card.CardNoPrev,
+                    MemberNo = c.Member.MemberNo, CardSourceCode = c.Card.CardSourceCode, RankPolicyCode = c.Card.RankPolicyCode,
+                    EffDateStart = c.Card.EffDateStart, EffDateEnd = c.Card.EffDateEnd,
+                    PointAvail = c.Card.PointAvail, QtyVisitAvail = c.Card.QtyVisitAvail, PointCardRank = c.Card.PointCardRank,
+                    CardTypeUse = prevUse, CardTypeInit = prevInit,
+                    CardTypeUseExpect = c.CardTypeExpect, CardTypeInitExpect = c.CardTypeExpect,
+                    CardStatus = c.Card.CardStatus,
+                    CreateDTimeUTC = c.NowUtc, CreateBy = c.Actor, LUDTimeUTC = c.NowUtc, LUBy = c.Actor, LogLUDTimeUTC = c.NowUtc, LogLUBy = c.Actor
+                });
+            }
+
+            c.Card.CardTypeInitPrev = prevInit;
             c.Card.CardTypeInit = c.CardTypeExpect;
             c.Card.RankActionType = LoyaltyConst.CardSourceCode.Up;
             c.Member.CardTypeInit = c.CardTypeExpect;
             if (LoyaltyConst.CardType.RankOrder.GetValueOrDefault(c.CardTypeExpect, 1) > LoyaltyConst.CardType.RankOrder.GetValueOrDefault(c.Card.CardTypeUse, 1))
             {
-                c.Card.CardTypeUsePrev = c.Card.CardTypeUse;
+                c.Card.CardTypeUsePrev = prevUse;
                 c.Card.CardTypeUse = c.CardTypeExpect;
                 c.Member.CardTypeUse = c.CardTypeExpect;
+            }
+            var newEnd = LoyaltyConst.StdDateEndMonthOfNextYear(DateTime.UtcNow);
+            c.Card.EffDateStart = c.Today;
+            c.Card.EffDateEnd = newEnd;
+            c.Member.EffDateStart = c.Today;
+            c.Member.EffDateEnd = newEnd;
+
+            if (!await db.CrdCardRanks.AsNoTracking().AnyAsync(r => r.CardRankNo == rankNo))
+            {
+                db.CrdCardRanks.Add(new CrdCardRankEntity
+                {
+                    CardRankNo = rankNo, NetworkID = c.Card.NetworkID, OrgID = c.Member.OrgID,
+                    RankPolicyCode = c.Card.RankPolicyCode ?? "RP2022", CardSourceCode = LoyaltyConst.CardSourceCode.Up,
+                    DealPointType = LoyaltyConst.DealPointType.Loyalty, FunctionName = "Crd_DealSerRO_Add",
+                    FunctionActionType = "UP", FunctionRemark = $"Nâng hạng inline RO {c.DealSerRONo}: {prevUse} -> {c.Card.CardTypeUse}",
+                    RefType = "RO", RefCode00 = c.Card.CardNo, RefCode01 = c.DealSerRONo,
+                    CreateDTimeUTC = c.NowUtc, CreateBy = c.Actor, LUDTimeUTC = c.NowUtc, LUBy = c.Actor, LogLUDTimeUTC = c.NowUtc, LogLUBy = c.Actor
+                });
+                db.CrdCardAfters.Add(new CrdCardAfterEntity
+                {
+                    CardRankNo = rankNo, CardNo = c.Card.CardNo, NetworkID = c.Card.NetworkID, CardNoPrev = c.Card.CardNoPrev,
+                    MemberNo = c.Member.MemberNo, CardSourceCode = LoyaltyConst.CardSourceCode.Up, RankPolicyCode = c.Card.RankPolicyCode,
+                    EffDateStart = c.Card.EffDateStart, EffDateEnd = c.Card.EffDateEnd,
+                    PointAvail = c.Card.PointAvail, QtyVisitAvail = c.Card.QtyVisitAvail, PointCardRank = c.Card.PointCardRank,
+                    CardTypeUse = c.Card.CardTypeUse, CardTypeInit = c.Card.CardTypeInit,
+                    CardTypeUseExpect = c.CardTypeExpect, CardTypeInitExpect = c.CardTypeExpect,
+                    CardStatus = c.Card.CardStatus,
+                    CreateDTimeUTC = c.NowUtc, CreateBy = c.Actor, LUDTimeUTC = c.NowUtc, LUBy = c.Actor, LogLUDTimeUTC = c.NowUtc, LogLUBy = c.Actor
+                });
             }
         }
         c.Card.LUDTimeUTC = c.NowUtc;
@@ -903,6 +972,7 @@ public class DealSerRoActionReq
     public string? FlagNoServiceTurn { get; set; }
     public string? Remark { get; set; }
     public string? UserCode { get; set; }
+    public string? IdempotencyKey { get; set; }
     public List<DealSerRoDtlItemReq>? Lst_Crd_DealSerRODtl { get; set; }
     public List<DealSerRoVoucherItemReq>? Lst_Crd_DealSerROVoucher { get; set; }
 }

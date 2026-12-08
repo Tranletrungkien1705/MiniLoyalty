@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MapUserInNotifyTypeController.cs &amp; Master.cs:37689-40138 — Map_UserInNotifyType, Mst_ManageNotify &amp; Mst_NotifyType
 /// (WA_Map_UserInNotifyType_Get / WA_Map_UserInNotifyType_Save hỗ trợ uncheck-all &amp; chống wipe user ẩn / WA_Mst_ManageNotify_Create).
 /// </summary>
-public class MapUserInNotifyTypeController(AppDbContext db) : Controller
+public class MapUserInNotifyTypeController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MapUserInNotifyType")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Phân quyền nhận thông báo (Map_UserInNotifyType)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

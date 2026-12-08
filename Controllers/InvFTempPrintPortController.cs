@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 InvFTempPrintController.cs &amp; MasterData.cs:45306-46050 — InvF_TempPrint &amp; Mst_TempPrintType
 /// (WA_InvF_TempPrint_Get + Save partial PUT anti-wipe + Delete).
 /// </summary>
-public class InvFTempPrintController(AppDbContext db) : Controller
+public class InvFTempPrintController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/InvFTempPrint")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục mẫu in chứng từ (InvF_TempPrint)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstAgentController.cs &amp; MasterData.cs:11016-12340 — Mst_Agent
 /// (WA_Mst_Agent_Get / WA_Mst_Agent_Create / WA_Mst_Agent_Update / WA_Mst_Agent_Delete).
 /// </summary>
-public class MstAgentController(AppDbContext db) : Controller
+public class MstAgentController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstAgent")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Đại lý/Agent (Mst_Agent)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

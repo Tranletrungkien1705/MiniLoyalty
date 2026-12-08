@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 SysAccessController.cs &amp; System.cs:514-1365 — Sys_Access
 /// (WA_Sys_Access_Get / WA_Sys_Access_Save + anti-wipe Scoped=true + transaction).
 /// </summary>
-public class SysAccessController(AppDbContext db) : Controller
+public class SysAccessController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/SysAccess")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Phân quyền Nhóm - Đối tượng (Sys_Access)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

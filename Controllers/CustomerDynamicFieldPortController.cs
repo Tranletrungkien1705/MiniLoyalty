@@ -10,14 +10,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 CustomerDynamicFieldController.cs &amp; Master.1.cs:7400-8194 — Customer_DynamicField
 /// (WA_Customer_DynamicField_Get / WA_Customer_DynamicField_Save + partial PUT anti-wipe).
 /// </summary>
-public class CustomerDynamicFieldController(AppDbContext db) : Controller
+public class CustomerDynamicFieldController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/CustomerDynamicField")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Cấu hình trường động khách hàng (Customer_DynamicField)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

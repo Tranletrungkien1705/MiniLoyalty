@@ -12,7 +12,7 @@ import { Flash } from '../components/UiKit'
  */
 export default function LoginPage({ onLoggedIn }) {
   const [userCode, setUserCode] = useState('admin@htv.vn')
-  const [password, setPassword] = useState('idocNet@123')
+  const [password, setPassword] = useState('Admin@123')
   const [demos, setDemos] = useState([])
   const [loading, setLoading] = useState(false)
   const [err, setErr] = useState('')
@@ -91,7 +91,7 @@ export default function LoginPage({ onLoggedIn }) {
                   key={u.userCode}
                   type="button"
                   className="btn gray xs"
-                  onClick={() => { setUserCode(u.userCode); setPassword('idocNet@123') }}
+                  onClick={() => { setUserCode(u.userCode); setPassword('Admin@123') }}
                 >
                   {u.userCode} {u.dlcpCode ? `(${u.dlcpCode})` : ''}
                 </button>

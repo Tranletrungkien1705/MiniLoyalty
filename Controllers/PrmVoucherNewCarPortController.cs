@@ -10,14 +10,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 Prm_VoucherNewCarController.cs, Promotion.cs &amp; Promotion.Calc.cs — Prm_VoucherNewCar
 /// (Search, Get, GetByPrmVoucherCode, Save, Approve, Finish, Delete, Cancel, CalcPrm, Export).
 /// </summary>
-public class PrmVoucherNewCarController(AppDbContext db) : Controller
+public class PrmVoucherNewCarController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/PrmVoucherNewCar")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Chương trình Voucher Xe Mới (Prm_VoucherNewCar)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

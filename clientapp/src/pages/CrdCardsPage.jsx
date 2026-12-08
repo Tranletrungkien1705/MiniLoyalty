@@ -3,7 +3,7 @@
  * Hỗ trợ thanh lọc thu gọn, ngăn kéo chi tiết thẻ, đặc cách đa đại lý và quy trình xét nâng/giữ/hạ hạng hội viên.
  */
 import React, { useEffect, useMemo, useState } from 'react'
-import { api, downloadCsv, fmtDate, fmtDateTime, fmtNum, monthIso } from '../api'
+import { api, fmtDate, fmtDateTime, fmtNum, monthIso } from '../api'
 import { CollapsibleFilterBar, DetailDrawer, Icon, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
 import MemberDetailDrawer from '../components/MemberDetailDrawer'
 import { Flash, Modal, Pager, PickerField, PopupPickerModal, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
@@ -30,8 +30,8 @@ export default function CrdCardsPage() {
             <div className="muted">Quản lý vòng đời kỳ thẻ thành viên, duyệt đặc cách đa đại lý và xét nâng / giữ / hạ hạng định kỳ</div>
           </div>
           <div className="row">
-            {tab === 'cards' && <button type="button" className="btn ghost sm" onClick={() => downloadCsv('/api/crd-card/export', {})}>Xuất Excel Thẻ</button>}
-            {tab === 'ranks' && <button type="button" className="btn ghost sm" onClick={() => downloadCsv('/api/crd-card-rank/export', {})}>Xuất Excel Xét hạng</button>}
+            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyXlsx().catch(e => flash(false, e.message))}>Xuất Excel (.xlsx)</button>
+            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyPdf().catch(e => flash(false, e.message))}>In / Tải PDF</button>
           </div>
         </div>
 
@@ -51,7 +51,7 @@ export default function CrdCardsPage() {
 function CardsTab({ flash }) {
   const [rows, setRows] = useState([])
   const [total, setTotal] = useState(0)
-  const [filter, setFilter] = useState({ CardNo: '', MemberNo: '', CardTypeUse: '', CardStatus: '', Ft_PageIndex: 0, Ft_PageSize: 20 })
+  const [filter, setFilter] = useState({ CardNo: '', MemberNo: '', CardTypeUse: '', CardStatus: '', Ft_PageIndex: 0, Ft_PageSize: 15 })
   const [loading, setLoading] = useState(false)
   const [showCreate, setShowCreate] = useState(false)
   const [excCard, setExcCard] = useState(null)
@@ -73,7 +73,7 @@ function CardsTab({ flash }) {
     } catch (e) { flash(false, e.message) }
     finally { setLoading(false) }
   }
-  useEffect(() => { load(filter) }, [filter.Ft_PageIndex])
+  useEffect(() => { load(filter) }, [filter.Ft_PageIndex, filter.Ft_PageSize])
 
   const openMemberByNo = async (memberNo) => {
     try {
@@ -101,7 +101,7 @@ function CardsTab({ flash }) {
         title="Bộ lọc danh sách thẻ"
         activeCount={activeCount}
         onSearch={() => { const nf = { ...filter, Ft_PageIndex: 0 }; setFilter(nf); load(nf) }}
-        onReset={() => { const nf = { CardNo: '', MemberNo: '', CardTypeUse: '', CardStatus: '', Ft_PageIndex: 0, Ft_PageSize: 20 }; setFilter(nf); load(nf) }}
+        onReset={() => { const nf = { CardNo: '', MemberNo: '', CardTypeUse: '', CardStatus: '', Ft_PageIndex: 0, Ft_PageSize: 15 }; setFilter(nf); load(nf) }}
         headerActions={
           <button type="button" className="btn xs" onClick={() => setShowCreate(true)}>+ Phát hành thẻ</button>
         }
@@ -175,7 +175,13 @@ function CardsTab({ flash }) {
           </tbody>
         </table>
       </div>
-      <Pager page={filter.Ft_PageIndex + 1} pageSize={filter.Ft_PageSize} total={total} onPage={p => setFilter({ ...filter, Ft_PageIndex: p - 1 })} />
+      <Pager
+        page={filter.Ft_PageIndex + 1}
+        pageSize={filter.Ft_PageSize}
+        total={total}
+        onPage={p => setFilter({ ...filter, Ft_PageIndex: p - 1 })}
+        onPageSize={ps => setFilter({ ...filter, Ft_PageSize: ps, Ft_PageIndex: 0 })}
+      />
 
       {showCreate && (
         <CardCreateModal
@@ -349,6 +355,8 @@ function RequestExceptionModal({ card, onClose, onSaved }) {
 function CardRankTab({ flash }) {
   const [rows, setRows] = useState([])
   const [candidates, setCandidates] = useState([])
+  const [tierSyncRows, setTierSyncRows] = useState([])
+  const [policies, setPolicies] = useState([])
   const [loading, setLoading] = useState(false)
   const [rankFilter, setRankFilter] = useState({
     EvalMonth: monthIso(),
@@ -362,7 +370,7 @@ function CardRankTab({ flash }) {
   const load = async (f = rankFilter) => {
     setLoading(true)
     try {
-      const [hist, cand] = await Promise.all([
+      const [hist, cand, evalRes, polRes] = await Promise.all([
         api.crdCardRankSearch({
           MemberNo: f.MemberNo || undefined,
           CardNo: f.CardNo || undefined,
@@ -373,15 +381,27 @@ function CardRankTab({ flash }) {
         api.crdCardRankForMember({
           MemberNo: f.MemberNo || undefined,
           CardNo: f.CardNo || undefined
-        })
+        }),
+        api.tierEval({ memberNo: f.MemberNo || undefined }),
+        api.rankPolicies()
       ])
       setRows(hist.items || [])
       const rawCand = cand.data?.lst_Crd_CardRank || cand.data?.lst_Crd_Card || cand.lst_Crd_Card || []
       setCandidates(rawCand)
+      setTierSyncRows(evalRes?.items || [])
+      setPolicies(polRes?.items || [])
     } catch (e) { flash(false, e.message) }
     finally { setLoading(false) }
   }
   useEffect(() => { load(rankFilter) }, [])
+
+  const runTierSync = async (applyUpgrades) => {
+    try {
+      const res = await api.tierSync({ applyUpgrades, memberNo: rankFilter.MemberNo || undefined })
+      flash(true, `Đã đồng bộ ${res.syncedCards} thẻ ↔ hội viên · Nâng hạng ${res.upgradedCount} thẻ theo Mst_RankPolicy!`)
+      load(rankFilter)
+    } catch (e) { flash(false, e.message) }
+  }
 
   const actRank = async (c, type) => {
     try {
@@ -452,6 +472,41 @@ function CardRankTab({ flash }) {
                     <button type="button" className="btn warning xs" onClick={() => actRank(c, 'down')}>Hạ hạng</button>
                   </div>
                 </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="section-h">
+        <span>Quy tắc Ngưỡng Nâng hạng &amp; Đồng bộ Crd_Card ↔ Crd_Member ({tierSyncRows.length} thẻ)</span>
+        <div className="row" style={{ gap: 6 }}>
+          <button type="button" className="btn ghost xs" onClick={() => runTierSync(false)}>Đồng bộ Thẻ ↔ Hội viên</button>
+          <button type="button" id="btn-tier-sync-apply" className="btn xs" onClick={() => runTierSync(true)}>Đồng bộ &amp; Nâng hạng đủ ĐK</button>
+        </div>
+      </div>
+      {policies.length > 0 && (
+        <div className="row" style={{ marginBottom: 10, gap: 6, flexWrap: 'wrap' }}>
+          {policies.map(p => (
+            <span key={p.cardType} className="pill">
+              <b>{p.cardType}</b>: Lên hạng ≥ {fmtNum(p.pointUpBegin)}đ ({p.qtyVisitUpBegin} lượt) · Giữ ≥ {fmtNum(p.pointKeepBegin)}đ
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="table-wrap" style={{ marginBottom: 16 }}>
+        <table>
+          <thead><tr><th>Mã thẻ</th><th>Hội viên</th><th>Hạng hiện tại</th><th>Hạng đủ ĐK</th><th className="right">Điểm XH Thẻ / HV</th><th className="right">Lượt DV</th><th>Đồng bộ</th></tr></thead>
+          <tbody>
+            {tierSyncRows.slice(0, 15).map(t => (
+              <tr key={t.cardNo}>
+                <td className="mono"><b>{t.cardNo}</b></td>
+                <td>{t.memberNo} · {t.memberName}</td>
+                <td><RankBadge rank={t.currentUseTier} /></td>
+                <td><RankBadge rank={t.eligibleTier} /></td>
+                <td className="right tnum">{fmtNum(t.cardPointRank)} / {fmtNum(t.memberPointRank)}</td>
+                <td className="right tnum">{fmtNum(t.cardVisits)}</td>
+                <td>{t.isOutOfSync ? <span className="badge warning">Cần đồng bộ</span> : <span className="badge success">Khớp 1:1</span>}</td>
               </tr>
             ))}
           </tbody>

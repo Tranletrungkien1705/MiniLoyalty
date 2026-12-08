@@ -10,14 +10,8 @@ namespace MiniLoyalty.Controllers;
 /// (Search, GetByMemberNo, GetByPhoneNo, GetForMemberNo, Save + guard hạn mức/1 lần/ngày + Crd_CardTransaction PRPROGRAM,
 /// Update partial, GetDeals).
 /// </summary>
-public class CrdDealUsePromotionController(AppDbContext db) : Controller
+public class CrdDealUsePromotionController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/CrdDealUsePromotion")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Sử dụng ưu đãi (Crd_DealUsePromotion)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstDistrictController.cs &amp; Master.cs:1729-2450 — Mst_District
 /// (WA_Mst_District_Get / WA_Mst_District_Create / WA_Mst_District_Update / WA_Mst_District_Delete + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
-public class MstDistrictController(AppDbContext db) : Controller
+public class MstDistrictController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstDistrict")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Quận/Huyện (Mst_District)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

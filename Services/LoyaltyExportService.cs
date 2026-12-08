@@ -3,9 +3,10 @@ using ClosedXML.Excel;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
-using QuestPDF.Fluent;
-using QuestPDF.Helpers;
-using QuestPDF.Infrastructure;
+using PdfSharpCore;
+using PdfSharpCore.Drawing;
+using PdfSharpCore.Fonts;
+using PdfSharpCore.Pdf;
 
 namespace MiniLoyalty.Services;
 
@@ -29,16 +30,115 @@ public interface ILoyaltyExportService
     byte[] ExportTablePdf(TableExportRequest req);
 }
 
+internal sealed class UnicodePdfFontResolver : IFontResolver
+{
+    private static readonly Lazy<(byte[] Regular, byte[] Bold, byte[] Italic, byte[] BoldItalic)> Fonts = new(LoadFontBytes);
+
+    public string DefaultFontName => "DejaVu Sans";
+
+    public byte[] GetFont(string faceName)
+    {
+        var f = Fonts.Value;
+        return faceName switch
+        {
+            "DejaVuSans#Bold" => f.Bold,
+            "DejaVuSans#Italic" => f.Italic,
+            "DejaVuSans#BoldItalic" => f.BoldItalic,
+            _ => f.Regular
+        };
+    }
+
+    public FontResolverInfo ResolveTypeface(string familyName, bool isBold, bool isItalic)
+    {
+        if (isBold && isItalic) return new FontResolverInfo("DejaVuSans#BoldItalic");
+        if (isBold) return new FontResolverInfo("DejaVuSans#Bold");
+        if (isItalic) return new FontResolverInfo("DejaVuSans#Italic");
+        return new FontResolverInfo("DejaVuSans#Regular");
+    }
+
+    private static (byte[] Regular, byte[] Bold, byte[] Italic, byte[] BoldItalic) LoadFontBytes()
+    {
+        string[] regularCandidates =
+        [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+            @"C:\Windows\Fonts\segoeui.ttf",
+            @"C:\Windows\Fonts\arial.ttf"
+        ];
+        string[] boldCandidates =
+        [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+            @"C:\Windows\Fonts\segoeuib.ttf",
+            @"C:\Windows\Fonts\arialbd.ttf"
+        ];
+        string[] italicCandidates =
+        [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Italic.ttf",
+            @"C:\Windows\Fonts\segoeuii.ttf",
+            @"C:\Windows\Fonts\ariali.ttf"
+        ];
+        string[] boldItalicCandidates =
+        [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-BoldItalic.ttf",
+            @"C:\Windows\Fonts\segoeuiz.ttf",
+            @"C:\Windows\Fonts\arialbi.ttf"
+        ];
+
+        var reg = ReadFirstExisting(regularCandidates) ?? throw new InvalidOperationException("Không tìm thấy font Unicode cho PDF (DejaVu Sans / Arial / Segoe UI).");
+        var bold = ReadFirstExisting(boldCandidates) ?? reg;
+        var italic = ReadFirstExisting(italicCandidates) ?? reg;
+        var boldItalic = ReadFirstExisting(boldItalicCandidates) ?? bold;
+        return (reg, bold, italic, boldItalic);
+    }
+
+    private static byte[]? ReadFirstExisting(string[] paths)
+    {
+        foreach (var p in paths)
+        {
+            if (File.Exists(p)) return File.ReadAllBytes(p);
+        }
+        return null;
+    }
+}
+
 public sealed class LoyaltyExportService(AppDbContext db) : ILoyaltyExportService
 {
-    private static readonly string PdfFont = OperatingSystem.IsLinux() ? "DejaVu Sans" : "Arial";
+    private const string PdfFontFamily = "DejaVu Sans";
+    private static readonly object FontLock = new();
+    private static bool _fontResolverInitialized;
+
     private static readonly XLColor TealBg = XLColor.FromHtml("#0F766E");
     private static readonly XLColor ZebraBg = XLColor.FromHtml("#F8FAFC");
     private static readonly XLColor BorderClr = XLColor.FromHtml("#CBD5E1");
 
+    private static readonly XColor BrandColor = XColor.FromArgb(0x0F, 0x76, 0x6E);
+    private static readonly XColor BrandSubText = XColor.FromArgb(0xCC, 0xFB, 0xF1);
+    private static readonly XColor DarkInk = XColor.FromArgb(0x0F, 0x17, 0x2A);
+    private static readonly XColor MutedInk = XColor.FromArgb(0x64, 0x74, 0x8B);
+    private static readonly XColor ZebraRowColor = XColor.FromArgb(0xF8, 0xFA, 0xFC);
+    private static readonly XColor BorderLineColor = XColor.FromArgb(0xCB, 0xD5, 0xE1);
+    private static readonly XColor RowDividerColor = XColor.FromArgb(0xE2, 0xE8, 0xF0);
+
     static LoyaltyExportService()
     {
-        QuestPDF.Settings.License = LicenseType.Community;
+        EnsureFontResolver();
+    }
+
+    private static void EnsureFontResolver()
+    {
+        if (_fontResolverInitialized) return;
+        lock (FontLock)
+        {
+            if (_fontResolverInitialized) return;
+            if (GlobalFontSettings.FontResolver is not UnicodePdfFontResolver)
+            {
+                GlobalFontSettings.FontResolver = new UnicodePdfFontResolver();
+            }
+            _fontResolverInitialized = true;
+        }
     }
 
     public async Task<byte[]> ExportLoyaltyXlsxAsync(CancellationToken ct = default)
@@ -260,141 +360,63 @@ public sealed class LoyaltyExportService(AppDbContext db) : ILoyaltyExportServic
             .OrderByDescending(x => x.Count)
             .ToList();
 
-        var doc = Document.Create(container =>
+        using var ctx = new PdfBuilder(
+            landscape: true,
+            title: "BÁO CÁO CHƯƠNG TRÌNH HỘI VIÊN & ĐIỂM THƯỞNG",
+            subtitle: "MiniLoyalty · Tổng hợp hội viên, hạng thẻ I/N/S/G/P, số dư điểm & giao dịch");
+
+        ctx.DrawKpis([
+            ("Tổng hội viên", $"{totalMembers:N0} ({approvedMembers:N0} duyệt)", BrandColor),
+            ("Điểm khả dụng", totalPointAvail.ToString("N0", CultureInfo.InvariantCulture), XColor.FromArgb(0xB4, 0x53, 0x09)),
+            ("Điểm xét hạng", totalPointRank.ToString("N0", CultureInfo.InvariantCulture), XColor.FromArgb(0x02, 0x84, 0xC7)),
+            ("Voucher hội viên", vouchersCount.ToString("N0", CultureInfo.InvariantCulture), XColor.FromArgb(0x05, 0x96, 0x69)),
+            ("Giao dịch gần đây", crdTx.Count.ToString("N0", CultureInfo.InvariantCulture), XColor.FromArgb(0x47, 0x55, 0x69))
+        ]);
+
+        if (byRank.Count > 0)
         {
-            container.Page(page =>
-            {
-                page.Size(PageSizes.A4.Landscape());
-                page.Margin(22);
-                page.DefaultTextStyle(x => x.FontFamily(PdfFont).FontSize(8.5f).FontColor(Color.FromHex("#0F172A")));
+            ctx.DrawCallout("Phân bổ hạng thẻ: " + string.Join("   |   ", byRank.Select(x => $"Hạng {x.Rank}: {x.Count} HV ({x.Points:N0} điểm)")));
+        }
 
-                page.Header().Element(c => BuildPdfHeader(c, "BÁO CÁO CHƯƠNG TRÌNH HỘI VIÊN & ĐIỂM THƯỞNG", "MiniLoyalty · Tổng hợp hội viên, hạng thẻ I/N/S/G/P, số dư điểm & giao dịch"));
+        ctx.DrawSectionTitle("1. Danh sách Hội viên tiêu biểu");
+        var memCols = new (string Header, double Weight, bool Right)[]
+        {
+            ("Mã HV", 1.1, false), ("Họ tên hội viên", 2.2, false), ("SĐT", 1.2, false),
+            ("Biển số xe", 1.1, false), ("Hạng", 0.7, false), ("Điểm KD", 1.0, true),
+            ("Điểm XH", 1.0, true), ("Trạng thái", 1.1, false)
+        };
+        var memRows = crdMembers.Take(60).Select(m => new[]
+        {
+            m.MemberNo,
+            m.MemberName,
+            m.PhoneNo,
+            m.CarNo,
+            m.CardTypeUse,
+            (m.PointAvail ?? 0).ToString("N0", CultureInfo.InvariantCulture),
+            (m.PointCardRank ?? 0).ToString("N0", CultureInfo.InvariantCulture),
+            m.MemberStatus ?? m.RegisStatus ?? "—"
+        }).ToList();
+        ctx.DrawTable(memCols, memRows, "Chưa có dữ liệu hội viên Crd_Member.");
 
-                page.Content().PaddingTop(10).Column(col =>
-                {
-                    col.Spacing(10);
+        ctx.DrawSectionTitle("2. Sổ cái Giao dịch Điểm gần nhất");
+        var txCols = new (string Header, double Weight, bool Right)[]
+        {
+            ("Mã GD", 1.5, false), ("Mã HV", 1.0, false), ("Loại GD", 1.2, false),
+            ("Số tiền", 1.1, true), ("Điểm", 0.9, true), ("Diễn giải", 2.5, false), ("Thời gian", 1.3, false)
+        };
+        var txRows = crdTx.Take(50).Select(t => new[]
+        {
+            t.RefNo,
+            t.MemberNo,
+            t.DealPointType,
+            (t.AmountChTotal ?? 0).ToString("N0", CultureInfo.InvariantCulture),
+            (t.PointChTotal ?? 0).ToString("+#,##0;-#,##0;0", CultureInfo.InvariantCulture),
+            Truncate(t.FunctionRemark, 70),
+            t.CreateDTimeUTC
+        }).ToList();
+        ctx.DrawTable(txCols, txRows, "Chưa có giao dịch điểm.");
 
-                    col.Item().Row(row =>
-                    {
-                        row.Spacing(8);
-                        KpiBox(row.RelativeItem(), "Tổng hội viên", $"{totalMembers:N0} ({approvedMembers:N0} duyệt)", "#0F766E");
-                        KpiBox(row.RelativeItem(), "Điểm khả dụng", totalPointAvail.ToString("N0", CultureInfo.InvariantCulture), "#B45309");
-                        KpiBox(row.RelativeItem(), "Điểm xét hạng", totalPointRank.ToString("N0", CultureInfo.InvariantCulture), "#0284C7");
-                        KpiBox(row.RelativeItem(), "Voucher hội viên", vouchersCount.ToString("N0", CultureInfo.InvariantCulture), "#059669");
-                        KpiBox(row.RelativeItem(), "Giao dịch gần đây", crdTx.Count.ToString("N0", CultureInfo.InvariantCulture), "#475569");
-                    });
-
-                    if (byRank.Count > 0)
-                    {
-                        col.Item().Background(Color.FromHex("#F8FAFC")).Border(0.5f).BorderColor(Color.FromHex("#CBD5E1")).Padding(8).Text(t =>
-                        {
-                            t.Span("Phân bổ hạng thẻ: ").Bold().FontColor(Color.FromHex("#0F766E"));
-                            t.Span(string.Join("   |   ", byRank.Select(x => $"Hạng {x.Rank}: {x.Count} HV ({x.Points:N0} điểm)")));
-                        });
-                    }
-
-                    col.Item().Text("1. Danh sách Hội viên tiêu biểu").Bold().FontSize(10).FontColor(Color.FromHex("#0F766E"));
-
-                    col.Item().Table(table =>
-                    {
-                        table.ColumnsDefinition(cols =>
-                        {
-                            cols.ConstantColumn(80);
-                            cols.RelativeColumn(1.6f);
-                            cols.ConstantColumn(82);
-                            cols.ConstantColumn(75);
-                            cols.ConstantColumn(55);
-                            cols.ConstantColumn(75);
-                            cols.ConstantColumn(75);
-                            cols.ConstantColumn(68);
-                        });
-
-                        table.Header(h =>
-                        {
-                            foreach (var hdr in new[] { "Mã HV", "Họ tên hội viên", "SĐT", "Biển số xe", "Hạng", "Điểm KD", "Điểm XH", "Trạng thái" })
-                            {
-                                h.Cell().Background(Color.FromHex("#0F766E")).Padding(5)
-                                    .Text(hdr).FontColor(Colors.White).Bold().FontSize(8);
-                            }
-                        });
-
-                        var topMem = crdMembers.Take(60).ToList();
-                        if (topMem.Count == 0)
-                        {
-                            table.Cell().ColumnSpan(8).Padding(10).AlignCenter().Text("Chưa có dữ liệu hội viên Crd_Member.").Italic().FontColor(Color.FromHex("#64748B"));
-                        }
-
-                        for (var i = 0; i < topMem.Count; i++)
-                        {
-                            var m = topMem[i];
-                            var bg = i % 2 == 1 ? Color.FromHex("#F8FAFC") : Colors.White;
-                            foreach (var val in new[]
-                            {
-                                m.MemberNo,
-                                m.MemberName,
-                                m.PhoneNo,
-                                m.CarNo,
-                                m.CardTypeUse,
-                                (m.PointAvail ?? 0).ToString("N0", CultureInfo.InvariantCulture),
-                                (m.PointCardRank ?? 0).ToString("N0", CultureInfo.InvariantCulture),
-                                m.MemberStatus ?? m.RegisStatus ?? "—"
-                            })
-                            {
-                                table.Cell().Background(bg).BorderBottom(0.5f).BorderColor(Color.FromHex("#E2E8F0")).Padding(4).Text(val).FontSize(8);
-                            }
-                        }
-                    });
-
-                    col.Item().Text("2. Sổ cái Giao dịch Điểm gần nhất").Bold().FontSize(10).FontColor(Color.FromHex("#0F766E"));
-
-                    col.Item().Table(table =>
-                    {
-                        table.ColumnsDefinition(cols =>
-                        {
-                            cols.ConstantColumn(110);
-                            cols.ConstantColumn(75);
-                            cols.ConstantColumn(85);
-                            cols.ConstantColumn(75);
-                            cols.ConstantColumn(70);
-                            cols.RelativeColumn(1.6f);
-                            cols.ConstantColumn(90);
-                        });
-
-                        table.Header(h =>
-                        {
-                            foreach (var hdr in new[] { "Mã GD", "Mã HV", "Loại GD", "Số tiền", "Điểm", "Diễn giải", "Thời gian" })
-                            {
-                                h.Cell().Background(Color.FromHex("#0F766E")).Padding(5)
-                                    .Text(hdr).FontColor(Colors.White).Bold().FontSize(8);
-                            }
-                        });
-
-                        for (var i = 0; i < Math.Min(50, crdTx.Count); i++)
-                        {
-                            var t = crdTx[i];
-                            var bg = i % 2 == 1 ? Color.FromHex("#F8FAFC") : Colors.White;
-                            foreach (var val in new[]
-                            {
-                                t.RefNo,
-                                t.MemberNo,
-                                t.DealPointType,
-                                (t.AmountChTotal ?? 0).ToString("N0", CultureInfo.InvariantCulture),
-                                (t.PointChTotal ?? 0).ToString("+#,##0;-#,##0;0", CultureInfo.InvariantCulture),
-                                Truncate(t.FunctionRemark, 70),
-                                t.CreateDTimeUTC
-                            })
-                            {
-                                table.Cell().Background(bg).BorderBottom(0.5f).BorderColor(Color.FromHex("#E2E8F0")).Padding(4).Text(val).FontSize(8);
-                            }
-                        }
-                    });
-                });
-
-                page.Footer().Element(BuildPdfFooter);
-            });
-        });
-
-        return doc.GeneratePdf();
+        return ctx.SaveBytes();
     }
 
     public async Task<byte[]?> ExportMemberCardPdfAsync(string id, CancellationToken ct = default)
@@ -437,7 +459,7 @@ public sealed class LoyaltyExportService(AppDbContext db) : ILoyaltyExportServic
         return RenderQuickMemberCardPdf(quickMember);
     }
 
-    private byte[] RenderCrdMemberCardPdf(
+    private static byte[] RenderCrdMemberCardPdf(
         CrdMemberEntity m,
         CrdCardEntity? card,
         List<CrdCardTransactionEntity> txs,
@@ -449,192 +471,97 @@ public sealed class LoyaltyExportService(AppDbContext db) : ILoyaltyExportServic
         var ptRank = card?.PointCardRank ?? m.PointCardRank ?? 0;
         var visits = card?.QtyVisitAvail ?? m.QtyVisitAvail ?? 0;
 
-        var doc = Document.Create(container =>
-        {
-            container.Page(page =>
+        using var ctx = new PdfBuilder(
+            landscape: false,
+            title: "PHIẾU SAO KÊ ĐIỂM & HẠNG HỘI VIÊN",
+            subtitle: $"Mã hội viên: {m.MemberNo} · Kỳ thẻ: {card?.CardNo ?? "—"} · Hạng sử dụng: {rankUse}");
+
+        ctx.DrawInfoLines([
+            $"Họ và tên: {m.MemberName}   |   SĐT: {m.PhoneNo}",
+            $"Biển số xe: {(string.IsNullOrWhiteSpace(m.CarNo) ? "—" : m.CarNo)}   |   VIN: {(string.IsNullOrWhiteSpace(m.VIN) ? "—" : m.VIN)}   |   Mẫu xe: {m.ModelName ?? m.ModelCode}",
+            $"Đại lý phát hành: {m.DLCodeRegis}   |   Trạng thái: {m.MemberStatus ?? "—"} / {m.RegisStatus ?? "—"}",
+            $"Hạng sử dụng / Thực: {rankUse} / {rankInit}   |   Hiệu lực kỳ thẻ: {card?.EffDateStart ?? m.EffDateStart ?? "—"} → {card?.EffDateEnd ?? m.EffDateEnd ?? "—"}"
+        ]);
+
+        ctx.DrawKpis([
+            ("Điểm khả dụng", ptAvail.ToString("N0", CultureInfo.InvariantCulture), BrandColor),
+            ("Điểm xét hạng", ptRank.ToString("N0", CultureInfo.InvariantCulture), XColor.FromArgb(0xB4, 0x53, 0x09)),
+            ("Lượt dịch vụ kỳ", visits.ToString("N0", CultureInfo.InvariantCulture), XColor.FromArgb(0x02, 0x84, 0xC7)),
+            ("Voucher sở hữu", vouchers.Count.ToString("N0", CultureInfo.InvariantCulture), XColor.FromArgb(0x05, 0x96, 0x69))
+        ]);
+
+        ctx.DrawSectionTitle($"1. Sao kê Giao dịch Điểm gần nhất ({txs.Count} giao dịch)");
+        ctx.DrawTable(
+            [
+                ("Mã tham chiếu", 1.5, false), ("Loại GD", 1.2, false), ("Đại lý", 0.9, false),
+                ("Số tiền", 1.1, true), ("Điểm", 0.9, true), ("Diễn giải", 2.2, false)
+            ],
+            txs.Select(t => new[]
             {
-                page.Size(PageSizes.A4);
-                page.Margin(24);
-                page.DefaultTextStyle(x => x.FontFamily(PdfFont).FontSize(9).FontColor(Color.FromHex("#0F172A")));
+                t.RefNo,
+                t.DealPointType,
+                t.DLCode,
+                (t.AmountChTotal ?? 0).ToString("N0", CultureInfo.InvariantCulture),
+                (t.PointChTotal ?? 0).ToString("+#,##0;-#,##0;0", CultureInfo.InvariantCulture),
+                Truncate(t.FunctionRemark, 70)
+            }).ToList(),
+            "Chưa có giao dịch điểm phát sinh.");
 
-                page.Header().Element(c => BuildPdfHeader(c, "PHIẾU SAO KÊ ĐIỂM & HẠNG HỘI VIÊN", $"Mã hội viên: {m.MemberNo} · Kỳ thẻ: {card?.CardNo ?? "—"} · Hạng sử dụng: {rankUse}"));
-
-                page.Content().PaddingTop(12).Column(col =>
+        if (vouchers.Count > 0)
+        {
+            ctx.DrawSectionTitle($"2. Voucher đang nắm giữ ({vouchers.Count})");
+            ctx.DrawTable(
+                [
+                    ("Mã Voucher", 1.8, false), ("Tổng điểm", 1.0, true), ("Còn lại", 1.0, true),
+                    ("Hạn sử dụng", 1.2, false), ("Trạng thái", 1.0, false)
+                ],
+                vouchers.Select(v => new[]
                 {
-                    col.Spacing(10);
+                    v.VoucherNo,
+                    (v.PointVCTotal ?? 0).ToString("N0", CultureInfo.InvariantCulture),
+                    (v.PointVCRemain ?? 0).ToString("N0", CultureInfo.InvariantCulture),
+                    v.PointExpireDate ?? "—",
+                    v.FlagActive == "1" ? "Hiệu lực" : "Hết hiệu lực"
+                }).ToList(),
+                "");
+        }
 
-                    col.Item().Border(0.75f).BorderColor(Color.FromHex("#CBD5E1")).Background(Color.FromHex("#F8FAFC")).Padding(10).Column(info =>
-                    {
-                        info.Spacing(4);
-                        info.Item().Text(t => { t.Span("Họ và tên: ").Bold(); t.Span(m.MemberName); t.Span("   |   SĐT: ").Bold(); t.Span(m.PhoneNo); });
-                        info.Item().Text(t => { t.Span("Biển số xe: ").Bold(); t.Span(string.IsNullOrWhiteSpace(m.CarNo) ? "—" : m.CarNo); t.Span("   |   VIN: ").Bold(); t.Span(string.IsNullOrWhiteSpace(m.VIN) ? "—" : m.VIN); t.Span("   |   Mẫu xe: ").Bold(); t.Span(m.ModelName ?? m.ModelCode); });
-                        info.Item().Text(t => { t.Span("Đại lý phát hành: ").Bold(); t.Span(m.DLCodeRegis); t.Span("   |   Trạng thái: ").Bold(); t.Span($"{m.MemberStatus ?? "—"} / {m.RegisStatus ?? "—"}"); });
-                        info.Item().Text(t => { t.Span("Hạng sử dụng / Thực: ").Bold(); t.Span($"{rankUse} / {rankInit}"); t.Span("   |   Hiệu lực kỳ thẻ: ").Bold(); t.Span($"{card?.EffDateStart ?? m.EffDateStart ?? "—"} → {card?.EffDateEnd ?? m.EffDateEnd ?? "—"}"); });
-                    });
-
-                    col.Item().Row(row =>
-                    {
-                        row.Spacing(8);
-                        KpiBox(row.RelativeItem(), "Điểm khả dụng", ptAvail.ToString("N0", CultureInfo.InvariantCulture), "#0F766E");
-                        KpiBox(row.RelativeItem(), "Điểm xét hạng", ptRank.ToString("N0", CultureInfo.InvariantCulture), "#B45309");
-                        KpiBox(row.RelativeItem(), "Lượt dịch vụ kỳ", visits.ToString("N0", CultureInfo.InvariantCulture), "#0284C7");
-                        KpiBox(row.RelativeItem(), "Voucher sở hữu", vouchers.Count.ToString("N0", CultureInfo.InvariantCulture), "#059669");
-                    });
-
-                    col.Item().Text($"1. Sao kê Giao dịch Điểm gần nhất ({txs.Count} giao dịch)").Bold().FontSize(10).FontColor(Color.FromHex("#0F766E"));
-
-                    col.Item().Table(table =>
-                    {
-                        table.ColumnsDefinition(cols =>
-                        {
-                            cols.ConstantColumn(100);
-                            cols.ConstantColumn(80);
-                            cols.ConstantColumn(60);
-                            cols.ConstantColumn(70);
-                            cols.ConstantColumn(60);
-                            cols.RelativeColumn(1.5f);
-                        });
-
-                        table.Header(h =>
-                        {
-                            foreach (var hdr in new[] { "Mã tham chiếu", "Loại GD", "Đại lý", "Số tiền", "Điểm", "Diễn giải" })
-                            {
-                                h.Cell().Background(Color.FromHex("#0F766E")).Padding(5)
-                                    .Text(hdr).FontColor(Colors.White).Bold().FontSize(8);
-                            }
-                        });
-
-                        if (txs.Count == 0)
-                        {
-                            table.Cell().ColumnSpan(6).Padding(10).AlignCenter().Text("Chưa có giao dịch điểm phát sinh.").Italic().FontColor(Color.FromHex("#64748B"));
-                        }
-
-                        for (var i = 0; i < txs.Count; i++)
-                        {
-                            var t = txs[i];
-                            var bg = i % 2 == 1 ? Color.FromHex("#F8FAFC") : Colors.White;
-                            foreach (var val in new[]
-                            {
-                                t.RefNo,
-                                t.DealPointType,
-                                t.DLCode,
-                                (t.AmountChTotal ?? 0).ToString("N0", CultureInfo.InvariantCulture),
-                                (t.PointChTotal ?? 0).ToString("+#,##0;-#,##0;0", CultureInfo.InvariantCulture),
-                                Truncate(t.FunctionRemark, 80)
-                            })
-                            {
-                                table.Cell().Background(bg).BorderBottom(0.5f).BorderColor(Color.FromHex("#E2E8F0")).Padding(4).Text(val).FontSize(8);
-                            }
-                        }
-                    });
-
-                    if (vouchers.Count > 0)
-                    {
-                        col.Item().Text($"2. Voucher đang nắm giữ ({vouchers.Count})").Bold().FontSize(10).FontColor(Color.FromHex("#0F766E"));
-                        col.Item().Table(table =>
-                        {
-                            table.ColumnsDefinition(cols =>
-                            {
-                                cols.RelativeColumn(1.2f);
-                                cols.ConstantColumn(80);
-                                cols.ConstantColumn(80);
-                                cols.ConstantColumn(90);
-                                cols.ConstantColumn(75);
-                            });
-                            table.Header(h =>
-                            {
-                                foreach (var hdr in new[] { "Mã Voucher", "Tổng điểm", "Còn lại", "Hạn sử dụng", "Trạng thái" })
-                                {
-                                    h.Cell().Background(Color.FromHex("#0F766E")).Padding(5)
-                                        .Text(hdr).FontColor(Colors.White).Bold().FontSize(8);
-                                }
-                            });
-                            foreach (var v in vouchers)
-                            {
-                                foreach (var val in new[]
-                                {
-                                    v.VoucherNo,
-                                    (v.PointVCTotal ?? 0).ToString("N0", CultureInfo.InvariantCulture),
-                                    (v.PointVCRemain ?? 0).ToString("N0", CultureInfo.InvariantCulture),
-                                    v.PointExpireDate ?? "—",
-                                    v.FlagActive == "1" ? "Hiệu lực" : "Hết hiệu lực"
-                                })
-                                {
-                                    table.Cell().BorderBottom(0.5f).BorderColor(Color.FromHex("#E2E8F0")).Padding(4).Text(val).FontSize(8);
-                                }
-                            }
-                        });
-                    }
-                });
-
-                page.Footer().Element(BuildPdfFooter);
-            });
-        });
-
-        return doc.GeneratePdf();
+        return ctx.SaveBytes();
     }
 
-    private byte[] RenderQuickMemberCardPdf(Member m)
+    private static byte[] RenderQuickMemberCardPdf(Member m)
     {
         var txs = m.Transactions.OrderByDescending(t => t.Id).Take(35).ToList();
-        var doc = Document.Create(container =>
-        {
-            container.Page(page =>
+        using var ctx = new PdfBuilder(
+            landscape: false,
+            title: "PHIẾU SAO KÊ ĐIỂM & HẠNG HỘI VIÊN",
+            subtitle: $"Mã hội viên: {m.Code} · Hạng: {m.RankTier?.Name ?? "Thành viên"}");
+
+        ctx.DrawInfoLines([
+            $"Họ và tên: {m.Name}   |   SĐT: {m.Phone ?? "—"}",
+            $"Email: {m.Email ?? "—"}   |   Ngày tham gia: {m.JoinedAt.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)}"
+        ]);
+
+        ctx.DrawKpis([
+            ("Hạng hiện tại", m.RankTier?.Name ?? "Thành viên", BrandColor),
+            ("Chiết khấu", $"{m.RankTier?.DiscountPercent ?? 0m:N1}%", XColor.FromArgb(0x02, 0x84, 0xC7)),
+            ("Điểm khả dụng", m.Points.ToString("N0", CultureInfo.InvariantCulture), XColor.FromArgb(0xB4, 0x53, 0x09)),
+            ("Điểm trọn đời", m.LifetimePoints.ToString("N0", CultureInfo.InvariantCulture), XColor.FromArgb(0x05, 0x96, 0x69))
+        ]);
+
+        ctx.DrawTable(
+            [("Loại GD", 1.1, false), ("Điểm", 0.9, true), ("Số dư sau", 1.0, true), ("Tham chiếu", 1.2, false), ("Ghi chú", 2.2, false)],
+            txs.Select(t => new[]
             {
-                page.Size(PageSizes.A4);
-                page.Margin(24);
-                page.DefaultTextStyle(x => x.FontFamily(PdfFont).FontSize(9).FontColor(Color.FromHex("#0F172A")));
+                t.Type.ToString(),
+                t.Points.ToString("+#,##0;-#,##0;0"),
+                t.BalanceAfter.ToString("N0"),
+                t.RefNo ?? "—",
+                t.Note ?? "—"
+            }).ToList(),
+            "Chưa có giao dịch.");
 
-                page.Header().Element(c => BuildPdfHeader(c, "PHIẾU SAO KÊ ĐIỂM & HẠNG HỘI VIÊN", $"Mã hội viên: {m.Code} · Hạng: {m.RankTier?.Name ?? "Thành viên"}"));
-
-                page.Content().PaddingTop(12).Column(col =>
-                {
-                    col.Spacing(10);
-                    col.Item().Border(0.75f).BorderColor(Color.FromHex("#CBD5E1")).Background(Color.FromHex("#F8FAFC")).Padding(10).Column(info =>
-                    {
-                        info.Spacing(4);
-                        info.Item().Text(t => { t.Span("Họ và tên: ").Bold(); t.Span(m.Name); t.Span("   |   SĐT: ").Bold(); t.Span(m.Phone ?? "—"); });
-                        info.Item().Text(t => { t.Span("Email: ").Bold(); t.Span(m.Email ?? "—"); t.Span("   |   Ngày tham gia: ").Bold(); t.Span(m.JoinedAt.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)); });
-                    });
-
-                    col.Item().Row(row =>
-                    {
-                        row.Spacing(8);
-                        KpiBox(row.RelativeItem(), "Hạng hiện tại", m.RankTier?.Name ?? "Thành viên", "#0F766E");
-                        KpiBox(row.RelativeItem(), "Chiết khấu", $"{m.RankTier?.DiscountPercent ?? 0m:N1}%", "#0284C7");
-                        KpiBox(row.RelativeItem(), "Điểm khả dụng", m.Points.ToString("N0", CultureInfo.InvariantCulture), "#B45309");
-                        KpiBox(row.RelativeItem(), "Điểm trọn đời", m.LifetimePoints.ToString("N0", CultureInfo.InvariantCulture), "#059669");
-                    });
-
-                    col.Item().Table(table =>
-                    {
-                        table.ColumnsDefinition(cols =>
-                        {
-                            cols.ConstantColumn(80);
-                            cols.ConstantColumn(65);
-                            cols.ConstantColumn(75);
-                            cols.ConstantColumn(85);
-                            cols.RelativeColumn(1.6f);
-                        });
-                        table.Header(h =>
-                        {
-                            foreach (var hdr in new[] { "Loại GD", "Điểm", "Số dư sau", "Tham chiếu", "Ghi chú" })
-                                h.Cell().Background(Color.FromHex("#0F766E")).Padding(5).Text(hdr).FontColor(Colors.White).Bold().FontSize(8);
-                        });
-                        for (var i = 0; i < txs.Count; i++)
-                        {
-                            var t = txs[i];
-                            var bg = i % 2 == 1 ? Color.FromHex("#F8FAFC") : Colors.White;
-                            foreach (var val in new[] { t.Type.ToString(), t.Points.ToString("+#,##0;-#,##0;0"), t.BalanceAfter.ToString("N0"), t.RefNo ?? "—", t.Note ?? "—" })
-                                table.Cell().Background(bg).BorderBottom(0.5f).BorderColor(Color.FromHex("#E2E8F0")).Padding(4).Text(val).FontSize(8);
-                        }
-                    });
-                });
-
-                page.Footer().Element(BuildPdfFooter);
-            });
-        });
-        return doc.GeneratePdf();
+        return ctx.SaveBytes();
     }
 
     public byte[] ExportTableXlsx(TableExportRequest req)
@@ -667,55 +594,238 @@ public sealed class LoyaltyExportService(AppDbContext db) : ILoyaltyExportServic
         var subtitle = string.IsNullOrWhiteSpace(req.Subtitle) ? $"Tổng cộng {rows.Count} bản ghi" : req.Subtitle.Trim();
         var landscape = !string.Equals(req.Orientation, "portrait", StringComparison.OrdinalIgnoreCase);
 
-        var doc = Document.Create(container =>
+        using var ctx = new PdfBuilder(landscape, title, subtitle);
+        var pdfCols = cols.Select(c => (
+            c.Header,
+            (double)Math.Clamp(c.Width, 8, 50),
+            string.Equals(c.Align, "right", StringComparison.OrdinalIgnoreCase))).ToArray();
+
+        var pdfRows = rows.Select(r =>
+            cols.Select(c => Truncate(FormatVal(GetCellValue(r, c.Key)), 120)).ToArray()).ToList();
+
+        ctx.DrawTable(pdfCols, pdfRows, "Không có dữ liệu để xuất.");
+        return ctx.SaveBytes();
+    }
+
+    private sealed class PdfBuilder : IDisposable
+    {
+        private readonly PdfDocument _doc = new();
+        private readonly bool _landscape;
+        private readonly string _title;
+        private readonly string _subtitle;
+        private readonly double _margin = 24;
+        private readonly double _headerHeight = 48;
+        private readonly double _footerHeight = 24;
+        private readonly List<(PdfPage Page, XGraphics Gfx)> _pages = [];
+
+        private readonly XFont _fTitle = new(PdfFontFamily, 13, XFontStyle.Bold);
+        private readonly XFont _fSub = new(PdfFontFamily, 8.5, XFontStyle.Regular);
+        private readonly XFont _fBrand = new(PdfFontFamily, 9, XFontStyle.Bold);
+        private readonly XFont _fSec = new(PdfFontFamily, 10, XFontStyle.Bold);
+        private readonly XFont _fHead = new(PdfFontFamily, 8, XFontStyle.Bold);
+        private readonly XFont _fBody = new(PdfFontFamily, 8, XFontStyle.Regular);
+        private readonly XFont _fSmall = new(PdfFontFamily, 7.5, XFontStyle.Regular);
+        private readonly XFont _fKpiVal = new(PdfFontFamily, 11.5, XFontStyle.Bold);
+
+        private XGraphics _g = null!;
+        private double _pageW;
+        private double _pageH;
+        private double _contentW;
+        private double _y;
+
+        public PdfBuilder(bool landscape, string title, string subtitle)
         {
-            container.Page(page =>
+            _landscape = landscape;
+            _title = title;
+            _subtitle = subtitle;
+            NewPage();
+        }
+
+        private void NewPage()
+        {
+            var page = _doc.AddPage();
+            page.Size = PageSize.A4;
+            page.Orientation = _landscape ? PageOrientation.Landscape : PageOrientation.Portrait;
+            _pageW = page.Width.Point;
+            _pageH = page.Height.Point;
+            _contentW = _pageW - (_margin * 2);
+
+            var g = XGraphics.FromPdfPage(page);
+            _pages.Add((page, g));
+            _g = g;
+
+            // Header bar
+            g.DrawRectangle(new XSolidBrush(BrandColor), _margin, _margin, _contentW, _headerHeight);
+            g.DrawString(Truncate(_title, 85), _fTitle, XBrushes.White,
+                new XRect(_margin + 10, _margin + 7, _contentW - 180, 18), XStringFormats.TopLeft);
+            g.DrawString(Truncate(_subtitle, 105), _fSub, new XSolidBrush(BrandSubText),
+                new XRect(_margin + 10, _margin + 27, _contentW - 180, 14), XStringFormats.TopLeft);
+
+            g.DrawString("Hyundai Membership Loyalty", _fBrand, XBrushes.White,
+                new XRect(_pageW - _margin - 175, _margin + 9, 165, 14), XStringFormats.TopRight);
+            g.DrawString($"Xuất lúc: {DateTime.Now:dd/MM/yyyy HH:mm}", _fSmall, new XSolidBrush(BrandSubText),
+                new XRect(_pageW - _margin - 175, _margin + 26, 165, 12), XStringFormats.TopRight);
+
+            _y = _margin + _headerHeight + 12;
+        }
+
+        private double BottomLimit => _pageH - _margin - _footerHeight;
+
+        private void EnsureSpace(double needed)
+        {
+            if (_y + needed > BottomLimit) NewPage();
+        }
+
+        public void DrawKpis(IReadOnlyList<(string Label, string Value, XColor Accent)> items)
+        {
+            if (items.Count == 0) return;
+            EnsureSpace(46);
+            var gap = 8.0;
+            var boxW = (_contentW - gap * (items.Count - 1)) / items.Count;
+            var boxH = 40.0;
+
+            for (var i = 0; i < items.Count; i++)
             {
-                page.Size(landscape ? PageSizes.A4.Landscape() : PageSizes.A4);
-                page.Margin(22);
-                page.DefaultTextStyle(x => x.FontFamily(PdfFont).FontSize(8.5f).FontColor(Color.FromHex("#0F172A")));
+                var x = _margin + i * (boxW + gap);
+                _g.DrawRectangle(new XPen(BorderLineColor, 0.75), XBrushes.White, x, _y, boxW, boxH);
+                _g.DrawString(items[i].Label, _fSmall, new XSolidBrush(MutedInk),
+                    new XRect(x + 7, _y + 6, boxW - 14, 12), XStringFormats.TopLeft);
+                _g.DrawString(Truncate(items[i].Value, 26), _fKpiVal, new XSolidBrush(items[i].Accent),
+                    new XRect(x + 7, _y + 19, boxW - 14, 16), XStringFormats.TopLeft);
+            }
+            _y += boxH + 10;
+        }
 
-                page.Header().Element(c => BuildPdfHeader(c, title, subtitle));
+        public void DrawCallout(string text)
+        {
+            EnsureSpace(28);
+            _g.DrawRectangle(new XPen(BorderLineColor, 0.5), new XSolidBrush(ZebraRowColor), _margin, _y, _contentW, 22);
+            _g.DrawString(Truncate(text, 150), _fBody, new XSolidBrush(DarkInk),
+                new XRect(_margin + 8, _y + 5, _contentW - 16, 14), XStringFormats.TopLeft);
+            _y += 28;
+        }
 
-                page.Content().PaddingTop(10).Table(table =>
+        public void DrawInfoLines(IReadOnlyList<string> lines)
+        {
+            var h = lines.Count * 15 + 12;
+            EnsureSpace(h + 6);
+            _g.DrawRectangle(new XPen(BorderLineColor, 0.75), new XSolidBrush(ZebraRowColor), _margin, _y, _contentW, h);
+            var ly = _y + 7;
+            foreach (var line in lines)
+            {
+                _g.DrawString(Truncate(line, 120), _fBody, new XSolidBrush(DarkInk),
+                    new XRect(_margin + 9, ly, _contentW - 18, 13), XStringFormats.TopLeft);
+                ly += 15;
+            }
+            _y += h + 10;
+        }
+
+        public void DrawSectionTitle(string title)
+        {
+            EnsureSpace(22);
+            _g.DrawString(title, _fSec, new XSolidBrush(BrandColor),
+                new XRect(_margin, _y, _contentW, 15), XStringFormats.TopLeft);
+            _y += 18;
+        }
+
+        public void DrawTable((string Header, double Weight, bool Right)[] cols, List<string[]> rows, string emptyMessage)
+        {
+            if (cols.Length == 0) return;
+            var totalWeight = cols.Sum(c => Math.Max(0.5, c.Weight));
+            var colWidths = cols.Select(c => _contentW * (Math.Max(0.5, c.Weight) / totalWeight)).ToArray();
+
+            void DrawTableHeader()
+            {
+                EnsureSpace(22);
+                var x = _margin;
+                for (var i = 0; i < cols.Length; i++)
                 {
-                    table.ColumnsDefinition(def =>
-                    {
-                        foreach (var col in cols) def.RelativeColumn(Math.Clamp(col.Width, 8, 50));
-                    });
+                    _g.DrawRectangle(new XSolidBrush(BrandColor), x, _y, colWidths[i], 20);
+                    var fmt = cols[i].Right ? XStringFormats.CenterRight : XStringFormats.CenterLeft;
+                    _g.DrawString(FitText(cols[i].Header, colWidths[i] - 8, _fHead), _fHead, XBrushes.White,
+                        new XRect(x + 4, _y, colWidths[i] - 8, 20), fmt);
+                    x += colWidths[i];
+                }
+                _y += 20;
+            }
 
-                    table.Header(h =>
-                    {
-                        foreach (var col in cols)
-                        {
-                            var txt = h.Cell().Background(Color.FromHex("#0F766E")).Padding(5).Text(col.Header).FontColor(Colors.White).Bold().FontSize(8);
-                            if (string.Equals(col.Align, "right", StringComparison.OrdinalIgnoreCase)) txt.AlignRight();
-                        }
-                    });
+            DrawTableHeader();
 
-                    if (rows.Count == 0)
-                    {
-                        table.Cell().ColumnSpan((uint)Math.Max(1, cols.Count)).Padding(14).AlignCenter()
-                            .Text("Không có dữ liệu để xuất.").Italic().FontColor(Color.FromHex("#64748B"));
-                    }
+            if (rows.Count == 0)
+            {
+                EnsureSpace(24);
+                _g.DrawRectangle(new XPen(RowDividerColor, 0.5), XBrushes.White, _margin, _y, _contentW, 22);
+                _g.DrawString(emptyMessage, _fBody, new XSolidBrush(MutedInk),
+                    new XRect(_margin, _y, _contentW, 22), XStringFormats.Center);
+                _y += 28;
+                return;
+            }
 
-                    for (var i = 0; i < rows.Count; i++)
-                    {
-                        var bg = i % 2 == 1 ? Color.FromHex("#F8FAFC") : Colors.White;
-                        for (var c = 0; c < cols.Count; c++)
-                        {
-                            var val = FormatVal(GetCellValue(rows[i], cols[c].Key));
-                            var txt = table.Cell().Background(bg).BorderBottom(0.5f).BorderColor(Color.FromHex("#E2E8F0")).Padding(4).Text(Truncate(val, 140)).FontSize(8);
-                            if (string.Equals(cols[c].Align, "right", StringComparison.OrdinalIgnoreCase)) txt.AlignRight();
-                        }
-                    }
-                });
+            for (var r = 0; r < rows.Count; r++)
+            {
+                if (_y + 18 > BottomLimit)
+                {
+                    NewPage();
+                    DrawTableHeader();
+                }
 
-                page.Footer().Element(BuildPdfFooter);
-            });
-        });
+                var rowBrush = r % 2 == 1 ? new XSolidBrush(ZebraRowColor) : XBrushes.White;
+                _g.DrawRectangle(rowBrush, _margin, _y, _contentW, 18);
+                _g.DrawLine(new XPen(RowDividerColor, 0.5), _margin, _y + 18, _margin + _contentW, _y + 18);
 
-        return doc.GeneratePdf();
+                var x = _margin;
+                var row = rows[r];
+                for (var c = 0; c < cols.Length; c++)
+                {
+                    var val = c < row.Length ? row[c] : "";
+                    var fmt = cols[c].Right ? XStringFormats.CenterRight : XStringFormats.CenterLeft;
+                    _g.DrawString(FitText(val, colWidths[c] - 8, _fBody), _fBody, new XSolidBrush(DarkInk),
+                        new XRect(x + 4, _y, colWidths[c] - 8, 18), fmt);
+                    x += colWidths[c];
+                }
+                _y += 18;
+            }
+            _y += 10;
+        }
+
+        private string FitText(string? raw, double maxWidth, XFont font)
+        {
+            if (string.IsNullOrEmpty(raw)) return "";
+            if (maxWidth <= 8) return "";
+            if (_g.MeasureString(raw, font).Width <= maxWidth) return raw;
+            var s = raw;
+            while (s.Length > 1 && _g.MeasureString(s + "…", font).Width > maxWidth)
+                s = s[..^1];
+            return s.Length > 0 ? s + "…" : "";
+        }
+
+        public byte[] SaveBytes()
+        {
+            var totalPages = _pages.Count;
+            var nowStr = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
+            for (var i = 0; i < totalPages; i++)
+            {
+                var (page, g) = _pages[i];
+                var pw = page.Width.Point;
+                var ph = page.Height.Point;
+                var fy = ph - _margin - 16;
+                g.DrawLine(new XPen(BorderLineColor, 0.5), _margin, fy - 4, pw - _margin, fy - 4);
+                g.DrawString($"MiniLoyalty · Báo cáo Hội viên & Điểm thưởng ({nowStr})", _fSmall, new XSolidBrush(MutedInk),
+                    new XRect(_margin, fy, pw - (_margin * 2) - 90, 14), XStringFormats.TopLeft);
+                g.DrawString($"Trang {i + 1} / {totalPages}", _fSmall, new XSolidBrush(MutedInk),
+                    new XRect(pw - _margin - 90, fy, 90, 14), XStringFormats.TopRight);
+            }
+
+            using var ms = new MemoryStream();
+            _doc.Save(ms, false);
+            return ms.ToArray();
+        }
+
+        public void Dispose()
+        {
+            foreach (var (_, g) in _pages) g.Dispose();
+            _doc.Dispose();
+        }
     }
 
     private static void WriteHeaderRow(IXLWorksheet ws, (string Title, double Width)[] headers)
@@ -747,48 +857,6 @@ public sealed class LoyaltyExportService(AppDbContext db) : ILoyaltyExportServic
             cell.Style.Border.BottomBorder = XLBorderStyleValues.Thin;
             cell.Style.Border.BottomBorderColor = BorderClr;
         }
-    }
-
-    private static void BuildPdfHeader(IContainer container, string title, string subtitle)
-    {
-        container.Background(Color.FromHex("#0F766E")).Padding(10).Row(r =>
-        {
-            r.RelativeItem().Column(left =>
-            {
-                left.Item().Text(title).FontColor(Colors.White).Bold().FontSize(13);
-                left.Item().PaddingTop(2).Text(subtitle).FontColor(Color.FromHex("#CCFBF1")).FontSize(8.5f);
-            });
-            r.ConstantItem(165).AlignRight().AlignMiddle().Column(right =>
-            {
-                right.Item().AlignRight().Text("Hyundai Membership Loyalty").FontColor(Colors.White).Bold().FontSize(9);
-                right.Item().AlignRight().Text($"Xuất lúc: {DateTime.Now:dd/MM/yyyy HH:mm}").FontColor(Color.FromHex("#CCFBF1")).FontSize(7.5f);
-            });
-        });
-    }
-
-    private static void BuildPdfFooter(IContainer container)
-    {
-        container.PaddingTop(6).BorderTop(0.5f).BorderColor(Color.FromHex("#CBD5E1")).Row(row =>
-        {
-            row.RelativeItem().Text($"MiniLoyalty · Báo cáo Hội viên & Điểm thưởng ({DateTime.Now:dd/MM/yyyy HH:mm:ss})").FontSize(7.5f).FontColor(Color.FromHex("#64748B"));
-            row.ConstantItem(90).AlignRight().Text(t =>
-            {
-                t.DefaultTextStyle(s => s.FontSize(7.5f).FontColor(Color.FromHex("#64748B")));
-                t.Span("Trang ");
-                t.CurrentPageNumber();
-                t.Span(" / ");
-                t.TotalPages();
-            });
-        });
-    }
-
-    private static void KpiBox(IContainer container, string label, string value, string accentHex)
-    {
-        container.Border(0.75f).BorderColor(Color.FromHex("#CBD5E1")).Background(Color.FromHex("#FFFFFF")).Padding(7).Column(c =>
-        {
-            c.Item().Text(label).FontSize(7.5f).FontColor(Color.FromHex("#64748B"));
-            c.Item().PaddingTop(2).Text(value).FontSize(12).Bold().FontColor(Color.FromHex(accentHex));
-        });
     }
 
     private static List<ExportColumnDto> ResolveColumns(TableExportRequest req)

@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstMajorGroupController.cs &amp; MasterData.cs:39174-40100 — Mst_MajorGroup
 /// (WA_Mst_MajorGroup_Get / Create / Update / Delete / DeleteMultiple + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
-public class MstMajorGroupController(AppDbContext db) : Controller
+public class MstMajorGroupController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstMajorGroup")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Nhóm chuyên môn (Mst_MajorGroup)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

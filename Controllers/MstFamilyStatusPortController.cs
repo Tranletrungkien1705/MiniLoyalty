@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstFamilyStatusController.cs &amp; MasterData.cs:42702 — Mst_FamilyStatus
 /// (WA_Mst_FamilyStatus_Get / Search / GetAllActive).
 /// </summary>
-public class MstFamilyStatusController(AppDbContext db) : Controller
+public class MstFamilyStatusController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstFamilyStatus")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Thành phần gia đình (Mst_FamilyStatus)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

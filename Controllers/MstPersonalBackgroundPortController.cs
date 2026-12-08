@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstPersonalBackgroundController.cs &amp; MasterData.cs:45212 — Mst_PersonalBackground
 /// (WA_Mst_PersonalBackground_Get / Search / GetAllActive).
 /// </summary>
-public class MstPersonalBackgroundController(AppDbContext db) : Controller
+public class MstPersonalBackgroundController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstPersonalBackground")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Thành phần bản thân (Mst_PersonalBackground)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

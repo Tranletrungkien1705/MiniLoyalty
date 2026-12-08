@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstLeaveDayController.cs &amp; MasterData.cs:30323-31520 — Mst_LeaveDay
 /// (WA_Mst_LeaveDay_Get / Create / Update / Delete / DeleteMultiple + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
-public class MstLeaveDayController(AppDbContext db) : Controller
+public class MstLeaveDayController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstLeaveDay")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Ngày nghỉ phép (Mst_LeaveDay)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

@@ -156,6 +156,7 @@ public class AppDbContext : DbContext
     public DbSet<MstReligionCategoryEntity> MstReligionCategories => Set<MstReligionCategoryEntity>();
     public DbSet<MstResignReasonEntity> MstResignReasons => Set<MstResignReasonEntity>();
     public DbSet<MstSkillGroupEntity> MstSkillGroups => Set<MstSkillGroupEntity>();
+    public DbSet<CrdAdjustmentRequestEntity> CrdAdjustmentRequests => Set<CrdAdjustmentRequestEntity>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -837,6 +838,13 @@ public class AppDbContext : DbContext
         {
             e.ToTable("Mst_SkillGroup");
             e.HasKey(x => x.SkillGroupCode);
+        });
+        b.Entity<CrdAdjustmentRequestEntity>(e =>
+        {
+            e.ToTable("Crd_AdjustmentRequest");
+            e.HasKey(x => x.AdjId);
+            e.HasIndex(x => x.RefNo);
+            e.HasIndex(x => x.Status);
         });
     }
 

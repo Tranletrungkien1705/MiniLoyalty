@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstParamSysController.cs &amp; Master.Loyalty.cs:12603-12690 — Mst_ParamSys
 /// (WA_Mst_ParamSys_Get + Save / Partial PUT Update Ft_Cols_Upd).
 /// </summary>
-public class MstParamSysController(AppDbContext db) : Controller
+public class MstParamSysController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstParamSys")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Tham số Hệ thống (Mst_ParamSys)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

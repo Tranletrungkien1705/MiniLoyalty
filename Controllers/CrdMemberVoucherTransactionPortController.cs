@@ -11,14 +11,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 CrdMemberVoucherTransactionController.cs, Crd_MemberVoucherTransactionController.cs &amp; Transaction.cs
 /// — Trang chuyên biệt &amp; API tra cứu/báo cáo/kết xuất giao dịch tích/sử dụng voucher (VOUCHERXM/VOUCHERSD/VOUCHERTSN).
 /// </summary>
-public class CrdMemberVoucherTransactionController(AppDbContext db) : Controller
+public class CrdMemberVoucherTransactionController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/CrdMemberVoucherTransaction")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Giao dịch Voucher hội viên (Crd_MemberVoucherTransaction)";
-        return View();
-    }
 
     private async Task<List<object>> ProjectRowsAsync(List<CrdMemberVoucherTransactionEntity> rows)
     {

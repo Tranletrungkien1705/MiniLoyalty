@@ -154,7 +154,7 @@ public class SecurityAndReviewFixesTests
             Assert.IsType<UnauthorizedObjectResult>(wrong);
 
             // Đúng mật khẩu seeded (hashed) -> Ok + Set-Cookie signed
-            var ok = await ctrl.Login(new LoginReq { UserCode = "admin@htv.vn", Password = "idocNet@123" });
+            var ok = await ctrl.Login(new LoginReq { UserCode = "admin@htv.vn", Password = "Admin@123" });
             Assert.IsType<OkObjectResult>(ok);
             var setCookie = http.Response.Headers.SetCookie.ToString();
             Assert.Contains(ApiV1Controller.SessionCookieName + "=", setCookie);

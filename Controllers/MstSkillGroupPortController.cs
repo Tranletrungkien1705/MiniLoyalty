@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstSkillGroupController.cs &amp; MasterData.cs:43584-43960 — Mst_SkillGroup
 /// (WA_Mst_SkillGroup_Get / Search / GetAllActive).
 /// </summary>
-public class MstSkillGroupController(AppDbContext db) : Controller
+public class MstSkillGroupController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstSkillGroup")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Nhóm kỹ năng (Mst_SkillGroup)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

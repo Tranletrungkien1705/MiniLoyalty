@@ -12,14 +12,8 @@ namespace MiniLoyalty.Controllers;
 /// (đủ 12 actions: Search, GetCountNewRequest, GetByRequestNo, GetHistoryByMember, GetMemberColumnChange,
 /// Save, Add, Delete, Reject, Approve, Finish + side-effect cập nhật Crd_Member, Export).
 /// </summary>
-public class CrdMemberChangeInfoController(AppDbContext db) : Controller
+public class CrdMemberChangeInfoController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/CrdMemberChangeInfo")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Yêu cầu đổi thông tin hội viên (Crd_MemberChangeInfo)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {
@@ -350,7 +344,7 @@ public class CrdMemberChangeInfoController(AppDbContext db) : Controller
     // =========================================================================
     // 6 & 7. Save & Add (Crd_MemberChangeInfoController.cs:516, 606; Card.cs:29115)
     // =========================================================================
-    private async Task<IActionResult> SaveCoreAsync(MemberChangeInfoSaveReq? req, bool autoGenerateRequestNo)
+    private async Task<IActionResult> SaveInternalAsync(MemberChangeInfoSaveReq? req, bool autoGenerateRequestNo)
     {
         if (req == null)
             return BadRequest(new { Success = false, Message = "Payload rỗng." });
@@ -553,10 +547,10 @@ public class CrdMemberChangeInfoController(AppDbContext db) : Controller
     }
 
     [HttpPost("/api/crd-member-change-info/save"), HttpPost("/Crd_MemberChangeInfo/Save")]
-    public Task<IActionResult> Save([FromBody] MemberChangeInfoSaveReq? req) => SaveCoreAsync(req, autoGenerateRequestNo: false);
+    public Task<IActionResult> Save([FromBody] MemberChangeInfoSaveReq? req) => SaveInternalAsync(req, autoGenerateRequestNo: false);
 
     [HttpPost("/api/crd-member-change-info/add"), HttpPost("/Crd_MemberChangeInfo/Add")]
-    public Task<IActionResult> Add([FromBody] MemberChangeInfoSaveReq? req) => SaveCoreAsync(req, autoGenerateRequestNo: true);
+    public Task<IActionResult> Add([FromBody] MemberChangeInfoSaveReq? req) => SaveInternalAsync(req, autoGenerateRequestNo: true);
 
     // =========================================================================
     // 8. Delete (Crd_MemberChangeInfoController.cs:707)

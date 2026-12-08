@@ -27,7 +27,7 @@ export default function CrdMembersPage() {
   const [filter, setFilter] = useState({
     MemberNo: '', MemberName: '', PhoneNo: '', CarNo: '', VIN: '',
     DLCodeRegis: '', RegisStatus: '', CardTypeUse: '', SourceRegisType: '',
-    Ft_PageIndex: 0, Ft_PageSize: 20
+    Ft_PageIndex: 0, Ft_PageSize: 15
   })
   const [loading, setLoading] = useState(false)
   const [msg, setMsg] = useState(null)
@@ -64,7 +64,7 @@ export default function CrdMembersPage() {
     finally { setLoading(false) }
   }
 
-  useEffect(() => { load(filter, onlyActive) }, [filter.Ft_PageIndex, onlyActive, onlyException])
+  useEffect(() => { load(filter, onlyActive) }, [filter.Ft_PageIndex, filter.Ft_PageSize, onlyActive, onlyException])
 
   const doAction = async (memberNo, action, label) => {
     try {
@@ -85,7 +85,7 @@ export default function CrdMembersPage() {
     const empty = {
       MemberNo: '', MemberName: '', PhoneNo: '', CarNo: '', VIN: '',
       DLCodeRegis: '', RegisStatus: '', CardTypeUse: '', SourceRegisType: '',
-      Ft_PageIndex: 0, Ft_PageSize: 20
+      Ft_PageIndex: 0, Ft_PageSize: 15
     }
     setFilter(empty)
     setOnlyActive(false)

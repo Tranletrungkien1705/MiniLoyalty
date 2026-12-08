@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 SysGroupController.cs &amp; System.cs:2171-3800 + zTemp.cs:1034 — Sys_Group &amp; Sys_UserInGroup
 /// (WA_Sys_Group_Get / WA_Sys_Group_Create / WA_Sys_Group_Update / WA_Sys_Group_Delete / DeleteMultiple + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
-public class SysGroupController(AppDbContext db) : Controller
+public class SysGroupController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/SysGroup")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Quản lý Nhóm quyền (Sys_Group)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

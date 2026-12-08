@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react'
-import { api, downloadCsv, exportRowsToCsv, fmtDateTime, fmtMoney, fmtNum } from '../api'
+import React, { useEffect, useMemo, useState } from 'react'
+import { api, fmtDateTime, fmtMoney, fmtNum, todayIso } from '../api'
 import { CollapsibleFilterBar, DetailDrawer } from '../components/EnterprisePrimitives'
 import { Flash, Modal, Pager, PickerField, PopupPickerModal, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
 
@@ -13,19 +13,19 @@ export default function PointTransactionsPage() {
       <div className="card">
         <div className="card-header">
           <div>
-            <h1 className="card-title">Giao dịch Điểm &amp; Quyết toán Dịch vụ RO</h1>
-            <div className="muted">Tích/Tiêu điểm (1 điểm = 1.000₫) · Phiếu dịch vụ RO đa dòng &amp; Voucher · Tính thử và Quyết toán</div>
+            <h1 className="card-title">Giao dịch Điểm, FIFO &amp; Quyết toán Dịch vụ RO</h1>
+            <div className="muted">Tích/Tiêu điểm (1 điểm = 1.000₫) · Hết hạn FIFO &amp; Đảo bút toán · Quyết toán RO đa dòng &amp; Duyệt hủy 4 mắt</div>
           </div>
           <div className="row">
             <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyXlsx().catch(e => flash(false, e.message))}>Xuất Excel (.xlsx)</button>
             <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyPdf().catch(e => flash(false, e.message))}>In / Tải PDF</button>
-            {tab === 'tx' && <button type="button" className="btn ghost sm" onClick={() => downloadCsv('/api/crd-card-transaction/export', {})}>Xuất CSV GD</button>}
           </div>
         </div>
 
         <div className="tabs">
           <button type="button" id="tab-tx" className={`tab-btn ${tab === 'tx' ? 'active' : ''}`} onClick={() => setTab('tx')}>Sổ cái Điểm</button>
-          <button type="button" id="tab-ro" className={`tab-btn ${tab === 'ro' ? 'active' : ''}`} onClick={() => setTab('ro')}>Quyết toán RO đa dòng</button>
+          <button type="button" id="tab-ro" className={`tab-btn ${tab === 'ro' ? 'active' : ''}`} onClick={() => setTab('ro')}>Quyết toán RO &amp; Hủy 4 mắt</button>
+          <button type="button" id="tab-fifo" className={`tab-btn ${tab === 'fifo' ? 'active' : ''}`} onClick={() => setTab('fifo')}>Hết hạn FIFO &amp; Lô điểm</button>
           <button type="button" id="tab-batch" className={`tab-btn ${tab === 'batch' ? 'active' : ''}`} onClick={() => setTab('batch')}>Tích điểm Mua xe &amp; Sinh nhật</button>
         </div>
 
@@ -33,6 +33,7 @@ export default function PointTransactionsPage() {
 
         {tab === 'tx' && <CardTransactionsTab flash={flash} />}
         {tab === 'ro' && <DealSerRoTab flash={flash} />}
+        {tab === 'fifo' && <FifoExpiryTab flash={flash} />}
         {tab === 'batch' && <BatchPointTab flash={flash} />}
       </div>
     </div>
@@ -42,7 +43,7 @@ export default function PointTransactionsPage() {
 function CardTransactionsTab({ flash }) {
   const [rows, setRows] = useState([])
   const [total, setTotal] = useState(0)
-  const [filter, setFilter] = useState({ CardNo: '', MemberNo: '', DealPointType: '', DLCode: '', Ft_PageIndex: 0, Ft_PageSize: 20 })
+  const [filter, setFilter] = useState({ CardNo: '', MemberNo: '', DealPointType: '', DLCode: '', Ft_PageIndex: 0, Ft_PageSize: 15 })
   const [loading, setLoading] = useState(false)
   const [showCreate, setShowCreate] = useState(false)
   const [detail, setDetail] = useState(null)
@@ -57,7 +58,15 @@ function CardTransactionsTab({ flash }) {
     } catch (e) { flash(false, e.message) }
     finally { setLoading(false) }
   }
-  useEffect(() => { load(filter) }, [filter.Ft_PageIndex])
+  useEffect(() => { load(filter) }, [filter.Ft_PageIndex, filter.Ft_PageSize])
+
+  const doReverse = async (t) => {
+    try {
+      const r = await api.reverseTx({ autoId: t.autoId, reason: 'Đảo bút toán từ Sổ cái điểm' })
+      flash(true, `Đã đảo bút toán #${t.autoId} (RevId=${r.reversalAutoId}) · Số dư mới: ${fmtNum(r.memberPointAvail)}đ`)
+      load(filter)
+    } catch (e) { flash(false, e.message) }
+  }
 
   return (
     <>
@@ -65,7 +74,7 @@ function CardTransactionsTab({ flash }) {
         title="Điều kiện tra cứu sổ cái điểm"
         activeCount={Object.entries(filter).filter(([k, v]) => !k.startsWith('Ft_') && v !== '').length}
         onSearch={() => { const nf = { ...filter, Ft_PageIndex: 0 }; setFilter(nf); load(nf, false) }}
-        onReset={() => { const nf = { CardNo: '', MemberNo: '', DealPointType: '', DLCode: '', Ft_PageIndex: 0, Ft_PageSize: 20 }; setFilter(nf); load(nf, false) }}
+        onReset={() => { const nf = { CardNo: '', MemberNo: '', DealPointType: '', DLCode: '', Ft_PageIndex: 0, Ft_PageSize: 15 }; setFilter(nf); load(nf, false) }}
         headerActions={
           <div className="row" style={{ gap: 6 }}>
             <button type="button" className="btn ghost xs" onClick={() => load(filter, true)}>Lọc giao dịch ưu đãi</button>
@@ -94,12 +103,12 @@ function CardTransactionsTab({ flash }) {
           <thead>
             <tr>
               <th>Mã GD (RefNo)</th><th>Số thẻ</th><th>Hội viên</th><th>Hạng</th><th>Loại GD</th>
-              <th className="right">Số tiền</th><th className="right">Điểm biến động</th><th>Đại lý</th><th>Thời gian UTC</th>
+              <th className="right">Số tiền</th><th className="right">Điểm biến động</th><th>Đại lý</th><th>Thời gian UTC</th><th>Thao tác</th>
             </tr>
           </thead>
           <tbody>
-            {loading && <tr><td colSpan={9} className="center muted" style={{ padding: 20 }}>Đang tải...</td></tr>}
-            {!loading && rows.length === 0 && <tr><td colSpan={9} className="center muted" style={{ padding: 20 }}>Chưa có giao dịch.</td></tr>}
+            {loading && <tr><td colSpan={10} className="center muted" style={{ padding: 20 }}>Đang tải...</td></tr>}
+            {!loading && rows.length === 0 && <tr><td colSpan={10} className="center muted" style={{ padding: 20 }}>Chưa có giao dịch.</td></tr>}
             {!loading && rows.map((t, i) => (
               <tr key={(t.refNo || i) + '_' + i} className="clickable" onClick={() => setDetail(t)}>
                 <td className="mono"><b>{t.refNo}</b></td>
@@ -113,12 +122,25 @@ function CardTransactionsTab({ flash }) {
                 </td>
                 <td className="mono">{t.dlCode}</td>
                 <td className="muted" style={{ fontSize: 11.5 }}>{t.createDTimeUTC}</td>
+                <td onClick={e => e.stopPropagation()}>
+                  {t.isReversed !== '1' && !t.reversalOfAutoId ? (
+                    <button type="button" className="btn warning xs" onClick={() => doReverse(t)}>Đảo GD</button>
+                  ) : (
+                    <span className="pill">Đã đảo</span>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <Pager page={filter.Ft_PageIndex + 1} pageSize={filter.Ft_PageSize} total={total} onPage={p => setFilter({ ...filter, Ft_PageIndex: p - 1 })} />
+      <Pager
+        page={filter.Ft_PageIndex + 1}
+        pageSize={filter.Ft_PageSize}
+        total={total}
+        onPage={p => setFilter({ ...filter, Ft_PageIndex: p - 1 })}
+        onPageSize={ps => setFilter({ ...filter, Ft_PageSize: ps, Ft_PageIndex: 0 })}
+      />
 
       {showCreate && (
         <CreateCardTxModal
@@ -218,15 +240,24 @@ function CreateCardTxModal({ onClose, onSaved }) {
 
 function DealSerRoTab({ flash }) {
   const [rows, setRows] = useState([])
+  const [voidReqs, setVoidReqs] = useState([])
   const [summary, setSummary] = useState(null)
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(15)
   const [showForm, setShowForm] = useState(false)
   const [detail, setDetail] = useState(null)
 
+  const currentUserCode = useMemo(() => {
+    try { return JSON.parse(localStorage.getItem('ml_user') || '{}')?.userCode || 'admin@htv.vn' }
+    catch { return 'admin@htv.vn' }
+  }, [])
+
   const load = async () => {
     try {
-      const r = await api.dealSerRoSearch({})
+      const [r, v] = await Promise.all([api.dealSerRoSearch({}), api.roVoidRequests({ page: 1, pageSize: 50 })])
       setRows(r.data?.lst_Crd_DealSerRO || [])
       setSummary(r.data?.mySummaryTable || null)
+      setVoidReqs(v.items || [])
     } catch (e) { flash(false, e.message) }
   }
   useEffect(() => { load() }, [])
@@ -237,6 +268,29 @@ function DealSerRoTab({ flash }) {
       setDetail(r.data)
     } catch (e) { flash(false, e.message) }
   }
+
+  const requestVoid = async (roNo) => {
+    try {
+      await api.roVoidRequest({ dealSerRONo: roNo, reasonCode: 'ERR_BILLING', remark: `Đề xuất hủy RO ${roNo}`, makerUserCode: currentUserCode })
+      flash(true, `Đã gửi yêu cầu hủy RO ${roNo} vào hàng đợi Checker 4 mắt!`)
+      load()
+    } catch (e) { flash(false, e.message) }
+  }
+
+  const handleVoidApproval = async (adj, approve) => {
+    try {
+      if (approve) {
+        await api.roVoidApprove({ adjId: adj.adjId, checkerUserCode: currentUserCode, remark: 'Duyệt hủy RO' })
+        flash(true, `Đã duyệt hủy RO ${adj.refNo} & hoàn tác sổ cái điểm/voucher!`)
+      } else {
+        await api.roVoidReject({ adjId: adj.adjId, checkerUserCode: currentUserCode, remark: 'Từ chối hủy RO' })
+        flash(true, `Đã từ chối phiếu hủy ${adj.adjCode}.`)
+      }
+      load()
+    } catch (e) { flash(false, e.message) }
+  }
+
+  const pagedRows = useMemo(() => rows.slice((page - 1) * pageSize, page * pageSize), [rows, page, pageSize])
 
   return (
     <div>
@@ -250,7 +304,44 @@ function DealSerRoTab({ flash }) {
           </div>
         )}
         <div className="sp" />
-        <button type="button" className="btn ghost sm" onClick={() => exportRowsToCsv('Crd_DealSerRO.csv', rows)}>Xuất CSV RO</button>
+        <button
+          type="button"
+          className="btn ghost sm"
+          onClick={() => api.exportTableXlsx({
+            title: 'Quyết toán Dịch vụ RO (Crd_DealSerRO)',
+            sheetName: 'DealSerRO',
+            fileName: 'quyet-toan-ro.xlsx',
+            columns: [
+              { header: 'Số RO', key: 'dealSerRONo', width: 18 },
+              { header: 'Đại lý', key: 'dlCode', width: 12 },
+              { header: 'Mã HV', key: 'memberNo', width: 14 },
+              { header: 'Số thẻ', key: 'cardNo', width: 16 },
+              { header: 'Tổng RO', key: 'totalAmountRO', width: 16, align: 'right' },
+              { header: 'Điểm tích', key: 'pointTotal', width: 14, align: 'right' },
+              { header: 'Chiết khấu', key: 'totalDiscount', width: 16, align: 'right' },
+              { header: 'Trạng thái', key: 'dealSerROStatus', width: 14 }
+            ],
+            rows
+          }).catch(e => flash(false, e.message))}
+        >Xuất Excel (.xlsx)</button>
+        <button
+          type="button"
+          className="btn ghost sm"
+          onClick={() => api.exportTablePdf({
+            title: 'Quyết toán Dịch vụ RO (Crd_DealSerRO)',
+            subtitle: `Tổng cộng ${rows.length} phiếu RO`,
+            fileName: 'quyet-toan-ro.pdf',
+            columns: [
+              { header: 'Số RO', key: 'dealSerRONo', width: 16 },
+              { header: 'ĐL', key: 'dlCode', width: 10 },
+              { header: 'Mã HV', key: 'memberNo', width: 13 },
+              { header: 'Tổng RO', key: 'totalAmountRO', width: 15, align: 'right' },
+              { header: 'Điểm tích', key: 'pointTotal', width: 12, align: 'right' },
+              { header: 'Trạng thái', key: 'dealSerROStatus', width: 12 }
+            ],
+            rows
+          }).catch(e => flash(false, e.message))}
+        >In / Tải PDF</button>
         <button type="button" className="btn sm" onClick={() => setShowForm(true)}>+ Tạo &amp; Quyết toán RO đa dòng</button>
       </div>
 
@@ -259,11 +350,11 @@ function DealSerRoTab({ flash }) {
           <thead>
             <tr>
               <th>Số RO</th><th>Đại lý</th><th>Hội viên</th><th>Số thẻ</th><th>Hạng DK</th>
-              <th className="right">Tổng RO</th><th className="right">Điểm tích</th><th className="right">Chiết khấu</th><th>Trạng thái</th>
+              <th className="right">Tổng RO</th><th className="right">Điểm tích</th><th className="right">Chiết khấu</th><th>Trạng thái</th><th>Thao tác</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map(r => (
+            {pagedRows.map(r => (
               <tr key={r.dealSerRONo} className="clickable" onClick={() => openDetail(r.dealSerRONo)}>
                 <td className="mono"><b>{r.dealSerRONo}</b></td>
                 <td className="mono">{r.dlCode}</td>
@@ -274,9 +365,44 @@ function DealSerRoTab({ flash }) {
                 <td className="right" style={{ color: 'var(--success)', fontWeight: 700 }}>+{fmtNum(r.pointTotal)}</td>
                 <td className="right">{fmtMoney(r.totalDiscount)}</td>
                 <td><StatusBadge value={r.dealSerROStatus} /></td>
+                <td onClick={e => e.stopPropagation()}>
+                  {r.dealSerROStatus !== 'VOIDED' && (
+                    <button type="button" className="btn warning xs" onClick={() => requestVoid(r.dealSerRONo)}>Đề xuất hủy</button>
+                  )}
+                </td>
               </tr>
             ))}
-            {rows.length === 0 && <tr><td colSpan={9} className="center muted" style={{ padding: 20 }}>Chưa có phiếu RO.</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={10} className="center muted" style={{ padding: 20 }}>Chưa có phiếu RO.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <Pager page={page} pageSize={pageSize} total={rows.length} onPage={setPage} onPageSize={ps => { setPageSize(ps); setPage(1) }} />
+
+      <div className="section-h"><span>Hàng đợi Duyệt Hủy RO — Kiểm soát 4 mắt (Maker != Checker: {voidReqs.length})</span></div>
+      <div className="table-wrap" style={{ marginBottom: 12 }}>
+        <table>
+          <thead><tr><th>Mã phiếu</th><th>Số RO</th><th>Hội viên</th><th>Lý do</th><th>Maker</th><th>Checker</th><th>Trạng thái</th><th>Thao tác duyệt</th></tr></thead>
+          <tbody>
+            {voidReqs.map(v => (
+              <tr key={v.adjId}>
+                <td className="mono"><b>{v.adjCode}</b></td>
+                <td className="mono">{v.refNo}</td>
+                <td className="mono">{v.memberNo}</td>
+                <td>{v.reasonCode} · {v.remark}</td>
+                <td className="mono" style={{ fontSize: 11.5 }}>{v.makerUserCode}</td>
+                <td className="mono" style={{ fontSize: 11.5 }}>{v.checkerUserCode || '—'}</td>
+                <td><StatusBadge value={v.status} /></td>
+                <td>
+                  {v.status === 'PENDING' && (
+                    <div className="row" style={{ gap: 4 }}>
+                      <button type="button" className="btn success xs" onClick={() => handleVoidApproval(v, true)}>Duyệt hủy RO</button>
+                      <button type="button" className="btn danger xs" onClick={() => handleVoidApproval(v, false)}>Từ chối</button>
+                    </div>
+                  )}
+                </td>
+              </tr>
+            ))}
+            {voidReqs.length === 0 && <tr><td colSpan={8} className="center muted" style={{ padding: 14 }}>Chưa có yêu cầu hủy RO.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -327,6 +453,7 @@ function DealSerRoTab({ flash }) {
 function DealSerRoCreateModal({ onClose, onSaved }) {
   const [form, setForm] = useState({
     DealSerRONo: `RO-${Date.now().toString().slice(-6)}`,
+    IdempotencyKey: `IDEM-${Date.now()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
     DLCode: 'DL001', MemberNo: 'HV000007', CardNo: 'HV000007-01',
     AmountUse: 0, FlagOnlyPoint: '0', FlagNoServiceTurn: '0', Remark: 'Quyết toán RO từ SPA'
   })
@@ -480,6 +607,101 @@ function DealSerRoCreateModal({ onClose, onSaved }) {
         />
       )}
     </Modal>
+  )
+}
+
+function FifoExpiryTab({ flash }) {
+  const [data, setData] = useState(null)
+  const [memberNo, setMemberNo] = useState('')
+  const [cutoffDate, setCutoffDate] = useState(() => todayIso())
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(15)
+  const [running, setRunning] = useState(false)
+
+  const load = async (mn = memberNo) => {
+    try {
+      const r = await api.fifoSummary({ memberNo: mn || undefined })
+      setData(r)
+    } catch (e) { flash(false, e.message) }
+  }
+  useEffect(() => { load('') }, [])
+
+  const runExpiry = async () => {
+    setRunning(true)
+    try {
+      const r = await api.runFifoExpiry({ cutoffDate, memberNo: memberNo || undefined })
+      flash(true, `FIFO Engine hoàn tất: phân bổ ${r.allocatedPairs} cặp (${fmtNum(r.totalAllocatedPoints)}đ) · Chốt hết hạn ${r.expiredBatchCount} lô (${fmtNum(r.totalExpiredPoints)}đ)!`)
+      load(memberNo)
+    } catch (e) { flash(false, e.message) }
+    finally { setRunning(false) }
+  }
+
+  const batches = data?.batches || []
+  const paged = useMemo(() => batches.slice((page - 1) * pageSize, page * pageSize), [batches, page, pageSize])
+
+  return (
+    <div>
+      <div className="kpi-grid" style={{ marginBottom: 14 }}>
+        <div className="kpi"><span className="kpi-label">Tổng điểm lô FIFO còn dư</span><div className="kpi-val">{fmtNum(data?.totalRemainPoints ?? 0)}</div></div>
+        <div className="kpi"><span className="kpi-label">Sắp hết hạn ≤ 30 ngày</span><div className="kpi-val" style={{ color: 'var(--warn)' }}>{fmtNum(data?.expiring30DaysPoints ?? 0)}</div></div>
+        <div className="kpi"><span className="kpi-label">Quá hạn chờ chốt trừ</span><div className="kpi-val" style={{ color: 'var(--err)' }}>{fmtNum(data?.expiredPendingPoints ?? 0)}</div></div>
+      </div>
+
+      <div className="filter-bar">
+        <div className="f-item"><PickerField label="Lọc Hội viên" type="member" value={memberNo} onChange={setMemberNo} /></div>
+        <div className="f-item" style={{ maxWidth: 190 }}><label>Ngày chốt hết hạn (Cutoff)</label><input type="date" value={cutoffDate} onChange={e => setCutoffDate(e.target.value)} /></div>
+        <button type="button" className="btn ghost sm" onClick={() => { setPage(1); load(memberNo) }}>Tải lô FIFO</button>
+        <button type="button" id="btn-run-fifo" className="btn sm" disabled={running} onClick={runExpiry}>
+          {running ? 'Đang xử lý FIFO...' : 'Chạy Engine Hết hạn FIFO'}
+        </button>
+        <button
+          type="button"
+          className="btn ghost sm"
+          onClick={() => api.exportTableXlsx({
+            title: 'Báo cáo Lô điểm FIFO & Tuổi thọ điểm',
+            sheetName: 'FifoBatches',
+            fileName: 'fifo-lo-diem.xlsx',
+            columns: [
+              { header: 'AutoId', key: 'autoId', width: 10 },
+              { header: 'Mã GD', key: 'refNo', width: 18 },
+              { header: 'Mã HV', key: 'memberNo', width: 14 },
+              { header: 'Loại GD', key: 'dealPointType', width: 16 },
+              { header: 'Điểm đầu', key: 'pointInit', width: 12, align: 'right' },
+              { header: 'Đã tiêu', key: 'pointAllocated', width: 12, align: 'right' },
+              { header: 'Hết hạn', key: 'pointExpired', width: 12, align: 'right' },
+              { header: 'Còn dư', key: 'pointRemain', width: 12, align: 'right' },
+              { header: 'Ngày hết hạn', key: 'pointExpiryDTime', width: 16 },
+              { header: 'Nhóm tuổi', key: 'agingBucket', width: 12 }
+            ],
+            rows: batches
+          }).catch(e => flash(false, e.message))}
+        >Xuất Excel (.xlsx)</button>
+      </div>
+
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>Lô #</th><th>Mã GD</th><th>Hội viên</th><th>Loại</th><th className="right">Đầu kỳ</th><th className="right">Đã tiêu (FIFO)</th><th className="right">Đã hết hạn</th><th className="right">Còn dư</th><th>Ngày hết hạn</th><th>Nhóm tuổi</th></tr></thead>
+          <tbody>
+            {paged.map(b => (
+              <tr key={b.autoId}>
+                <td className="mono">{b.autoId}</td>
+                <td className="mono"><b>{b.refNo}</b></td>
+                <td><span className="mono">{b.memberNo}</span> · {b.memberName}</td>
+                <td><StatusBadge value={b.dealPointType} /></td>
+                <td className="right tnum">{fmtNum(b.pointInit)}</td>
+                <td className="right tnum">{fmtNum(b.pointAllocated)}</td>
+                <td className="right tnum">{fmtNum(b.pointExpired)}</td>
+                <td className="right tnum" style={{ fontWeight: 700 }}>{fmtNum(b.pointRemain)}</td>
+                <td className="mono">{b.pointExpiryDTime || 'Không hết hạn'}</td>
+                <td><span className={`badge ${b.agingBucket === 'EXPIRED' ? 'danger' : b.agingBucket === '0-30d' ? 'warning' : 'success'}`}>{b.agingBucket}</span></td>
+              </tr>
+            ))}
+            {batches.length === 0 && <tr><td colSpan={10} className="center muted" style={{ padding: 18 }}>Chưa có lô điểm FIFO.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <Pager page={page} pageSize={pageSize} total={batches.length} onPage={setPage} onPageSize={ps => { setPageSize(ps); setPage(1) }} />
+    </div>
   )
 }
 

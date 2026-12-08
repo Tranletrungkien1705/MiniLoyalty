@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstPositionController.cs &amp; MasterData.cs:22912-24450 — Mst_Position
 /// (WA_Mst_Position_Get / Create / Update / Delete / DeleteMultiple + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
-public class MstPositionController(AppDbContext db) : Controller
+public class MstPositionController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstPosition")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Chức danh (Mst_Position)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

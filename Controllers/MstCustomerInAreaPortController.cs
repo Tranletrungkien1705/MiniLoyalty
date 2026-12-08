@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstCustomerInAreaController.cs &amp; Master.1.cs:14070-14452 — Mst_CustomerInArea
 /// (WA_Mst_CustomerInArea_Save + Get tra cứu theo OrgID/CustomerCodeSys/AreaCode, multi-org ToDictionary key $"{OrgID}|{Code}", anti-wipe).
 /// </summary>
-public class MstCustomerInAreaController(AppDbContext db) : Controller
+public class MstCustomerInAreaController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstCustomerInArea")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Khách hàng theo Khu vực (Mst_CustomerInArea)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

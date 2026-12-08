@@ -10,16 +10,9 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 Crd_CardController.cs — Crd_Card (6 WebAPI actions từ 13.ClientGate/Crd_CardController.cs
 /// + Create/Update/Approve/Cancel/Delete từ 11.BackEnd/CrdCardController.cs → Card.cs LIVE).
 /// </summary>
-public class CrdCardController(AppDbContext db) : Controller
+public class CrdCardController(AppDbContext db) : ControllerBase
 {
     public const double UnitPointToMoney = 0.001; // 1 điểm / 1.000 VNĐ (Mst_ParamSys: UNITPOINTTOMONEY)
-
-    [HttpGet("/CrdCard")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Thẻ hội viên (Crd_Card)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

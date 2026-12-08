@@ -10,14 +10,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 RptMasterDataController.cs &amp; Report.cs:6279-9750, 10050-10870 — Rpt_MasterData &amp; Rpt_MasterDataSpec
 /// (WA_Rpt_MasterData_Get / WA_Rpt_MasterData_Perform).
 /// </summary>
-public class RptMasterDataController(AppDbContext db) : Controller
+public class RptMasterDataController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/RptMasterData")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Báo cáo tổng hợp MasterData (Rpt_MasterData)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

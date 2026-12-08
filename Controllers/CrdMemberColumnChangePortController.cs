@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 CrdMemberColumnChangeController.cs &amp; Card.cs:32050-32520 — Crd_MemberColumnChange
 /// (Search / WA_Crd_MemberColumnChange_Get / Save (Create + Partial PUT Anti-Wipe) / Delete).
 /// </summary>
-public class CrdMemberColumnChangeController(AppDbContext db) : Controller
+public class CrdMemberColumnChangeController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/CrdMemberColumnChange")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục cột thay đổi hội viên (Crd_MemberColumnChange)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

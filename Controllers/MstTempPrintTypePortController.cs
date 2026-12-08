@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstTempPrintTypeController.cs &amp; MasterData.cs:45736-46050 — Mst_TempPrintType
 /// (WA_Mst_TempPrintType_Get / Search / GetAllActive).
 /// </summary>
-public class MstTempPrintTypeController(AppDbContext db) : Controller
+public class MstTempPrintTypeController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstTempPrintType")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Loại mẫu in (Mst_TempPrintType)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

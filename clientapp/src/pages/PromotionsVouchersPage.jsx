@@ -2,10 +2,10 @@
  * PromotionsVouchersPage.jsx — Quản lý Chương trình Ưu đãi, Voucher Xe mới,
  * CT Tặng điểm Xe mới, Voucher Hội viên và Ghi nhận Sử dụng Ưu đãi.
  */
-import React, { useEffect, useState } from 'react'
-import { api, downloadCsv, exportRowsToCsv, fmtDate, fmtDateTime, fmtNum, todayIso } from '../api'
+import React, { useEffect, useMemo, useState } from 'react'
+import { api, fmtDate, fmtDateTime, fmtNum, todayIso } from '../api'
 import { CollapsibleFilterBar, DetailDrawer, Icon, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
-import { Flash, Modal, PickerField, PopupPickerModal, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
+import { Flash, Modal, Pager, PickerField, PopupPickerModal, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
 
 const PRM_STEPS = ['Khởi tạo', 'Phê duyệt (A)', 'Hiệu lực (F)']
 function prmStepIndex(status) {
@@ -34,8 +34,8 @@ export default function PromotionsVouchersPage({ initialTab = 'promo' }) {
             <div className="muted">Thiết lập chương trình ưu đãi theo hạng thẻ, tặng Voucher / điểm mua xe mới và ghi nhận sử dụng ưu đãi tại xưởng 3S</div>
           </div>
           <div className="row">
-            {tab === 'voucherNew' && <button type="button" className="btn ghost sm" onClick={() => downloadCsv('/api/prm-voucher-new-car/export', {})}>Xuất Excel Voucher XM</button>}
-            {tab === 'memberVc' && <button type="button" className="btn ghost sm" onClick={() => downloadCsv('/api/crd-member-voucher-tx/export-rpt', {})}>Xuất Excel GD Voucher</button>}
+            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyXlsx().catch(e => flash(false, e.message))}>Xuất Excel (.xlsx)</button>
+            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyPdf().catch(e => flash(false, e.message))}>In / Tải PDF</button>
           </div>
         </div>
 
@@ -102,7 +102,23 @@ function PromoProgramsTab({ flash }) {
         onReset={() => { setKw(''); setFlagActive(''); load('', '') }}
         headerActions={
           <div className="row" style={{ gap: 6 }}>
-            <button type="button" className="btn ghost xs" onClick={() => exportRowsToCsv('ChuongTrinhUuDai.csv', rows)}>Xuất CSV</button>
+            <button
+              type="button"
+              className="btn ghost xs"
+              onClick={() => api.exportTableXlsx({
+                title: 'Danh sách Chương trình Ưu đãi',
+                sheetName: 'Promotions',
+                fileName: 'chuong-trinh-uu-dai.xlsx',
+                columns: [
+                  { header: 'Mã CT', key: 'prProgramCode', width: 16 },
+                  { header: 'Tên chương trình', key: 'prProgramName', width: 28 },
+                  { header: 'Từ ngày', key: 'effDateStart', width: 14 },
+                  { header: 'Đến ngày', key: 'effDateEnd', width: 14 },
+                  { header: 'Trạng thái', key: 'flagActive', width: 12 }
+                ],
+                rows
+              }).catch(e => flash(false, e.message))}
+            >Xuất Excel (.xlsx)</button>
             <button type="button" id="btn-new-promo" className="btn xs" onClick={() => setShowCreate(true)}>+ Tạo Chương trình Ưu đãi</button>
           </div>
         }
@@ -864,7 +880,10 @@ function MemberVoucherTab({ flash }) {
   const [vouchers, setVouchers] = useState([])
   const [txs, setTxs] = useState([])
   const [q, setQ] = useState('')
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(15)
   const [showIssue, setShowIssue] = useState(false)
+  const [showBatchIssue, setShowBatchIssue] = useState(false)
   const [printVc, setPrintVc] = useState(null)
 
   const load = async (kw = q) => {
@@ -875,15 +894,20 @@ function MemberVoucherTab({ flash }) {
   }
   useEffect(() => { load('') }, [])
 
+  const pagedVouchers = useMemo(() => vouchers.slice((page - 1) * pageSize, page * pageSize), [vouchers, page, pageSize])
+
   return (
     <>
       <CollapsibleFilterBar
         title="Bộ lọc Voucher hội viên"
         activeCount={q ? 1 : 0}
-        onSearch={() => load(q)}
-        onReset={() => { setQ(''); load('') }}
+        onSearch={() => { setPage(1); load(q) }}
+        onReset={() => { setQ(''); setPage(1); load('') }}
         headerActions={
-          <button type="button" className="btn xs" onClick={() => setShowIssue(true)}>+ Phát hành Voucher</button>
+          <div className="row" style={{ gap: 6 }}>
+            <button type="button" className="btn ghost xs" onClick={() => setShowBatchIssue(true)}>+ Phát hành Lô Voucher</button>
+            <button type="button" className="btn xs" onClick={() => setShowIssue(true)}>+ Phát hành Voucher lẻ</button>
+          </div>
         }
       >
         <div><label>Mã Voucher / Mã hội viên</label><input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && load(q)} placeholder="VC-XM-..." /></div>
@@ -893,7 +917,7 @@ function MemberVoucherTab({ flash }) {
         <table>
           <thead><tr><th>Mã Voucher</th><th>Hội viên</th><th className="right">Tổng điểm</th><th className="right">Còn lại</th><th className="right">Giới hạn/lần</th><th>Lượt còn</th><th>Hết hạn</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
           <tbody>
-            {vouchers.map(v => (
+            {pagedVouchers.map(v => (
               <tr key={`${v.memberNo}_${v.voucherNo}`} className="clickable" onClick={() => setPrintVc(v)}>
                 <td><button type="button" className="code-link" onClick={e => { e.stopPropagation(); setPrintVc(v) }}>{v.voucherNo}</button></td>
                 <td><span className="mono">{v.memberNo}</span> · {v.memberName}</td>
@@ -914,6 +938,7 @@ function MemberVoucherTab({ flash }) {
           </tbody>
         </table>
       </div>
+      <Pager page={page} pageSize={pageSize} total={vouchers.length} onPage={setPage} onPageSize={ps => { setPageSize(ps); setPage(1) }} />
 
       <div className="section-h"><span>Sổ cái Giao dịch Voucher ({txs.length})</span></div>
       <div className="table-wrap">
@@ -933,6 +958,7 @@ function MemberVoucherTab({ flash }) {
       </div>
 
       {showIssue && <IssueVoucherModal onClose={() => setShowIssue(false)} onSaved={() => { setShowIssue(false); flash(true, 'Đã phát hành voucher!'); load(q) }} />}
+      {showBatchIssue && <BatchIssueVoucherModal onClose={() => setShowBatchIssue(false)} onSaved={(cnt) => { setShowBatchIssue(false); flash(true, `Đã phát hành lô ${cnt} E-Voucher thành công!`); load(q) }} />}
       {printVc && (
         <DetailDrawer
           title={`Phiếu E-Voucher Hyundai — ${printVc.voucherNo}`}
@@ -987,6 +1013,49 @@ function IssueVoucherModal({ onClose, onSaved }) {
           <div><label>Giới hạn/lần</label><input type="number" value={f.PointVCLimit} onChange={e => setF({ ...f, PointVCLimit: e.target.value })} /></div>
           <div><label>Số lượt sử dụng</label><input type="number" value={f.QtyUseVCLimit} onChange={e => setF({ ...f, QtyUseVCLimit: e.target.value })} /></div>
           <PickerField label="Đại lý" type="dealer" value={f.DLCode} onChange={v => setF({ ...f, DLCode: v })} />
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+function BatchIssueVoucherModal({ onClose, onSaved }) {
+  const [f, setF] = useState({ CardTypeUse: 'G', DLCodeRegis: '', PrmVoucherCode: 'PRM-VIP-2026', PointVCTotal: 500, PointVCLimit: 500, QtyUseVCLimit: 1, PointExpireDate: '' })
+  const [err, setErr] = useState('')
+  const [saving, setSaving] = useState(false)
+  const submit = async (e) => {
+    e.preventDefault(); setErr(''); setSaving(true)
+    try {
+      const r = await api.batchIssueVouchers({
+        CardTypeUse: f.CardTypeUse || undefined,
+        DLCodeRegis: f.DLCodeRegis || undefined,
+        PrmVoucherCode: f.PrmVoucherCode,
+        PointVCTotal: Number(f.PointVCTotal),
+        PointVCLimit: Number(f.PointVCLimit),
+        QtyUseVCLimit: Number(f.QtyUseVCLimit),
+        PointExpireDate: f.PointExpireDate || undefined
+      })
+      onSaved(r.issuedCount || 0)
+    } catch (ex) { setErr(ex.message) }
+    finally { setSaving(false) }
+  }
+  return (
+    <Modal title="Phát hành Lô E-Voucher theo Hạng / Đại lý" onClose={onClose} footer={<><button type="button" className="btn gray" onClick={onClose}>Hủy</button><button type="submit" form="biv-form" className="btn" disabled={saving}>{saving ? 'Đang phát hành...' : 'Phát hành hàng loạt'}</button></>}>
+      <form id="biv-form" onSubmit={submit}>
+        {err && <Flash msg={{ ok: false, text: err }} />}
+        <div className="form-grid">
+          <div>
+            <label>Hạng thẻ nhận Voucher</label>
+            <select value={f.CardTypeUse} onChange={e => setF({ ...f, CardTypeUse: e.target.value })}>
+              <option value="">Tất cả hạng</option>
+              <option value="S">S — Bạc</option><option value="G">G — Vàng</option><option value="P">P — Bạch kim</option>
+            </select>
+          </div>
+          <PickerField label="Đại lý ĐK (trống = toàn quốc)" type="dealer" value={f.DLCodeRegis} onChange={v => setF({ ...f, DLCodeRegis: v })} />
+          <div><label>Mã chiến dịch</label><input value={f.PrmVoucherCode} onChange={e => setF({ ...f, PrmVoucherCode: e.target.value })} /></div>
+          <div><label>Điểm mỗi Voucher *</label><input type="number" value={f.PointVCTotal} onChange={e => setF({ ...f, PointVCTotal: e.target.value })} required /></div>
+          <div><label>Giới hạn/lần</label><input type="number" value={f.PointVCLimit} onChange={e => setF({ ...f, PointVCLimit: e.target.value })} /></div>
+          <div><label>Hạn sử dụng</label><input type="date" value={f.PointExpireDate} onChange={e => setF({ ...f, PointExpireDate: e.target.value })} /></div>
         </div>
       </form>
     </Modal>

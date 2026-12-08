@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstReligionCategoryController.cs &amp; MasterData.cs:41968-42340 — Mst_ReligionCategory
 /// (WA_Mst_ReligionCategory_Get / Search / GetAllActive).
 /// </summary>
-public class MstReligionCategoryController(AppDbContext db) : Controller
+public class MstReligionCategoryController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstReligionCategory")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Tôn giáo (Mst_ReligionCategory)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

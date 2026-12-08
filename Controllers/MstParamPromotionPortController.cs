@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstParamPromotionController.cs &amp; Master.Loyalty.cs:11695-12450 — Mst_ParamPromotion &amp; Mst_ParamPromotionType
 /// (WA_Mst_ParamPromotion_Get / WA_Mst_ParamPromotion_Save + Scoped anti-wipe + partial PUT Ft_Cols_Upd).
 /// </summary>
-public class MstParamPromotionController(AppDbContext db) : Controller
+public class MstParamPromotionController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstParamPromotion")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Tham số Chương trình Ưu đãi (Mst_ParamPromotion)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

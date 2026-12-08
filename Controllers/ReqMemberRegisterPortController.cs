@@ -10,14 +10,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 ReqMemberRegisterController.cs &amp; Member.cs — Req_MemberRegister
 /// (Search, Get, GetByReqMemberRegisterCodeSys, GetByReqMemberRegisterCode, Save, Approve, ApproveOld, Cancel, Reject, Finish, SyncCarSV, Export).
 /// </summary>
-public class ReqMemberRegisterController(AppDbContext db) : Controller
+public class ReqMemberRegisterController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/ReqMemberRegister")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Yêu cầu Đăng ký Hội viên (Req_MemberRegister)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

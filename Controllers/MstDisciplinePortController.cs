@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstDisciplineController.cs &amp; MasterData.cs:34241-35170 — Mst_Discipline
 /// (WA_Mst_Discipline_Get / Create / Update / Delete / DeleteMultiple + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
-public class MstDisciplineController(AppDbContext db) : Controller
+public class MstDisciplineController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstDiscipline")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Hình thức kỷ luật (Mst_Discipline)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

@@ -11,14 +11,8 @@ namespace MiniLoyalty.Controllers;
 /// (Search, GetAllActive, GetByDLCPCode, GetByOrgID, CreateOld, Create, Update, Delete,
 /// DeleteMultiple, Import, Export, ExportTemplate, MapOrgSave, MapOrgGet).
 /// </summary>
-public class MstDealerCPController(AppDbContext db) : Controller
+public class MstDealerCPController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstDealerCP")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Đại lý (Mst_DealerCP)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {
@@ -271,16 +265,16 @@ public class MstDealerCPController(AppDbContext db) : Controller
     [HttpPost("/api/mst-dealercp/create-old"), HttpPost("/Mst_DealerCP/CreateOld")]
     public async Task<IActionResult> CreateOld([FromBody] MstDealerCpCreateReq? req)
     {
-        return await CreateCoreAsync(req, withNntAndMap: false);
+        return await CreateInternalAsync(req, withNntAndMap: false);
     }
 
     [HttpPost("/api/mst-dealercp/create"), HttpPost("/MstDealerCP/WA_Mst_DealerCP_Create"), HttpPost("/Mst_DealerCP/Create")]
     public async Task<IActionResult> Create([FromBody] MstDealerCpCreateReq? req)
     {
-        return await CreateCoreAsync(req, withNntAndMap: true);
+        return await CreateInternalAsync(req, withNntAndMap: true);
     }
 
-    private async Task<IActionResult> CreateCoreAsync(MstDealerCpCreateReq? req, bool withNntAndMap)
+    private async Task<IActionResult> CreateInternalAsync(MstDealerCpCreateReq? req, bool withNntAndMap)
     {
         var code = (req?.DLCPCode ?? "").Trim();
         if (string.IsNullOrWhiteSpace(code))
@@ -531,7 +525,7 @@ public class MstDealerCPController(AppDbContext db) : Controller
         int imported = 0;
         foreach (var r in rows)
         {
-            var res = await CreateCoreAsync(r, withNntAndMap: true);
+            var res = await CreateInternalAsync(r, withNntAndMap: true);
             if (res is ObjectResult obj && (obj.StatusCode ?? 200) >= 400) return res;
             imported++;
         }

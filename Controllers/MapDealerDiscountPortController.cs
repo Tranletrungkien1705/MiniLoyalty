@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MapDealerDiscountController.cs &amp; MasterData.cs:18212-18593 — Map_DealerDiscount
 /// (WA_Map_DealerDiscount_Get + Save/Partial PUT Anti-Wipe + Delete).
 /// </summary>
-public class MapDealerDiscountController(AppDbContext db) : Controller
+public class MapDealerDiscountController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MapDealerDiscount")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Ánh xạ Đại lý - Mã chiết khấu (Map_DealerDiscount)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

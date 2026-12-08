@@ -1,11 +1,10 @@
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
 using MiniLoyalty.Services;
-using QuestPDF.Infrastructure;
 using Serilog;
 
-QuestPDF.Settings.License = LicenseType.Community;
 // Npgsql: DateTime (Kind Local/Unspecified) '' timestamp without time zone (khong phai timestamptz)
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
@@ -29,9 +28,11 @@ builder.Services.AddScoped<ILoyaltyService, LoyaltyService>();
 builder.Services.AddScoped<ISystemInfoService, SystemInfoService>();
 builder.Services.AddScoped<ILoyaltySummaryService, LoyaltySummaryService>();
 builder.Services.AddScoped<ILoyaltyExportService, LoyaltyExportService>();
+builder.Services.AddScoped<IFifoPointExpiryService, FifoPointExpiryService>();
+builder.Services.AddScoped<ILoyaltyBiService, LoyaltyBiService>();
 builder.Services.AddFleetObs();
 builder.Services.AddDataProtection();
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllers();
 
 var app = builder.Build();
 
@@ -42,7 +43,7 @@ static async Task InitializeDatabaseAsync(IServiceProvider services, Microsoft.E
     logger.LogInformation("Khởi tạo cơ sở dữ liệu MiniLoyalty hoàn tất.");
 }
 
-if (usePostgres && !app.Environment.IsEnvironment("Testing"))
+if (!app.Environment.IsEnvironment("Testing"))
 {
     app.Lifetime.ApplicationStarted.Register(() =>
     {
@@ -57,7 +58,7 @@ if (usePostgres && !app.Environment.IsEnvironment("Testing"))
                 }
                 catch (Exception ex)
                 {
-                    app.Logger.LogError(ex, "Lỗi khi seed dữ liệu PostgreSQL trên nền (lần {Attempt}/2).", attempt);
+                    app.Logger.LogError(ex, "Lỗi khi seed dữ liệu trên nền (lần {Attempt}/2).", attempt);
                     if (attempt < 2)
                     {
                         await Task.Delay(TimeSpan.FromSeconds(3));
@@ -71,6 +72,14 @@ else
 {
     await InitializeDatabaseAsync(app.Services, app.Logger);
 }
+
+var fwdOptions = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+fwdOptions.KnownNetworks.Clear();
+fwdOptions.KnownProxies.Clear();
+app.UseForwardedHeaders(fwdOptions);
 
 app.UseFleetObs();
 FleetObs.ReportLicense(Environment.GetEnvironmentVariable("SSO_AUTHORITY") ?? "https://minisso.onrender.com", "miniloyalty");
@@ -169,7 +178,7 @@ app.MapPost("/api/import/members", async (List<ImportMemberDto> rows, AppDbConte
     return Results.Ok(new { added, skipped, total = added + skipped });
 });
 
-app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapControllers();
 app.MapFallbackToFile("index.html");
 app.Run();
 

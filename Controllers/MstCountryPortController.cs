@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstCountryController.cs &amp; Master.cs:3240-4323 — Mst_Country
 /// (WA_Mst_Country_Get / WA_Mst_Country_Create / WA_Mst_Country_Update / WA_Mst_Country_Delete + partial PUT anti-wipe).
 /// </summary>
-public class MstCountryController(AppDbContext db) : Controller
+public class MstCountryController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstCountry")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Quốc gia (Mst_Country)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstCertificateGroupController.cs &amp; MasterData.cs:44420-44856 — Mst_CertificateGroup
 /// (WA_Mst_CertificateGroup_Get + hỗ trợ lưu/cập nhật partial PUT anti-wipe cho danh mục nhóm chứng chỉ).
 /// </summary>
-public class MstCertificateGroupController(AppDbContext db) : Controller
+public class MstCertificateGroupController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstCertificateGroup")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Nhóm chứng chỉ (Mst_CertificateGroup)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

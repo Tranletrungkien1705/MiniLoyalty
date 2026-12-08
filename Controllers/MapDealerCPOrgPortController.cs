@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MapDealerCPOrgController.cs &amp; Master.Loyalty.cs:4502-5250 — Map_DealerCP_Org
 /// (WA_Map_DealerCP_Org_Get / WA_Map_DealerCP_Org_Save + partial PUT anti-wipe + Delete).
 /// </summary>
-public class MapDealerCPOrgController(AppDbContext db) : Controller
+public class MapDealerCPOrgController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MapDealerCPOrg")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Ánh xạ Đại lý - Tổ chức (Map_DealerCP_Org)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

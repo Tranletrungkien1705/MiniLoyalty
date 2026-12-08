@@ -11,14 +11,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 CrdCardTransactionInCreaseController.cs, Crd_CardTransactionInCreaseController.cs &amp; Report.cs:11903-12523
 /// — Tra cứu &amp; kết xuất giao dịch tích điểm theo kỳ phân bổ tiêu điểm &amp; hết hạn điểm.
 /// </summary>
-public class CrdCardTransactionInCreaseController(AppDbContext db) : Controller
+public class CrdCardTransactionInCreaseController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/CrdCardTransactionInCrease")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Giao dịch tích điểm (Crd_CardTransactionInCrease)";
-        return View();
-    }
 
     private static string DefaultPeriodMonth() => new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1).ToString("yyyy-MM-dd");
 

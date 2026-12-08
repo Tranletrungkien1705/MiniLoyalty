@@ -10,7 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 Crd_CardTransactionController.cs — Crd_CardTransaction (Search, SearchDetailCrdDealUsePromotion, Export
 /// + Create giao dịch tích/tiêu điểm với công thức quy đổi & cập nhật số dư thẻ/hội viên).
 /// </summary>
-public class CrdCardTransactionController(AppDbContext db) : Controller
+public class CrdCardTransactionController(AppDbContext db) : ControllerBase
 {
     public const double UnitPointToMoney = 0.001; // 1 điểm / 1.000 VNĐ
 
@@ -45,13 +45,6 @@ public class CrdCardTransactionController(AppDbContext db) : Controller
         LoyaltyConst.DealPointType.DiscountRO,
         LoyaltyConst.DealPointType.VoucherTSN
     };
-
-    [HttpGet("/CrdCardTransaction")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Giao dịch điểm thẻ (Crd_CardTransaction)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

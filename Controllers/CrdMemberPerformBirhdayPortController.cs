@@ -11,14 +11,8 @@ namespace MiniLoyalty.Controllers;
 /// — Quét tặng điểm sinh nhật (BIRTHDAY, phân bổ theo tỷ lệ đại lý phát sinh SERVICETURN trong 1 năm trước)
 ///   và tặng voucher sinh nhật (VOUCHERTSN, nguồn SUPPORT). Giữ nguyên chính tả Birhday của nguồn.
 /// </summary>
-public class CrdMemberPerformBirhdayController(AppDbContext db) : Controller
+public class CrdMemberPerformBirhdayController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/CrdMemberPerformBirhday")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Tặng điểm & Voucher sinh nhật (Crd_MemberPerformBirhday)";
-        return View();
-    }
 
     [HttpGet("/api/crd-member-perform-birthday/list")]
     public async Task<IActionResult> List()

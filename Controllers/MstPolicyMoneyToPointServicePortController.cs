@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstPolicyMoneyToPointServiceController.cs &amp; Master.Loyalty.cs:17574-18460 — Mst_PolicyMoneyToPointService &amp; Mst_PolicyMoneyToPointServiceDtl
 /// (WA_Mst_PolicyMoneyToPointService_Get / WA_Mst_PolicyMoneyToPointService_Save + Validate DiscountRate 0..100 + deactivate old policies + partial PUT anti-wipe).
 /// </summary>
-public class MstPolicyMoneyToPointServiceController(AppDbContext db) : Controller
+public class MstPolicyMoneyToPointServiceController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstPolicyMoneyToPointService")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Chính sách Quy đổi Tiền → Điểm DV (Mst_PolicyMoneyToPointService)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

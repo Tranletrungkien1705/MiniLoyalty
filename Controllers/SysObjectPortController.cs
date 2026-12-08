@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 SysObjectController.cs &amp; System.cs:14832-15260 — Sys_Object
 /// (WA_Sys_Object_Get / GetAllMenuActive / GetAllMenuButtonActive / GetFunctionActive / GetFunctionByObjectCode).
 /// </summary>
-public class SysObjectController(AppDbContext db) : Controller
+public class SysObjectController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/SysObject")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Đối tượng phân quyền (Sys_Object)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

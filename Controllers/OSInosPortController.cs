@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 OSInosController.cs — OS_Inos_Package, OS_Inos_Org, OS_Inos_OrgLicense,
 /// OS_Inos_OrgSolution, OS_Inos_Order, OS_Inos_User, OS_Inos_DiscountCode.
 /// </summary>
-public class OSInosController(AppDbContext db) : Controller
+public class OSInosController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/OSInos")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Quản trị gói & Tổ chức Inos (OSInos)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

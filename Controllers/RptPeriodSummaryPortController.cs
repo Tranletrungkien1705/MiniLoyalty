@@ -11,14 +11,8 @@ namespace MiniLoyalty.Controllers;
 /// Rpt_PeriodSummaryDtl_01, Rpt_PeriodSummary_Transaction, Rpt_PeriodSummary_TransactionExceptionally,
 /// RptPE_CrdTransationDeCreaseInstPeriodDtl (đủ 14 actions báo cáo đối soát &amp; xuất CSV/PDF).
 /// </summary>
-public class RptPeriodSummaryController(AppDbContext db) : Controller
+public class RptPeriodSummaryController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/RptPeriodSummary")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Báo cáo đối soát kỳ (Rpt_PeriodSummary)";
-        return View();
-    }
 
     private static string Csv(string? v) => "\"" + (v ?? "").Replace("\"", "\"\"") + "\"";
     private static string Fmt(double? v) => (v ?? 0).ToString("0.##");

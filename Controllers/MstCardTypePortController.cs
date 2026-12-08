@@ -11,14 +11,8 @@ namespace MiniLoyalty.Controllers;
 /// (WA_Mst_CardType_Get, WA_Mst_CardType_Create, WA_Mst_CardType_Update, WA_Mst_CardType_Delete,
 /// Search, GetAllActive, GetByCardType, DeleteMultiple, Export, ExportTemplate).
 /// </summary>
-public class MstCardTypeController(AppDbContext db) : Controller
+public class MstCardTypeController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstCardType")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Hạng thẻ (Mst_CardType)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

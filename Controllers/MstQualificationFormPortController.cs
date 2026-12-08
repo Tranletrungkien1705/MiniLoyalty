@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstQualificationFormController.cs &amp; MasterData.cs:44031-44409 — Mst_QualificationForm
 /// (WA_Mst_QualificationForm_Get / Search / GetAllActive).
 /// </summary>
-public class MstQualificationFormController(AppDbContext db) : Controller
+public class MstQualificationFormController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstQualificationForm")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Hình thức đào tạo (Mst_QualificationForm)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

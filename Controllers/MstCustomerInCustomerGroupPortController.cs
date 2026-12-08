@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstCustomerInCustomerGroupController.cs &amp; Master.1.cs:6950-7331 — Mst_CustomerInCustomerGroup
 /// (WA_Mst_CustomerInCustomerGroup_Save + Get enrich Mst_Customer &amp; Mst_CustomerGroup với multi-org key $"{OrgID}|{Code}" + anti-wipe).
 /// </summary>
-public class MstCustomerInCustomerGroupController(AppDbContext db) : Controller
+public class MstCustomerInCustomerGroupController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstCustomerInCustomerGroup")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Khách hàng trong Nhóm KH (Mst_CustomerInCustomerGroup)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

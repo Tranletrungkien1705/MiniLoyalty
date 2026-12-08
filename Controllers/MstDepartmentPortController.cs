@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstDepartmentController.cs &amp; Master.cs:29275-30970 — Mst_Department
 /// (WA_Mst_Department_Get / Create / Update / Delete / DeleteMultiple + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
-public class MstDepartmentController(AppDbContext db) : Controller
+public class MstDepartmentController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstDepartment")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Phòng ban (Mst_Department)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

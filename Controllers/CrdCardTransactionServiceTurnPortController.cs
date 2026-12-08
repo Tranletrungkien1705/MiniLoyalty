@@ -11,14 +11,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 CrdCardTransactionServiceTurnController.cs, Crd_CardTransactionServiceTurnController.cs &amp; Report.cs:12527-13010
 /// — Báo cáo giao dịch tính lượt dịch vụ (SERVICETURN) kết hợp đối chiếu tiêu điểm RO (POINTUSE) &amp; ngưỡng khả dụng kỳ trước.
 /// </summary>
-public class CrdCardTransactionServiceTurnController(AppDbContext db) : Controller
+public class CrdCardTransactionServiceTurnController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/CrdCardTransactionServiceTurn")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Giao dịch lượt dịch vụ (Crd_CardTransactionServiceTurn)";
-        return View();
-    }
 
     private async Task<(bool Ok, string? ErrorCode, string? ErrorMessage, List<object> Rows)> QueryServiceTurnAsync(ServiceTurnSearchReq req)
     {

@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstEthnicCategoryController.cs &amp; MasterData.cs:41808 — Mst_EthnicCategory
 /// (WA_Mst_EthnicCategory_Get / Search / GetAllActive).
 /// </summary>
-public class MstEthnicCategoryController(AppDbContext db) : Controller
+public class MstEthnicCategoryController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstEthnicCategory")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Dân tộc (Mst_EthnicCategory)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

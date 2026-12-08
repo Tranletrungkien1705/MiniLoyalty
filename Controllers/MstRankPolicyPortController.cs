@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstRankPolicyController.cs &amp; Master.Loyalty.cs:6770-7600 — Mst_RankPolicy
 /// (WA_Mst_RankPolicy_Get / WA_Mst_RankPolicy_Save + auto tính End = Next.Begin - 1 + Scoped anti-wipe + partial PUT Ft_Cols_Upd).
 /// </summary>
-public class MstRankPolicyController(AppDbContext db) : Controller
+public class MstRankPolicyController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstRankPolicy")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Chính sách Xếp hạng Thẻ (Mst_RankPolicy)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

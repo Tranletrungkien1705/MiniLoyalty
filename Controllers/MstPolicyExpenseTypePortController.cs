@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstPolicyExpenseTypeController.cs &amp; Master.Loyalty.cs:7876-8600 — Mst_PolicyExpenseType
 /// (WA_Mst_PolicyExpenseType_Get / WA_Mst_PolicyExpenseType_Save + validate DiscountRate 0..100 &amp; FlagDiscount!='1'=>DiscountRate==0 + Scoped anti-wipe + partial PUT Ft_Cols_Upd).
 /// </summary>
-public class MstPolicyExpenseTypeController(AppDbContext db) : Controller
+public class MstPolicyExpenseTypeController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstPolicyExpenseType")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Chính sách Đối tượng Thanh toán (Mst_PolicyExpenseType)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

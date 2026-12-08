@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstPurchaseTypeController.cs &amp; Master.Loyalty.cs:22016-22315 — Mst_PurchaseType
 /// (WA_Mst_PurchaseType_Get / Search / GetAllActive).
 /// </summary>
-public class MstPurchaseTypeController(AppDbContext db) : Controller
+public class MstPurchaseTypeController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstPurchaseType")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Loại hình mua xe (Mst_PurchaseType)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

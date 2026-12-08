@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstOrgController.cs &amp; MasterData.Org.cs:29-1055 — Mst_Org
 /// (WA_Mst_Org_Get / Search / GetAllActive / GetAllOrg / GetOrgsNotInSolution + Create / Update / Delete).
 /// </summary>
-public class MstOrgController(AppDbContext db) : Controller
+public class MstOrgController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstOrg")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Tổ chức (Mst_Org)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

@@ -11,14 +11,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 Crd_CardRankController.cs — Crd_CardRank (Search/CalcRank theo luật 20260810,
 /// SearchForMember, ApproveRankKeep, ApproveRankDown, ApproveRankUp, Export + quản lý Mst_RankPolicy).
 /// </summary>
-public class CrdCardRankController(AppDbContext db) : Controller
+public class CrdCardRankController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/CrdCardRank")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Xét hạng & Lịch sử hạng thẻ (Crd_CardRank)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {

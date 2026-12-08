@@ -9,14 +9,8 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstAreaController.cs &amp; Master.1.cs:172-1032 — Mst_Area
 /// (WA_Mst_Area_Get / WA_Mst_Area_Save chống self-cycle &amp; ancestor-cycle parent + partial PUT anti-wipe).
 /// </summary>
-public class MstAreaController(AppDbContext db) : Controller
+public class MstAreaController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/MstArea")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Danh mục Khu vực (Mst_Area)";
-        return View();
-    }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();

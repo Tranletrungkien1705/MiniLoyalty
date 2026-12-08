@@ -214,7 +214,8 @@ public static class Seeder
         typeof(MstQualificationFormEntity),
         typeof(MstReligionCategoryEntity),
         typeof(MstResignReasonEntity),
-        typeof(MstSkillGroupEntity)
+        typeof(MstSkillGroupEntity),
+        typeof(CrdAdjustmentRequestEntity)
     ];
 
     /// <summary>
@@ -1255,7 +1256,7 @@ public static class Seeder
                 }
             };
             foreach (var u in seededUsers)
-                u.UserPassword = PasswordSecurity.Hash(u, "idocNet@123");
+                u.UserPassword = PasswordSecurity.Hash(u, "Admin@123");
             db.SysUsers.AddRange(seededUsers);
             db.SysUserInGroups.AddRange(
                 new SysUserInGroupEntity { GroupCode = "SYSADMIN", UserCode = "admin@htv.vn", MST = "0100100001", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },

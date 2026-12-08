@@ -11,14 +11,8 @@ namespace MiniLoyalty.Controllers;
 /// (WA_OSCarSv_Crd_MemberVoucher_Get, Issue/VOUCHERXM, Use/VOUCHERSD + RptPE_MemberVoucherDeCreaseInst,
 /// Search, Report, ExportRpt 15 cột chuẩn nguồn).
 /// </summary>
-public class CrdMemberVoucherController(AppDbContext db) : Controller
+public class CrdMemberVoucherController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("/CrdMemberVoucher")]
-    public IActionResult Index()
-    {
-        ViewData["Title"] = "Voucher hội viên (Crd_MemberVoucher)";
-        return View();
-    }
 
     private static string LikePat(string raw)
     {
@@ -311,6 +305,115 @@ public class CrdMemberVoucherController(AppDbContext db) : Controller
             MemberPointVoucher = member.PointVoucher,
             Data = new { Crd_MemberVoucher = proj[0], AutoId = vtx.AutoId }
         });
+    }
+
+    // =========================================================================
+    // 3b. BatchIssue (Phát hành lô Voucher theo danh sách hội viên / hạng / đại lý)
+    // =========================================================================
+    [HttpPost("/api/crd-member-voucher/batch-issue")]
+    public async Task<IActionResult> BatchIssue([FromBody] BatchVoucherIssueReq? req)
+    {
+        if (req == null || req.PointVCTotal <= 0)
+            return BadRequest(new { Success = false, Message = "PointVCTotal phải > 0." });
+
+        var q = db.CrdMembers.Where(m => m.RegisStatus == LoyaltyConst.RegisStatus.Finish && m.MemberStatus == LoyaltyConst.MemberStatus.Approve);
+        if (req.MemberNos is { Count: > 0 })
+        {
+            var targets = req.MemberNos.Select(x => x.Trim()).Where(x => x != "").ToList();
+            q = q.Where(m => targets.Contains(m.MemberNo));
+        }
+        if (!string.IsNullOrWhiteSpace(req.CardTypeUse))
+        {
+            var ct = req.CardTypeUse.Trim();
+            q = q.Where(m => m.CardTypeUse == ct);
+        }
+        if (!string.IsNullOrWhiteSpace(req.DLCodeRegis))
+        {
+            var dl = req.DLCodeRegis.Trim();
+            q = q.Where(m => m.DLCodeRegis == dl);
+        }
+
+        var members = await q.Take(200).ToListAsync();
+        if (members.Count == 0)
+            return BadRequest(new { Success = false, Message = "Không có hội viên hợp lệ khớp điều kiện phát hành." });
+
+        var now = NowUtc();
+        var today = TodayStr();
+        var actor = Actor(req.Actor);
+        var expire = string.IsNullOrWhiteSpace(req.PointExpireDate) ? DateTime.UtcNow.AddMonths(6).ToString("yyyy-MM-dd") : req.PointExpireDate.Trim();
+        var ptLimit = req.PointVCLimit ?? req.PointVCTotal;
+        var qtyLimit = req.QtyUseVCLimit ?? 1;
+        var prmCode = string.IsNullOrWhiteSpace(req.PrmVoucherCode) ? "PRM-VC-BATCH" : req.PrmVoucherCode.Trim();
+
+        var issuedNos = new List<string>();
+        foreach (var member in members)
+        {
+            var vcNo = $"VCB-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
+            issuedNos.Add(vcNo);
+            db.CrdMemberVouchers.Add(new CrdMemberVoucherEntity
+            {
+                MemberNo = member.MemberNo,
+                VoucherNo = vcNo,
+                NetworkID = member.NetworkID,
+                PointVCTotal = req.PointVCTotal,
+                PointActualVCTotal = req.PointVCTotal,
+                PointVCRemain = req.PointVCTotal,
+                PointActualVCRemain = req.PointVCTotal,
+                PointVCLimit = ptLimit,
+                PointExpireDate = expire,
+                QtyUseVCLimit = qtyLimit,
+                QtyUseVCRemain = qtyLimit,
+                FlagActive = "1",
+                VoucherStatus = "AVAILABLE",
+                CreateDTimeUTC = now,
+                CreateBy = actor,
+                LUDTimeUTC = now,
+                LUBy = actor,
+                LogLUDTimeUTC = now,
+                LogLUBy = actor
+            });
+
+            member.PointVoucher = (member.PointVoucher ?? 0) + req.PointVCTotal;
+            member.PointActualVoucher = (member.PointActualVoucher ?? 0) + req.PointVCTotal;
+            member.LUDTimeUTC = now;
+            member.LUBy = actor;
+
+            db.CrdMemberVoucherTransactions.Add(new CrdMemberVoucherTransactionEntity
+            {
+                RefNo = vcNo,
+                NetworkID = member.NetworkID,
+                OrgID = member.OrgID,
+                DLCode = member.DLCodeRegis,
+                MemberNo = member.MemberNo,
+                CardNo = $"{member.MemberNo}-01",
+                CardTypeUse = member.CardTypeUse,
+                CardTypeInit = member.CardTypeInit,
+                DealPointType = LoyaltyConst.DealPointType.VoucherXM,
+                PrmVoucherCode = prmCode,
+                EffDateStart = today,
+                EffDateEnd = expire,
+                PointChTotal = req.PointVCTotal,
+                PointActualChTotal = req.PointVCTotal,
+                PointVCRemain = req.PointVCTotal,
+                PointActualVCRemain = req.PointVCTotal,
+                PointVCLimit = ptLimit,
+                PointExpiryDate = expire,
+                PointVCMemberRemain = member.PointVoucher,
+                PointActualVCMemberRM = member.PointActualVoucher,
+                QtyUseVCLimit = qtyLimit,
+                QtyUseVCRemain = qtyLimit,
+                CreateDate = today,
+                CreateDTimeUTC = now,
+                CreateBy = actor,
+                LUDTimeUTC = now,
+                LUBy = actor,
+                LogLUDTimeUTC = now,
+                LogLUBy = actor
+            });
+        }
+
+        await db.SaveChangesAsync();
+        return Ok(new { Success = true, IssuedCount = issuedNos.Count, VoucherNos = issuedNos });
     }
 
     // =========================================================================
@@ -688,6 +791,19 @@ public class MemberVoucherIssueReq
     public string? PrmVoucherCode { get; set; }
     public string? DLCode { get; set; }
     public string? RefCode00 { get; set; }
+    public string? Actor { get; set; }
+}
+
+public class BatchVoucherIssueReq
+{
+    public List<string>? MemberNos { get; set; }
+    public string? CardTypeUse { get; set; }
+    public string? DLCodeRegis { get; set; }
+    public string? PrmVoucherCode { get; set; }
+    public double PointVCTotal { get; set; } = 500;
+    public double? PointVCLimit { get; set; }
+    public double? QtyUseVCLimit { get; set; } = 1;
+    public string? PointExpireDate { get; set; }
     public string? Actor { get; set; }
 }
 public class MemberVoucherUseReq
