@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { api, fmtDateTime, fmtMoney, fmtNum, todayIso } from '../api'
 import { CollapsibleFilterBar, DetailDrawer } from '../components/EnterprisePrimitives'
 import { Flash, Modal, Pager, PickerField, PopupPickerModal, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
+import { useVinaPageExport } from '../vinacore-ui/components/VinaPageExportContext'
 
 export default function PointTransactionsPage() {
   const [sp] = useSearchParams()
@@ -23,10 +24,6 @@ export default function PointTransactionsPage() {
           <div>
             <h1 className="card-title">Giao dịch Điểm, FIFO &amp; Quyết toán Dịch vụ RO</h1>
             <div className="muted">Tích/Tiêu điểm (1 điểm = 1.000₫) · Hết hạn FIFO &amp; Đảo bút toán · Quyết toán RO đa dòng &amp; Duyệt hủy 4 mắt</div>
-          </div>
-          <div className="row">
-            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyXlsx().catch(e => flash(false, e.message))}>Xuất Excel (.xlsx)</button>
-            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyPdf().catch(e => flash(false, e.message))}>In / Tải PDF</button>
           </div>
         </div>
 
@@ -67,6 +64,43 @@ function CardTransactionsTab({ flash }) {
     finally { setLoading(false) }
   }
   useEffect(() => { load(filter) }, [filter.Ft_PageIndex, filter.Ft_PageSize])
+
+  useVinaPageExport({
+    label: 'Sổ cái Giao dịch Điểm',
+    onExcel: () => api.exportTableXlsx({
+      title: 'SỔ CÁI GIAO DỊCH ĐIỂM HỘI VIÊN',
+      sheetName: 'SoCaiDiem',
+      fileName: 'so-cai-giao-dich-diem.xlsx',
+      columns: [
+        { header: 'Mã GD', key: 'refNo', width: 18 },
+        { header: 'Số thẻ', key: 'cardNo', width: 16 },
+        { header: 'Mã HV', key: 'memberNo', width: 14 },
+        { header: 'Tên HV', key: 'cm_MemberName', width: 22 },
+        { header: 'Hạng', key: 'cardTypeUse', width: 10 },
+        { header: 'Loại GD', key: 'dealPointType', width: 16 },
+        { header: 'Số tiền', key: 'amountChTotal', width: 15, align: 'right' },
+        { header: 'Điểm biến động', key: 'pointChTotal', width: 14, align: 'right' },
+        { header: 'Đại lý', key: 'dlCode', width: 12 },
+        { header: 'Thời gian UTC', key: 'createDTimeUTC', width: 18 }
+      ],
+      rows
+    }),
+    onPdf: () => api.exportTablePdf({
+      title: 'SỔ CÁI GIAO DỊCH ĐIỂM HỘI VIÊN',
+      subtitle: `${rows.length} giao dịch hiển thị (Tổng ${total})`,
+      fileName: 'so-cai-giao-dich-diem.pdf',
+      columns: [
+        { header: 'Mã GD', key: 'refNo', width: 16 },
+        { header: 'Số thẻ', key: 'cardNo', width: 15 },
+        { header: 'Hội viên', key: 'cm_MemberName', width: 20 },
+        { header: 'Loại GD', key: 'dealPointType', width: 14 },
+        { header: 'Số tiền', key: 'amountChTotal', width: 14, align: 'right' },
+        { header: 'Điểm ±', key: 'pointChTotal', width: 12, align: 'right' },
+        { header: 'Đại lý', key: 'dlCode', width: 10 }
+      ],
+      rows
+    })
+  }, [rows, total])
 
   const doReverse = async (t) => {
     try {
@@ -300,6 +334,40 @@ function DealSerRoTab({ flash }) {
 
   const pagedRows = useMemo(() => rows.slice((page - 1) * pageSize, page * pageSize), [rows, page, pageSize])
 
+  useVinaPageExport({
+    label: 'Quyết toán Dịch vụ RO & Hủy 4 mắt',
+    onExcel: () => api.exportTableXlsx({
+      title: 'QUYẾT TOÁN DỊCH VỤ RO (CRD_DEALSERRO)',
+      sheetName: 'DealSerRO',
+      fileName: 'quyet-toan-ro.xlsx',
+      columns: [
+        { header: 'Số RO', key: 'dealSerRONo', width: 18 },
+        { header: 'Đại lý', key: 'dlCode', width: 12 },
+        { header: 'Mã HV', key: 'memberNo', width: 14 },
+        { header: 'Số thẻ', key: 'cardNo', width: 16 },
+        { header: 'Tổng RO', key: 'totalAmountRO', width: 16, align: 'right' },
+        { header: 'Điểm tích', key: 'pointTotal', width: 14, align: 'right' },
+        { header: 'Chiết khấu', key: 'totalDiscount', width: 16, align: 'right' },
+        { header: 'Trạng thái', key: 'dealSerROStatus', width: 14 }
+      ],
+      rows
+    }),
+    onPdf: () => api.exportTablePdf({
+      title: 'QUYẾT TOÁN DỊCH VỤ RO (CRD_DEALSERRO)',
+      subtitle: `Tổng cộng ${rows.length} phiếu RO`,
+      fileName: 'quyet-toan-ro.pdf',
+      columns: [
+        { header: 'Số RO', key: 'dealSerRONo', width: 16 },
+        { header: 'ĐL', key: 'dlCode', width: 10 },
+        { header: 'Mã HV', key: 'memberNo', width: 13 },
+        { header: 'Tổng RO', key: 'totalAmountRO', width: 15, align: 'right' },
+        { header: 'Điểm tích', key: 'pointTotal', width: 12, align: 'right' },
+        { header: 'Trạng thái', key: 'dealSerROStatus', width: 12 }
+      ],
+      rows
+    })
+  }, [rows])
+
   return (
     <div>
       <div className="toolbar">
@@ -312,44 +380,6 @@ function DealSerRoTab({ flash }) {
           </div>
         )}
         <div className="sp" />
-        <button
-          type="button"
-          className="btn ghost sm"
-          onClick={() => api.exportTableXlsx({
-            title: 'Quyết toán Dịch vụ RO (Crd_DealSerRO)',
-            sheetName: 'DealSerRO',
-            fileName: 'quyet-toan-ro.xlsx',
-            columns: [
-              { header: 'Số RO', key: 'dealSerRONo', width: 18 },
-              { header: 'Đại lý', key: 'dlCode', width: 12 },
-              { header: 'Mã HV', key: 'memberNo', width: 14 },
-              { header: 'Số thẻ', key: 'cardNo', width: 16 },
-              { header: 'Tổng RO', key: 'totalAmountRO', width: 16, align: 'right' },
-              { header: 'Điểm tích', key: 'pointTotal', width: 14, align: 'right' },
-              { header: 'Chiết khấu', key: 'totalDiscount', width: 16, align: 'right' },
-              { header: 'Trạng thái', key: 'dealSerROStatus', width: 14 }
-            ],
-            rows
-          }).catch(e => flash(false, e.message))}
-        >Xuất Excel (.xlsx)</button>
-        <button
-          type="button"
-          className="btn ghost sm"
-          onClick={() => api.exportTablePdf({
-            title: 'Quyết toán Dịch vụ RO (Crd_DealSerRO)',
-            subtitle: `Tổng cộng ${rows.length} phiếu RO`,
-            fileName: 'quyet-toan-ro.pdf',
-            columns: [
-              { header: 'Số RO', key: 'dealSerRONo', width: 16 },
-              { header: 'ĐL', key: 'dlCode', width: 10 },
-              { header: 'Mã HV', key: 'memberNo', width: 13 },
-              { header: 'Tổng RO', key: 'totalAmountRO', width: 15, align: 'right' },
-              { header: 'Điểm tích', key: 'pointTotal', width: 12, align: 'right' },
-              { header: 'Trạng thái', key: 'dealSerROStatus', width: 12 }
-            ],
-            rows
-          }).catch(e => flash(false, e.message))}
-        >In / Tải PDF</button>
         <button type="button" className="btn sm" onClick={() => setShowForm(true)}>+ Tạo &amp; Quyết toán RO đa dòng</button>
       </div>
 
@@ -647,6 +677,43 @@ function FifoExpiryTab({ flash }) {
   const batches = data?.batches || []
   const paged = useMemo(() => batches.slice((page - 1) * pageSize, page * pageSize), [batches, page, pageSize])
 
+  useVinaPageExport({
+    label: 'Hết hạn FIFO & Lô điểm',
+    onExcel: () => api.exportTableXlsx({
+      title: 'BÁO CÁO LÔ ĐIỂM FIFO & TUỔI THỌ ĐIỂM',
+      sheetName: 'FifoBatches',
+      fileName: 'fifo-lo-diem.xlsx',
+      columns: [
+        { header: 'AutoId', key: 'autoId', width: 10 },
+        { header: 'Mã GD', key: 'refNo', width: 18 },
+        { header: 'Mã HV', key: 'memberNo', width: 14 },
+        { header: 'Loại GD', key: 'dealPointType', width: 16 },
+        { header: 'Điểm đầu', key: 'pointInit', width: 12, align: 'right' },
+        { header: 'Đã tiêu', key: 'pointAllocated', width: 12, align: 'right' },
+        { header: 'Hết hạn', key: 'pointExpired', width: 12, align: 'right' },
+        { header: 'Còn dư', key: 'pointRemain', width: 12, align: 'right' },
+        { header: 'Ngày hết hạn', key: 'pointExpiryDTime', width: 16 },
+        { header: 'Nhóm tuổi', key: 'agingBucket', width: 12 }
+      ],
+      rows: batches
+    }),
+    onPdf: () => api.exportTablePdf({
+      title: 'BÁO CÁO LÔ ĐIỂM FIFO & TUỔI THỌ ĐIỂM',
+      subtitle: `${batches.length} lô điểm · Còn dư ${fmtNum(data?.totalRemainPoints ?? 0)} điểm`,
+      fileName: 'fifo-lo-diem.pdf',
+      columns: [
+        { header: 'Mã GD', key: 'refNo', width: 16 },
+        { header: 'Mã HV', key: 'memberNo', width: 14 },
+        { header: 'Loại', key: 'dealPointType', width: 14 },
+        { header: 'Đầu kỳ', key: 'pointInit', width: 12, align: 'right' },
+        { header: 'Còn dư', key: 'pointRemain', width: 12, align: 'right' },
+        { header: 'Hết hạn', key: 'pointExpiryDTime', width: 15 },
+        { header: 'Tuổi', key: 'agingBucket', width: 11 }
+      ],
+      rows: batches
+    })
+  }, [batches, data?.totalRemainPoints])
+
   return (
     <div>
       <div className="kpi-grid" style={{ marginBottom: 14 }}>
@@ -662,28 +729,6 @@ function FifoExpiryTab({ flash }) {
         <button type="button" id="btn-run-fifo" className="btn sm" disabled={running} onClick={runExpiry}>
           {running ? 'Đang xử lý FIFO...' : 'Chạy Engine Hết hạn FIFO'}
         </button>
-        <button
-          type="button"
-          className="btn ghost sm"
-          onClick={() => api.exportTableXlsx({
-            title: 'Báo cáo Lô điểm FIFO & Tuổi thọ điểm',
-            sheetName: 'FifoBatches',
-            fileName: 'fifo-lo-diem.xlsx',
-            columns: [
-              { header: 'AutoId', key: 'autoId', width: 10 },
-              { header: 'Mã GD', key: 'refNo', width: 18 },
-              { header: 'Mã HV', key: 'memberNo', width: 14 },
-              { header: 'Loại GD', key: 'dealPointType', width: 16 },
-              { header: 'Điểm đầu', key: 'pointInit', width: 12, align: 'right' },
-              { header: 'Đã tiêu', key: 'pointAllocated', width: 12, align: 'right' },
-              { header: 'Hết hạn', key: 'pointExpired', width: 12, align: 'right' },
-              { header: 'Còn dư', key: 'pointRemain', width: 12, align: 'right' },
-              { header: 'Ngày hết hạn', key: 'pointExpiryDTime', width: 16 },
-              { header: 'Nhóm tuổi', key: 'agingBucket', width: 12 }
-            ],
-            rows: batches
-          }).catch(e => flash(false, e.message))}
-        >Xuất Excel (.xlsx)</button>
       </div>
 
       <div className="table-wrap">
@@ -728,6 +773,52 @@ function BatchPointTab({ flash }) {
     } catch (e) { flash(false, e.message) }
   }
   useEffect(() => { load() }, [])
+
+  const batchSummaryRows = [
+    { batchType: 'Tích điểm Mua xe mới', count: addCands.length, status: 'Sẵn sàng quét' },
+    { batchType: 'Chính sách Tặng điểm Sinh nhật', count: bdayCands.length, status: 'Đang hiệu lực' },
+  ]
+  const batchExportRows = addCands.length > 0 ? addCands : batchSummaryRows
+
+  useVinaPageExport({
+    label: 'Tích điểm Mua xe & Sinh nhật',
+    onExcel: () => api.exportTableXlsx({
+      title: 'DANH SÁCH QUÉT TÍCH ĐIỂM MUA XE & SINH NHẬT',
+      sheetName: 'QuetDiem',
+      fileName: 'tich-diem-mua-xe-sinh-nhat.xlsx',
+      columns: addCands.length > 0
+        ? [
+            { header: 'Mã HV', key: 'memberNo', width: 16 },
+            { header: 'Tên hội viên', key: 'memberName', width: 26 },
+            { header: 'SĐT', key: 'phoneNo', width: 15 },
+            { header: 'Đại lý ĐK', key: 'dlCodeRegis', width: 14 },
+          ]
+        : [
+            { header: 'Nghiệp vụ quét lô', key: 'batchType', width: 34 },
+            { header: 'Số lượng', key: 'count', width: 14, align: 'right' },
+            { header: 'Trạng thái', key: 'status', width: 20 },
+          ],
+      rows: batchExportRows
+    }),
+    onPdf: () => api.exportTablePdf({
+      title: 'DANH SÁCH QUÉT TÍCH ĐIỂM MUA XE & SINH NHẬT',
+      subtitle: `${addCands.length} ứng viên mua xe · ${bdayCands.length} chính sách sinh nhật`,
+      fileName: 'tich-diem-mua-xe-sinh-nhat.pdf',
+      columns: addCands.length > 0
+        ? [
+            { header: 'Mã HV', key: 'memberNo', width: 16 },
+            { header: 'Tên hội viên', key: 'memberName', width: 28 },
+            { header: 'SĐT', key: 'phoneNo', width: 16 },
+            { header: 'Đại lý', key: 'dlCodeRegis', width: 14 },
+          ]
+        : [
+            { header: 'Nghiệp vụ quét lô', key: 'batchType', width: 36 },
+            { header: 'Số lượng', key: 'count', width: 14, align: 'right' },
+            { header: 'Trạng thái', key: 'status', width: 22 },
+          ],
+      rows: batchExportRows
+    })
+  }, [addCands, bdayCands.length])
 
   const runAddPoint = async () => {
     try {

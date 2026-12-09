@@ -7,6 +7,7 @@ import { useSearchParams } from 'react-router-dom'
 import { api, fmtDate, fmtDateTime, fmtNum, todayIso } from '../api'
 import { CollapsibleFilterBar, DetailDrawer, Icon, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
 import { Flash, Modal, Pager, PickerField, PopupPickerModal, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
+import { useVinaPageExport } from '../vinacore-ui/components/VinaPageExportContext'
 
 const PRM_STEPS = ['Khởi tạo', 'Phê duyệt (A)', 'Hiệu lực (F)']
 function prmStepIndex(status) {
@@ -41,10 +42,6 @@ export default function PromotionsVouchersPage({ initialTab = 'promo' }) {
           <div>
             <h1 className="card-title">Chương trình Ưu đãi &amp; Voucher</h1>
             <div className="muted">Thiết lập chương trình ưu đãi theo hạng thẻ, tặng Voucher / điểm mua xe mới và ghi nhận sử dụng ưu đãi tại xưởng 3S</div>
-          </div>
-          <div className="row">
-            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyXlsx().catch(e => flash(false, e.message))}>Xuất Excel (.xlsx)</button>
-            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyPdf().catch(e => flash(false, e.message))}>In / Tải PDF</button>
           </div>
         </div>
 
@@ -93,6 +90,36 @@ function PromoProgramsTab({ flash }) {
   }
   useEffect(() => { load('', '') }, [])
 
+  useVinaPageExport({
+    label: 'Chương trình Ưu đãi theo Hạng thẻ',
+    onExcel: () => api.exportTableXlsx({
+      title: 'DANH SÁCH CHƯƠNG TRÌNH ƯU ĐÃI THEO HẠNG THẺ',
+      sheetName: 'Promotions',
+      fileName: 'chuong-trinh-uu-dai.xlsx',
+      columns: [
+        { header: 'Mã CT', key: 'prProgramCode', width: 16 },
+        { header: 'Tên chương trình', key: 'prProgramName', width: 32 },
+        { header: 'Từ ngày', key: 'effDateStart', width: 14 },
+        { header: 'Đến ngày', key: 'effDateEnd', width: 14 },
+        { header: 'Trạng thái', key: 'flagActive', width: 12 }
+      ],
+      rows
+    }),
+    onPdf: () => api.exportTablePdf({
+      title: 'DANH SÁCH CHƯƠNG TRÌNH ƯU ĐÃI THEO HẠNG THẺ',
+      subtitle: `${rows.length} chương trình ưu đãi`,
+      fileName: 'chuong-trinh-uu-dai.pdf',
+      columns: [
+        { header: 'Mã CT', key: 'prProgramCode', width: 16 },
+        { header: 'Tên chương trình', key: 'prProgramName', width: 34 },
+        { header: 'Từ ngày', key: 'effDateStart', width: 14 },
+        { header: 'Đến ngày', key: 'effDateEnd', width: 14 },
+        { header: 'TT', key: 'flagActive', width: 10 }
+      ],
+      rows
+    })
+  }, [rows])
+
   const del = async (code) => {
     try {
       await api.promoDelete({ PrProgramCode: code })
@@ -110,26 +137,7 @@ function PromoProgramsTab({ flash }) {
         onSearch={() => load(kw, flagActive)}
         onReset={() => { setKw(''); setFlagActive(''); load('', '') }}
         headerActions={
-          <div className="row" style={{ gap: 6 }}>
-            <button
-              type="button"
-              className="btn ghost xs"
-              onClick={() => api.exportTableXlsx({
-                title: 'Danh sách Chương trình Ưu đãi',
-                sheetName: 'Promotions',
-                fileName: 'chuong-trinh-uu-dai.xlsx',
-                columns: [
-                  { header: 'Mã CT', key: 'prProgramCode', width: 16 },
-                  { header: 'Tên chương trình', key: 'prProgramName', width: 28 },
-                  { header: 'Từ ngày', key: 'effDateStart', width: 14 },
-                  { header: 'Đến ngày', key: 'effDateEnd', width: 14 },
-                  { header: 'Trạng thái', key: 'flagActive', width: 12 }
-                ],
-                rows
-              }).catch(e => flash(false, e.message))}
-            >Xuất Excel (.xlsx)</button>
-            <button type="button" id="btn-new-promo" className="btn xs" onClick={() => setShowCreate(true)}>+ Tạo Chương trình Ưu đãi</button>
-          </div>
+          <button type="button" id="btn-new-promo" className="btn xs" onClick={() => setShowCreate(true)}>+ Tạo Chương trình Ưu đãi</button>
         }
       >
         <div><label>Mã / Tên chương trình</label><input value={kw} onChange={e => setKw(e.target.value)} onKeyDown={e => e.key === 'Enter' && load(kw, flagActive)} placeholder="PRM-..." /></div>
@@ -340,6 +348,37 @@ function VoucherNewCarTab({ flash }) {
     finally { setLoading(false) }
   }
   useEffect(() => { load(filter) }, [])
+
+  useVinaPageExport({
+    label: 'CT Tặng Voucher Xe mới',
+    onExcel: () => api.exportTableXlsx({
+      title: 'CHƯƠNG TRÌNH TẶNG VOUCHER XE MỚI',
+      sheetName: 'VoucherXeMoi',
+      fileName: 'ct-voucher-xe-moi.xlsx',
+      columns: [
+        { header: 'Mã CT', key: 'prmVoucherCode', width: 18 },
+        { header: 'Tên chương trình', key: 'prmVoucherName', width: 32 },
+        { header: 'Bắt đầu', key: 'effDateStart', width: 14 },
+        { header: 'Kết thúc', key: 'effDateEnd', width: 14 },
+        { header: 'Điểm chung', key: 'pointVoucherAllModel', width: 14, align: 'right' },
+        { header: 'Trạng thái', key: 'prmVoucherStatus', width: 14 }
+      ],
+      rows
+    }),
+    onPdf: () => api.exportTablePdf({
+      title: 'CHƯƠNG TRÌNH TẶNG VOUCHER XE MỚI',
+      subtitle: `${rows.length} chương trình`,
+      fileName: 'ct-voucher-xe-moi.pdf',
+      columns: [
+        { header: 'Mã CT', key: 'prmVoucherCode', width: 16 },
+        { header: 'Tên chương trình', key: 'prmVoucherName', width: 32 },
+        { header: 'Từ ngày', key: 'effDateStart', width: 14 },
+        { header: 'Đến ngày', key: 'effDateEnd', width: 14 },
+        { header: 'Trạng thái', key: 'prmVoucherStatus', width: 14 }
+      ],
+      rows
+    })
+  }, [rows])
 
   const openDetail = async (code) => {
     try {
@@ -635,6 +674,38 @@ export function CarNewPointsTab({ flash }) {
   }
   useEffect(() => { load(filter) }, [])
 
+  useVinaPageExport({
+    label: 'CT Tặng Điểm Xe mới',
+    onExcel: () => api.exportTableXlsx({
+      title: 'CHƯƠNG TRÌNH TẶNG ĐIỂM XE MỚI',
+      sheetName: 'DiemXeMoi',
+      fileName: 'ct-diem-xe-moi.xlsx',
+      columns: [
+        { header: 'Đại lý', key: 'dlcpCode', width: 12 },
+        { header: 'Mã CT', key: 'prmcnCode', width: 16 },
+        { header: 'Tên chương trình', key: 'prmcnName', width: 32 },
+        { header: 'Từ ngày', key: 'effDateStart', width: 14 },
+        { header: 'Đến ngày', key: 'effDateEnd', width: 14 },
+        { header: 'Điểm chung', key: 'pointValAllModel', width: 14, align: 'right' },
+        { header: 'Trạng thái', key: 'prmcnStatus', width: 14 }
+      ],
+      rows
+    }),
+    onPdf: () => api.exportTablePdf({
+      title: 'CHƯƠNG TRÌNH TẶNG ĐIỂM XE MỚI',
+      subtitle: `${rows.length} chương trình`,
+      fileName: 'ct-diem-xe-moi.pdf',
+      columns: [
+        { header: 'ĐL', key: 'dlcpCode', width: 10 },
+        { header: 'Mã CT', key: 'prmcnCode', width: 16 },
+        { header: 'Tên chương trình', key: 'prmcnName', width: 32 },
+        { header: 'Từ ngày', key: 'effDateStart', width: 14 },
+        { header: 'Trạng thái', key: 'prmcnStatus', width: 14 }
+      ],
+      rows
+    })
+  }, [rows])
+
   const openDetail = async (codeSys) => {
     try {
       const r = await api.prmCarNewByCode(codeSys)
@@ -903,6 +974,40 @@ function MemberVoucherTab({ flash }) {
   }
   useEffect(() => { load('') }, [])
 
+  useVinaPageExport({
+    label: 'Quản lý Voucher Hội viên',
+    onExcel: () => api.exportTableXlsx({
+      title: 'DANH SÁCH E-VOUCHER HỘI VIÊN',
+      sheetName: 'VoucherHoiVien',
+      fileName: 'voucher-hoi-vien.xlsx',
+      columns: [
+        { header: 'Mã Voucher', key: 'voucherNo', width: 18 },
+        { header: 'Mã HV', key: 'memberNo', width: 14 },
+        { header: 'Tên hội viên', key: 'memberName', width: 24 },
+        { header: 'Tổng điểm', key: 'pointVCTotal', width: 14, align: 'right' },
+        { header: 'Còn lại', key: 'pointVCRemain', width: 14, align: 'right' },
+        { header: 'Giới hạn/lần', key: 'pointVCLimit', width: 14, align: 'right' },
+        { header: 'Hết hạn', key: 'pointExpireDate', width: 14 },
+        { header: 'Trạng thái', key: 'voucherStatus', width: 14 }
+      ],
+      rows: vouchers
+    }),
+    onPdf: () => api.exportTablePdf({
+      title: 'DANH SÁCH E-VOUCHER HỘI VIÊN',
+      subtitle: `${vouchers.length} E-Voucher · ${txs.length} giao dịch sử dụng`,
+      fileName: 'voucher-hoi-vien.pdf',
+      columns: [
+        { header: 'Mã Voucher', key: 'voucherNo', width: 18 },
+        { header: 'Hội viên', key: 'memberName', width: 24 },
+        { header: 'Tổng điểm', key: 'pointVCTotal', width: 14, align: 'right' },
+        { header: 'Còn lại', key: 'pointVCRemain', width: 14, align: 'right' },
+        { header: 'Hết hạn', key: 'pointExpireDate', width: 14 },
+        { header: 'Trạng thái', key: 'voucherStatus', width: 14 }
+      ],
+      rows: vouchers
+    })
+  }, [vouchers, txs.length])
+
   const pagedVouchers = useMemo(() => vouchers.slice((page - 1) * pageSize, page * pageSize), [vouchers, page, pageSize])
 
   return (
@@ -1091,6 +1196,37 @@ function DealUsePromotionTab({ flash }) {
     } catch (e) { flash(false, e.message) }
   }
   useEffect(() => { loadDeals() }, [])
+
+  useVinaPageExport({
+    label: 'Ghi nhận Sử dụng Ưu đãi',
+    onExcel: () => api.exportTableXlsx({
+      title: 'LỊCH SỬ PHIẾU SỬ DỤNG ƯU ĐÃI HỘI VIÊN',
+      sheetName: 'SuDungUuDai',
+      fileName: 'su-dung-uu-dai-hoi-vien.xlsx',
+      columns: [
+        { header: 'Số phiếu', key: 'dealUsePrmNo', width: 18 },
+        { header: 'Mã kỳ thẻ', key: 'cardNo', width: 16 },
+        { header: 'Mã HV', key: 'memberNo', width: 14 },
+        { header: 'Tên hội viên', key: 'memberName', width: 24 },
+        { header: 'Đại lý', key: 'dlcpCode', width: 12 },
+        { header: 'Thời gian', key: 'usePrmDTime', width: 20 }
+      ],
+      rows: deals
+    }),
+    onPdf: () => api.exportTablePdf({
+      title: 'LỊCH SỬ PHIẾU SỬ DỤNG ƯU ĐÃI HỘI VIÊN',
+      subtitle: `${deals.length} lượt ghi nhận ưu đãi`,
+      fileName: 'su-dung-uu-dai-hoi-vien.pdf',
+      columns: [
+        { header: 'Số phiếu', key: 'dealUsePrmNo', width: 18 },
+        { header: 'Mã kỳ thẻ', key: 'cardNo', width: 16 },
+        { header: 'Hội viên', key: 'memberName', width: 26 },
+        { header: 'Đại lý', key: 'dlcpCode', width: 12 },
+        { header: 'Thời gian', key: 'usePrmDTime', width: 18 }
+      ],
+      rows: deals
+    })
+  }, [deals])
 
   const lookupByPhone = async () => {
     if (!phoneNo.trim()) return flash(false, 'Vui lòng nhập Số điện thoại để tra cứu.')

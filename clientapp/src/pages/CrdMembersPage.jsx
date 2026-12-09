@@ -9,6 +9,7 @@ import { api, downloadCsv, fmtNum } from '../api'
 import { CollapsibleFilterBar, Icon, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
 import MemberDetailDrawer from '../components/MemberDetailDrawer'
 import { Flash, Modal, Pager, PickerField, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
+import { useVinaPageExport } from '../vinacore-ui/components/VinaPageExportContext'
 
 const MEMBER_STEPS = ['Khởi tạo', 'Đại lý duyệt', 'HTV duyệt', 'Kích hoạt thẻ']
 function memberStepIndex(status) {
@@ -93,6 +94,44 @@ export default function CrdMembersPage() {
     load(empty, false)
   }
 
+  useVinaPageExport({
+    label: 'Danh sách Hội viên Loyalty',
+    onExcel: () => api.exportTableXlsx({
+      title: 'DANH SÁCH HỘI VIÊN HYUNDAI MEMBERSHIP LOYALTY',
+      sheetName: 'HoiVienLoyalty',
+      fileName: 'danh-sach-hoi-vien-loyalty.xlsx',
+      columns: [
+        { header: 'Mã hội viên', key: 'memberNo', width: 16 },
+        { header: 'Mã kỳ thẻ', key: 'cc_CardNo', width: 16 },
+        { header: 'Tên hội viên', key: 'memberName', width: 26 },
+        { header: 'SĐT', key: 'phoneNo', width: 14 },
+        { header: 'Biển số xe', key: 'carNo', width: 14 },
+        { header: 'Số khung (VIN)', key: 'vin', width: 20 },
+        { header: 'Đại lý ĐK', key: 'dlCodeRegis', width: 12 },
+        { header: 'Hạng SD', key: 'cardTypeUse', width: 10 },
+        { header: 'Điểm khả dụng', key: 'pointAvail', width: 14, align: 'right' },
+        { header: 'Trạng thái ĐK', key: 'regisStatus', width: 14 }
+      ],
+      rows
+    }),
+    onPdf: () => api.exportTablePdf({
+      title: 'DANH SÁCH HỘI VIÊN HYUNDAI MEMBERSHIP LOYALTY',
+      subtitle: `${rows.length} hội viên hiển thị (Tổng ${total})`,
+      fileName: 'danh-sach-hoi-vien-loyalty.pdf',
+      columns: [
+        { header: 'Mã HV', key: 'memberNo', width: 14 },
+        { header: 'Tên hội viên', key: 'memberName', width: 24 },
+        { header: 'SĐT', key: 'phoneNo', width: 13 },
+        { header: 'Biển số', key: 'carNo', width: 12 },
+        { header: 'Hạng', key: 'cardTypeUse', width: 8 },
+        { header: 'Điểm KD', key: 'pointAvail', width: 12, align: 'right' },
+        { header: 'Trạng thái', key: 'regisStatus', width: 12 }
+      ],
+      rows,
+      orientation: 'landscape'
+    })
+  }, [rows, total])
+
   return (
     <div>
       <div className="card">
@@ -102,8 +141,6 @@ export default function CrdMembersPage() {
             <div className="muted">Tra cứu hồ sơ 3S, luồng phê duyệt 2 cấp (Đại lý → HTV → Hoàn tất) và xem chi tiết 9 phân mục hội viên</div>
           </div>
           <div className="row">
-            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyXlsx().catch(e => flash(false, e.message))}>Xuất Excel (.xlsx)</button>
-            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyPdf().catch(e => flash(false, e.message))}>In / Tải PDF</button>
             <button type="button" className="btn ghost sm" onClick={() => downloadCsv('/api/crd-member/export', filter)}>Xuất CSV</button>
             <button type="button" id="btn-open-member-create" className="btn sm" onClick={() => setShowCreate(true)}>+ Đăng ký Hội viên</button>
           </div>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { lookups } from '../api'
 
 export function Flash({ msg, onClose }) {
@@ -55,8 +55,27 @@ export function RankBadge({ rank }) {
 }
 
 export function Modal({ title, onClose, size = '', top = false, footer, children }) {
+  const downOnBackdrop = useRef(false)
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose?.()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
   return (
-    <div className={`modal-bg ${top ? 'top' : ''}`} onClick={onClose}>
+    <div
+      className={`modal-bg ${top ? 'top' : ''}`}
+      onMouseDown={e => { downOnBackdrop.current = e.target === e.currentTarget }}
+      onClick={e => {
+        if (downOnBackdrop.current && e.target === e.currentTarget) onClose?.()
+        downOnBackdrop.current = false
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
       <div className={`modal ${size}`} onClick={e => e.stopPropagation()}>
         <div className="modal-head">
           <h2>{title}</h2>

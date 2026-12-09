@@ -149,16 +149,13 @@ public sealed class LoyaltyExportService : ILoyaltyExportService
         lock (FontLock)
         {
             if (_fontResolverInitialized) return;
-            if (GlobalFontSettings.FontResolver is null)
+            try
             {
-                try
-                {
-                    GlobalFontSettings.FontResolver = new UnicodePdfFontResolver();
-                }
-                catch (InvalidOperationException)
-                {
-                    // FontResolver already settled in process
-                }
+                GlobalFontSettings.FontResolver = new UnicodePdfFontResolver();
+            }
+            catch (InvalidOperationException)
+            {
+                // FontResolver already settled in process
             }
             _fontResolverInitialized = true;
         }

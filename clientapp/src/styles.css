@@ -70,19 +70,14 @@ body {
 .ml-brand-name { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap; }
 .ml-brand-sub { font-size: 10px; color: rgba(255,255,255,0.78); font-weight: 500; white-space: nowrap; }
 
-.ml-top-tabs { display: flex; align-items: stretch; gap: 2px; height: 100%; flex: 1; min-width: 0; padding: 0 4px; overflow-x: auto; scrollbar-width: none; }
-.ml-top-tabs::-webkit-scrollbar { display: none; }
-.ml-top-tab {
-  border: none; background: transparent; color: rgba(255,255,255,0.88);
-  padding: 0 10px; font-family: inherit; font-size: 13px; font-weight: 600;
-  cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
-  position: relative; transition: color .14s, background .14s;
+.vc-top-context {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+  border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);
+  color: rgba(255,255,255,0.94); font-size: 12px; font-weight: 600; white-space: nowrap;
+  max-width: 34vw; overflow: hidden; text-overflow: ellipsis;
 }
-.ml-top-tab:hover { color: #fff; background: rgba(255,255,255,0.1); }
-.ml-top-tab.active { color: #fff; font-weight: 700; }
-.ml-top-tab.active::after {
-  content: ''; position: absolute; left: 8px; right: 8px; bottom: 0; height: 3px;
-  background: #ffffff; border-radius: 3px 3px 0 0;
+.ml-top-btn.export {
+  background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.38); font-weight: 700;
 }
 
 .ml-top-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
@@ -104,7 +99,6 @@ body {
 @media (max-width: 1320px) {
   .ml-brand-sub { display: none; }
   .ml-kbd { display: none; }
-  .ml-top-tab { padding: 0 8px; font-size: 12.5px; }
 }
 
 .ml-body { display: flex; flex: 1; min-height: calc(100vh - 56px); }
@@ -533,8 +527,8 @@ tbody tr.clickable { cursor: pointer; }
 @media (max-width: 768px) {
   .ml-shell, .ml-body, .ml-main, .content-body, .content { min-width: 0; max-width: 100%; overflow-x: clip; }
   .ml-topbar { height: auto; min-height: 54px; padding: 8px 12px; flex-wrap: wrap; row-gap: 6px; }
-  .ml-top-tabs { order: 3; flex: 1 1 100%; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-  .ml-top-label, .ml-user-badge { display: none; }
+  .vc-top-context { display: none; }
+  .ml-top-label { display: none; }
   .ml-subbar { padding: 10px 12px; }
   .content-body, .content { padding: 12px; }
   .kpi-grid, .kpi-mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

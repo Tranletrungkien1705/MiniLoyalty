@@ -4,6 +4,7 @@ import { api, downloadCsv, exportRowsToCsv, extractList } from '../api'
 import { CollapsibleFilterBar, DetailDrawer, SkeletonRows } from '../components/EnterprisePrimitives'
 import { CATALOG_REGISTRY } from '../data/catalogRegistry'
 import { Flash, Modal, Pager, PickerField, StatusBadge, getPropCI } from '../components/UiKit'
+import { useVinaPageExport } from '../vinacore-ui/components/VinaPageExportContext'
 
 function detectPickerType(fieldName = '') {
   const n = fieldName.toLowerCase()
@@ -111,6 +112,26 @@ export default function GenericModulePage() {
 
   const activeFilterCount = Object.values(filters).filter(v => v !== undefined && v !== null && String(v).trim() !== '').length
 
+  useVinaPageExport({
+    label: mod.title,
+    onExcel: () => api.exportTableXlsx({
+      title: mod.title,
+      sheetName: mod.code || 'DanhMucMaster',
+      fileName: `${mod.code || mod.id}.xlsx`,
+      columns: cols.map(c => ({ header: c, key: c, width: 20 })),
+      rows
+    }),
+    onPdf: () => api.exportTablePdf({
+      title: mod.title,
+      subtitle: `Phân hệ ${mod.code || mod.id} · ${rows.length} bản ghi`,
+      sheetName: mod.code || 'DanhMucMaster',
+      fileName: `${mod.code || mod.id}.pdf`,
+      columns: cols.slice(0, 10).map(c => ({ header: c, key: c, width: 16 })),
+      rows,
+      orientation: 'landscape'
+    })
+  }, [mod.id, mod.code, mod.title, cols, rows])
+
   return (
     <div className="card">
       <div className="card-header">
@@ -125,33 +146,6 @@ export default function GenericModulePage() {
             onClick={() => setShowColPicker(v => !v)}
           >
             Cột hiển thị ({cols.length}/{allCols.length})
-          </button>
-          <button
-            type="button"
-            className="btn ghost sm"
-            onClick={() => api.exportTableXlsx({
-              title: mod.title,
-              sheetName: mod.code || 'DanhMucMaster',
-              fileName: `${mod.code || mod.id}.xlsx`,
-              columns: cols.map(c => ({ header: c, key: c, width: 20 })),
-              rows
-            }).catch(e => flash(false, e.message))}
-          >
-            Xuất Excel (.xlsx)
-          </button>
-          <button
-            type="button"
-            className="btn ghost sm"
-            onClick={() => api.exportTablePdf({
-              title: mod.title,
-              subtitle: `Phân hệ ${mod.code || mod.id} · ${rows.length} bản ghi`,
-              sheetName: mod.code || 'DanhMucMaster',
-              fileName: `${mod.code || mod.id}.pdf`,
-              columns: cols.slice(0, 10).map(c => ({ header: c, key: c, width: 16 })),
-              rows
-            }).catch(e => flash(false, e.message))}
-          >
-            In / Tải PDF
           </button>
           {mod.createPath && (
             <button type="button" className="btn sm" onClick={() => {

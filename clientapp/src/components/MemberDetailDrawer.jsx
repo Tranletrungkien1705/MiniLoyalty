@@ -4,7 +4,7 @@
  * 1. Hội viên | 2. Điểm | 3. Xét hạng | 4. Ưu đãi | 5. Lượt dịch vụ |
  * 6. Đại lý truy vấn | 7. Voucher | 8. Chiết khấu dịch vụ | 9. Lịch sử đổi TT
  */
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { api, fmtDate, fmtDateTime, fmtMoney, fmtNum } from '../api'
 import { Icon, WorkflowStepper } from './EnterprisePrimitives'
 import { Flash, Modal, PickerField, PopupPickerModal, RankBadge, StatusBadge, getPropCI } from './UiKit'
@@ -336,6 +336,7 @@ export default function MemberDetailDrawer({ member, initialTab = 'info', onClos
     })
   }, [changeHist, histFrom, histTo])
 
+  const downOnDrawerBackdrop = useRef(false)
   if (!member) return null
 
   const cardNo = cardDetail?.cardNo || member.cc_CardNo || `${memberNo}-01`
@@ -359,7 +360,17 @@ export default function MemberDetailDrawer({ member, initialTab = 'info', onClos
   }
 
   return (
-    <div className="drawer-bg" onClick={onClose} role="dialog" aria-modal="true" aria-label={`Chi tiết hội viên ${memberNo}`}>
+    <div
+      className="drawer-bg"
+      onMouseDown={e => { downOnDrawerBackdrop.current = e.target === e.currentTarget }}
+      onClick={e => {
+        if (downOnDrawerBackdrop.current && e.target === e.currentTarget) onClose?.()
+        downOnDrawerBackdrop.current = false
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Chi tiết hội viên ${memberNo}`}
+    >
       <div className="drawer-panel" onClick={e => e.stopPropagation()} id="member-detail-drawer" data-ready={!loadingMain && !tabLoading ? '1' : '0'}>
         {/* Sticky Top Header + Context Strip + 9 Tabs */}
         <div className="drawer-sticky-top">

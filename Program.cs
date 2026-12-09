@@ -1,10 +1,17 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
 using MiniLoyalty.Services;
 using Serilog;
 using VinaCore.Core;
+using VinaCore.Core.Auth;
+
+JwtSecurityTokenHandler.DefaultMapInboundClaims = false;
 
 // Npgsql: DateTime (Kind Local/Unspecified) '' timestamp without time zone (khong phai timestamptz)
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
@@ -33,8 +40,40 @@ builder.Services.AddScoped<IFifoPointExpiryService, FifoPointExpiryService>();
 builder.Services.AddScoped<ILoyaltyBiService, LoyaltyBiService>();
 builder.Services.AddFleetObs();
 builder.Services.AddDataProtection();
+builder.Services.AddHttpClient();
 builder.Services.AddMiniLoyaltyVinaPlatform(conn);
 builder.Services.AddControllers();
+
+var ssoAuthority = Environment.GetEnvironmentVariable("SSO_AUTHORITY") ?? "https://minisso.onrender.com";
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =>
+    {
+        o.Authority = ssoAuthority;
+        o.RequireHttpsMetadata = ssoAuthority.StartsWith("https", StringComparison.OrdinalIgnoreCase);
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = ssoAuthority,
+            ValidateAudience = false,
+            ValidateLifetime = true,
+            NameClaimType = "name",
+            RoleClaimType = "role"
+        };
+        o.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = ctx =>
+            {
+                if (string.IsNullOrEmpty(ctx.Token)
+                    && ctx.Request.Cookies.TryGetValue("vc_access_token", out var tok)
+                    && !string.IsNullOrWhiteSpace(tok))
+                {
+                    ctx.Token = tok;
+                }
+                return Task.CompletedTask;
+            }
+        };
+    });
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -84,7 +123,19 @@ fwdOptions.KnownProxies.Clear();
 app.UseForwardedHeaders(fwdOptions);
 
 app.UseFleetObs();
-FleetObs.ReportLicense(Environment.GetEnvironmentVariable("SSO_AUTHORITY") ?? "https://minisso.onrender.com", "miniloyalty");
+FleetObs.ReportLicense(ssoAuthority, "miniloyalty");
+
+app.UseAuthentication();
+app.Use(async (ctx, next) =>
+{
+    if (!(ctx.User?.Identity?.IsAuthenticated ?? false))
+    {
+        var cookieUser = LoyaltyCopilotPlatformExtensions.ResolveCookiePrincipal(ctx);
+        if (cookieUser is not null) ctx.User = cookieUser;
+    }
+    await next();
+});
+app.UseAuthorization();
 
 // Multi-tenant: X-Api-Key → OrgId (đặt TRƯỚC khi AppDbContext của request được dựng, dùng scope tra cứu riêng).
 app.Use(async (ctx, next) =>
@@ -181,6 +232,10 @@ app.MapPost("/api/import/members", async (List<ImportMemberDto> rows, AppDbConte
 });
 
 app.MapControllers();
+app.MapVinaSsoAuthEndpoints(o =>
+{
+    o.Authority = ssoAuthority;
+});
 app.UseVinaCorePlatform();
 app.MapFallbackToFile("index.html");
 app.Run();

@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { api, fmtDateTime } from '../api'
 import { CollapsibleFilterBar, DetailDrawer, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
 import { Flash, Modal, Pager, PickerField, RankBadge, StatusBadge } from '../components/UiKit'
+import { useVinaPageExport } from '../vinacore-ui/components/VinaPageExportContext'
 
 const CHANGE_STEPS = ['Khởi tạo', 'Duyệt cấp 1 (A)', 'Hoàn tất cập nhật (F)']
 function changeStepIndex(status) {
@@ -73,6 +74,39 @@ export default function MemberChangeInfoPage() {
     return rows.slice(start, start + pageSize)
   }, [rows, page, pageSize])
 
+  useVinaPageExport({
+    label: 'Đề nghị Thay đổi Thông tin Hội viên',
+    onExcel: () => api.exportTableXlsx({
+      title: 'ĐỀ NGHỊ THAY ĐỔI THÔNG TIN HỘI VIÊN',
+      sheetName: 'ChangeInfo',
+      fileName: 'de-nghi-doi-thong-tin.xlsx',
+      columns: [
+        { header: 'Số đề nghị', key: 'requestNo', width: 20 },
+        { header: 'Mã HV', key: 'memberNo', width: 16 },
+        { header: 'Tên HV', key: 'cm_MemberName', width: 24 },
+        { header: 'Biển số', key: 'cm_CarNo', width: 14 },
+        { header: 'Đại lý YC', key: 'dlCodeRequest', width: 14 },
+        { header: 'Loại', key: 'requestType', width: 16 },
+        { header: 'Trạng thái', key: 'requestStatus', width: 14 }
+      ],
+      rows
+    }),
+    onPdf: () => api.exportTablePdf({
+      title: 'ĐỀ NGHỊ THAY ĐỔI THÔNG TIN HỘI VIÊN',
+      subtitle: `Tổng cộng ${rows.length} đề nghị`,
+      fileName: 'de-nghi-doi-thong-tin.pdf',
+      columns: [
+        { header: 'Số đề nghị', key: 'requestNo', width: 18 },
+        { header: 'Mã HV', key: 'memberNo', width: 14 },
+        { header: 'Tên HV', key: 'cm_MemberName', width: 22 },
+        { header: 'Đại lý', key: 'dlCodeRequest', width: 12 },
+        { header: 'Loại', key: 'requestType', width: 15 },
+        { header: 'Trạng thái', key: 'requestStatus', width: 14 }
+      ],
+      rows
+    })
+  }, [rows])
+
   return (
     <div>
       <div className="card">
@@ -82,43 +116,6 @@ export default function MemberChangeInfoPage() {
             <div className="muted">Quản lý đề nghị cập nhật hồ sơ hoặc hủy thẻ hội viên theo quy trình phê duyệt 2 cấp</div>
           </div>
           <div className="row">
-            <button
-              type="button"
-              className="btn ghost sm"
-              onClick={() => api.exportTableXlsx({
-                title: 'Đề nghị thay đổi thông tin hội viên',
-                sheetName: 'ChangeInfo',
-                fileName: 'de-nghi-doi-thong-tin.xlsx',
-                columns: [
-                  { header: 'Số đề nghị', key: 'requestNo', width: 20 },
-                  { header: 'Mã HV', key: 'memberNo', width: 16 },
-                  { header: 'Tên HV', key: 'cm_MemberName', width: 24 },
-                  { header: 'Biển số', key: 'cm_CarNo', width: 14 },
-                  { header: 'Đại lý YC', key: 'dlCodeRequest', width: 14 },
-                  { header: 'Loại', key: 'requestType', width: 16 },
-                  { header: 'Trạng thái', key: 'requestStatus', width: 14 }
-                ],
-                rows
-              }).catch(e => flash(false, e.message))}
-            >Xuất Excel (.xlsx)</button>
-            <button
-              type="button"
-              className="btn ghost sm"
-              onClick={() => api.exportTablePdf({
-                title: 'Đề nghị thay đổi thông tin hội viên',
-                subtitle: `Tổng cộng ${rows.length} đề nghị`,
-                fileName: 'de-nghi-doi-thong-tin.pdf',
-                columns: [
-                  { header: 'Số đề nghị', key: 'requestNo', width: 18 },
-                  { header: 'Mã HV', key: 'memberNo', width: 14 },
-                  { header: 'Tên HV', key: 'cm_MemberName', width: 22 },
-                  { header: 'Đại lý', key: 'dlCodeRequest', width: 12 },
-                  { header: 'Loại', key: 'requestType', width: 15 },
-                  { header: 'Trạng thái', key: 'requestStatus', width: 14 }
-                ],
-                rows
-              }).catch(e => flash(false, e.message))}
-            >In / Tải PDF</button>
             <button type="button" id="btn-new-change-req" className="btn sm" onClick={() => setShowCreate(true)}>+ Tạo đề nghị đổi TT</button>
           </div>
         </div>

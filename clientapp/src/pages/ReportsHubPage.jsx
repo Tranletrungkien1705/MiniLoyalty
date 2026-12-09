@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { api, fmtMoney, fmtNum, monthIso } from '../api'
 import { EnterpriseBarChart, EnterpriseDonutChart, Icon } from '../components/EnterprisePrimitives'
 import { Flash, Pager, PickerField } from '../components/UiKit'
+import { useVinaPageExport } from '../vinacore-ui/components/VinaPageExportContext'
 
 const REPORTS = [
   { id: 'biLiability', code: 'BI_Liability_Clearing', title: 'BI Nghĩa vụ Điểm & Bù trừ Đại lý', path: '/api/bi/liability-redemption', filters: ['DLCPCode', 'PeriodMonth'] },
@@ -124,6 +125,25 @@ export default function ReportsHubPage() {
     }))
   }, [biData])
 
+  useVinaPageExport({
+    label: active.title,
+    onExcel: () => api.exportTableXlsx({
+      title: active.title,
+      sheetName: active.code,
+      fileName: `${active.code}.xlsx`,
+      columns: cols.map(c => ({ header: colHeaderMap[c] || c, key: c, width: 20 })),
+      rows
+    }),
+    onPdf: () => api.exportTablePdf({
+      title: active.title,
+      subtitle: `Mã báo cáo: ${active.code} · ${rows.length} dòng`,
+      fileName: `${active.code}.pdf`,
+      columns: cols.slice(0, 10).map(c => ({ header: colHeaderMap[c] || c, key: c, width: 16 })),
+      rows,
+      orientation: 'landscape'
+    })
+  }, [active, cols, rows])
+
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '290px 1fr', gap: 16, alignItems: 'start' }}>
       <div className="card" style={{ padding: 12, position: 'sticky', top: 68 }}>
@@ -179,34 +199,6 @@ export default function ReportsHubPage() {
               }).catch(e => flash(false, e.message))}
             >
               PDF Phân bổ Điểm
-            </button>
-            <button
-              type="button"
-              className="btn ghost sm"
-              disabled={rows.length === 0}
-              onClick={() => api.exportTableXlsx({
-                title: active.title,
-                sheetName: active.code,
-                fileName: `${active.code}.xlsx`,
-                columns: cols.map(c => ({ header: colHeaderMap[c] || c, key: c, width: 20 })),
-                rows
-              }).catch(e => flash(false, e.message))}
-            >
-              Xuất Excel (.xlsx)
-            </button>
-            <button
-              type="button"
-              className="btn ghost sm"
-              disabled={rows.length === 0}
-              onClick={() => api.exportTablePdf({
-                title: active.title,
-                subtitle: `Mã báo cáo: ${active.code} · ${rows.length} dòng`,
-                fileName: `${active.code}.pdf`,
-                columns: cols.slice(0, 10).map(c => ({ header: colHeaderMap[c] || c, key: c, width: 16 })),
-                rows
-              }).catch(e => flash(false, e.message))}
-            >
-              In / Tải PDF
             </button>
           </div>
         </div>

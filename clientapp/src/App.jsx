@@ -1,9 +1,9 @@
 /**
- * App.jsx — Khung ứng dụng 2 tầng cho Hyundai Membership Loyalty.
- * - Top Navbar (#00703c, 56px): Brand Hyundai Membership + 5 Tab phân hệ chính + Ctrl+K + Cổng Khách hàng + User/Đăng xuất.
- * - Sub-Sidebar trái nền trắng (#ffffff, 236px, thu gọn được): hiển thị các mục con của Tab đang chọn + ô lọc nhanh.
+ * App.jsx — Khung ứng dụng thống nhất 1 menu cho Hyundai Membership Loyalty.
+ * - Top Navbar (#00703c, 56px): Hamburger mobile + Brand + Ngữ cảnh trang + Nút Xuất Excel (.xlsx) & In / Tải PDF (VinaPageExportContext) + Ctrl+K + Cổng KH + Tài khoản MiniSSO [tenant].
+ * - Left Sidebar (#ffffff, 236px, thu gọn được + Mobile Slide-Over Drawer): 4 Tầng Quy trình + Danh mục Master.
  */
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { api } from './api'
 import { CATALOG_REGISTRY } from './data/catalogRegistry'
@@ -20,9 +20,9 @@ import GenericModulePage from './pages/GenericModulePage'
 import SystemPortalPage from './pages/SystemPortalPage'
 import MemberChangeInfoPage from './pages/MemberChangeInfoPage'
 import './vinacore-ui/styles/vinacore-responsive.css'
-import { VinaCopilotDrawer, VinaConsentCheckbox, submitVinaConsent } from './vinacore-ui'
+import { VinaCopilotDrawer } from './vinacore-ui'
+import { VinaPageExportProvider, useVinaPageExportContext } from './vinacore-ui/components/VinaPageExportContext'
 
-/** Chọn icon SVG nét mảnh phù hợp cho từng nhóm danh bạ phân hệ. */
 function groupIcon(groupTitle = '') {
   if (groupTitle.includes('Hội viên')) return 'users'
   if (groupTitle.includes('Giao dịch')) return 'finance'
@@ -33,7 +33,6 @@ function groupIcon(groupTitle = '') {
   return 'layers'
 }
 
-/** Biểu tượng hamburger 3 gạch cho nút thu gọn/mở rộng sub-sidebar. */
 function HamburgerIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -92,13 +91,6 @@ function buildProcessTiers() {
     .filter(g => g.items.length > 0)
 
   return {
-    topTabs: [
-      { key: 'overview', label: 'Tổng quan', icon: 'dashboard', defaultPath: '/' },
-      { key: 'tier1', label: '1. Hội viên & Chính sách', icon: 'card', defaultPath: '/crd-members' },
-      { key: 'tier2', label: '2. Tích RO & E-Voucher', icon: 'gift', defaultPath: '/transactions?tab=ro' },
-      { key: 'tier3', label: '3. Duyệt 4 mắt & Bù trừ', icon: 'finance', defaultPath: '/reports?id=biLiability' },
-      { key: 'tier4', label: '4. FIFO, BI & Master', icon: 'chart', defaultPath: '/transactions?tab=fifo' },
-    ],
     tiers: [
       {
         key: 'tier1',
@@ -155,31 +147,32 @@ function buildProcessTiers() {
   }
 }
 
-/**
- * Khung giao diện Shell 2 tầng MiniLoyalty: Topbar xanh #00703c với 5 Tab + Left Sub-Sidebar nền trắng thu gọn được.
- * @param {{ user: object, onLogout: Function }} props
- */
-function Shell({ user, onLogout }) {
+function Shell({ user, ssoInfo, onLogout }) {
   const [navQuery, setNavQuery] = useState('')
   const [cmdOpen, setCmdOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const [consentOpen, setConsentOpen] = useState(false)
-  const [consentVal, setConsentVal] = useState({ consentProfileAndLogin: true, consentPreferencesAndAiHistory: true })
-  const [consentMsg, setConsentMsg] = useState('')
+  const [sessionModalOpen, setSessionModalOpen] = useState(false)
+  const [exportErr, setExportErr] = useState('')
+  const [exportBusy, setExportBusy] = useState('')
+  const downOnSessionBackdrop = useRef(false)
   const loc = useLocation()
   const nav = useNavigate()
+  const { exportConfig } = useVinaPageExportContext()
   const [masterOpen, setMasterOpen] = useState(() => loc.pathname.startsWith('/catalog/'))
+
+  const ssoAuthority = (ssoInfo?.ssoAuthority || 'https://minisso.onrender.com').replace(/\/$/, '')
 
   useEffect(() => {
     setMobileNavOpen(false)
+    setExportErr('')
     if (loc.pathname.startsWith('/catalog/')) setMasterOpen(true)
-  }, [loc.pathname])
+  }, [loc.pathname, loc.search])
 
-  const { topTabs, tiers, masterGroups } = useMemo(() => buildProcessTiers(), [])
+  const { tiers, masterGroups } = useMemo(() => buildProcessTiers(), [])
 
-  const findTabForPath = (pathname, search = '') => {
-    if (pathname === '/') return 'overview'
+  const findTierForPath = (pathname, search = '') => {
+    if (pathname === '/') return 'tier1'
     for (const tier of tiers) {
       if (tier.items.some(it => it.to !== '/' && isLinkMatched(it.to, { pathname, search }))) {
         return tier.key
@@ -190,13 +183,13 @@ function Shell({ user, onLogout }) {
     if (pathname.startsWith('/transactions')) return search.includes('tab=fifo') ? 'tier4' : search.includes('tab=tx') ? 'tier3' : 'tier2'
     if (pathname.startsWith('/promotions') || pathname.startsWith('/quick-loyalty')) return search.includes('tab=promo') || search.includes('tab=voucherNew') ? 'tier1' : 'tier2'
     if (pathname.startsWith('/crd-')) return 'tier1'
-    return 'overview'
+    return 'tier1'
   }
 
-  const [activeTab, setActiveTab] = useState(() => findTabForPath(loc.pathname, loc.search))
+  const [activeTier, setActiveTier] = useState(() => findTierForPath(loc.pathname, loc.search))
 
   useEffect(() => {
-    setActiveTab(findTabForPath(loc.pathname, loc.search))
+    setActiveTier(findTierForPath(loc.pathname, loc.search))
   }, [loc.pathname, loc.search, tiers])
 
   useEffect(() => {
@@ -204,11 +197,13 @@ function Shell({ user, onLogout }) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setCmdOpen(o => !o)
+      } else if (e.key === 'Escape' && sessionModalOpen) {
+        setSessionModalOpen(false)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [sessionModalOpen])
 
   const paletteItems = useMemo(() => {
     const list = []
@@ -225,11 +220,6 @@ function Shell({ user, onLogout }) {
     return list
   }, [tiers, masterGroups])
 
-  const currentTab = useMemo(
-    () => topTabs.find(t => t.key === activeTab) || topTabs[0],
-    [topTabs, activeTab]
-  )
-
   const activeCrumb = useMemo(() => {
     for (const tier of tiers) {
       const hit = tier.items.find(it => isLinkMatched(it.to, loc))
@@ -239,8 +229,8 @@ function Shell({ user, onLogout }) {
       const hit = g.items.find(it => loc.pathname === it.to)
       if (hit) return { tab: 'Danh mục Master', section: g.title, label: hit.label }
     }
-    return { tab: currentTab.label, section: '', label: 'Bảng điều hành' }
-  }, [tiers, masterGroups, loc, currentTab.label])
+    return { tab: 'Hyundai Membership', section: 'Điều hành', label: 'Bảng điều hành' }
+  }, [tiers, masterGroups, loc])
 
   const totalTabItems = useMemo(
     () => tiers.reduce((acc, t) => acc + t.items.length, 0) + CATALOG_REGISTRY.length,
@@ -257,12 +247,22 @@ function Shell({ user, onLogout }) {
     )
   }
 
-  const handleSelectTab = (tab) => {
-    setActiveTab(tab.key)
-    if (tab.key === 'tier4') setMasterOpen(true)
-    setNavQuery('')
-    nav(tab.defaultPath)
+  const runPageExport = async (kind) => {
+    const fn = kind === 'excel' ? exportConfig?.onExcel : exportConfig?.onPdf
+    if (!fn) return
+    setExportErr('')
+    setExportBusy(kind)
+    try {
+      await fn()
+    } catch (e) {
+      setExportErr(e?.message || 'Không thể xuất tệp ở màn hình này.')
+    } finally {
+      setExportBusy('')
+    }
   }
+
+  const tenantLabel = user?.tenant || user?.orgID || 'VinaCore'
+  const displayName = user?.userName || user?.name || user?.userCode || 'Quản trị viên'
 
   return (
     <div className="ml-shell">
@@ -280,22 +280,32 @@ function Shell({ user, onLogout }) {
           </NavLink>
         </div>
 
-        <nav className="ml-top-tabs" aria-label="Phân hệ chính">
-          {topTabs.map(tab => (
-            <button
-              key={tab.key}
-              type="button"
-              data-tab={tab.key}
-              className={`ml-top-tab ${activeTab === tab.key ? 'active' : ''}`}
-              onClick={() => handleSelectTab(tab)}
-            >
-              <Icon name={tab.icon} size={15} />
-              <span>{tab.label}</span>
-            </button>
-          ))}
-        </nav>
+        <div className="vc-top-context" title={`${activeCrumb.tab} · ${exportConfig?.label || activeCrumb.label}`}>
+          <span>{activeCrumb.tab}</span>
+          <span>/</span>
+          <b>{exportConfig?.label || activeCrumb.label}</b>
+        </div>
 
         <div className="ml-top-right">
+          <button
+            type="button"
+            className="ml-top-btn export"
+            disabled={!exportConfig?.onExcel || exportBusy === 'excel'}
+            onClick={() => runPageExport('excel')}
+            title={exportConfig?.label ? `Xuất Excel (.xlsx) — ${exportConfig.label}` : 'Xuất Excel (.xlsx)'}
+          >
+            {exportBusy === 'excel' ? 'Đang xuất...' : 'Xuất Excel (.xlsx)'}
+          </button>
+          <button
+            type="button"
+            className="ml-top-btn export"
+            disabled={!exportConfig?.onPdf || exportBusy === 'pdf'}
+            onClick={() => runPageExport('pdf')}
+            title={exportConfig?.label ? `In / Tải PDF — ${exportConfig.label}` : 'In / Tải PDF'}
+          >
+            {exportBusy === 'pdf' ? 'Đang in...' : 'In / Tải PDF'}
+          </button>
+
           <button
             type="button"
             id="btn-cmd-palette"
@@ -304,12 +314,12 @@ function Shell({ user, onLogout }) {
             title="Tìm nhanh phân hệ (Ctrl+K)"
           >
             <Icon name="search" size={14} />
-            <span className="ml-top-label">Tìm nhanh</span>
+            <span className="ml-top-label">Tìm</span>
             <span className="ml-kbd">Ctrl+K</span>
           </button>
 
           <a
-            href="https://minisso.onrender.com/customer"
+            href={`${ssoAuthority}/customer`}
             target="_blank"
             rel="noreferrer"
             className="ml-top-btn"
@@ -319,9 +329,15 @@ function Shell({ user, onLogout }) {
             <span className="ml-top-label">Cổng KH</span>
           </a>
 
-          <span className="ml-user-badge" title={user?.userCode}>
-            {user?.userName || user?.userCode}
-          </span>
+          <button
+            type="button"
+            className="ml-user-badge"
+            style={{ cursor: 'pointer' }}
+            onClick={() => setSessionModalOpen(true)}
+            title={`Phiên làm việc: [${tenantLabel}] ${displayName}`}
+          >
+            [{tenantLabel}] {displayName}
+          </button>
 
           <button type="button" id="btn-logout" className="ml-top-btn" onClick={onLogout}>
             Đăng xuất
@@ -373,7 +389,7 @@ function Shell({ user, onLogout }) {
               const showMaster = tier.key === 'tier4' && (masterOpen || Boolean(q) || loc.pathname.startsWith('/catalog/'))
               const masterMatchCount = masterGroups.reduce((acc, g) => acc + filterItems(g.items).length, 0)
               if (visible.length === 0 && !(tier.key === 'tier4' && masterMatchCount > 0)) return null
-              const isTierActive = activeTab === tier.key
+              const isTierActive = activeTier === tier.key
               return (
                 <div key={tier.key} className={`ml-tier-block ${isTierActive ? 'tier-active' : ''}`}>
                   <div className={`ml-tier-head tier-phase-${tier.phase}`} title={tier.title}>
@@ -437,7 +453,9 @@ function Shell({ user, onLogout }) {
           </nav>
 
           <div className="ml-sidebar-foot">
-            <span>{totalTabItems} chức năng</span>
+            <button type="button" onClick={() => { setSessionModalOpen(true); setMobileNavOpen(false) }} style={{ border: 'none', background: 'transparent', cursor: 'pointer', font: 'inherit', color: 'inherit', padding: 0 }}>
+              Tài khoản SSO
+            </button>
             <NavLink to="/system/about">Thông tin nền tảng</NavLink>
           </div>
         </aside>
@@ -449,17 +467,23 @@ function Shell({ user, onLogout }) {
               <span>/</span>
               <span>{activeCrumb.tab}</span>
               <span>/</span>
-              <strong>{activeCrumb.label}</strong>
+              <strong>{exportConfig?.label || activeCrumb.label}</strong>
             </div>
             <div className="row">
-              <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyXlsx().catch(e => alert(e.message))}>Xuất Excel (.xlsx)</button>
-              <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyPdf().catch(e => alert(e.message))}>In / Tải PDF</button>
               <button type="button" className="btn ghost sm" onClick={() => nav('/crd-members')}>+ Hội viên</button>
               <button type="button" className="btn ghost sm" onClick={() => nav('/transactions')}>+ Tích điểm / RO</button>
-              <button type="button" className="btn ghost sm" onClick={() => { setConsentMsg(''); setConsentOpen(true) }}>NĐ 13/2023</button>
               <button type="button" className="btn sm" onClick={() => nav('/reports')}>Báo cáo</button>
             </div>
           </div>
+
+          {exportErr && (
+            <div style={{ padding: '8px 20px 0' }}>
+              <div className="flash err" role="alert">
+                <span>{exportErr}</span>
+                <button type="button" className="btn xs gray" onClick={() => setExportErr('')}>×</button>
+              </div>
+            </div>
+          )}
 
           <main className="content-body">
             <Outlet />
@@ -467,54 +491,50 @@ function Shell({ user, onLogout }) {
         </div>
       </div>
 
-      {consentOpen && (
-        <div className="modal-bg top" onClick={() => setConsentOpen(false)}>
-          <div className="modal" role="dialog" aria-modal="true" aria-label="Đồng thuận NĐ 13/2023" onClick={e => e.stopPropagation()}>
+      {sessionModalOpen && (
+        <div
+          className="modal-bg top"
+          onMouseDown={e => { downOnSessionBackdrop.current = e.target === e.currentTarget }}
+          onClick={e => {
+            if (downOnSessionBackdrop.current && e.target === e.currentTarget) setSessionModalOpen(false)
+            downOnSessionBackdrop.current = false
+          }}
+        >
+          <div className="modal" role="dialog" aria-modal="true" aria-label="Thông tin Phiên đăng nhập MiniSSO" onClick={e => e.stopPropagation()}>
             <div className="modal-head">
-              <h2>Quản lý Đồng thuận Dữ liệu Cá nhân (NĐ 13/2023)</h2>
-              <button type="button" className="btn gray sm" onClick={() => setConsentOpen(false)}>Đóng</button>
+              <h2>Phiên làm việc &amp; Tài khoản MiniSSO</h2>
+              <button type="button" className="btn gray sm" onClick={() => setSessionModalOpen(false)}>Đóng</button>
             </div>
-            <div className="modal-body" style={{ display: 'grid', gap: 12 }}>
-              <div className="muted">Hội viên / Quản trị viên: <strong>{user?.userName || user?.userCode}</strong></div>
-              {consentMsg && <div className="flash ok" role="status"><span>{consentMsg}</span></div>}
-              <VinaConsentCheckbox
-                consentProfileAndLogin={consentVal.consentProfileAndLogin}
-                consentPreferencesAndAiHistory={consentVal.consentPreferencesAndAiHistory}
-                onChange={setConsentVal}
-              />
+            <div className="modal-body" style={{ display: 'grid', gap: 10 }}>
+              <div className="dl">
+                <div className="dl-item"><span className="k">Người dùng</span><span className="v">{displayName}</span></div>
+                <div className="dl-item"><span className="k">Email / Tài khoản</span><span className="v mono">{user?.email || user?.userCode || '—'}</span></div>
+                <div className="dl-item"><span className="k">Tổ chức / Tenant</span><span className="v"><b>{tenantLabel}</b></span></div>
+                <div className="dl-item"><span className="k">Vai trò</span><span className="v">{user?.position || (user?.roles || []).join(', ') || 'Loyalty'}</span></div>
+              </div>
             </div>
-            <div className="modal-foot">
-              <button type="button" className="btn gray sm" onClick={() => setConsentOpen(false)}>Đóng</button>
-              <button
-                type="button"
-                className="btn sm"
-                disabled={!consentVal.consentProfileAndLogin}
-                onClick={async () => {
-                  try {
-                    await submitVinaConsent('', {
-                      userId: user?.userCode || 'loyalty-user',
-                      email: user?.email || (String(user?.userCode || '').includes('@') ? user.userCode : `${user?.userCode || 'user'}@loyalty.vn`),
-                      fullName: user?.userName || user?.userCode || 'Loyalty User',
-                      role: user?.position || 'Loyalty',
-                      systemCode: 'MiniLoyalty',
-                      consentProfileAndLogin: consentVal.consentProfileAndLogin,
-                      consentPreferencesAndAiHistory: consentVal.consentPreferencesAndAiHistory
-                    })
-                    setConsentMsg('Đã lưu cập nhật đồng thuận NĐ 13/2023.')
-                  } catch (ex) {
-                    setConsentMsg(ex?.message || 'Lỗi lưu đồng thuận.')
-                  }
-                }}
-              >
-                Lưu đồng thuận
-              </button>
+            <div className="modal-foot" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+              <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                <a className="btn ghost sm" href={`${ssoAuthority}/privacy-consent`} target="_blank" rel="noreferrer">
+                  Đồng thuận NĐ 13 ↗
+                </a>
+                <a className="btn ghost sm" href={`${ssoAuthority}/portal`} target="_blank" rel="noreferrer">
+                  Cổng VinaCore ↗
+                </a>
+              </div>
+              <div className="row" style={{ gap: 6 }}>
+                <button type="button" className="btn gray sm" onClick={() => setSessionModalOpen(false)}>Đóng</button>
+                <button type="button" className="btn danger sm" onClick={() => { setSessionModalOpen(false); onLogout() }}>
+                  Đăng xuất
+                </button>
+              </div>
             </div>
           </div>
         </div>
       )}
 
       <VinaCopilotDrawer
-        key={user?.userCode || 'loyalty'}
+        key={user?.userCode || user?.email || 'loyalty'}
         botName="LoyaltyCopilot"
         roleLabel={user?.position || user?.userCode || 'CRM · Hội viên'}
         providerLabel="Gemini 3.5 Flash"
@@ -531,51 +551,89 @@ function Shell({ user, onLogout }) {
   )
 }
 
-/**
- * Component gốc quản lý trạng thái đăng nhập và định tuyến toàn bộ hệ thống.
- */
 export default function App() {
-  const [user, setUser] = useState(() => {
-    try {
-      const raw = localStorage.getItem('ml_user')
-      return raw ? JSON.parse(raw) : null
-    } catch { return null }
-  })
+  const [checking, setChecking] = useState(true)
+  const [user, setUser] = useState(null)
+  const [ssoInfo, setSsoInfo] = useState(null)
 
-  const handleLogin = (u) => {
-    localStorage.setItem('ml_user', JSON.stringify(u))
-    setUser(u)
+  const loadSession = async () => {
+    try {
+      const [ssoRes, meRes] = await Promise.allSettled([api.ssoSession(), api.me()])
+      const sso = ssoRes.status === 'fulfilled' ? ssoRes.value : null
+      const me = meRes.status === 'fulfilled' ? meRes.value : null
+      if (sso) setSsoInfo(sso)
+
+      if (sso?.authenticated && me?.user) {
+        setUser({ ...me.user, tenant: sso.tenant || me.user.orgID || 'VinaCore', roles: sso.roles, isSso: true })
+      } else if (sso?.authenticated) {
+        setUser({
+          userCode: sso.email || sso.name || 'sso-user',
+          userName: sso.name || sso.email || 'Quản trị viên',
+          email: sso.email || '',
+          tenant: sso.tenant || 'VinaCore',
+          roles: sso.roles || ['CRM'],
+          position: (sso.roles || []).join(', ') || 'Loyalty',
+          isSso: true,
+        })
+      } else if (me?.user) {
+        setUser({ ...me.user, tenant: me.user.orgID || 'VinaCore', isSso: false })
+      } else {
+        localStorage.removeItem('ml_user')
+        setUser(null)
+      }
+    } catch {
+      setUser(null)
+    } finally {
+      setChecking(false)
+    }
   }
 
-  const handleLogout = () => {
+  useEffect(() => {
+    loadSession()
+  }, [])
+
+  const handleLogin = (u) => {
+    const nextUser = { ...u, tenant: u.orgID || 'VinaCore', isSso: false }
+    localStorage.setItem('ml_user', JSON.stringify(nextUser))
+    setUser(nextUser)
+  }
+
+  const handleLogout = async () => {
     localStorage.removeItem('ml_user')
+    await Promise.allSettled([api.ssoLogout(), api.logout()])
     setUser(null)
   }
 
+  if (checking) {
+    return <div className="center muted" style={{ padding: 48 }}>Đang khởi tạo Hyundai Membership Loyalty...</div>
+  }
+
   if (!user) {
-    return <LoginPage onLoggedIn={handleLogin} />
+    return <LoginPage ssoInfo={ssoInfo} onLoggedIn={handleLogin} />
   }
 
   return (
-    <Routes>
-      <Route element={<Shell user={user} onLogout={handleLogout} />}>
-        <Route path="/" element={<DashboardPage />} />
-        <Route path="/crd-members" element={<CrdMembersPage />} />
-        <Route path="/crd-cards" element={<CrdCardsPage />} />
-        <Route path="/transactions" element={<PointTransactionsPage />} />
-        <Route path="/promotions" element={<PromotionsVouchersPage />} />
-        <Route path="/reports" element={<ReportsHubPage />} />
-        <Route path="/quick-loyalty" element={<QuickLoyaltyPage />} />
-        <Route path="/system/about" element={<SystemPortalPage initialTab="about" />} />
-        <Route path="/system/contact" element={<SystemPortalPage initialTab="contact" />} />
-        <Route path="/system/api-portal" element={<SystemPortalPage initialTab="portal" />} />
-        <Route path="/catalog/crd-member-change-info" element={<MemberChangeInfoPage />} />
-        <Route path="/catalog/prm-car-new" element={<PromotionsVouchersPage initialTab="carNew" />} />
-        <Route path="/catalog/prm-voucher-new-car" element={<PromotionsVouchersPage initialTab="voucherNew" />} />
-        <Route path="/catalog/crd-deal-use-promotion" element={<PromotionsVouchersPage initialTab="usePromo" />} />
-        <Route path="/catalog/:moduleId" element={<GenericModulePage />} />
-        <Route path="*" element={<DashboardPage />} />
-      </Route>
-    </Routes>
+    <VinaPageExportProvider>
+      <Routes>
+        <Route element={<Shell user={user} ssoInfo={ssoInfo} onLogout={handleLogout} />}>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/crd-members" element={<CrdMembersPage />} />
+          <Route path="/crd-cards" element={<CrdCardsPage />} />
+          <Route path="/transactions" element={<PointTransactionsPage />} />
+          <Route path="/promotions" element={<PromotionsVouchersPage />} />
+          <Route path="/reports" element={<ReportsHubPage />} />
+          <Route path="/quick-loyalty" element={<QuickLoyaltyPage />} />
+          <Route path="/system/about" element={<SystemPortalPage initialTab="about" />} />
+          <Route path="/system/contact" element={<SystemPortalPage initialTab="contact" />} />
+          <Route path="/system/api-portal" element={<SystemPortalPage initialTab="portal" />} />
+          <Route path="/catalog/crd-member-change-info" element={<MemberChangeInfoPage />} />
+          <Route path="/catalog/prm-car-new" element={<PromotionsVouchersPage initialTab="carNew" />} />
+          <Route path="/catalog/prm-voucher-new-car" element={<PromotionsVouchersPage initialTab="voucherNew" />} />
+          <Route path="/catalog/crd-deal-use-promotion" element={<PromotionsVouchersPage initialTab="usePromo" />} />
+          <Route path="/catalog/:moduleId" element={<GenericModulePage />} />
+          <Route path="*" element={<DashboardPage />} />
+        </Route>
+      </Routes>
+    </VinaPageExportProvider>
   )
 }

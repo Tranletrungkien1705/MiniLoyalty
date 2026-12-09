@@ -10,6 +10,7 @@ import { EnterpriseBarChart, EnterpriseDonutChart, Icon } from '../components/En
 import { RankBadge, StatusBadge } from '../components/UiKit'
 import { CATALOG_REGISTRY } from '../data/catalogRegistry'
 import { VinaWorkflowMap } from '../vinacore-ui/index.js'
+import { useVinaPageExport } from '../vinacore-ui/components/VinaPageExportContext'
 
 const RANK_COLORS = {
   I: '#64748b',
@@ -243,6 +244,12 @@ export default function DashboardPage() {
     }))
   }, [summary, flowMode])
 
+  useVinaPageExport({
+    label: 'Bảng Điều hành Loyalty 3S',
+    onExcel: () => api.exportLoyaltyXlsx(),
+    onPdf: () => api.exportLoyaltyPdf()
+  }, [])
+
   return (
     <div>
       <VinaWorkflowMap
@@ -266,8 +273,6 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="row">
-            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyXlsx().catch(e => setErr(e.message))}>Xuất Excel (.xlsx)</button>
-            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyPdf().catch(e => setErr(e.message))}>In / Tải PDF</button>
             <button type="button" className="btn sm" onClick={() => nav('/crd-members')}>+ Đăng ký Hội viên</button>
             <button type="button" className="btn ghost sm" onClick={() => nav('/transactions')}>+ Quyết toán RO</button>
             <button type="button" className="btn ghost sm" onClick={() => nav('/promotions')}>CT Ưu đãi &amp; Voucher</button>

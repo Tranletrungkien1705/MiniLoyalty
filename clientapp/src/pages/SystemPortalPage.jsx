@@ -10,6 +10,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { api, fmtNum } from '../api'
 import { Icon } from '../components/EnterprisePrimitives'
 import { Flash } from '../components/UiKit'
+import { useVinaPageExport } from '../vinacore-ui/components/VinaPageExportContext'
 
 /**
  * Trang Cổng Thông tin Hệ thống (Giới thiệu, Liên hệ Đại lý 3S & Cổng WebAPI).
@@ -72,6 +73,103 @@ export default function SystemPortalPage({ initialTab }) {
     : tab === 'contact'
       ? 'Liên hệ & Tổng đài 3S'
       : 'Cổng WebAPI & Tích hợp DMS'
+
+  const aboutRows = about ? [
+    { item: 'Sản phẩm', val: about.productName },
+    { item: 'Phiên bản', val: about.version },
+    { item: 'Đơn vị vận hành', val: about.operatorName },
+    { item: 'Đại lý 3S hoạt động', val: about.totalDealers },
+    { item: 'Tổng Hội viên', val: about.totalMembers },
+    { item: 'Thẻ phát hành', val: about.totalCards },
+    { item: 'CT Ưu đãi hiệu lực', val: about.activePromotions },
+  ] : []
+
+  useVinaPageExport({
+    label: provenanceLabel,
+    onExcel: () => {
+      if (tab === 'contact') {
+        return api.exportTableXlsx({
+          title: 'DANH BẠ ĐẠI LÝ 3S & TỔNG ĐÀI HỖ TRỢ LOYALTY',
+          sheetName: 'DaiLy3S',
+          fileName: 'danh-ba-dai-ly-3s.xlsx',
+          columns: [
+            { header: 'Mã ĐL', key: 'dealerCode', width: 14 },
+            { header: 'Tên Đại lý', key: 'dealerName', width: 28 },
+            { header: 'Địa chỉ', key: 'address', width: 34 },
+            { header: 'Điện thoại', key: 'phone', width: 16 },
+            { header: 'Email', key: 'email', width: 24 },
+            { header: 'Trạng thái', key: 'status', width: 14 }
+          ],
+          rows: dealers
+        })
+      }
+      if (tab === 'portal') {
+        return api.exportTableXlsx({
+          title: 'DANH MỤC CỔNG WEBAPI & TÍCH HỢP DMS',
+          sheetName: 'WebApiPortal',
+          fileName: 'danh-muc-webapi-loyalty.xlsx',
+          columns: [
+            { header: 'Nhóm nghiệp vụ', key: 'groupName', width: 24 },
+            { header: 'Method', key: 'method', width: 10 },
+            { header: 'Endpoint', key: 'endpoint', width: 36 },
+            { header: 'Mô tả chức năng', key: 'description', width: 42 }
+          ],
+          rows: portal?.directory || []
+        })
+      }
+      return api.exportTableXlsx({
+        title: 'THÔNG TIN NỀN TẢNG HYUNDAI MEMBERSHIP LOYALTY',
+        sheetName: 'ThongTinHeThong',
+        fileName: 'thong-tin-nen-tang-loyalty.xlsx',
+        columns: [
+          { header: 'Hạng mục', key: 'item', width: 28 },
+          { header: 'Giá trị / Thông số', key: 'val', width: 46 }
+        ],
+        rows: aboutRows
+      })
+    },
+    onPdf: () => {
+      if (tab === 'contact') {
+        return api.exportTablePdf({
+          title: 'DANH BẠ ĐẠI LÝ 3S & TỔNG ĐÀI HỖ TRỢ LOYALTY',
+          subtitle: `${dealers.length} đại lý 3S`,
+          fileName: 'danh-ba-dai-ly-3s.pdf',
+          columns: [
+            { header: 'Mã ĐL', key: 'dealerCode', width: 12 },
+            { header: 'Tên Đại lý', key: 'dealerName', width: 28 },
+            { header: 'Điện thoại', key: 'phone', width: 15 },
+            { header: 'Email', key: 'email', width: 24 },
+            { header: 'Trạng thái', key: 'status', width: 14 }
+          ],
+          rows: dealers
+        })
+      }
+      if (tab === 'portal') {
+        return api.exportTablePdf({
+          title: 'DANH MỤC CỔNG WEBAPI & TÍCH HỢP DMS',
+          subtitle: `${(portal?.directory || []).length} API cốt lõi`,
+          fileName: 'danh-muc-webapi-loyalty.pdf',
+          columns: [
+            { header: 'Nhóm', key: 'groupName', width: 20 },
+            { header: 'Method', key: 'method', width: 10 },
+            { header: 'Endpoint', key: 'endpoint', width: 34 },
+            { header: 'Mô tả', key: 'description', width: 36 }
+          ],
+          rows: portal?.directory || []
+        })
+      }
+      return api.exportTablePdf({
+        title: 'THÔNG TIN NỀN TẢNG HYUNDAI MEMBERSHIP LOYALTY',
+        subtitle: 'Giới thiệu hệ thống & số liệu tổng quan',
+        fileName: 'thong-tin-nen-tang-loyalty.pdf',
+        columns: [
+          { header: 'Hạng mục', key: 'item', width: 30 },
+          { header: 'Giá trị / Thông số', key: 'val', width: 48 }
+        ],
+        rows: aboutRows
+      })
+    }
+  }, [tab, provenanceLabel, dealers, portal, about])
 
   return (
     <div>

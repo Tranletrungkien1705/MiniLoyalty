@@ -7,6 +7,7 @@ import { api, fmtDate, fmtDateTime, fmtNum, monthIso } from '../api'
 import { CollapsibleFilterBar, DetailDrawer, Icon, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
 import MemberDetailDrawer from '../components/MemberDetailDrawer'
 import { Flash, Modal, Pager, PickerField, PopupPickerModal, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
+import { useVinaPageExport } from '../vinacore-ui/components/VinaPageExportContext'
 
 const CARD_STEPS = ['Khởi tạo', 'Phê duyệt / Đặc cách', 'Hiệu lực']
 function cardStepIndex(status) {
@@ -28,10 +29,6 @@ export default function CrdCardsPage() {
           <div>
             <h1 className="card-title">Thẻ Hội viên &amp; Xét Hạng Thẻ</h1>
             <div className="muted">Quản lý vòng đời kỳ thẻ thành viên, duyệt đặc cách đa đại lý và xét nâng / giữ / hạ hạng định kỳ</div>
-          </div>
-          <div className="row">
-            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyXlsx().catch(e => flash(false, e.message))}>Xuất Excel (.xlsx)</button>
-            <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyPdf().catch(e => flash(false, e.message))}>In / Tải PDF</button>
           </div>
         </div>
 
@@ -74,6 +71,41 @@ function CardsTab({ flash }) {
     finally { setLoading(false) }
   }
   useEffect(() => { load(filter) }, [filter.Ft_PageIndex, filter.Ft_PageSize])
+
+  useVinaPageExport({
+    label: 'Danh sách Thẻ Hội viên',
+    onExcel: () => api.exportTableXlsx({
+      title: 'DANH SÁCH THẺ HỘI VIÊN LOYALTY',
+      sheetName: 'TheHoiVien',
+      fileName: 'danh-sach-the-hoi-vien.xlsx',
+      columns: [
+        { header: 'Mã kỳ thẻ', key: 'cardNo', width: 18 },
+        { header: 'Mã HV', key: 'memberNo', width: 14 },
+        { header: 'Tên hội viên', key: 'memberName', width: 24 },
+        { header: 'Hạng SD', key: 'cardTypeUse', width: 10 },
+        { header: 'Hạng thực', key: 'cardTypeInit', width: 10 },
+        { header: 'Điểm khả dụng', key: 'pointAvail', width: 14, align: 'right' },
+        { header: 'Điểm xét hạng', key: 'pointCardRank', width: 14, align: 'right' },
+        { header: 'Lượt DV', key: 'qtyVisitAvail', width: 10, align: 'right' },
+        { header: 'Trạng thái', key: 'cardStatus', width: 14 }
+      ],
+      rows
+    }),
+    onPdf: () => api.exportTablePdf({
+      title: 'DANH SÁCH THẺ HỘI VIÊN LOYALTY',
+      subtitle: `${rows.length} kỳ thẻ hiển thị (Tổng ${total})`,
+      fileName: 'danh-sach-the-hoi-vien.pdf',
+      columns: [
+        { header: 'Mã kỳ thẻ', key: 'cardNo', width: 16 },
+        { header: 'Tên hội viên', key: 'memberName', width: 22 },
+        { header: 'Hạng', key: 'cardTypeUse', width: 8 },
+        { header: 'Điểm KD', key: 'pointAvail', width: 12, align: 'right' },
+        { header: 'Điểm XH', key: 'pointCardRank', width: 12, align: 'right' },
+        { header: 'Trạng thái', key: 'cardStatus', width: 13 }
+      ],
+      rows
+    })
+  }, [rows, total])
 
   const openMemberByNo = async (memberNo) => {
     try {
@@ -394,6 +426,37 @@ function CardRankTab({ flash }) {
     finally { setLoading(false) }
   }
   useEffect(() => { load(rankFilter) }, [])
+
+  useVinaPageExport({
+    label: 'Xét hạng Hội viên & Lịch sử Hạng',
+    onExcel: () => api.exportTableXlsx({
+      title: 'XÉT HẠNG HỘI VIÊN ĐỊNH KỲ (I/N/S/G/P)',
+      sheetName: 'XetHang',
+      fileName: 'xet-hang-hoi-vien.xlsx',
+      columns: [
+        { header: 'Mã kỳ thẻ', key: 'cardNo', width: 18 },
+        { header: 'Mã HV', key: 'memberNo', width: 14 },
+        { header: 'Hội viên', key: 'memberName', width: 24 },
+        { header: 'Hạng hiện tại', key: 'cardTypeUse', width: 12 },
+        { header: 'Hạng đề xuất', key: 'cardTypeUseExpect', width: 12 },
+        { header: 'Điểm xét hạng', key: 'pointCardRank', width: 14, align: 'right' }
+      ],
+      rows: candidates.length ? candidates : rows
+    }),
+    onPdf: () => api.exportTablePdf({
+      title: 'XÉT HẠNG HỘI VIÊN ĐỊNH KỲ (I/N/S/G/P)',
+      subtitle: `${candidates.length} đề xuất · ${rows.length} lịch sử xét hạng`,
+      fileName: 'xet-hang-hoi-vien.pdf',
+      columns: [
+        { header: 'Mã thẻ', key: 'cardNo', width: 16 },
+        { header: 'Hội viên', key: 'memberName', width: 22 },
+        { header: 'Hiện tại', key: 'cardTypeUse', width: 12 },
+        { header: 'Đề xuất', key: 'cardTypeUseExpect', width: 12 },
+        { header: 'Điểm XH', key: 'pointCardRank', width: 14, align: 'right' }
+      ],
+      rows: candidates.length ? candidates : rows
+    })
+  }, [candidates, rows])
 
   const runTierSync = async (applyUpgrades) => {
     try {

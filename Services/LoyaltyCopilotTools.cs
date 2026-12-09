@@ -48,35 +48,8 @@ public static partial class LoyaltyCopilotPlatformExtensions
         return services;
     }
 
-    public static CopilotActorContext ResolveActor(HttpContext http)
+    public static ClaimsPrincipal? ResolveCookiePrincipal(HttpContext http)
     {
-        var user = http.User;
-        if (user.Identity?.IsAuthenticated == true)
-        {
-            var uid = user.FindFirstValue("sub")
-                ?? user.FindFirstValue(ClaimTypes.NameIdentifier)
-                ?? user.FindFirstValue("email")
-                ?? user.Identity.Name
-                ?? "authenticated-user";
-            var email = user.FindFirstValue("email") ?? user.FindFirstValue(ClaimTypes.Email);
-            var fullName = user.FindFirstValue("name") ?? user.FindFirstValue(ClaimTypes.Name) ?? email ?? uid;
-            var roles = user.FindAll(ClaimTypes.Role)
-                .Concat(user.FindAll("role"))
-                .Concat(user.FindAll("roles"))
-                .SelectMany(c => c.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToList();
-            if (roles.Count == 0) roles.Add("Chăm sóc hội viên");
-
-            return new CopilotActorContext(
-                UserId: uid,
-                Email: email,
-                FullName: fullName,
-                Roles: roles,
-                TenantId: user.FindFirstValue("tenant_id"),
-                IpAddress: http.Connection.RemoteIpAddress?.ToString());
-        }
-
         if (http.Request.Cookies.TryGetValue(ApiV1Controller.SessionCookieName, out var token) && !string.IsNullOrWhiteSpace(token))
         {
             try
@@ -107,20 +80,60 @@ public static partial class LoyaltyCopilotPlatformExtensions
                             roles.Add("Chăm sóc hội viên");
                         }
 
-                        return new CopilotActorContext(
-                            UserId: sysUser.UserCode,
-                            Email: sysUser.EMail,
-                            FullName: sysUser.UserName,
-                            Roles: roles,
-                            TenantId: TenantContext.DefaultOrgId.ToString(),
-                            IpAddress: http.Connection.RemoteIpAddress?.ToString());
+                        var claims = new List<Claim>
+                        {
+                            new(ClaimTypes.Name, sysUser.UserName ?? sysUser.UserCode),
+                            new(ClaimTypes.NameIdentifier, sysUser.UserCode),
+                            new("sub", sysUser.UserCode),
+                            new("name", sysUser.UserName ?? sysUser.UserCode),
+                            new("email", sysUser.EMail ?? sysUser.UserCode),
+                            new("tenant", sysUser.OrgID ?? "VinaCore"),
+                            new("tenant_id", TenantContext.DefaultOrgId.ToString())
+                        };
+                        foreach (var r in roles)
+                        {
+                            claims.Add(new Claim("role", r));
+                            claims.Add(new Claim(ClaimTypes.Role, r));
+                        }
+                        return new ClaimsPrincipal(new ClaimsIdentity(claims, "LoyaltyCookie"));
                     }
                 }
             }
             catch
             {
-                // Ignore invalid session cookie and fall back to Guest
+                // Ignore invalid session cookie
             }
+        }
+        return null;
+    }
+
+    public static CopilotActorContext ResolveActor(HttpContext http)
+    {
+        var user = (http.User?.Identity?.IsAuthenticated == true ? http.User : ResolveCookiePrincipal(http)) ?? http.User;
+        if (user?.Identity?.IsAuthenticated == true)
+        {
+            var uid = user.FindFirstValue("sub")
+                ?? user.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? user.FindFirstValue("email")
+                ?? user.Identity.Name
+                ?? "authenticated-user";
+            var email = user.FindFirstValue("email") ?? user.FindFirstValue(ClaimTypes.Email);
+            var fullName = user.FindFirstValue("name") ?? user.FindFirstValue(ClaimTypes.Name) ?? email ?? uid;
+            var roles = user.FindAll(ClaimTypes.Role)
+                .Concat(user.FindAll("role"))
+                .Concat(user.FindAll("roles"))
+                .SelectMany(c => c.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            if (roles.Count == 0) roles.Add("Chăm sóc hội viên");
+
+            return new CopilotActorContext(
+                UserId: uid,
+                Email: email,
+                FullName: fullName,
+                Roles: roles,
+                TenantId: user.FindFirstValue("tenant_id") ?? TenantContext.DefaultOrgId.ToString(),
+                IpAddress: http.Connection.RemoteIpAddress?.ToString());
         }
 
         return new CopilotActorContext(

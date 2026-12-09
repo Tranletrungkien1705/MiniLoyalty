@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { api, fmtDate, fmtDateTime, fmtNum } from '../api'
 import { Flash, Modal } from '../components/UiKit'
+import { useVinaPageExport } from '../vinacore-ui/components/VinaPageExportContext'
 
 export default function QuickLoyaltyPage() {
   const [tab, setTab] = useState('members')
@@ -22,6 +23,95 @@ export default function QuickLoyaltyPage() {
   }, [])
   useEffect(() => { loadMembers() }, [rankId])
 
+  useVinaPageExport({
+    label: tab === 'members' ? 'Loyalty Nhanh — Hội viên' : tab === 'rewards' ? 'Loyalty Nhanh — Quà đổi điểm' : 'Loyalty Nhanh — Hạng thẻ',
+    onExcel: () => {
+      if (tab === 'rewards') {
+        return api.exportTableXlsx({
+          title: 'DANH MỤC QUÀ ĐỔI ĐIỂM LOYALTY',
+          sheetName: 'QuaDoiDiem',
+          fileName: 'loyalty-nhanh-qua-doi.xlsx',
+          columns: [
+            { header: 'Quà đổi', key: 'name', width: 28 },
+            { header: 'Mô tả', key: 'description', width: 34 },
+            { header: 'Điểm đổi', key: 'pointCost', width: 14, align: 'right' },
+            { header: 'Tồn kho', key: 'stock', width: 12, align: 'right' }
+          ],
+          rows: rewards
+        })
+      }
+      if (tab === 'ranks') {
+        return api.exportTableXlsx({
+          title: 'CHÍNH SÁCH HẠNG THẺ LOYALTY',
+          sheetName: 'HangThe',
+          fileName: 'loyalty-nhanh-hang-the.xlsx',
+          columns: [
+            { header: 'Tên hạng', key: 'name', width: 24 },
+            { header: 'Điểm tối thiểu trọn đời', key: 'minLifetimePoints', width: 20, align: 'right' },
+            { header: 'Chiết khấu (%)', key: 'discountPercent', width: 16, align: 'right' }
+          ],
+          rows: ranks
+        })
+      }
+      return api.exportTableXlsx({
+        title: 'DANH SÁCH HỘI VIÊN LOYALTY NHANH',
+        sheetName: 'HoiVienNhanh',
+        fileName: 'loyalty-nhanh-hoi-vien.xlsx',
+        columns: [
+          { header: 'Mã HV', key: 'code', width: 14 },
+          { header: 'Họ tên', key: 'name', width: 26 },
+          { header: 'SĐT', key: 'phone', width: 15 },
+          { header: 'Hạng', key: 'rank', width: 14 },
+          { header: 'Điểm KD', key: 'points', width: 14, align: 'right' },
+          { header: 'Trọn đời', key: 'lifetimePoints', width: 14, align: 'right' }
+        ],
+        rows
+      })
+    },
+    onPdf: () => {
+      if (tab === 'rewards') {
+        return api.exportTablePdf({
+          title: 'DANH MỤC QUÀ ĐỔI ĐIỂM LOYALTY',
+          subtitle: `${rewards.length} phần quà`,
+          fileName: 'loyalty-nhanh-qua-doi.pdf',
+          columns: [
+            { header: 'Quà đổi', key: 'name', width: 28 },
+            { header: 'Mô tả', key: 'description', width: 32 },
+            { header: 'Điểm đổi', key: 'pointCost', width: 14, align: 'right' },
+            { header: 'Còn lại', key: 'stock', width: 12, align: 'right' }
+          ],
+          rows: rewards
+        })
+      }
+      if (tab === 'ranks') {
+        return api.exportTablePdf({
+          title: 'CHÍNH SÁCH HẠNG THẺ LOYALTY',
+          subtitle: `${ranks.length} hạng thẻ`,
+          fileName: 'loyalty-nhanh-hang-the.pdf',
+          columns: [
+            { header: 'Hạng', key: 'name', width: 24 },
+            { header: 'Điểm tối thiểu', key: 'minLifetimePoints', width: 22, align: 'right' },
+            { header: 'Chiết khấu (%)', key: 'discountPercent', width: 18, align: 'right' }
+          ],
+          rows: ranks
+        })
+      }
+      return api.exportTablePdf({
+        title: 'DANH SÁCH HỘI VIÊN LOYALTY NHANH',
+        subtitle: `${rows.length} hội viên`,
+        fileName: 'loyalty-nhanh-hoi-vien.pdf',
+        columns: [
+          { header: 'Mã', key: 'code', width: 14 },
+          { header: 'Họ tên', key: 'name', width: 26 },
+          { header: 'SĐT', key: 'phone', width: 15 },
+          { header: 'Hạng', key: 'rank', width: 14 },
+          { header: 'Điểm KD', key: 'points', width: 14, align: 'right' }
+        ],
+        rows
+      })
+    }
+  }, [tab, rows, rewards, ranks])
+
   return (
     <div className="card">
       <div className="card-header">
@@ -30,8 +120,6 @@ export default function QuickLoyaltyPage() {
           <div className="muted">Tích / đổi điểm nhanh và xếp hạng tự động theo giá trị giao dịch</div>
         </div>
         <div className="row">
-          <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyXlsx().catch(e => flash(false, e.message))}>Xuất Excel (.xlsx)</button>
-          <button type="button" className="btn ghost sm" onClick={() => api.exportLoyaltyPdf().catch(e => flash(false, e.message))}>In / Tải PDF</button>
           <button type="button" className="btn sm" onClick={() => setShowCreate(true)}>+ Thêm hội viên nhanh</button>
         </div>
       </div>

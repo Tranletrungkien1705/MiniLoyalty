@@ -181,6 +181,10 @@ export const lookups = {
 export const api = {
   // Auth & Dashboard
   login: (b) => apiFetch('/auth/login', { method: 'POST', body: b }),
+  me: () => apiFetch('/auth/me'),
+  logout: () => apiFetch('/auth/logout', { method: 'POST' }),
+  ssoSession: () => apiFetch('/api/auth/session'),
+  ssoLogout: () => apiFetch('/api/auth/logout', { method: 'POST' }),
   demoUsers: () => apiFetch('/auth/users-demo'),
   dashboard: () => apiFetch('/dashboard'),
   loyaltySummary: () => apiFetch('/loyalty-summary'),
