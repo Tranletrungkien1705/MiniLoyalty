@@ -8,7 +8,6 @@ import { NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-
 import { api } from './api'
 import { CATALOG_REGISTRY } from './data/catalogRegistry'
 import { CommandPalette, Icon } from './components/EnterprisePrimitives'
-import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
 import CrdMembersPage from './pages/CrdMembersPage'
 import CrdCardsPage from './pages/CrdCardsPage'
@@ -150,7 +149,8 @@ function buildProcessTiers() {
 function Shell({ user, ssoInfo, onLogout }) {
   const [navQuery, setNavQuery] = useState('')
   const [cmdOpen, setCmdOpen] = useState(false)
-  const [collapsed, setCollapsed] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [openGroups, setOpenGroups] = useState({})
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [sessionModalOpen, setSessionModalOpen] = useState(false)
   const [exportErr, setExportErr] = useState('')
@@ -191,6 +191,24 @@ function Shell({ user, ssoInfo, onLogout }) {
   useEffect(() => {
     setActiveTier(findTierForPath(loc.pathname, loc.search))
   }, [loc.pathname, loc.search, tiers])
+
+  useEffect(() => {
+    setOpenGroups(o => {
+      const next = { ...o, [activeTier]: true }
+      if (loc.pathname.startsWith('/catalog/')) {
+        const g = masterGroups.find(mg => mg.items.some(it => it.to === loc.pathname))
+        if (g) next['m:' + g.title] = true
+      }
+      return next
+    })
+  }, [activeTier, loc.pathname, masterGroups])
+
+  const toggleGroup = (key) => setOpenGroups(o => ({ ...o, [key]: !o[key] }))
+
+  const EXPORT_ROUTES = ['/crd-members', '/crd-cards', '/transactions', '/promotions', '/reports', '/quick-loyalty', '/catalog/']
+  const exportAllowed = EXPORT_ROUTES.some(p => loc.pathname === p || (p.endsWith('/') && loc.pathname.startsWith(p)))
+  const exportExcelFn = exportAllowed ? (exportConfig?.onExportExcel || exportConfig?.onExcel) : null
+  const exportPdfFn = exportAllowed ? (exportConfig?.onExportPdf || exportConfig?.onPdf) : null
 
   useEffect(() => {
     const onKey = (e) => {
@@ -248,7 +266,7 @@ function Shell({ user, ssoInfo, onLogout }) {
   }
 
   const runPageExport = async (kind) => {
-    const fn = kind === 'excel' ? exportConfig?.onExcel : exportConfig?.onPdf
+    const fn = kind === 'excel' ? exportExcelFn : exportPdfFn
     if (!fn) return
     setExportErr('')
     setExportBusy(kind)
@@ -271,6 +289,15 @@ function Shell({ user, ssoInfo, onLogout }) {
           <button type="button" className="ml-mobile-toggle" onClick={() => setMobileNavOpen(o => !o)} aria-label="Mở menu">
             <HamburgerIcon />
           </button>
+          <button
+            type="button"
+            className="ml-top-btn ml-desktop-toggle"
+            onClick={() => setSidebarCollapsed(c => !c)}
+            aria-label={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+            title={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+          >
+            {sidebarCollapsed ? '☰' : '⇄'}
+          </button>
           <NavLink to="/" className="ml-brand">
             <div className="ml-brand-mark">HM</div>
             <div>
@@ -287,25 +314,6 @@ function Shell({ user, ssoInfo, onLogout }) {
         </div>
 
         <div className="ml-top-right">
-          <button
-            type="button"
-            className="ml-top-btn export"
-            disabled={!exportConfig?.onExcel || exportBusy === 'excel'}
-            onClick={() => runPageExport('excel')}
-            title={exportConfig?.label ? `Xuất Excel (.xlsx) — ${exportConfig.label}` : 'Xuất Excel (.xlsx)'}
-          >
-            {exportBusy === 'excel' ? 'Đang xuất...' : 'Xuất Excel (.xlsx)'}
-          </button>
-          <button
-            type="button"
-            className="ml-top-btn export"
-            disabled={!exportConfig?.onPdf || exportBusy === 'pdf'}
-            onClick={() => runPageExport('pdf')}
-            title={exportConfig?.label ? `In / Tải PDF — ${exportConfig.label}` : 'In / Tải PDF'}
-          >
-            {exportBusy === 'pdf' ? 'Đang in...' : 'In / Tải PDF'}
-          </button>
-
           <button
             type="button"
             id="btn-cmd-palette"
@@ -347,7 +355,7 @@ function Shell({ user, ssoInfo, onLogout }) {
 
       <div className="ml-body">
         {mobileNavOpen && <div className="mobile-nav-backdrop" onClick={() => setMobileNavOpen(false)} />}
-        <aside className={`ml-sidebar ${collapsed ? 'collapsed' : ''} ${mobileNavOpen ? 'mobile-open' : ''}`} aria-label="Menu phân hệ con">
+        <aside className={`ml-sidebar ${sidebarCollapsed ? 'collapsed' : ''} ${mobileNavOpen ? 'mobile-open' : ''}`} aria-label="Menu phân hệ con">
           <div className="ml-sidebar-head">
             <span className="ml-sidebar-title">Quy trình 4 Tầng · Loyalty</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -355,11 +363,11 @@ function Shell({ user, ssoInfo, onLogout }) {
                 type="button"
                 id="btn-sidebar-toggle"
                 className="ml-collapse-btn"
-                onClick={() => setCollapsed(c => !c)}
-                aria-label={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
-                title={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+                onClick={() => setSidebarCollapsed(c => !c)}
+                aria-label={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+                title={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
               >
-                <HamburgerIcon />
+                {sidebarCollapsed ? '☰' : '⇄'}
               </button>
               {mobileNavOpen && (
                 <button
@@ -390,13 +398,23 @@ function Shell({ user, ssoInfo, onLogout }) {
               const masterMatchCount = masterGroups.reduce((acc, g) => acc + filterItems(g.items).length, 0)
               if (visible.length === 0 && !(tier.key === 'tier4' && masterMatchCount > 0)) return null
               const isTierActive = activeTier === tier.key
+              const tierOpen = Boolean(q) || Boolean(openGroups[tier.key])
               return (
                 <div key={tier.key} className={`ml-tier-block ${isTierActive ? 'tier-active' : ''}`}>
-                  <div className={`ml-tier-head tier-phase-${tier.phase}`} title={tier.title}>
-                    <span className="ml-tier-no">{tier.tierNo}</span>
-                    <span className="ml-tier-name">{tier.title.replace(/^Tầng \d+ · /, '')}</span>
-                  </div>
-                  {visible.map(it => {
+                  <button
+                    type="button"
+                    className={`ml-tier-head ml-group-btn tier-phase-${tier.phase}`}
+                    title={tier.title}
+                    aria-expanded={tierOpen}
+                    onClick={() => toggleGroup(tier.key)}
+                  >
+                    <span className="ml-group-main">
+                      <span className="ml-tier-no">{tier.tierNo}</span>
+                      <span className="ml-tier-name">{tier.title.replace(/^Tầng \d+ · /, '')}</span>
+                    </span>
+                    <span className="ml-group-chev">{tierOpen ? '▾' : '▸'}</span>
+                  </button>
+                  {tierOpen && visible.map(it => {
                     const active = isLinkMatched(it.to, loc)
                     return (
                       <NavLink
@@ -413,7 +431,7 @@ function Shell({ user, ssoInfo, onLogout }) {
                       </NavLink>
                     )
                   })}
-                  {tier.key === 'tier4' && (
+                  {tierOpen && tier.key === 'tier4' && (
                     <>
                       <button
                         type="button"
@@ -427,10 +445,20 @@ function Shell({ user, ssoInfo, onLogout }) {
                       {showMaster && masterGroups.map(sec => {
                         const mVis = filterItems(sec.items)
                         if (mVis.length === 0) return null
+                        const secKey = 'm:' + sec.title
+                        const secOpen = Boolean(q) || Boolean(openGroups[secKey])
                         return (
                           <div key={sec.title}>
-                            <div className="ml-subsec-title">{sec.title}</div>
-                            {mVis.map(it => (
+                            <button
+                              type="button"
+                              className="ml-subsec-title ml-group-btn"
+                              aria-expanded={secOpen}
+                              onClick={() => toggleGroup(secKey)}
+                            >
+                              <span>{sec.title}</span>
+                              <span className="ml-group-chev">{secOpen ? '▾' : '▸'}</span>
+                            </button>
+                            {secOpen && mVis.map(it => (
                               <NavLink
                                 key={it.to}
                                 to={it.to}
@@ -470,9 +498,28 @@ function Shell({ user, ssoInfo, onLogout }) {
               <strong>{exportConfig?.label || activeCrumb.label}</strong>
             </div>
             <div className="row">
-              <button type="button" className="btn ghost sm" onClick={() => nav('/crd-members')}>+ Hội viên</button>
-              <button type="button" className="btn ghost sm" onClick={() => nav('/transactions')}>+ Tích điểm / RO</button>
-              <button type="button" className="btn sm" onClick={() => nav('/reports')}>Báo cáo</button>
+              {exportExcelFn && (
+                <button
+                  type="button"
+                  className="btn ghost sm"
+                  disabled={exportBusy === 'excel'}
+                  onClick={() => runPageExport('excel')}
+                  title={exportConfig?.label ? `Xuất Excel (.xlsx) — ${exportConfig.label}` : 'Xuất Excel (.xlsx)'}
+                >
+                  {exportBusy === 'excel' ? 'Đang xuất...' : 'Xuất Excel (.xlsx)'}
+                </button>
+              )}
+              {exportPdfFn && (
+                <button
+                  type="button"
+                  className="btn ghost sm"
+                  disabled={exportBusy === 'pdf'}
+                  onClick={() => runPageExport('pdf')}
+                  title={exportConfig?.label ? `In / Tải PDF — ${exportConfig.label}` : 'In / Tải PDF'}
+                >
+                  {exportBusy === 'pdf' ? 'Đang in...' : 'In / Tải PDF'}
+                </button>
+              )}
             </div>
           </div>
 
@@ -552,9 +599,27 @@ function Shell({ user, ssoInfo, onLogout }) {
 }
 
 export default function App() {
-  const [checking, setChecking] = useState(true)
+  const [checked, setChecked] = useState(false)
   const [user, setUser] = useState(null)
   const [ssoInfo, setSsoInfo] = useState(null)
+  const [ssoError, setSsoError] = useState(() => {
+    try { return new URLSearchParams(window.location.search).get('sso_error') || '' } catch { return '' }
+  })
+
+  const startSsoLogin = () => {
+    const base = ssoInfo?.ssoLoginUrl || '/api/auth/sso/login'
+    const ret = window.location.pathname + window.location.search
+    window.location.assign(base + (base.includes('?') ? '&' : '?') + 'returnTo=' + encodeURIComponent(ret))
+  }
+
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search)
+    if (sp.has('sso_error')) {
+      sp.delete('sso_error')
+      const qs = sp.toString()
+      window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash)
+    }
+  }, [])
 
   const loadSession = async () => {
     try {
@@ -584,7 +649,7 @@ export default function App() {
     } catch {
       setUser(null)
     } finally {
-      setChecking(false)
+      setChecked(true)
     }
   }
 
@@ -592,24 +657,40 @@ export default function App() {
     loadSession()
   }, [])
 
-  const handleLogin = (u) => {
-    const nextUser = { ...u, tenant: u.orgID || 'VinaCore', isSso: false }
-    localStorage.setItem('ml_user', JSON.stringify(nextUser))
-    setUser(nextUser)
-  }
+  useEffect(() => {
+    if (checked && !user && !ssoError) startSsoLogin()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checked, user, ssoError])
 
   const handleLogout = async () => {
     localStorage.removeItem('ml_user')
-    await Promise.allSettled([api.ssoLogout(), api.logout()])
+    const [ssoOut] = await Promise.allSettled([api.ssoLogout(), api.logout()])
     setUser(null)
+    const url = ssoOut.status === 'fulfilled' ? (ssoOut.value?.ssoLogoutUrl || ssoOut.value?.data?.ssoLogoutUrl) : null
+    if (url) window.location.assign(url)
   }
 
-  if (checking) {
-    return <div className="center muted" style={{ padding: 48 }}>Đang khởi tạo Hyundai Membership Loyalty...</div>
+  if (!checked || (!user && !ssoError)) {
+    return (
+      <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', background: '#0f172a', color: '#e2e8f0', padding: 24, textAlign: 'center' }}>
+        <div>Đang đồng bộ phiên đăng nhập tập trung MiniSSO...</div>
+      </div>
+    )
   }
 
   if (!user) {
-    return <LoginPage ssoInfo={ssoInfo} onLoggedIn={handleLogin} />
+    return (
+      <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', background: '#0f172a', padding: 24 }}>
+        <div className="card" style={{ maxWidth: 420, width: '100%', textAlign: 'center', marginBottom: 0 }}>
+          <h2 style={{ margin: '0 0 8px' }}>Hyundai Membership Loyalty</h2>
+          <div className="flash err" role="alert" style={{ justifyContent: 'center' }}>Đăng nhập MiniSSO không thành công: {ssoError}</div>
+          <div style={{ display: 'grid', gap: 10 }}>
+            <button type="button" className="btn" onClick={startSsoLogin}>Đăng nhập tập trung qua MiniSSO</button>
+            <a href="https://minisso.onrender.com/register" target="_blank" rel="noreferrer">Đăng ký tài khoản mới</a>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (
