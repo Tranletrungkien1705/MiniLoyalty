@@ -42,7 +42,27 @@ builder.Services.AddFleetObs();
 builder.Services.AddDataProtection();
 builder.Services.AddHttpClient();
 builder.Services.AddMiniLoyaltyVinaPlatform(conn);
-builder.Services.AddControllers();
+
+// Khóa toàn bộ API theo mặc định: chỉ health, auth/* và static/SPA được ẩn danh.
+static bool IsPublicPath(PathString p) =>
+    p.StartsWithSegments("/health") || p.StartsWithSegments("/healthz")
+    || p.StartsWithSegments("/api/auth") || p.StartsWithSegments("/api/v1/auth");
+var requireUserPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
+    .RequireAssertion(c =>
+    {
+        if (c.User.Identity?.IsAuthenticated ?? false) return true;
+        var http = c.Resource switch
+        {
+            HttpContext h => h,
+            Microsoft.AspNetCore.Http.Endpoint => null,
+            _ => null
+        };
+        if (c.Resource is Microsoft.AspNetCore.Mvc.Filters.AuthorizationFilterContext fc) http = fc.HttpContext;
+        return http is not null && IsPublicPath(http.Request.Path);
+    })
+    .Build();
+builder.Services.AddControllers(o =>
+    o.Filters.Add(new Microsoft.AspNetCore.Mvc.Authorization.AuthorizeFilter(requireUserPolicy)));
 
 var ssoAuthority = Environment.GetEnvironmentVariable("SSO_AUTHORITY") ?? "https://minisso.onrender.com";
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -73,7 +93,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             }
         };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(o =>
+{
+    o.FallbackPolicy = requireUserPolicy;
+    // Đăng nhập (JWT/cookie) HOẶC X-Api-Key hợp lệ khớp Org trong DB.
+    o.AddPolicy("AuthOrApiKey", p => p.RequireAssertion(c =>
+        (c.User.Identity?.IsAuthenticated ?? false)
+        || (c.Resource is HttpContext h && h.Items.ContainsKey("ApiKeyOrgValid"))));
+});
 
 var app = builder.Build();
 
@@ -135,9 +162,8 @@ app.Use(async (ctx, next) =>
     }
     await next();
 });
-app.UseAuthorization();
 
-// Multi-tenant: X-Api-Key → OrgId (đặt TRƯỚC khi AppDbContext của request được dựng, dùng scope tra cứu riêng).
+// Multi-tenant: X-Api-Key → OrgId (đặt TRƯỚC UseAuthorization để chính sách AuthOrApiKey đọc được kết quả).
 app.Use(async (ctx, next) =>
 {
     if (!ctx.Request.Path.StartsWithSegments("/healthz"))
@@ -148,11 +174,16 @@ app.Use(async (ctx, next) =>
             using var lookup = app.Services.CreateScope();
             var ldb = lookup.ServiceProvider.GetRequiredService<AppDbContext>();
             var org = await ldb.Orgs.FirstOrDefaultAsync(o => o.ApiKey == key);
-            if (org != null) ctx.RequestServices.GetRequiredService<ITenantContext>().OrgId = org.Id;
+            if (org != null)
+            {
+                ctx.RequestServices.GetRequiredService<ITenantContext>().OrgId = org.Id;
+                ctx.Items["ApiKeyOrgValid"] = true;
+            }
         }
     }
     await next();
 });
+app.UseAuthorization();
 
 app.Use(async (ctx, next) =>
 {
@@ -165,7 +196,8 @@ app.Use(async (ctx, next) =>
 });
 app.UseDefaultFiles();
 app.UseStaticFiles();
-app.MapGet("/healthz", () => "ok");
+app.MapGet("/healthz", () => "ok").AllowAnonymous();
+app.MapGet("/health", () => "ok").AllowAnonymous();
 
 // Đăng ký tổ chức mới (nhận khách) — trả về ApiKey để gọi API với dữ liệu cô lập.
 app.MapPost("/api/orgs/register", async (RegisterOrgDto dto, AppDbContext db) =>
@@ -176,7 +208,7 @@ app.MapPost("/api/orgs/register", async (RegisterOrgDto dto, AppDbContext db) =>
     db.Orgs.Add(org);
     await db.SaveChangesAsync();
     return Results.Ok(new { orgId = org.Id, apiKey, note = "Gửi header X-Api-Key khi gọi API để dữ liệu cô lập." });
-});
+}).RequireAuthorization();
 
 // API tích điểm từ đơn hàng (MiniDMS gọi): theo SĐT hoặc mã hội viên.
 app.MapPost("/api/earn", async (EarnDto dto, ILoyaltyService svc) =>
@@ -187,7 +219,7 @@ app.MapPost("/api/earn", async (EarnDto dto, ILoyaltyService svc) =>
     var tx = await svc.EarnFromPurchaseAsync(m.Id, dto.Amount, dto.RefNo);
     var member = await svc.GetAsync(m.Id);
     return Results.Ok(new { memberCode = member!.Code, earned = tx.Points, balance = member.Points, rank = member.RankTier?.Name });
-});
+}).RequireAuthorization("AuthOrApiKey");
 
 // API tích hợp: mua xe / sửa xe → tự tạo hội viên nếu chưa có (theo SĐT) rồi tích điểm.
 app.MapPost("/api/ext/auto-earn", async (AutoEarnDto dto, ILoyaltyService svc) =>
@@ -229,7 +261,7 @@ app.MapPost("/api/import/members", async (List<ImportMemberDto> rows, AppDbConte
     }
     await db.SaveChangesAsync();
     return Results.Ok(new { added, skipped, total = added + skipped });
-});
+}).RequireAuthorization("AuthOrApiKey");
 
 app.MapControllers();
 app.MapVinaSsoAuthEndpoints(o =>
@@ -237,7 +269,7 @@ app.MapVinaSsoAuthEndpoints(o =>
     o.Authority = ssoAuthority;
 });
 app.UseVinaCorePlatform();
-app.MapFallbackToFile("index.html");
+app.MapFallbackToFile("index.html").AllowAnonymous();
 app.Run();
 
 record EarnDto(string? Phone, int? MemberId, decimal Amount, string? RefNo);

@@ -74,8 +74,10 @@ public sealed class FifoPointExpiryService(AppDbContext db) : IFifoPointExpirySe
         LoyaltyConst.DealPointType.PrProgram
     };
 
-    private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string TodayStr() => DateTime.UtcNow.ToString("yyyy-MM-dd");
+    // Mốc thời gian nghiệp vụ theo giờ Việt Nam (UTC+7)
+    private static DateTime VnNow() => DateTime.UtcNow.AddHours(7);
+    private static string NowUtc() => VnNow().ToString("yyyy-MM-dd HH:mm:ss");
+    private static string TodayStr() => VnNow().ToString("yyyy-MM-dd");
 
     public async Task<(List<FifoBatchDto> Batches, double TotalRemain, double Expiring30d, double ExpiredPending)> GetFifoStatusAsync(
         string? memberNo = null,
@@ -112,7 +114,7 @@ public sealed class FifoPointExpiryService(AppDbContext db) : IFifoPointExpirySe
         var allocMap = allocs.GroupBy(a => a.RefNoIC).ToDictionary(g => g.Key, g => g.Sum(x => x.PointDeCrease ?? 0));
         var histMap = hists.GroupBy(h => h.RefNo).ToDictionary(g => g.Key, g => g.Sum(x => x.PointExpiry ?? 0));
 
-        var today = DateTime.UtcNow.Date;
+        var today = VnNow().Date;
         var batches = new List<FifoBatchDto>();
         double totalRemain = 0, expiring30d = 0, expiredPending = 0;
 
@@ -169,8 +171,8 @@ public sealed class FifoPointExpiryService(AppDbContext db) : IFifoPointExpirySe
         var cutoff = string.IsNullOrWhiteSpace(cutoffDate) ? TodayStr() : cutoffDate.Trim();
         var user = string.IsNullOrWhiteSpace(actor) ? "SYSTEM_FIFO" : actor.Trim();
         var now = NowUtc();
-        var periodMonth = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1).ToString("yyyy-MM-dd");
-        var batchRunNo = $"FIFO.{DateTime.UtcNow:yyyyMMdd.HHmmss}";
+        var periodMonth = new DateTime(VnNow().Year, VnNow().Month, 1).ToString("yyyy-MM-dd");
+        var batchRunNo = $"FIFO.{VnNow():yyyyMMdd.HHmmss}";
 
         var allTxQuery = db.CrdCardTransactions.AsQueryable();
         if (!string.IsNullOrWhiteSpace(memberNo))
@@ -289,7 +291,7 @@ public sealed class FifoPointExpiryService(AppDbContext db) : IFifoPointExpirySe
                     LogLUBy = user
                 });
 
-                var expRef = $"EXP-{ic.AutoId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var expRef = $"EXP-{ic.AutoId}-{VnNow():yyyyMMddHHmmss}";
                 createdRefs.Add(expRef);
                 db.CrdCardTransactions.Add(new CrdCardTransactionEntity
                 {
@@ -559,7 +561,7 @@ public sealed class FifoPointExpiryService(AppDbContext db) : IFifoPointExpirySe
                     cardCount++;
                     newCardNo = $"{member.MemberNo}-{cardCount:D2}";
                 }
-                var newEffEnd = LoyaltyConst.StdDateEndMonthOfNextYear(DateTime.UtcNow);
+                var newEffEnd = LoyaltyConst.StdDateEndMonthOfNextYear(VnNow());
 
                 db.CrdCardBefores.Add(new CrdCardBeforeEntity
                 {

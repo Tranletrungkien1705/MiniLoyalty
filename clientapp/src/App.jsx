@@ -113,7 +113,7 @@ function buildProcessTiers() {
           { to: '/transactions?tab=ro', label: 'Tích điểm Lệnh Xưởng (RO)', icon: 'wrench' },
           { to: '/promotions?tab=usePromo', label: 'Đổi điểm & Áp E-Voucher', icon: 'gift' },
           { to: '/promotions?tab=memberVc', label: 'Voucher Hội viên', icon: 'award' },
-          { to: '/quick-loyalty', label: 'Loyalty Nhanh & Đổi quà', icon: 'award' },
+          { to: '/quick-loyalty', label: 'Tích điểm nhanh & Đổi quà', icon: 'award' },
           { to: '/transactions?tab=batch', label: 'Tích điểm Mua xe & Sinh nhật', icon: 'car' },
         ],
       },
@@ -302,7 +302,7 @@ function Shell({ user, ssoInfo, onLogout }) {
             <div className="ml-brand-mark">HM</div>
             <div>
               <div className="ml-brand-name">Hyundai Membership</div>
-              <div className="ml-brand-sub">Enterprise Loyalty Suite</div>
+              <div className="ml-brand-sub">Giải pháp khách hàng thân thiết doanh nghiệp</div>
             </div>
           </NavLink>
         </div>
@@ -557,7 +557,7 @@ function Shell({ user, ssoInfo, onLogout }) {
                 <div className="dl-item"><span className="k">Người dùng</span><span className="v">{displayName}</span></div>
                 <div className="dl-item"><span className="k">Email / Tài khoản</span><span className="v mono">{user?.email || user?.userCode || '—'}</span></div>
                 <div className="dl-item"><span className="k">Tổ chức / Tenant</span><span className="v"><b>{tenantLabel}</b></span></div>
-                <div className="dl-item"><span className="k">Vai trò</span><span className="v">{user?.position || (user?.roles || []).join(', ') || 'Loyalty'}</span></div>
+                <div className="dl-item"><span className="k">Vai trò</span><span className="v">{user?.position || (user?.roles || []).join(', ') || 'Thành viên'}</span></div>
               </div>
             </div>
             <div className="modal-foot" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
@@ -637,7 +637,7 @@ export default function App() {
           email: sso.email || '',
           tenant: sso.tenant || 'VinaCore',
           roles: sso.roles || ['CRM'],
-          position: (sso.roles || []).join(', ') || 'Loyalty',
+          position: (sso.roles || []).join(', ') || 'Thành viên',
           isSso: true,
         })
       } else if (me?.user) {

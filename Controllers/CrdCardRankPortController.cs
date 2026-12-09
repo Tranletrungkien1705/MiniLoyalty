@@ -24,8 +24,14 @@ public class CrdCardRankController(AppDbContext db) : ControllerBase
     }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string TodayStr() => DateTime.UtcNow.ToString("yyyy-MM-dd");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private static string TodayStr() => DateTime.UtcNow.AddHours(7).ToString("yyyy-MM-dd");
+    // Ưu tiên danh tính từ phiên đăng nhập (email/sub/name); chỉ dùng giá trị client gửi khi không có phiên.
+    private string Actor(string? user)
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        if (!string.IsNullOrWhiteSpace(v)) return v.Trim();
+        return string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private async Task<string> GenCardNoAsync(string memberNo)
     {

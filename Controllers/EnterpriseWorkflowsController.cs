@@ -11,8 +11,18 @@ namespace MiniLoyalty.Controllers;
 [Produces("application/json")]
 public class EnterpriseWorkflowsController(AppDbContext db, IFifoPointExpiryService fifoSvc) : ControllerBase
 {
-    private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string TodayStr() => DateTime.UtcNow.ToString("yyyy-MM-dd");
+    private static DateTime VnNow() => DateTime.UtcNow.AddHours(7);
+    private static string NowUtc() => VnNow().ToString("yyyy-MM-dd HH:mm:ss");
+    private static string TodayStr() => VnNow().ToString("yyyy-MM-dd");
+
+    /// <summary>Người thao tác lấy từ phiên đăng nhập (email/sub/name), không tin giá trị client gửi.</summary>
+    private string ResolveActor(string? clientActor)
+    {
+        var u = User;
+        var v = u?.FindFirst("email")?.Value ?? u?.FindFirst("sub")?.Value ?? u?.Identity?.Name;
+        if (!string.IsNullOrWhiteSpace(v)) return v.Trim();
+        return string.IsNullOrWhiteSpace(clientActor) ? "admin@htv.vn" : clientActor.Trim();
+    }
 
     // =========================================================================
     // 1. Points Ledger & FIFO Point Expiry Engine
@@ -34,8 +44,24 @@ public class EnterpriseWorkflowsController(AppDbContext db, IFifoPointExpiryServ
     [HttpPost("/api/v1/points-ledger/run-expiry"), HttpPost("/api/rpt-pe/perform")]
     public async Task<IActionResult> RunFifoExpiry([FromBody] FifoExpiryRunReq? req, CancellationToken ct)
     {
-        var res = await fifoSvc.RunFifoExpiryAsync(req?.CutoffDate, req?.MemberNo, req?.Actor, ct);
-        return Ok(res);
+        var actor = ResolveActor(req?.Actor);
+        // Guard thứ tự job: luôn xét hạng của kỳ trước khi trừ/hết hạn điểm để không bao giờ tính theo hạng cũ.
+        var tier = await fifoSvc.EvaluateAndSyncTiersAsync(applyUpgrades: true, memberNo: req?.MemberNo, actor: actor, ct: ct);
+        var res = await fifoSvc.RunFifoExpiryAsync(req?.CutoffDate, req?.MemberNo, actor, ct);
+        return Ok(new
+        {
+            res.Success,
+            res.CutoffDate,
+            res.AllocatedPairs,
+            res.TotalAllocatedPoints,
+            res.ExpiredBatchCount,
+            res.TotalExpiredPoints,
+            res.CreatedExpiryRefNos,
+            TierSyncRanFirst = true,
+            TierSyncedCards = tier.SyncedCards,
+            TierUpgradedCount = tier.UpgradedCount,
+            Warning = tier.Success ? null : "Xét hạng trước khi hết hạn điểm không thành công; kết quả có thể dùng hạng cũ."
+        });
     }
 
     [HttpPost("/api/v1/points-ledger/reverse-tx")]
@@ -44,7 +70,7 @@ public class EnterpriseWorkflowsController(AppDbContext db, IFifoPointExpiryServ
         if (req == null || req.AutoId <= 0)
             return BadRequest(new { Success = false, Message = "Cần AutoId giao dịch hợp lệ." });
         var reason = string.IsNullOrWhiteSpace(req.Reason) ? "Điều chỉnh đảo bút toán" : req.Reason.Trim();
-        var actor = string.IsNullOrWhiteSpace(req.Actor) ? "admin@htv.vn" : req.Actor.Trim();
+        var actor = ResolveActor(req.Actor);
 
         var (ok, err, revId, avail, debt) = await fifoSvc.ReverseTransactionAsync(req.AutoId, reason, actor, ct);
         if (!ok) return BadRequest(new { Success = false, Message = err });
@@ -67,7 +93,7 @@ public class EnterpriseWorkflowsController(AppDbContext db, IFifoPointExpiryServ
         var res = await fifoSvc.EvaluateAndSyncTiersAsync(
             applyUpgrades: req?.ApplyUpgrades ?? true,
             memberNo: req?.MemberNo,
-            actor: req?.Actor,
+            actor: ResolveActor(req?.Actor),
             ct: ct);
         return Ok(res);
     }
@@ -121,7 +147,7 @@ public class EnterpriseWorkflowsController(AppDbContext db, IFifoPointExpiryServ
         var maker = string.IsNullOrWhiteSpace(req.MakerUserCode) ? "dl001@hyundaidongdo.vn" : req.MakerUserCode.Trim();
         var adj = new CrdAdjustmentRequestEntity
         {
-            AdjCode = $"VOID-{roNo}-{DateTime.UtcNow:HHmmss}",
+            AdjCode = $"VOID-{roNo}-{VnNow():HHmmss}",
             AdjType = "RO_VOID",
             RefNo = roNo,
             MemberNo = ro.MemberNo,

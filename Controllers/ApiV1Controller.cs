@@ -110,6 +110,7 @@ public class ApiV1Controller(
 
     /// <summary>Đăng nhập xác thực tài khoản Sys_User cho SPA React (xác thực PasswordHasher + cấp signed cookie).</summary>
     [HttpPost("auth/login")]
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous]
     public async Task<IActionResult> Login([FromBody] LoginReq? req)
     {
         var code = req?.UserCode?.Trim() ?? "";
@@ -178,6 +179,7 @@ public class ApiV1Controller(
 
     /// <summary>Kiểm tra phiên đăng nhập từ signed session cookie.</summary>
     [HttpGet("auth/me")]
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous]
     public async Task<IActionResult> Me()
     {
         if (Request?.Cookies.TryGetValue(SessionCookieName, out var token) != true || string.IsNullOrWhiteSpace(token))
@@ -225,6 +227,7 @@ public class ApiV1Controller(
 
     /// <summary>Đăng xuất và xóa signed session cookie.</summary>
     [HttpPost("auth/logout")]
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous]
     public IActionResult Logout()
     {
         Response?.Cookies.Delete(SessionCookieName, new CookieOptions { Path = "/" });
@@ -235,6 +238,7 @@ public class ApiV1Controller(
 
     /// <summary>Danh sách tài khoản mẫu hoạt động phục vụ đăng nhập nhanh.</summary>
     [HttpGet("auth/users-demo")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
     public async Task<IActionResult> DemoUsers()
     {
         var users = await db.SysUsers.AsNoTracking()
