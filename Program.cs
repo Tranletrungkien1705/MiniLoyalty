@@ -151,6 +151,8 @@ app.UseForwardedHeaders(fwdOptions);
 
 app.UseFleetObs();
 FleetObs.ReportLicense(ssoAuthority, "miniloyalty");
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 app.UseAuthentication();
 app.Use(async (ctx, next) =>
@@ -194,8 +196,6 @@ app.Use(async (ctx, next) =>
     }
     await next();
 });
-app.UseDefaultFiles();
-app.UseStaticFiles();
 app.MapGet("/healthz", () => "ok").AllowAnonymous();
 app.MapGet("/health", () => "ok").AllowAnonymous();
 
