@@ -15,6 +15,7 @@ export default function LoginPage({ onLoggedIn, ssoInfo }) {
   const [userCode, setUserCode] = useState('admin@htv.vn')
   const [password, setPassword] = useState('Admin@123')
   const [demos, setDemos] = useState([])
+  const [showPw, setShowPw] = useState(false)
   const [loading, setLoading] = useState(false)
   const [err, setErr] = useState('')
 
@@ -98,14 +99,26 @@ export default function LoginPage({ onLoggedIn, ssoInfo }) {
             </div>
             <div style={{ marginBottom: 12 }}>
               <label htmlFor="login-pass">Mật khẩu *</label>
-              <input
-                id="login-pass"
-                type="password"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                placeholder="••••••••"
-                required
-              />
+              <div style={{ position: 'relative' }}>
+                <input
+                  id="login-pass"
+                  type={showPw ? 'text' : 'password'}
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  required
+                  style={{ paddingRight: 38 }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw(v => !v)}
+                  aria-label={showPw ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                  title={showPw ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                  style={{ position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 0, cursor: 'pointer', fontSize: 16 }}
+                >
+                  {showPw ? '🙈' : '👁'}
+                </button>
+              </div>
             </div>
             <button id="login-submit" type="submit" className="btn ghost" style={{ width: '100%', padding: '9px 14px' }} disabled={loading}>
               {loading ? 'Đang xác thực...' : 'Đăng nhập nội bộ'}
