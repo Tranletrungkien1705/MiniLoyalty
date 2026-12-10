@@ -1,7 +1,7 @@
 /**
  * App.jsx — Khung ứng dụng thống nhất 1 menu cho Hyundai Membership Loyalty.
  * - Top Navbar (#00703c, 56px): Hamburger mobile + Brand + Ngữ cảnh trang + Nút Xuất Excel (.xlsx) & In / Tải PDF (VinaPageExportContext) + Ctrl+K + Cổng KH + Tài khoản MiniSSO [tenant].
- * - Left Sidebar (#ffffff, 236px, thu gọn được + Mobile Slide-Over Drawer): 4 Tầng Quy trình + Danh mục Master.
+ * - Left Sidebar (#ffffff, 236px, thu gọn được + Mobile Slide-Over Drawer): nhóm menu theo quy trình + Danh mục dùng chung.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
@@ -95,7 +95,7 @@ function buildProcessTiers() {
         key: 'tier1',
         tierNo: 1,
         phase: 'input',
-        title: 'Tầng 1 · Hội viên & Chính sách Thẻ',
+        title: 'Hội viên & Chính sách Thẻ',
         items: [
           { to: '/', label: 'Tổng quan Điều hành', icon: 'dashboard', end: true },
           { to: '/crd-members', label: 'Hội viên Loyalty', icon: 'users' },
@@ -108,9 +108,9 @@ function buildProcessTiers() {
         key: 'tier2',
         tierNo: 2,
         phase: 'process',
-        title: 'Tầng 2 · Tích điểm RO & E-Voucher',
+        title: 'Tích điểm Sửa chữa & Voucher',
         items: [
-          { to: '/transactions?tab=ro', label: 'Tích điểm Lệnh Xưởng (RO)', icon: 'wrench' },
+          { to: '/transactions?tab=ro', label: 'Tích điểm Lệnh sửa chữa', icon: 'wrench' },
           { to: '/promotions?tab=usePromo', label: 'Đổi điểm & Áp E-Voucher', icon: 'gift' },
           { to: '/promotions?tab=memberVc', label: 'Voucher Hội viên', icon: 'award' },
           { to: '/quick-loyalty', label: 'Tích điểm nhanh & Đổi quà', icon: 'award' },
@@ -121,11 +121,11 @@ function buildProcessTiers() {
         key: 'tier3',
         tierNo: 3,
         phase: 'approve',
-        title: 'Tầng 3 · Kiểm soát 4 mắt & Bù trừ',
+        title: 'Duyệt hai bước & Bù trừ',
         items: [
-          { to: '/transactions?tab=tx', label: 'Sổ cái & Đảo bút toán 4 mắt', icon: 'shield' },
+          { to: '/transactions?tab=tx', label: 'Sổ cái & Hoàn tác giao dịch', icon: 'shield' },
           { to: '/catalog/crd-member-change-info', label: 'Duyệt Đổi thông tin Hội viên', icon: 'users' },
-          { to: '/reports?id=biLiability', label: 'Bù trừ Chéo & Công nợ ĐL', icon: 'finance' },
+          { to: '/reports?id=biLiability', label: 'Bù trừ & Công nợ Đại lý', icon: 'finance' },
           { to: '/reports?id=summary', label: 'Tổng hợp Đối soát Kỳ', icon: 'chart' },
         ],
       },
@@ -133,10 +133,10 @@ function buildProcessTiers() {
         key: 'tier4',
         tierNo: 4,
         phase: 'done',
-        title: 'Tầng 4 · Tuổi điểm FIFO, BI & Master',
+        title: 'Điểm hết hạn, Báo cáo & Danh mục',
         items: [
-          { to: '/transactions?tab=fifo', label: 'Tuổi điểm FIFO & Lô điểm', icon: 'layers' },
-          { to: '/reports', label: 'Trung tâm 13 Báo cáo BI', icon: 'chart', count: 13 },
+          { to: '/transactions?tab=fifo', label: 'Điểm sắp hết hạn', icon: 'layers' },
+          { to: '/reports', label: 'Trung tâm 13 Báo cáo', icon: 'chart', count: 13 },
           { to: '/system/api-portal', label: 'Cổng WebAPI Tích hợp', icon: 'globe' },
           { to: '/system/about', label: 'Giới thiệu & Tổng đài 3S', icon: 'info' },
         ],
@@ -159,14 +159,13 @@ function Shell({ user, ssoInfo, onLogout }) {
   const loc = useLocation()
   const nav = useNavigate()
   const { exportConfig } = useVinaPageExportContext()
-  const [masterOpen, setMasterOpen] = useState(() => loc.pathname.startsWith('/catalog/'))
+  const [masterOpen, setMasterOpen] = useState(false)
 
   const ssoAuthority = (ssoInfo?.ssoAuthority || 'https://minisso.onrender.com').replace(/\/$/, '')
 
   useEffect(() => {
     setMobileNavOpen(false)
     setExportErr('')
-    if (loc.pathname.startsWith('/catalog/')) setMasterOpen(true)
   }, [loc.pathname, loc.search])
 
   const { tiers, masterGroups } = useMemo(() => buildProcessTiers(), [])
@@ -191,17 +190,6 @@ function Shell({ user, ssoInfo, onLogout }) {
   useEffect(() => {
     setActiveTier(findTierForPath(loc.pathname, loc.search))
   }, [loc.pathname, loc.search, tiers])
-
-  useEffect(() => {
-    setOpenGroups(o => {
-      const next = { ...o, [activeTier]: true }
-      if (loc.pathname.startsWith('/catalog/')) {
-        const g = masterGroups.find(mg => mg.items.some(it => it.to === loc.pathname))
-        if (g) next['m:' + g.title] = true
-      }
-      return next
-    })
-  }, [activeTier, loc.pathname, masterGroups])
 
   const toggleGroup = (key) => setOpenGroups(o => ({ ...o, [key]: !o[key] }))
 
@@ -245,7 +233,7 @@ function Shell({ user, ssoInfo, onLogout }) {
     }
     for (const g of masterGroups) {
       const hit = g.items.find(it => loc.pathname === it.to)
-      if (hit) return { tab: 'Danh mục Master', section: g.title, label: hit.label }
+      if (hit) return { tab: 'Danh mục dùng chung', section: g.title, label: hit.label }
     }
     return { tab: 'Hyundai Membership', section: 'Điều hành', label: 'Bảng điều hành' }
   }, [tiers, masterGroups, loc])
@@ -359,7 +347,7 @@ function Shell({ user, ssoInfo, onLogout }) {
         {mobileNavOpen && <div className="mobile-nav-backdrop" onClick={() => setMobileNavOpen(false)} />}
         <aside className={`ml-sidebar ${sidebarCollapsed ? 'collapsed' : ''} ${mobileNavOpen ? 'mobile-open' : ''}`} aria-label="Menu phân hệ con">
           <div className="ml-sidebar-head">
-            <span className="ml-sidebar-title">Quy trình 4 Tầng · Loyalty</span>
+            <span className="ml-sidebar-title">Menu chức năng</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <button
                 type="button"
@@ -396,7 +384,7 @@ function Shell({ user, ssoInfo, onLogout }) {
           <nav className="ml-subnav">
             {tiers.map(tier => {
               const visible = filterItems(tier.items)
-              const showMaster = tier.key === 'tier4' && (masterOpen || Boolean(q) || loc.pathname.startsWith('/catalog/'))
+              const showMaster = tier.key === 'tier4' && (masterOpen || Boolean(q))
               const masterMatchCount = masterGroups.reduce((acc, g) => acc + filterItems(g.items).length, 0)
               if (visible.length === 0 && !(tier.key === 'tier4' && masterMatchCount > 0)) return null
               const isTierActive = activeTier === tier.key
@@ -411,8 +399,7 @@ function Shell({ user, ssoInfo, onLogout }) {
                     onClick={() => toggleGroup(tier.key)}
                   >
                     <span className="ml-group-main">
-                      <span className="ml-tier-no">{tier.tierNo}</span>
-                      <span className="ml-tier-name">{tier.title.replace(/^Tầng \d+ · /, '')}</span>
+                      <span className="ml-tier-name">{tier.title}</span>
                     </span>
                     <span className="ml-group-chev">{tierOpen ? '▾' : '▸'}</span>
                   </button>
@@ -441,7 +428,7 @@ function Shell({ user, ssoInfo, onLogout }) {
                         onClick={() => setMasterOpen(o => !o)}
                         aria-expanded={showMaster}
                       >
-                        <span>Danh mục Master ({CATALOG_REGISTRY.length})</span>
+                        <span>Danh mục dùng chung ({CATALOG_REGISTRY.length})</span>
                         <span>{showMaster ? '▴' : '▾'}</span>
                       </button>
                       {showMaster && masterGroups.map(sec => {

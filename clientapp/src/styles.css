@@ -564,3 +564,6 @@ tbody tr.clickable { cursor: pointer; }
   .modal-bg, .drawer-bg { position: static !important; background: #fff !important; padding: 0 !important; }
   .modal, .drawer-panel { box-shadow: none !important; border: none !important; max-height: none !important; height: auto !important; width: 100% !important; }
 }
+
+/* nut dong/mo nhom menu >=38px */
+.ml-group-btn,.ml-master-toggle{min-height:38px}
