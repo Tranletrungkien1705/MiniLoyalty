@@ -3802,8 +3802,8 @@ export const CATALOG_REGISTRY = [
     "deletePath": "",
     "deleteMethod": "POST",
     "exportPath": "",
-    "wrapMode": "flat",
-    "wrapKey": "",
+    "wrapMode": "list",
+    "wrapKey": "Lst_Mst_ParamPromotion",
     "extraWrap": {},
     "keyParam": "PrProgramCode",
     "filters": [
@@ -3972,8 +3972,8 @@ export const CATALOG_REGISTRY = [
     "deletePath": "",
     "deleteMethod": "POST",
     "exportPath": "",
-    "wrapMode": "flat",
-    "wrapKey": "",
+    "wrapMode": "list",
+    "wrapKey": "Lst_Mst_PolicyExpenseType",
     "extraWrap": {},
     "keyParam": "PolicyExpenseTypeNo",
     "filters": [
@@ -4456,8 +4456,8 @@ export const CATALOG_REGISTRY = [
     "deletePath": "",
     "deleteMethod": "POST",
     "exportPath": "",
-    "wrapMode": "flat",
-    "wrapKey": "",
+    "wrapMode": "list",
+    "wrapKey": "Lst_Mst_RankPolicy",
     "extraWrap": {},
     "keyParam": "CardType",
     "filters": [
