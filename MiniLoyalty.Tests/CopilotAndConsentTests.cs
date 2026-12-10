@@ -135,7 +135,7 @@ public sealed class CopilotAndConsentTests
         Assert.Equal(HttpStatusCode.Forbidden, guestAdjust.StatusCode);
 
         // 3. CSKH user (dl002@hyundaigiadinh.vn, FlagNNTAdmin=0) can read FIFO summary, but blocked on point adjustment!
-        var cskhLogin = await host.Client.PostAsJsonAsync("/api/v1/auth/login", new { userCode = "dl002@hyundaigiadinh.vn", password = "Admin@123" });
+        var cskhLogin = await host.Client.PostAsJsonAsync("/api/v1/auth/login", new { userCode = "dl002@hyundaigiadinh.vn", password = TestCreds.AdminPassword });
         Assert.Equal(HttpStatusCode.OK, cskhLogin.StatusCode);
 
         var cskhAlloc = await host.Client.PostAsJsonAsync("/api/v1/copilot/chat", new { message = "Tổng hợp phân bổ điểm FIFO" });
@@ -146,7 +146,7 @@ public sealed class CopilotAndConsentTests
         Assert.Equal(HttpStatusCode.Forbidden, cskhAdjustBlocked.StatusCode);
 
         // 4. CRM/Admin user (admin@htv.vn): adjust_member_points_draft stages PendingAction without DB write until Confirm!
-        var adminLogin = await host.Client.PostAsJsonAsync("/api/v1/auth/login", new { userCode = "admin@htv.vn", password = "Admin@123" });
+        var adminLogin = await host.Client.PostAsJsonAsync("/api/v1/auth/login", new { userCode = TestCreds.AdminUser, password = TestCreds.AdminPassword });
         Assert.Equal(HttpStatusCode.OK, adminLogin.StatusCode);
 
         int ptsBefore;

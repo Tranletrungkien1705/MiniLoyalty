@@ -19,7 +19,7 @@ import GenericModulePage from './pages/GenericModulePage'
 import SystemPortalPage from './pages/SystemPortalPage'
 import MemberChangeInfoPage from './pages/MemberChangeInfoPage'
 import './vinacore-ui/styles/vinacore-responsive.css'
-import { VinaCopilotDrawer, VinaAppRail } from './vinacore-ui'
+import { VinaCopilotDrawer, VinaAppRail, VinaLanguageSwitcher } from './vinacore-ui'
 import { VinaPageExportProvider, useVinaPageExportContext } from './vinacore-ui/components/VinaPageExportContext'
 
 function groupIcon(groupTitle = '') {
@@ -304,6 +304,7 @@ function Shell({ user, ssoInfo, onLogout }) {
         </div>
 
         <div className="ml-top-right">
+          <VinaLanguageSwitcher />
           <button
             type="button"
             id="btn-cmd-palette"

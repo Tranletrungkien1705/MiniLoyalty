@@ -1272,8 +1272,14 @@ public static class Seeder
                     CreateDTimeUTC = nowUtc, UpdateDTimeUTC = nowUtc, LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
                 }
             };
+            // Mật khẩu seed: env SEED_DEMO_PASSWORD; Production không có env => ngẫu nhiên (chỉ SSO). Dev/test giữ mật khẩu demo.
+            var seedPwd = Environment.GetEnvironmentVariable("SEED_DEMO_PASSWORD");
+            if (string.IsNullOrWhiteSpace(seedPwd))
+                seedPwd = string.Equals(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"), "Production", StringComparison.OrdinalIgnoreCase)
+                    ? Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(24))
+                    : "Admin@123";
             foreach (var u in seededUsers)
-                u.UserPassword = PasswordSecurity.Hash(u, "Admin@123");
+                u.UserPassword = PasswordSecurity.Hash(u, seedPwd);
             db.SysUsers.AddRange(seededUsers);
             db.SysUserInGroups.AddRange(
                 new SysUserInGroupEntity { GroupCode = "SYSADMIN", UserCode = "admin@htv.vn", MST = "0100100001", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },

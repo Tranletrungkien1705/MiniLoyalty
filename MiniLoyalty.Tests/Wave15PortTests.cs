@@ -145,7 +145,7 @@ public class Wave15PortTests
             var badLogin = ReadResult(await ms.WA_MstSv_Sys_User_Login(new MasterServerUserReq { UserCode = "admin@htv.vn", UserPassword = "wrong" }));
             Assert.Equal(401, badLogin.Status);
 
-            var goodLogin = ReadResult(await ms.WA_MstSv_Sys_User_Login(new MasterServerUserReq { UserCode = "admin@htv.vn", UserPassword = "Admin@123" }));
+            var goodLogin = ReadResult(await ms.WA_MstSv_Sys_User_Login(new MasterServerUserReq { UserCode = TestCreds.AdminUser, UserPassword = TestCreds.AdminPassword }));
             Assert.Equal(200, goodLogin.Status);
             Assert.True(goodLogin.Body.GetProperty("Success").GetBoolean());
             Assert.False(string.IsNullOrWhiteSpace(goodLogin.Body.GetProperty("AccessToken").GetString()));
