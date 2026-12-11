@@ -525,23 +525,23 @@ public static class LoyaltyErrors
     public const string Map_QueryDealer_Member_Create_InvalidPhoneNo = "ErridnLoyalty.Map_QueryDealer_Member_Create_InvalidPhoneNo";
 
     // Wave 8: Map_UserInNotifyType & Mst_ManageNotify (Error.idN.InBrand.cs)
-    public const string Map_UserInNotifyType_CheckDB_UserCodeNotFound = "ErridQContract.Map_UserInNotifyType_CheckDB_UserCodeNotFound";
-    public const string Map_UserInNotifyType_CheckDB_UserCodeExist = "ErridQContract.Map_UserInNotifyType_CheckDB_UserCodeExist";
-    public const string Map_UserInNotifyType_Get = "ErridQContract.Map_UserInNotifyType_Get";
-    public const string WAS_Map_UserInNotifyType_Get = "ErridQContract.WAS_Map_UserInNotifyType_Get";
-    public const string Map_UserInNotifyType_Save = "ErridQContract.Map_UserInNotifyType_Save";
-    public const string WAS_Map_UserInNotifyType_Save = "ErridQContract.WAS_Map_UserInNotifyType_Save";
-    public const string Map_UserInNotifyType_SaveX_Input_InvoiceTblNotFound = "ErridQContract.Map_UserInNotifyType_SaveX_Input_InvoiceTblNotFound";
-    public const string Map_UserInNotifyType_SaveX_Input_InvoiceTblInvalid = "ErridQContract.Map_UserInNotifyType_SaveX_Input_InvoiceTblInvalid";
-    public const string Mst_ManageNotify_CheckDB_UserCodeNotFound = "ErridQContract.Mst_ManageNotify_CheckDB_UserCodeNotFound";
-    public const string Mst_ManageNotify_CheckDB_UserCodeExist = "ErridQContract.Mst_ManageNotify_CheckDB_OrganExist";
-    public const string Mst_ManageNotify_Get = "ErridQContract.Mst_ManageNotify_Get";
-    public const string WAS_Mst_ManageNotify_Get = "ErridQContract.WAS_Mst_ManageNotify_Get";
-    public const string Mst_ManageNotify_Create = "ErridQContract.Mst_ManageNotify_Create";
-    public const string WAS_Mst_ManageNotify_Create = "ErridQContract.WAS_Mst_ManageNotify_Create";
-    public const string Mst_ManageNotify_Create_InvalidUserCode = "ErridQContract.Mst_ManageNotify_Create_InvalidUserCode";
-    public const string Mst_ManageNotify_Update = "ErridQContract.Mst_ManageNotify_Update";
-    public const string Mst_ManageNotify_Delete = "ErridQContract.Mst_ManageNotify_Delete";
+    public const string Map_UserInNotifyType_CheckDB_UserCodeNotFound = "ErridnLoyalty.Map_UserInNotifyType_CheckDB_UserCodeNotFound";
+    public const string Map_UserInNotifyType_CheckDB_UserCodeExist = "ErridnLoyalty.Map_UserInNotifyType_CheckDB_UserCodeExist";
+    public const string Map_UserInNotifyType_Get = "ErridnLoyalty.Map_UserInNotifyType_Get";
+    public const string WAS_Map_UserInNotifyType_Get = "ErridnLoyalty.WAS_Map_UserInNotifyType_Get";
+    public const string Map_UserInNotifyType_Save = "ErridnLoyalty.Map_UserInNotifyType_Save";
+    public const string WAS_Map_UserInNotifyType_Save = "ErridnLoyalty.WAS_Map_UserInNotifyType_Save";
+    public const string Map_UserInNotifyType_SaveX_Input_InvoiceTblNotFound = "ErridnLoyalty.Map_UserInNotifyType_SaveX_Input_InvoiceTblNotFound";
+    public const string Map_UserInNotifyType_SaveX_Input_InvoiceTblInvalid = "ErridnLoyalty.Map_UserInNotifyType_SaveX_Input_InvoiceTblInvalid";
+    public const string Mst_ManageNotify_CheckDB_UserCodeNotFound = "ErridnLoyalty.Mst_ManageNotify_CheckDB_UserCodeNotFound";
+    public const string Mst_ManageNotify_CheckDB_UserCodeExist = "ErridnLoyalty.Mst_ManageNotify_CheckDB_OrganExist";
+    public const string Mst_ManageNotify_Get = "ErridnLoyalty.Mst_ManageNotify_Get";
+    public const string WAS_Mst_ManageNotify_Get = "ErridnLoyalty.WAS_Mst_ManageNotify_Get";
+    public const string Mst_ManageNotify_Create = "ErridnLoyalty.Mst_ManageNotify_Create";
+    public const string WAS_Mst_ManageNotify_Create = "ErridnLoyalty.WAS_Mst_ManageNotify_Create";
+    public const string Mst_ManageNotify_Create_InvalidUserCode = "ErridnLoyalty.Mst_ManageNotify_Create_InvalidUserCode";
+    public const string Mst_ManageNotify_Update = "ErridnLoyalty.Mst_ManageNotify_Update";
+    public const string Mst_ManageNotify_Delete = "ErridnLoyalty.Mst_ManageNotify_Delete";
 
     // Wave 8: Mst_Agent (Error.DMS.Chain.cs)
     public const string Mst_Agent_CheckDB_AgentCodeNotFound = "ErridnLoyalty.Mst_Agent_CheckDB_AgentCodeNotFound";
