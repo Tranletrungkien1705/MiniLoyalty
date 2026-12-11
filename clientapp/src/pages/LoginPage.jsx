@@ -19,7 +19,7 @@ export default function LoginPage({ onLoggedIn, ssoInfo }) {
   const [loading, setLoading] = useState(false)
   const [err, setErr] = useState('')
 
-  const ssoAuthority = (ssoInfo?.ssoAuthority || 'https://minisso.onrender.com').replace(/\/$/, '')
+  const ssoAuthority = (ssoInfo?.ssoAuthority || 'https://minisso-pw2f.onrender.com').replace(/\/$/, '')
   const returnTo = typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` || '/' : '/'
   const ssoLoginHref = `/api/auth/sso/login?returnTo=${encodeURIComponent(returnTo)}`
   const ssoRegisterHref = ssoInfo?.ssoRegisterUrl || `${ssoAuthority}/register`

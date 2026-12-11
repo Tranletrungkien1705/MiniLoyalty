@@ -161,7 +161,7 @@ function Shell({ user, ssoInfo, onLogout }) {
   const { exportConfig } = useVinaPageExportContext()
   const [masterOpen, setMasterOpen] = useState(false)
 
-  const ssoAuthority = (ssoInfo?.ssoAuthority || 'https://minisso.onrender.com').replace(/\/$/, '')
+  const ssoAuthority = (ssoInfo?.ssoAuthority || 'https://minisso-pw2f.onrender.com').replace(/\/$/, '')
 
   useEffect(() => {
     setMobileNavOpen(false)
@@ -677,7 +677,7 @@ export default function App() {
           <div className="flash err" role="alert" style={{ justifyContent: 'center' }}>Đăng nhập MiniSSO không thành công: {ssoError}</div>
           <div style={{ display: 'grid', gap: 10 }}>
             <button type="button" className="btn" onClick={startSsoLogin}>Đăng nhập tập trung qua MiniSSO</button>
-            <a href="https://minisso.onrender.com/register" target="_blank" rel="noreferrer">Đăng ký tài khoản mới</a>
+            <a href="https://minisso-pw2f.onrender.com/register" target="_blank" rel="noreferrer">Đăng ký tài khoản mới</a>
           </div>
         </div>
       </div>
