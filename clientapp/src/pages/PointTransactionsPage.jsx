@@ -144,7 +144,7 @@ function CardTransactionsTab({ flash }) {
         <table>
           <thead>
             <tr>
-              <th>Mã GD (RefNo)</th><th>Số thẻ</th><th>Hội viên</th><th>Hạng</th><th>Loại GD</th>
+              <th>Mã GD</th><th>Số thẻ</th><th>Hội viên</th><th>Hạng</th><th>Loại GD</th>
               <th className="right">Số tiền</th><th className="right">Điểm biến động</th><th>Đại lý</th><th>Thời gian UTC</th><th>Thao tác</th>
             </tr>
           </thead>
@@ -247,14 +247,14 @@ function CreateCardTxModal({ onClose, onSaved }) {
         {err && <Flash msg={{ ok: false, text: err }} />}
         <div className="form-grid">
           <PickerField
-            label="Số thẻ (CardNo)"
+            label="Số thẻ"
             type="card"
             required
             value={f.CardNo}
             onChange={v => setF({ ...f, CardNo: v })}
           />
           <div>
-            <label>Loại giao dịch (DealPointType) *</label>
+            <label>Loại giao dịch *</label>
             <select id="tx-type" value={f.DealPointType} onChange={e => setF({ ...f, DealPointType: e.target.value })}>
               <option value="POINTINCREASE">POINTINCREASE (Tích điểm DV)</option>
               <option value="POINTUSE">POINTUSE (Tiêu điểm)</option>
@@ -270,9 +270,9 @@ function CreateCardTxModal({ onClose, onSaved }) {
             <label>Số điểm (0 = tự quy đổi từ tiền)</label>
             <input id="tx-points" type="number" value={f.PointRef} onChange={e => setF({ ...f, PointRef: e.target.value })} />
           </div>
-          <PickerField label="Đại lý thực hiện (DLCode)" type="dealer" value={f.DLCode} onChange={v => setF({ ...f, DLCode: v })} />
+          <PickerField label="Đại lý thực hiện" type="dealer" value={f.DLCode} onChange={v => setF({ ...f, DLCode: v })} />
           <PickerField label="Mã CT Ưu đãi (nếu có)" type="promotion" value={f.PrProgramCode} onChange={v => setF({ ...f, PrProgramCode: v })} />
-          <div><label>Mã tham chiếu (RefNo)</label><input value={f.TransactionNo} onChange={e => setF({ ...f, TransactionNo: e.target.value })} placeholder="Tự sinh nếu trống" /></div>
+          <div><label>Mã tham chiếu</label><input value={f.TransactionNo} onChange={e => setF({ ...f, TransactionNo: e.target.value })} placeholder="Tự sinh nếu trống" /></div>
           <div><label>Diễn giải</label><input id="tx-remark" value={f.Remark} onChange={e => setF({ ...f, Remark: e.target.value })} /></div>
         </div>
       </form>
@@ -337,7 +337,7 @@ function DealSerRoTab({ flash }) {
   useVinaPageExport({
     label: 'Quyết toán Dịch vụ RO & Hủy 4 mắt',
     onExcel: () => api.exportTableXlsx({
-      title: 'QUYẾT TOÁN DỊCH VỤ RO (CRD_DEALSERRO)',
+      title: 'QUYẾT TOÁN DỊCH VỤ RO',
       sheetName: 'DealSerRO',
       fileName: 'quyet-toan-ro.xlsx',
       columns: [
@@ -353,7 +353,7 @@ function DealSerRoTab({ flash }) {
       rows
     }),
     onPdf: () => api.exportTablePdf({
-      title: 'QUYẾT TOÁN DỊCH VỤ RO (CRD_DEALSERRO)',
+      title: 'QUYẾT TOÁN DỊCH VỤ RO',
       subtitle: `Tổng cộng ${rows.length} phiếu RO`,
       fileName: 'quyet-toan-ro.pdf',
       columns: [
@@ -545,14 +545,14 @@ function DealSerRoCreateModal({ onClose, onSaved }) {
           <div><label>Số RO *</label><input value={form.DealSerRONo} onChange={e => setForm({ ...form, DealSerRONo: e.target.value })} required /></div>
           <PickerField label="Đại lý (DLCode)" type="dealer" required value={form.DLCode} onChange={v => setForm({ ...form, DLCode: v })} />
           <PickerField
-            label="Hội viên (MemberNo)"
+            label="Hội viên"
             type="activeMember"
             required
             value={form.MemberNo}
             onChange={v => setForm({ ...form, MemberNo: v })}
             onPickRow={row => setForm(p => ({ ...p, MemberNo: getPropCI(row, 'memberNo') || p.MemberNo, CardNo: getPropCI(row, 'cc_CardNo') || p.CardNo }))}
           />
-          <PickerField label="Số thẻ (CardNo)" type="card" value={form.CardNo} onChange={v => setForm({ ...form, CardNo: v })} />
+          <PickerField label="Số thẻ" type="card" value={form.CardNo} onChange={v => setForm({ ...form, CardNo: v })} />
           <div><label>Tiền quy đổi từ điểm tiêu (VNĐ)</label><input type="number" value={form.AmountUse} onChange={e => setForm({ ...form, AmountUse: e.target.value })} /></div>
           <div className="row" style={{ alignItems: 'flex-end', paddingBottom: 6 }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: 6, margin: 0 }}>
@@ -565,12 +565,12 @@ function DealSerRoCreateModal({ onClose, onSaved }) {
         </div>
 
         <div className="section-h">
-          <span>Chi tiết Đối tượng Thanh toán (Lst_Crd_DealSerRODtl)</span>
+          <span>Chi tiết Đối tượng Thanh toán</span>
           <button type="button" className="btn ghost xs" onClick={() => setDtls(p => [...p, { ExpenseType: '', Amount: 0 }])}>+ Thêm dòng TT</button>
         </div>
         <div className="table-wrap" style={{ marginBottom: 12 }}>
           <table>
-            <thead><tr><th>Đối tượng TT (ExpenseType) *</th><th>Giá trị sửa chữa (VNĐ)</th><th style={{ width: 60 }}>Xóa</th></tr></thead>
+            <thead><tr><th>Đối tượng TT *</th><th>Giá trị sửa chữa (VNĐ)</th><th style={{ width: 60 }}>Xóa</th></tr></thead>
             <tbody>
               {dtls.map((d, i) => (
                 <tr key={i}>
@@ -589,7 +589,7 @@ function DealSerRoCreateModal({ onClose, onSaved }) {
         </div>
 
         <div className="section-h">
-          <span>Voucher áp dụng (Lst_Crd_DealSerROVoucher)</span>
+          <span>Voucher áp dụng</span>
           <button type="button" className="btn ghost xs" onClick={() => setPicker({ kind: 'voucher' })}>+ Chọn Voucher (Popup)</button>
         </div>
         {vouchers.length > 0 && (

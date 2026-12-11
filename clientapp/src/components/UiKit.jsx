@@ -121,7 +121,7 @@ export function Pager({ page, pageSize, total, onPage, onPageSize }) {
 
 export const PICKER_CONFIGS = {
   member: {
-    title: 'Chọn Hội viên Loyalty (Crd_Member)',
+    title: 'Chọn Hội viên Loyalty',
     fetch: lookups.members,
     keyField: 'memberNo',
     labelField: 'memberName',
@@ -151,7 +151,7 @@ export const PICKER_CONFIGS = {
     ]
   },
   card: {
-    title: 'Chọn Thẻ Hội viên (Crd_Card)',
+    title: 'Chọn Thẻ Hội viên',
     fetch: lookups.cards,
     keyField: 'cardNo',
     labelField: 'memberName',
@@ -165,7 +165,7 @@ export const PICKER_CONFIGS = {
     ]
   },
   dealer: {
-    title: 'Chọn Đại lý (Mst_DealerCP)',
+    title: 'Chọn Đại lý',
     fetch: lookups.dealers,
     keyField: 'dlcpCode',
     labelField: 'dlcpName',
@@ -178,7 +178,7 @@ export const PICKER_CONFIGS = {
     ]
   },
   nnt: {
-    title: 'Chọn Doanh nghiệp / Đại lý MST (Mst_NNT)',
+    title: 'Chọn Doanh nghiệp / Đại lý MST',
     fetch: lookups.nnts,
     keyField: 'mst',
     labelField: 'nntFullName',
@@ -191,7 +191,7 @@ export const PICKER_CONFIGS = {
     ]
   },
   promotion: {
-    title: 'Chọn Chương trình Ưu đãi (Mst_PromotionProgram)',
+    title: 'Chọn Chương trình Ưu đãi',
     fetch: lookups.promotions,
     keyField: 'prProgramCode',
     labelField: 'prProgramName',
@@ -204,7 +204,7 @@ export const PICKER_CONFIGS = {
     ]
   },
   voucherProgram: {
-    title: 'Chọn Chương trình Voucher Xe mới (Prm_VoucherNewCar)',
+    title: 'Chọn Chương trình Voucher Xe mới',
     fetch: lookups.voucherPrograms,
     keyField: 'prmVoucherCode',
     labelField: 'prmVoucherName',
@@ -216,7 +216,7 @@ export const PICKER_CONFIGS = {
     ]
   },
   memberVoucher: {
-    title: 'Chọn Voucher Hội viên (Crd_MemberVoucher)',
+    title: 'Chọn Voucher Hội viên',
     fetch: lookups.memberVouchers,
     keyField: 'voucherNo',
     labelField: 'memberNo',
@@ -230,7 +230,7 @@ export const PICKER_CONFIGS = {
     ]
   },
   expenseType: {
-    title: 'Chọn Đối tượng Thanh toán (Mst_ExpenseType)',
+    title: 'Chọn Đối tượng Thanh toán',
     fetch: lookups.expenseTypes,
     keyField: 'expenseType',
     labelField: 'expenseTypeName',
@@ -241,7 +241,7 @@ export const PICKER_CONFIGS = {
     ]
   },
   cardType: {
-    title: 'Chọn Hạng thẻ (Mst_CardType)',
+    title: 'Chọn Hạng thẻ',
     fetch: lookups.cardTypes,
     keyField: 'cardType',
     labelField: 'cardTypeName',
@@ -253,7 +253,7 @@ export const PICKER_CONFIGS = {
     ]
   },
   carModel: {
-    title: 'Chọn Dòng xe (Mst_CarModel)',
+    title: 'Chọn Dòng xe',
     fetch: lookups.carModels,
     keyField: 'modelCode',
     labelField: 'modelName',
@@ -265,7 +265,7 @@ export const PICKER_CONFIGS = {
     ]
   },
   province: {
-    title: 'Chọn Tỉnh / Thành phố (Mst_Province)',
+    title: 'Chọn Tỉnh / Thành phố',
     fetch: lookups.provinces,
     keyField: 'provinceCode',
     labelField: 'provinceName',
@@ -276,7 +276,7 @@ export const PICKER_CONFIGS = {
     ]
   },
   district: {
-    title: 'Chọn Quận / Huyện (Mst_District)',
+    title: 'Chọn Quận / Huyện',
     fetch: lookups.districts,
     keyField: 'districtCode',
     labelField: 'districtName',
@@ -287,7 +287,7 @@ export const PICKER_CONFIGS = {
     ]
   },
   sysUser: {
-    title: 'Chọn Người dùng (Sys_User)',
+    title: 'Chọn Người dùng',
     fetch: lookups.sysUsers,
     keyField: 'userCode',
     labelField: 'userName',
@@ -299,7 +299,7 @@ export const PICKER_CONFIGS = {
     ]
   },
   sysGroup: {
-    title: 'Chọn Nhóm quyền (Sys_Group)',
+    title: 'Chọn Nhóm quyền',
     fetch: lookups.sysGroups,
     keyField: 'groupCode',
     labelField: 'groupName',
@@ -310,7 +310,7 @@ export const PICKER_CONFIGS = {
     ]
   },
   customer: {
-    title: 'Chọn Khách hàng (Mst_Customer)',
+    title: 'Chọn Khách hàng',
     fetch: lookups.customers,
     keyField: 'customerCodeSys',
     labelField: 'customerName',

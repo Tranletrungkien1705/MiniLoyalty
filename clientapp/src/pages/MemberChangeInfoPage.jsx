@@ -348,10 +348,10 @@ function CreateChangeRequestModal({ onClose, onSaved }) {
                         <select value={d.ColumnCode} onChange={e => setDtls(p => p.map((x, idx) => idx === i ? { ...x, ColumnCode: e.target.value } : x))}>
                           {cols.length > 0 ? cols.map(c => <option key={c.columnCode} value={c.columnCode}>{c.columnName} ({c.columnCode})</option>) : (
                             <>
-                              <option value="PhoneNo">Số điện thoại (PhoneNo)</option>
-                              <option value="MemberName">Họ và tên (MemberName)</option>
-                              <option value="MemAddress">Địa chỉ (MemAddress)</option>
-                              <option value="CarNo">Biển số xe (CarNo)</option>
+                              <option value="PhoneNo">Số điện thoại</option>
+                              <option value="MemberName">Họ và tên</option>
+                              <option value="MemAddress">Địa chỉ</option>
+                              <option value="CarNo">Biển số xe</option>
                             </>
                           )}
                         </select>

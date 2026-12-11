@@ -66,7 +66,7 @@ export default function PromotionsVouchersPage({ initialTab = 'promo' }) {
 }
 
 /* ============================================================================
-   TAB 1: Chương trình Ưu đãi (Mst_PromotionProgram)
+   TAB 1: Chương trình Ưu đãi
    ============================================================================ */
 function PromoProgramsTab({ flash }) {
   const [rows, setRows] = useState([])
@@ -328,7 +328,7 @@ function PromoCreateModal({ onClose, onSaved }) {
 }
 
 /* ============================================================================
-   TAB 2: Chương trình Tặng Voucher Xe mới (Prm_VoucherNewCar)
+   TAB 2: Chương trình Tặng Voucher Xe mới
    ============================================================================ */
 function VoucherNewCarTab({ flash }) {
   const [rows, setRows] = useState([])
@@ -653,7 +653,7 @@ function VoucherNewCarCreateModal({ onClose, onSaved }) {
 }
 
 /* ============================================================================
-   TAB 3: CT Tặng điểm xe mới (Prm_CarNew) — Đầy đủ Model detail & Approval
+   TAB 3: CT Tặng điểm xe mới — Đầy đủ Model detail & Approval
    ============================================================================ */
 export function CarNewPointsTab({ flash }) {
   const [rows, setRows] = useState([])
@@ -954,7 +954,7 @@ function CarNewCreateModal({ onClose, onSaved }) {
 }
 
 /* ============================================================================
-   TAB 4: Voucher Hội viên (Crd_MemberVoucher)
+   TAB 4: Voucher Hội viên
    ============================================================================ */
 function MemberVoucherTab({ flash }) {
   const [vouchers, setVouchers] = useState([])
