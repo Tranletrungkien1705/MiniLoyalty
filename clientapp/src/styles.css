@@ -1,8 +1,8 @@
 /* ============================================================================
-   VinaCore Enterprise 2-Level Layout — Hyundai Membership Green Theme
-   - Solid Brand Top Navbar (56px, #00703c) with 5 clear top-level module tabs
-   - Clean Light White Collapsible Left Sub-Sidebar (236px) showing ONLY active module items
-   - Spacious Crisp Workspace (#f6f8fb) + Executive Cards, SVG Charts, Workflow Stepper
+   VinaCore UI/UX Pro Max — 1-Sidebar + Topbar Hub (Hyundai Membership #00703c)
+   - Clean Sticky White Topbar (56px) with VinaAppSwitcherButton + VinaNotifBell + VinaLanguageSwitcher
+   - Single Collapsible Left Sidebar (248px, groups default collapsed + Mobile Drawer)
+   - Spacious Crisp Workspace (#f8fafc) + Executive Cards, SVG Charts, Workflow Stepper
    ============================================================================ */
 @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
@@ -52,28 +52,30 @@ body {
 .mono { font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
 .tnum { font-variant-numeric: tabular-nums; }
 
-/* ── 2-Level MiniLoyalty App Shell ──────────────────────────────────────── */
+/* ── 1-Sidebar + Topbar Hub MiniLoyalty App Shell ───────────────────────── */
 .ml-shell { display: flex; flex-direction: column; min-height: 100vh; width: 100%; background: var(--bg); }
 
 .ml-topbar {
-  height: 56px; background: #ffffff; color: #0e223d; border-bottom: 1px solid #e2e8f0;
+  height: 56px; background: rgba(255, 255, 255, 0.94); color: #0f172a; border-bottom: 1px solid #e2e8f0;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 0 14px; position: sticky; top: 0; z-index: 40;
+  padding: 0 16px; position: sticky; top: 0; z-index: 40;
 }
-.ml-brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: #0e223d; flex-shrink: 0; }
+.ml-top-left { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; flex-shrink: 0; min-width: 0; }
+.ml-brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: #0f172a; flex-shrink: 0; min-width: 0; }
 .ml-brand-mark {
   width: 32px; height: 32px; border-radius: 9px; background: #00703c;
   border: 1px solid #00703c; display: grid; place-items: center;
-  font-weight: 800; font-size: 14px; color: #fff;
+  font-weight: 800; font-size: 13.5px; color: #fff; flex-shrink: 0;
 }
-.ml-brand-name { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap; }
-.ml-brand-sub { font-size: 10px; color: #64748b; font-weight: 500; white-space: nowrap; }
+.ml-brand-name { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap; color: #0f172a; }
+.ml-brand-sub { font-size: 10.5px; color: #64748b; font-weight: 500; white-space: nowrap; }
 
 .vc-top-context {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
   border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0;
   color: #00703c; font-size: 12px; font-weight: 600; white-space: nowrap;
-  max-width: 34vw; overflow: hidden; text-overflow: ellipsis;
+  max-width: 28vw; overflow: hidden; text-overflow: ellipsis;
 }
 .ml-top-btn.export {
   background: #00703c; border-color: #00703c; color: #fff; font-weight: 700;
@@ -81,31 +83,37 @@ body {
 
 .ml-top-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .ml-top-btn {
-  display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px;
-  border-radius: 8px; border: 1px solid #e2e8f0; background: #ffffff;
-  color: #0e223d; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
-  text-decoration: none; transition: background .14s; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: 36px; padding: 0 10px;
+  border-radius: 9px; border: 1px solid #e2e8f0; background: #ffffff;
+  color: #0f172a; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  text-decoration: none; transition: background .14s, border-color .14s, color .14s; white-space: nowrap;
 }
-.ml-top-btn:hover { background: #f1f5f9; }
-.ml-top-btn.export:hover { background: #005a31; }
+.ml-top-btn:hover { background: var(--brand-soft); border-color: var(--brand-border); color: var(--brand); }
+.ml-top-btn.export:hover { background: #005a31; color: #fff; }
 .ml-user-badge {
-  display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
-  border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0;
-  color: #0e223d; font-size: 11.5px; font-weight: 600; max-width: 135px;
+  display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 10px;
+  border-radius: 999px; background: #f8fafc; border: 1px solid #e2e8f0;
+  color: #0f172a; font-family: inherit; font-size: 12px; font-weight: 600; max-width: 150px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: background .14s, border-color .14s;
 }
-.ml-kbd { font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 1px 4px; border-radius: 4px; background: #e2e8f0; color: #0e223d; }
+.ml-user-badge:hover { background: var(--brand-soft); border-color: var(--brand-border); color: var(--brand); }
+.ml-kbd { font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 1px 5px; border-radius: 4px; background: #f1f5f9; border: 1px solid #e2e8f0; color: #475569; }
 
-@media (max-width: 1320px) {
+@media (max-width: 1360px) {
   .ml-brand-sub { display: none; }
   .ml-kbd { display: none; }
+}
+@media (max-width: 1200px) {
+  .vc-top-context { display: none; }
 }
 
 .ml-body { display: flex; flex: 1; min-height: calc(100vh - 56px); }
 
-/* Clean Light White Sub-Sidebar with crisp icons & spacing */
+/* Clean Light White Single Sidebar with crisp icons & spacing */
 .ml-sidebar {
-  width: 236px; min-width: 236px; background: #ffffff; border-right: 1px solid var(--border);
+  width: 248px; min-width: 248px; background: #ffffff; border-right: 1px solid var(--border);
   display: flex; flex-direction: column; position: sticky; top: 56px; height: calc(100vh - 56px);
   transition: width .18s ease, min-width .18s ease; z-index: 20;
 }
@@ -115,15 +123,20 @@ body {
     width: 0; min-width: 0; padding: 0; border: 0; overflow: hidden; opacity: 0; pointer-events: none;
   }
 }
-.ml-desktop-toggle { font-size: 15px; width: 34px; height: 34px; justify-content: center; padding: 0; }
+.ml-desktop-toggle { flex-shrink: 0; }
 .ml-group-btn {
-  width: 100%; display: flex; justify-content: space-between; align-items: center;
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px;
   background: transparent; border: 0; cursor: pointer; font-family: inherit; text-align: left; color: inherit;
+  border-radius: 8px; transition: background .14s, color .14s;
 }
-.ml-tier-head.ml-group-btn { border-bottom: 1px dashed #e2e8f0; color: #475569; }
+.ml-tier-head.ml-group-btn { border-bottom: 1px solid #f1f5f9; color: #334155; }
 .ml-group-main { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
-.ml-group-chev { margin-left: auto; font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
-.ml-group-btn:hover { color: var(--brand); }
+.ml-group-chev {
+  margin-left: auto; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--text-muted); flex-shrink: 0;
+}
+.ml-group-btn:hover { background: var(--brand-soft); color: var(--brand); }
+.ml-group-btn:hover .ml-group-chev { color: var(--brand); }
 .ml-sidebar-head {
   padding: 12px 14px; border-bottom: 1px solid #f1f5f9;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -521,10 +534,12 @@ tbody tr.clickable { cursor: pointer; }
 
 .ml-mobile-toggle {
   display: none; align-items: center; justify-content: center;
-  width: 40px; height: 40px; border-radius: 8px;
-  border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.14);
-  color: #fff; cursor: pointer; flex-shrink: 0;
+  width: 38px; height: 38px; border-radius: 9px;
+  border: 1px solid #e2e8f0; background: #ffffff;
+  color: #0f172a; cursor: pointer; flex-shrink: 0;
+  transition: background .14s, border-color .14s, color .14s;
 }
+.ml-mobile-toggle:hover { background: var(--brand-soft); border-color: var(--brand-border); color: var(--brand); }
 .mobile-nav-backdrop {
   position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 1190;
 }
@@ -541,9 +556,15 @@ tbody tr.clickable { cursor: pointer; }
 }
 @media (max-width: 768px) {
   .ml-shell, .ml-body, .ml-main, .content-body, .content { min-width: 0; max-width: 100%; overflow-x: clip; }
-  .ml-topbar { height: auto; min-height: 54px; padding: 8px 12px; flex-wrap: wrap; row-gap: 6px; }
+  .ml-topbar { height: auto; min-height: 54px; padding: 8px 10px; flex-wrap: wrap; row-gap: 6px; column-gap: 6px; }
+  .ml-top-left { gap: 6px; max-width: 100%; }
+  .ml-top-right { flex-wrap: wrap; max-width: 100%; gap: 5px; }
   .vc-top-context { display: none; }
-  .ml-top-label { display: none; }
+  .ml-top-label, .vc-tb-btn-label { display: none; }
+  .vc-tb-apps { width: 36px; padding: 0; }
+  .ml-brand-name { font-size: 13px; }
+  .ml-user-badge { max-width: 104px; padding: 0 8px; font-size: 11.5px; }
+  .ml-top-btn { padding: 0 8px; font-size: 12px; }
   .ml-subbar { padding: 10px 12px; }
   .content-body, .content { padding: 12px; }
   .kpi-grid, .kpi-mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -554,6 +575,8 @@ tbody tr.clickable { cursor: pointer; }
   .btn { min-height: 38px; }
 }
 @media (max-width: 480px) {
+  .ml-top-portal { display: none; }
+  .ml-brand-name { max-width: 145px; overflow: hidden; text-overflow: ellipsis; }
   .kpi-grid, .kpi-mini-grid { grid-template-columns: 1fr; }
 }
 

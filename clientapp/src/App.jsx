@@ -1,7 +1,8 @@
 /**
- * App.jsx — Khung ứng dụng thống nhất 1 menu cho Hyundai Membership Loyalty.
- * - Top Navbar (#00703c, 56px): Hamburger mobile + Brand + Ngữ cảnh trang + Nút Xuất Excel (.xlsx) & In / Tải PDF (VinaPageExportContext) + Ctrl+K + Cổng KH + Tài khoản MiniSSO [tenant].
- * - Left Sidebar (#ffffff, 236px, thu gọn được + Mobile Slide-Over Drawer): nhóm menu theo quy trình + Danh mục dùng chung.
+ * App.jsx — Khung ứng dụng VinaCore UI/UX Pro Max (1-Sidebar + Topbar Hub) cho Hyundai Membership Loyalty.
+ * - White Sticky Topbar (56px): Hamburger mobile + Thu gọn Sidebar + VinaAppSwitcherButton + Brand + Ngữ cảnh trang + VinaNotifBell + VinaLanguageSwitcher + Ctrl+K + Cổng KH + Tài khoản MiniSSO [tenant].
+ * - Single Left Sidebar (#ffffff, 248px, nhóm menu mặc định đóng, thu gọn được + Mobile Slide-Over Drawer).
+ * - Global VinaRowDetailHost cho double-click xem chi tiết dòng bảng.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
@@ -19,7 +20,7 @@ import GenericModulePage from './pages/GenericModulePage'
 import SystemPortalPage from './pages/SystemPortalPage'
 import MemberChangeInfoPage from './pages/MemberChangeInfoPage'
 import './vinacore-ui/styles/vinacore-responsive.css'
-import { VinaCopilotDrawer, VinaAppRail, VinaLanguageSwitcher } from './vinacore-ui'
+import { VinaCopilotDrawer, VinaLanguageSwitcher, VinaAppSwitcherButton, VinaNotifBell, VinaRowDetailHost } from './vinacore-ui'
 import { VinaPageExportProvider, useVinaPageExportContext } from './vinacore-ui/components/VinaPageExportContext'
 
 function groupIcon(groupTitle = '') {
@@ -34,10 +35,38 @@ function groupIcon(groupTitle = '') {
 
 function HamburgerIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <line x1="3" y1="6" x2="21" y2="6" />
       <line x1="3" y1="12" x2="21" y2="12" />
       <line x1="3" y1="18" x2="21" y2="18" />
+    </svg>
+  )
+}
+
+function SidebarToggleIcon({ collapsed }) {
+  return collapsed ? (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M9 3v18" />
+      <path d="m14 9 3 3-3 3" />
+    </svg>
+  ) : (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M9 3v18" />
+      <path d="m16 15-3-3 3-3" />
+    </svg>
+  )
+}
+
+function ChevronIcon({ expanded }) {
+  return expanded ? (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  ) : (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m9 18 6-6-6-6" />
     </svg>
   )
 }
@@ -271,26 +300,26 @@ function Shell({ user, ssoInfo, onLogout }) {
   const displayName = user?.userName || user?.name || user?.userCode || 'Quản trị viên'
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'row', minHeight: '100vh' }}>
-    <VinaAppRail activeKey="CSKH" />
-    <div className="ml-shell" style={{ flex: 1, minWidth: 0 }}>
+    <div className="ml-shell">
+      <VinaRowDetailHost />
       <header className="ml-topbar">
-        <div className="row" style={{ gap: 8, flexWrap: 'nowrap', flexShrink: 0 }}>
+        <div className="ml-top-left">
           <button type="button" className="ml-mobile-toggle" onClick={() => setMobileNavOpen(o => !o)} aria-label="Mở menu">
             <HamburgerIcon />
           </button>
           <button
             type="button"
-            className="ml-top-btn ml-desktop-toggle"
+            className="vc-tb-btn vc-tb-icon ml-desktop-toggle"
             onClick={() => setSidebarCollapsed(c => !c)}
             aria-label={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
             title={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
           >
-            {sidebarCollapsed ? '☰' : '⇄'}
+            <SidebarToggleIcon collapsed={sidebarCollapsed} />
           </button>
+          <VinaAppSwitcherButton />
           <NavLink to="/" className="ml-brand">
             <div className="ml-brand-mark">HM</div>
-            <div>
+            <div style={{ minWidth: 0 }}>
               <div className="ml-brand-name">Hyundai Membership</div>
               <div className="ml-brand-sub">Giải pháp khách hàng thân thiết doanh nghiệp</div>
             </div>
@@ -304,6 +333,7 @@ function Shell({ user, ssoInfo, onLogout }) {
         </div>
 
         <div className="ml-top-right">
+          <VinaNotifBell />
           <VinaLanguageSwitcher />
           <button
             type="button"
@@ -321,7 +351,7 @@ function Shell({ user, ssoInfo, onLogout }) {
             href={`${ssoAuthority}/customer`}
             target="_blank"
             rel="noreferrer"
-            className="ml-top-btn"
+            className="ml-top-btn ml-top-portal"
             title="Mở Cổng Khách hàng Hyundai Membership"
           >
             <Icon name="globe" size={14} />
@@ -358,7 +388,7 @@ function Shell({ user, ssoInfo, onLogout }) {
                 aria-label={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
                 title={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
               >
-                {sidebarCollapsed ? '☰' : '⇄'}
+                <SidebarToggleIcon collapsed={sidebarCollapsed} />
               </button>
               {mobileNavOpen && (
                 <button
@@ -402,7 +432,7 @@ function Shell({ user, ssoInfo, onLogout }) {
                     <span className="ml-group-main">
                       <span className="ml-tier-name">{tier.title}</span>
                     </span>
-                    <span className="ml-group-chev">{tierOpen ? '▾' : '▸'}</span>
+                    <span className="ml-group-chev" aria-hidden="true"><ChevronIcon expanded={tierOpen} /></span>
                   </button>
                   {tierOpen && visible.map(it => {
                     const active = isLinkMatched(it.to, loc)
@@ -430,7 +460,7 @@ function Shell({ user, ssoInfo, onLogout }) {
                         aria-expanded={showMaster}
                       >
                         <span>Danh mục dùng chung ({CATALOG_REGISTRY.length})</span>
-                        <span>{showMaster ? '▴' : '▾'}</span>
+                        <span className="ml-group-chev" aria-hidden="true"><ChevronIcon expanded={showMaster} /></span>
                       </button>
                       {showMaster && masterGroups.map(sec => {
                         const mVis = filterItems(sec.items)
@@ -446,7 +476,7 @@ function Shell({ user, ssoInfo, onLogout }) {
                               onClick={() => toggleGroup(secKey)}
                             >
                               <span>{sec.title}</span>
-                              <span className="ml-group-chev">{secOpen ? '▾' : '▸'}</span>
+                              <span className="ml-group-chev" aria-hidden="true"><ChevronIcon expanded={secOpen} /></span>
                             </button>
                             {secOpen && mVis.map(it => (
                               <NavLink
@@ -584,7 +614,6 @@ function Shell({ user, ssoInfo, onLogout }) {
         items={paletteItems}
         onNavigate={(path) => nav(path)}
       />
-    </div>
     </div>
   )
 }
