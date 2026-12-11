@@ -83,6 +83,16 @@ export default function GenericModulePage() {
 
   const cols = useMemo(() => allCols.filter(c => !hiddenCols[c]), [allCols, hiddenCols])
 
+  const fieldLabelMap = useMemo(() => {
+    const map = {}
+    for (const f of (mod?.fields || [])) {
+      if (f?.name) map[f.name.toLowerCase()] = f.label || f.name
+    }
+    return map
+  }, [mod])
+
+  const colLabel = (c) => fieldLabelMap[String(c || '').toLowerCase()] || c
+
   const displayRows = useMemo(() => {
     if (rows.length <= pageSize) return rows
     const start = (page - 1) * pageSize
@@ -118,7 +128,7 @@ export default function GenericModulePage() {
       title: mod.title,
       sheetName: mod.code || 'DanhMucMaster',
       fileName: `${mod.code || mod.id}.xlsx`,
-      columns: cols.map(c => ({ header: c, key: c, width: 20 })),
+      columns: cols.map(c => ({ header: colLabel(c), key: c, width: 20 })),
       rows
     }),
     onPdf: () => api.exportTablePdf({
@@ -126,7 +136,7 @@ export default function GenericModulePage() {
       subtitle: `Phân hệ ${mod.code || mod.id} · ${rows.length} bản ghi`,
       sheetName: mod.code || 'DanhMucMaster',
       fileName: `${mod.code || mod.id}.pdf`,
-      columns: cols.slice(0, 10).map(c => ({ header: c, key: c, width: 16 })),
+      columns: cols.slice(0, 10).map(c => ({ header: colLabel(c), key: c, width: 16 })),
       rows,
       orientation: 'landscape'
     })
@@ -166,7 +176,7 @@ export default function GenericModulePage() {
                 checked={!hiddenCols[c]}
                 onChange={() => setHiddenCols(prev => ({ ...prev, [c]: !prev[c] }))}
               />
-              <span>{c}</span>
+              <span>{colLabel(c)}</span>
             </label>
           ))}
         </div>
@@ -205,7 +215,7 @@ export default function GenericModulePage() {
         <table>
           <thead>
             <tr>
-              {cols.map(c => <th key={c}>{c}</th>)}
+              {cols.map(c => <th key={c}>{colLabel(c)}</th>)}
               {(mod.updatePath || mod.deletePath) && <th>Thao tác</th>}
             </tr>
           </thead>
@@ -273,7 +283,7 @@ export default function GenericModulePage() {
           <div className="dl">
             {Object.entries(detailRow).filter(([, v]) => v === null || typeof v !== 'object').map(([k, v]) => (
               <div className="dl-item" key={k}>
-                <span className="k">{k}</span>
+                <span className="k">{colLabel(k)}</span>
                 <span className="v">{v === null || v === undefined || v === '' ? '—' : String(v)}</span>
               </div>
             ))}

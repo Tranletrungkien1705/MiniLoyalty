@@ -182,12 +182,12 @@ export default function ReportsHubPage() {
               type="button"
               id="btn-export-phan-bo-diem-xlsx"
               className="btn ghost sm"
-              onClick={() => api.exportBaoCaoPhanBoDiemXlsx({
+              onClick={() => api.exportOfficialBaoCaoPhanBoDiemXlsx({
                 periodMonth: filters.PeriodMonth || monthIso(),
                 dlcpCode: filters.DLCPCode || filters.DLCode || undefined
               }).catch(e => flash(false, e.message))}
             >
-              BaoCaoPhanBoDiem.xlsx
+              Báo cáo Phân bổ điểm (.xlsx)
             </button>
             <button
               type="button"

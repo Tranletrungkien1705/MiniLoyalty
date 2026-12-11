@@ -303,7 +303,8 @@ export const api = {
   // 6. Export Excel (.xlsx) & PDF (.pdf)
   exportLoyaltyXlsx: () => downloadBlob('/export/loyalty.xlsx', 'hoi-vien-loyalty.xlsx'),
   exportLoyaltyPdf: () => downloadBlob('/export/loyalty.pdf', 'bao-cao-loyalty.pdf'),
-  exportBaoCaoPhanBoDiemXlsx: (p = {}) => downloadBlob('/export/bao-cao-phan-bo-diem.xlsx' + qs(p), 'BaoCaoPhanBoDiem.xlsx'),
+  exportOfficialBaoCaoPhanBoDiemXlsx: (p = {}) => downloadBlob('/reports/bao-cao-phan-bo-diem.xlsx' + qs(p), 'BaoCaoPhanBoDiem.xlsx'),
+  exportBaoCaoPhanBoDiemXlsx: (p = {}) => downloadBlob('/reports/bao-cao-phan-bo-diem.xlsx' + qs(p), 'BaoCaoPhanBoDiem.xlsx'),
   exportBaoCaoPhanBoDiemPdf: (p = {}) => downloadBlob('/export/bao-cao-phan-bo-diem.pdf' + qs(p), 'BaoCaoPhanBoDiem.pdf'),
   exportMemberCardPdf: (memberId) => downloadBlob(`/export/members/${encodeURIComponent(memberId)}/card.pdf`, `sao-ke-hoi-vien-${memberId}.pdf`),
   exportTableXlsx: (payload) => downloadBlob('/export/table.xlsx', payload?.fileName || 'du-lieu-loyalty.xlsx', { method: 'POST', body: payload }),

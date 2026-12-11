@@ -222,10 +222,11 @@ function Shell({ user, ssoInfo, onLogout }) {
 
   const toggleGroup = (key) => setOpenGroups(o => ({ ...o, [key]: !o[key] }))
 
-  const EXPORT_ROUTES = ['/crd-members', '/crd-cards', '/transactions', '/promotions', '/reports', '/quick-loyalty', '/catalog/']
-  const exportAllowed = EXPORT_ROUTES.some(p => loc.pathname === p || (p.endsWith('/') && loc.pathname.startsWith(p)))
+  const EXPORT_ROUTES = ['/', '/crd-members', '/crd-cards', '/transactions', '/promotions', '/reports', '/quick-loyalty', '/catalog/']
+  const exportAllowed = EXPORT_ROUTES.some(p => loc.pathname === p || (p.endsWith('/') && p.length > 1 && loc.pathname.startsWith(p)))
   const exportExcelFn = exportAllowed ? (exportConfig?.onExportExcel || exportConfig?.onExcel) : null
   const exportPdfFn = exportAllowed ? (exportConfig?.onExportPdf || exportConfig?.onPdf) : null
+  const showOfficialPointDistBtn = loc.pathname === '/' || loc.pathname === '/reports'
 
   useEffect(() => {
     const onKey = (e) => {
@@ -283,7 +284,11 @@ function Shell({ user, ssoInfo, onLogout }) {
   }
 
   const runPageExport = async (kind) => {
-    const fn = kind === 'excel' ? exportExcelFn : exportPdfFn
+    const fn = kind === 'excel'
+      ? exportExcelFn
+      : kind === 'point-dist'
+        ? () => api.exportOfficialBaoCaoPhanBoDiemXlsx()
+        : exportPdfFn
     if (!fn) return
     setExportErr('')
     setExportBusy(kind)
@@ -518,6 +523,18 @@ function Shell({ user, ssoInfo, onLogout }) {
               <strong>{exportConfig?.label || activeCrumb.label}</strong>
             </div>
             <div className="row">
+              {showOfficialPointDistBtn && (
+                <button
+                  type="button"
+                  id="btn-subbar-phan-bo-diem-xlsx"
+                  className="btn ghost sm"
+                  disabled={exportBusy === 'point-dist'}
+                  onClick={() => runPageExport('point-dist')}
+                  title="Tải Báo cáo Phân bổ điểm chính thức 3 sheet (.xlsx)"
+                >
+                  {exportBusy === 'point-dist' ? 'Đang xuất...' : 'Báo cáo Phân bổ điểm (.xlsx)'}
+                </button>
+              )}
               {exportExcelFn && (
                 <button
                   type="button"

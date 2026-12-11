@@ -276,6 +276,14 @@ export default function DashboardPage() {
             <button type="button" className="btn sm" onClick={() => nav('/crd-members')}>+ Đăng ký Hội viên</button>
             <button type="button" className="btn ghost sm" onClick={() => nav('/transactions')}>+ Quyết toán RO</button>
             <button type="button" className="btn ghost sm" onClick={() => nav('/promotions')}>CT Ưu đãi &amp; Voucher</button>
+            <button
+              type="button"
+              id="btn-dashboard-phan-bo-diem-xlsx"
+              className="btn ghost sm"
+              onClick={() => api.exportOfficialBaoCaoPhanBoDiemXlsx().catch(e => setErr(e?.message || 'Lỗi tải báo cáo phân bổ điểm'))}
+            >
+              Báo cáo Phân bổ điểm (.xlsx)
+            </button>
             <button type="button" className="btn gray sm" onClick={() => nav('/reports')}>Báo cáo đối soát</button>
           </div>
         </div>
