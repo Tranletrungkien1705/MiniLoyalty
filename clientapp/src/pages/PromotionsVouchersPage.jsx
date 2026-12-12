@@ -3,7 +3,7 @@
  * CT Tặng điểm Xe mới, Voucher Hội viên và Ghi nhận Sử dụng Ưu đãi.
  */
 import React, { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api, fmtDate, fmtDateTime, fmtNum, todayIso } from '../api'
 import { CollapsibleFilterBar, DetailDrawer, Icon, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
 import { Flash, Modal, Pager, PickerField, PopupPickerModal, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
@@ -69,6 +69,7 @@ export default function PromotionsVouchersPage({ initialTab = 'promo' }) {
    TAB 1: Chương trình Ưu đãi
    ============================================================================ */
 function PromoProgramsTab({ flash }) {
+  const nav = useNavigate()
   const [rows, setRows] = useState([])
   const [dtls, setDtls] = useState([])
   const [specs, setSpecs] = useState([])
@@ -152,7 +153,7 @@ function PromoProgramsTab({ flash }) {
       </CollapsibleFilterBar>
 
       <div className="table-wrap">
-        <table>
+        <table data-no-row-detail="true">
           <thead><tr><th>Mã CT</th><th>Tên chương trình</th><th>Hiệu lực</th><th>Phạm vi ĐL</th><th>Định mức theo hạng</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
           <tbody>
             {loading && <SkeletonRows cols={7} rows={4} />}
@@ -160,15 +161,18 @@ function PromoProgramsTab({ flash }) {
               const pDtls = dtls.filter(d => d.prProgramCode === p.prProgramCode)
               const pSpecs = specs.filter(s => s.prProgramCode === p.prProgramCode)
               return (
-                <tr key={p.prProgramCode} className="clickable" onClick={() => setSelected({ p, pDtls, pSpecs })}>
-                  <td><button type="button" className="code-link" onClick={e => { e.stopPropagation(); setSelected({ p, pDtls, pSpecs }) }}>{p.prProgramCode}</button></td>
+                <tr key={p.prProgramCode} className="clickable" data-no-row-detail="true" onClick={() => nav(`/promotions/${encodeURIComponent(p.prProgramCode)}`)}>
+                  <td><button type="button" className="code-link" onClick={e => { e.stopPropagation(); nav(`/promotions/${encodeURIComponent(p.prProgramCode)}`) }}>{p.prProgramCode}</button></td>
                   <td><b>{p.prProgramName}</b><div className="muted" style={{ fontSize: 11.5 }}>{p.remark || ''}</div></td>
                   <td className="mono" style={{ fontSize: 12 }}>{fmtDate(p.effDateStart)} → {fmtDate(p.effDateEnd)}</td>
                   <td>{p.flagAllDL === '1' ? <span className="pill">Tất cả ĐL</span> : `${pSpecs.length} ĐL`}</td>
                   <td style={{ fontSize: 12 }}>{pDtls.map(d => `${d.cardType}: ${d.qty} ${d.unit}`).join(' · ') || '—'}</td>
                   <td><StatusBadge value={p.flagActive} /></td>
                   <td onClick={e => e.stopPropagation()}>
-                    <button type="button" className="btn danger xs" onClick={() => del(p.prProgramCode)}>Xóa</button>
+                    <div className="row" style={{ gap: 4 }}>
+                      <button type="button" className="btn ghost xs" onClick={() => nav(`/promotions/${encodeURIComponent(p.prProgramCode)}`)}>Chi tiết ›</button>
+                      <button type="button" className="btn danger xs" onClick={() => del(p.prProgramCode)}>Xóa</button>
+                    </div>
                   </td>
                 </tr>
               )
@@ -331,6 +335,7 @@ function PromoCreateModal({ onClose, onSaved }) {
    TAB 2: Chương trình Tặng Voucher Xe mới
    ============================================================================ */
 function VoucherNewCarTab({ flash }) {
+  const nav = useNavigate()
   const [rows, setRows] = useState([])
   const [filter, setFilter] = useState({ KeyWord: '', PrmVoucherStatus: '', CreateDTimeUTCFrom: '' })
   const [loading, setLoading] = useState(false)
@@ -424,13 +429,13 @@ function VoucherNewCarTab({ flash }) {
       </CollapsibleFilterBar>
 
       <div className="table-wrap">
-        <table>
+        <table data-no-row-detail="true">
           <thead><tr><th>Mã CT</th><th>Tên chương trình</th><th>Hiệu lực</th><th>Phạm vi / Điểm</th><th>Ngày duyệt</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
           <tbody>
             {loading && <SkeletonRows cols={7} rows={4} />}
             {!loading && rows.map(r => (
-              <tr key={r.prmVoucherCode} className="clickable" onClick={() => openDetail(r.prmVoucherCode)}>
-                <td><button type="button" className="code-link" onClick={e => { e.stopPropagation(); openDetail(r.prmVoucherCode) }}>{r.prmVoucherCode}</button></td>
+              <tr key={r.prmVoucherCode} className="clickable" data-no-row-detail="true" onClick={() => nav(`/promotions/${encodeURIComponent(r.prmVoucherCode)}`)}>
+                <td><button type="button" className="code-link" onClick={e => { e.stopPropagation(); nav(`/promotions/${encodeURIComponent(r.prmVoucherCode)}`) }}>{r.prmVoucherCode}</button></td>
                 <td><b>{r.prmVoucherName}</b></td>
                 <td className="mono" style={{ fontSize: 12 }}>{fmtDate(r.effDateStart)} → {r.effDateEnd ? fmtDate(r.effDateEnd) : '∞'}</td>
                 <td className="tnum">{r.flagAllModel === '1' ? `${fmtNum(r.pointVoucherAllModel)} điểm (Tất cả Model)` : 'Theo từng Model xe'}</td>
@@ -656,6 +661,7 @@ function VoucherNewCarCreateModal({ onClose, onSaved }) {
    TAB 3: CT Tặng điểm xe mới — Đầy đủ Model detail & Approval
    ============================================================================ */
 export function CarNewPointsTab({ flash }) {
+  const nav = useNavigate()
   const [rows, setRows] = useState([])
   const [filter, setFilter] = useState({ KeyWord: '', DLCPCode: '', PRMCNStatus: '', CreateDTimeUTCFrom: '' })
   const [loading, setLoading] = useState(false)
@@ -751,14 +757,14 @@ export function CarNewPointsTab({ flash }) {
       </CollapsibleFilterBar>
 
       <div className="table-wrap">
-        <table>
+        <table data-no-row-detail="true">
           <thead><tr><th>Đại lý</th><th>Mã CT</th><th>Tên chương trình</th><th>Hiệu lực</th><th>Điểm / Model</th><th>Ngày duyệt</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
           <tbody>
             {loading && <SkeletonRows cols={8} rows={4} />}
             {!loading && rows.map(r => (
-              <tr key={r.prmcnCodeSys} className="clickable" onClick={() => openDetail(r.prmcnCodeSys)}>
+              <tr key={r.prmcnCodeSys} className="clickable" data-no-row-detail="true" onClick={() => nav(`/promotions/${encodeURIComponent(r.prmcnCodeSys)}`)}>
                 <td className="mono">{r.dlcpCode}</td>
-                <td><button type="button" className="code-link" onClick={e => { e.stopPropagation(); openDetail(r.prmcnCodeSys) }}>{r.prmcnCode || r.prmcnCodeSys}</button></td>
+                <td><button type="button" className="code-link" onClick={e => { e.stopPropagation(); nav(`/promotions/${encodeURIComponent(r.prmcnCodeSys)}`) }}>{r.prmcnCode || r.prmcnCodeSys}</button></td>
                 <td><b>{r.prmcnName}</b></td>
                 <td className="mono" style={{ fontSize: 12 }}>{fmtDate(r.effDateStart)} → {r.effDateEnd ? fmtDate(r.effDateEnd) : '∞'}</td>
                 <td className="tnum">{r.flagAllModel === '1' ? `${fmtNum(r.pointValAllModel)} điểm (Tất cả Model)` : 'Theo từng Model xe'}</td>

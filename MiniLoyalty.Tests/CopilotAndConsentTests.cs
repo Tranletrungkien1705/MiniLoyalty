@@ -114,9 +114,19 @@ public sealed class CopilotAndConsentTests
     {
         await using var host = await PlatformTestHost.CreateAsync();
 
-        // 1. Guest meta + read-only member & voucher lookup
+        // 1. Unauthenticated Guest meta + blocked (401/403) by logged-out chatbot security gate
         var meta = await host.Client.GetFromJsonAsync<JsonElement>("/api/v1/copilot/meta");
         Assert.Equal("LoyaltyCopilot", meta.GetProperty("persona").GetProperty("botName").GetString());
+        Assert.Equal(0, meta.GetProperty("allowedTools").GetArrayLength());
+
+        var guestAlloc = await host.Client.PostAsJsonAsync("/api/v1/copilot/chat", new { message = "Tổng hợp phân bổ điểm FIFO" });
+        Assert.True(guestAlloc.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden);
+        var guestAdjust = await host.Client.PostAsJsonAsync("/api/v1/copilot/chat", new { message = "Điều chỉnh cộng 200 điểm cho hội viên 0902222222" });
+        Assert.True(guestAdjust.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden);
+
+        // 2. CSKH user (dl002@hyundaigiadinh.vn, FlagNNTAdmin=0) can lookup member, vouchers & FIFO summary, but blocked on point adjustment!
+        var cskhLogin = await host.Client.PostAsJsonAsync("/api/v1/auth/login", new { userCode = "dl002@hyundaigiadinh.vn", password = TestCreds.AdminPassword });
+        Assert.Equal(HttpStatusCode.OK, cskhLogin.StatusCode);
 
         var memberLookup = await host.Client.PostAsJsonAsync("/api/v1/copilot/chat", new { message = "Tra cứu điểm hội viên SĐT 0901111111" });
         Assert.Equal(HttpStatusCode.OK, memberLookup.StatusCode);
@@ -127,16 +137,6 @@ public sealed class CopilotAndConsentTests
         var voucherResp = await host.Client.PostAsJsonAsync("/api/v1/copilot/chat", new { message = "Danh sách voucher sắp hết hạn" });
         Assert.Equal(HttpStatusCode.OK, voucherResp.StatusCode);
         Assert.Equal("list_expiring_vouchers", (await voucherResp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("toolExecuted").GetString());
-
-        // 2. Guest blocked from allocation summary & point adjustment (403)
-        var guestAlloc = await host.Client.PostAsJsonAsync("/api/v1/copilot/chat", new { message = "Tổng hợp phân bổ điểm FIFO" });
-        Assert.Equal(HttpStatusCode.Forbidden, guestAlloc.StatusCode);
-        var guestAdjust = await host.Client.PostAsJsonAsync("/api/v1/copilot/chat", new { message = "Điều chỉnh cộng 200 điểm cho hội viên 0902222222" });
-        Assert.Equal(HttpStatusCode.Forbidden, guestAdjust.StatusCode);
-
-        // 3. CSKH user (dl002@hyundaigiadinh.vn, FlagNNTAdmin=0) can read FIFO summary, but blocked on point adjustment!
-        var cskhLogin = await host.Client.PostAsJsonAsync("/api/v1/auth/login", new { userCode = "dl002@hyundaigiadinh.vn", password = TestCreds.AdminPassword });
-        Assert.Equal(HttpStatusCode.OK, cskhLogin.StatusCode);
 
         var cskhAlloc = await host.Client.PostAsJsonAsync("/api/v1/copilot/chat", new { message = "Tổng hợp phân bổ điểm FIFO" });
         Assert.Equal(HttpStatusCode.OK, cskhAlloc.StatusCode);

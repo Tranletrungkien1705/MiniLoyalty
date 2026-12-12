@@ -19,6 +19,7 @@ import QuickLoyaltyPage from './pages/QuickLoyaltyPage'
 import GenericModulePage from './pages/GenericModulePage'
 import SystemPortalPage from './pages/SystemPortalPage'
 import MemberChangeInfoPage from './pages/MemberChangeInfoPage'
+import { RoSettlementCreatePage, RoSettlementDetailPage, Member360Page, PromotionDetailPage } from './pages/LoyaltyDetailPages'
 import './vinacore-ui/styles/vinacore-responsive.css'
 import { VinaCopilotDrawer, VinaLanguageSwitcher, VinaAppSwitcherButton, VinaNotifBell, VinaRowDetailHost } from './vinacore-ui'
 import { VinaPageExportProvider, useVinaPageExportContext } from './vinacore-ui/components/VinaPageExportContext'
@@ -208,6 +209,9 @@ function Shell({ user, ssoInfo, onLogout }) {
     }
     if (pathname.startsWith('/catalog/')) return 'tier4'
     if (pathname.startsWith('/reports')) return search.includes('id=biLiability') || search.includes('id=summary') ? 'tier3' : 'tier4'
+    if (pathname.startsWith('/ro-settlements')) return 'tier2'
+    if (pathname.startsWith('/members/')) return 'tier1'
+    if (pathname.startsWith('/promotions/')) return 'tier1'
     if (pathname.startsWith('/transactions')) return search.includes('tab=fifo') ? 'tier4' : search.includes('tab=tx') ? 'tier3' : 'tier2'
     if (pathname.startsWith('/promotions') || pathname.startsWith('/quick-loyalty')) return search.includes('tab=promo') || search.includes('tab=voucherNew') ? 'tier1' : 'tier2'
     if (pathname.startsWith('/crd-')) return 'tier1'
@@ -222,7 +226,7 @@ function Shell({ user, ssoInfo, onLogout }) {
 
   const toggleGroup = (key) => setOpenGroups(o => ({ ...o, [key]: !o[key] }))
 
-  const EXPORT_ROUTES = ['/', '/crd-members', '/crd-cards', '/transactions', '/promotions', '/reports', '/quick-loyalty', '/catalog/']
+  const EXPORT_ROUTES = ['/', '/crd-members', '/crd-cards', '/transactions', '/promotions', '/promotions/', '/ro-settlements/', '/members/', '/reports', '/quick-loyalty', '/catalog/']
   const exportAllowed = EXPORT_ROUTES.some(p => loc.pathname === p || (p.endsWith('/') && p.length > 1 && loc.pathname.startsWith(p)))
   const exportExcelFn = exportAllowed ? (exportConfig?.onExportExcel || exportConfig?.onExcel) : null
   const exportPdfFn = exportAllowed ? (exportConfig?.onExportPdf || exportConfig?.onPdf) : null
@@ -265,6 +269,10 @@ function Shell({ user, ssoInfo, onLogout }) {
       const hit = g.items.find(it => loc.pathname === it.to)
       if (hit) return { tab: 'Danh mục dùng chung', section: g.title, label: hit.label }
     }
+    if (loc.pathname.startsWith('/members/')) return { tab: 'Hội viên & Chính sách Thẻ', section: 'Hội viên', label: 'Hồ sơ Hội viên 360' }
+    if (loc.pathname === '/ro-settlements/new') return { tab: 'Tích điểm Sửa chữa & Voucher', section: 'Quyết toán RO', label: 'Tạo Quyết toán RO' }
+    if (loc.pathname.startsWith('/ro-settlements/')) return { tab: 'Tích điểm Sửa chữa & Voucher', section: 'Quyết toán RO', label: 'Chi tiết Quyết toán RO' }
+    if (loc.pathname.startsWith('/promotions/')) return { tab: 'Hội viên & Chính sách Thẻ', section: 'Ưu đãi', label: 'Chi tiết CT Ưu đãi' }
     return { tab: 'Hyundai Membership', section: 'Điều hành', label: 'Bảng điều hành' }
   }, [tiers, masterGroups, loc])
 
@@ -763,9 +771,13 @@ export default function App() {
         <Route element={<Shell user={user} ssoInfo={ssoInfo} onLogout={handleLogout} />}>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/crd-members" element={<CrdMembersPage />} />
+          <Route path="/members/:memberNo" element={<Member360Page />} />
           <Route path="/crd-cards" element={<CrdCardsPage />} />
           <Route path="/transactions" element={<PointTransactionsPage />} />
+          <Route path="/ro-settlements/new" element={<RoSettlementCreatePage />} />
+          <Route path="/ro-settlements/:no" element={<RoSettlementDetailPage />} />
           <Route path="/promotions" element={<PromotionsVouchersPage />} />
+          <Route path="/promotions/:code" element={<PromotionDetailPage />} />
           <Route path="/reports" element={<ReportsHubPage />} />
           <Route path="/quick-loyalty" element={<QuickLoyaltyPage />} />
           <Route path="/system/about" element={<SystemPortalPage initialTab="about" />} />

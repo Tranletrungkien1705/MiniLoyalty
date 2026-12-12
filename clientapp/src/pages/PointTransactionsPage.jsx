@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api, fmtDateTime, fmtMoney, fmtNum, todayIso } from '../api'
 import { CollapsibleFilterBar, DetailDrawer } from '../components/EnterprisePrimitives'
 import { Flash, Modal, Pager, PickerField, PopupPickerModal, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
@@ -281,6 +281,7 @@ function CreateCardTxModal({ onClose, onSaved }) {
 }
 
 function DealSerRoTab({ flash }) {
+  const nav = useNavigate()
   const [rows, setRows] = useState([])
   const [voidReqs, setVoidReqs] = useState([])
   const [summary, setSummary] = useState(null)
@@ -380,11 +381,11 @@ function DealSerRoTab({ flash }) {
           </div>
         )}
         <div className="sp" />
-        <button type="button" className="btn sm" onClick={() => setShowForm(true)}>+ Tạo &amp; Quyết toán RO đa dòng</button>
+        <button type="button" className="btn sm" onClick={() => nav('/ro-settlements/new')}>+ Tạo &amp; Quyết toán RO đa dòng</button>
       </div>
 
       <div className="table-wrap">
-        <table>
+        <table data-no-row-detail="true">
           <thead>
             <tr>
               <th>Số RO</th><th>Đại lý</th><th>Hội viên</th><th>Số thẻ</th><th>Hạng DK</th>
@@ -393,7 +394,7 @@ function DealSerRoTab({ flash }) {
           </thead>
           <tbody>
             {pagedRows.map(r => (
-              <tr key={r.dealSerRONo} className="clickable" onClick={() => openDetail(r.dealSerRONo)}>
+              <tr key={r.dealSerRONo} className="clickable" data-no-row-detail="true" onClick={() => nav(`/ro-settlements/${encodeURIComponent(r.dealSerRONo)}`)}>
                 <td className="mono"><b>{r.dealSerRONo}</b></td>
                 <td className="mono">{r.dlCode}</td>
                 <td className="mono">{r.memberNo}</td>
@@ -404,9 +405,12 @@ function DealSerRoTab({ flash }) {
                 <td className="right">{fmtMoney(r.totalDiscount)}</td>
                 <td><StatusBadge value={r.dealSerROStatus} /></td>
                 <td onClick={e => e.stopPropagation()}>
-                  {r.dealSerROStatus !== 'VOIDED' && (
-                    <button type="button" className="btn warning xs" onClick={() => requestVoid(r.dealSerRONo)}>Đề xuất hủy</button>
-                  )}
+                  <div className="row" style={{ gap: 4 }}>
+                    <button type="button" className="btn ghost xs" onClick={() => nav(`/ro-settlements/${encodeURIComponent(r.dealSerRONo)}`)}>Chi tiết ›</button>
+                    {r.dealSerROStatus !== 'VOIDED' && (
+                      <button type="button" className="btn warning xs" onClick={() => requestVoid(r.dealSerRONo)}>Đề xuất hủy</button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}

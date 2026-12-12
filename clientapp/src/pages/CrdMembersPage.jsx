@@ -5,6 +5,7 @@
  * - Quy trình 2 bước (Lưu nháp / Lưu và Duyệt) & phê duyệt 2 cấp Đại lý → HTV → Hoàn tất.
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { api, downloadCsv, fmtNum } from '../api'
 import { CollapsibleFilterBar, Icon, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
 import MemberDetailDrawer from '../components/MemberDetailDrawer'
@@ -21,6 +22,7 @@ function memberStepIndex(status) {
 }
 
 export default function CrdMembersPage() {
+  const nav = useNavigate()
   const [rows, setRows] = useState([])
   const [total, setTotal] = useState(0)
   const [onlyActive, setOnlyActive] = useState(false)
@@ -210,11 +212,11 @@ export default function CrdMembersPage() {
 
         <div className="toolbar">
           <span style={{ fontWeight: 700, fontSize: 13.5 }}>Danh sách hội viên ({fmtNum(total)} hội viên)</span>
-          <span className="muted">Nhấn vào Mã hội viên hoặc dòng bất kỳ để mở hồ sơ chi tiết 9 tab</span>
+          <span className="muted">Nhấn vào Mã hội viên hoặc dòng bất kỳ để mở Hồ sơ Hội viên 360 toàn trang</span>
         </div>
 
         <div className="table-wrap">
-          <table>
+          <table data-no-row-detail="true">
             <thead>
               <tr>
                 <th>Mã hội viên / Kỳ thẻ</th>
@@ -231,13 +233,13 @@ export default function CrdMembersPage() {
               {loading && <SkeletonRows cols={8} rows={5} />}
               {!loading && rows.length === 0 && <tr><td colSpan={8} className="center muted" style={{ padding: 20 }}>Không có hội viên phù hợp.</td></tr>}
               {!loading && rows.map(m => (
-                <tr key={m.memberNo} className="clickable" data-member-no={m.memberNo} onClick={() => setDetailRow(m)}>
+                <tr key={m.memberNo} className="clickable" data-no-row-detail="true" data-member-no={m.memberNo} onClick={() => nav(`/members/${encodeURIComponent(m.memberNo)}`)}>
                   <td>
                     <button
                       type="button"
                       className="code-link"
                       data-testid={`member-code-${m.memberNo}`}
-                      onClick={e => { e.stopPropagation(); setDetailRow(m) }}
+                      onClick={e => { e.stopPropagation(); nav(`/members/${encodeURIComponent(m.memberNo)}`) }}
                     >
                       {m.memberNo}
                     </button>
