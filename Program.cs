@@ -173,14 +173,18 @@ app.Use(async (ctx, next) =>
         var key = ctx.Request.Headers["X-Api-Key"].FirstOrDefault();
         if (!string.IsNullOrWhiteSpace(key))
         {
-            using var lookup = app.Services.CreateScope();
-            var ldb = lookup.ServiceProvider.GetRequiredService<AppDbContext>();
-            var org = await ldb.Orgs.FirstOrDefaultAsync(o => o.ApiKey == key);
-            if (org != null)
+            try
             {
-                ctx.RequestServices.GetRequiredService<ITenantContext>().OrgId = org.Id;
-                ctx.Items["ApiKeyOrgValid"] = true;
+                using var lookup = app.Services.CreateScope();
+                var ldb = lookup.ServiceProvider.GetRequiredService<AppDbContext>();
+                var org = await ldb.Orgs.FirstOrDefaultAsync(o => o.ApiKey == key);
+                if (org != null)
+                {
+                    ctx.RequestServices.GetRequiredService<ITenantContext>().OrgId = org.Id;
+                    ctx.Items["ApiKeyOrgValid"] = true;
+                }
             }
+            catch { /* DB đang khởi tạo cold-start */ }
         }
     }
     await next();
