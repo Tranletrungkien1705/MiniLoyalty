@@ -645,7 +645,7 @@ export default function App() {
 
   const startSsoLogin = () => {
     const base = ssoInfo?.ssoLoginUrl || '/api/auth/sso/login'
-    const ret = window.location.pathname + window.location.search
+    const ret = window.location.pathname + window.location.search + window.location.hash
     window.location.assign(base + (base.includes('?') ? '&' : '?') + 'returnTo=' + encodeURIComponent(ret))
   }
 
@@ -694,8 +694,36 @@ export default function App() {
     loadSession()
   }, [])
 
+  const ssoRetrying = Boolean(
+    ssoError &&
+      (() => {
+        try {
+          return sessionStorage.getItem('vc_sso_retried') !== '1'
+        } catch {
+          return false
+        }
+      })()
+  )
+
   useEffect(() => {
-    if (checked && !user && !ssoError) startSsoLogin()
+    if (user) {
+      try { sessionStorage.removeItem('vc_sso_retried') } catch {}
+      return
+    }
+    if (!checked) return
+    if (!ssoError) {
+      startSsoLogin()
+      return
+    }
+    try {
+      if (sessionStorage.getItem('vc_sso_retried') !== '1') {
+        const t = setTimeout(() => {
+          try { sessionStorage.setItem('vc_sso_retried', '1') } catch {}
+          startSsoLogin()
+        }, 1200)
+        return () => clearTimeout(t)
+      }
+    } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [checked, user, ssoError])
 
@@ -707,7 +735,7 @@ export default function App() {
     if (url) window.location.assign(url)
   }
 
-  if (!checked || (!user && !ssoError)) {
+  if (!checked || (!user && (!ssoError || ssoRetrying))) {
     return (
       <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', background: '#0f172a', color: '#e2e8f0', padding: 24, textAlign: 'center' }}>
         <div>Đang đồng bộ phiên đăng nhập tập trung MiniSSO...</div>
@@ -722,8 +750,7 @@ export default function App() {
           <h2 style={{ margin: '0 0 8px' }}>Hyundai Membership Loyalty</h2>
           <div className="flash err" role="alert" style={{ justifyContent: 'center' }}>Đăng nhập MiniSSO không thành công: {ssoError}</div>
           <div style={{ display: 'grid', gap: 10 }}>
-            <button type="button" className="btn" onClick={startSsoLogin}>Đăng nhập tập trung qua MiniSSO</button>
-            <a href="https://minisso-pw2f.onrender.com/register" target="_blank" rel="noreferrer">Đăng ký tài khoản mới</a>
+            <button type="button" className="btn" onClick={startSsoLogin}>Đăng nhập qua MiniSSO</button>
           </div>
         </div>
       </div>
