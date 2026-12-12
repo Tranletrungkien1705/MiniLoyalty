@@ -1,11 +1,8 @@
 /**
- * App.jsx — Khung ứng dụng VinaCore UI/UX Pro Max (1-Sidebar + Topbar Hub) cho Hyundai Membership Loyalty.
- * - White Sticky Topbar (56px): Hamburger mobile + Thu gọn Sidebar + VinaAppSwitcherButton + Brand + Ngữ cảnh trang + VinaNotifBell + VinaLanguageSwitcher + Ctrl+K + Cổng KH + Tài khoản MiniSSO [tenant].
- * - Single Left Sidebar (#ffffff, 248px, nhóm menu mặc định đóng, thu gọn được + Mobile Slide-Over Drawer).
- * - Global VinaRowDetailHost cho double-click xem chi tiết dòng bảng.
+ * App.jsx — Khung ứng dụng VinaCore SkyCS Horizontal Priority+ Topbar + Full-Width 100% cho MiniLoyalty.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { api } from './api'
 import { CATALOG_REGISTRY } from './data/catalogRegistry'
 import { CommandPalette, Icon } from './components/EnterprisePrimitives'
@@ -21,7 +18,7 @@ import SystemPortalPage from './pages/SystemPortalPage'
 import MemberChangeInfoPage from './pages/MemberChangeInfoPage'
 import { RoSettlementCreatePage, RoSettlementDetailPage, Member360Page, PromotionDetailPage } from './pages/LoyaltyDetailPages'
 import './vinacore-ui/styles/vinacore-responsive.css'
-import { VinaCopilotDrawer, VinaLanguageSwitcher, VinaAppSwitcherButton, VinaNotifBell, VinaRowDetailHost } from './vinacore-ui'
+import { VinaCopilotDrawer, VinaLanguageSwitcher, VinaNotifBell, VinaRowDetailHost, VinaSkyTopbar } from './vinacore-ui'
 import { VinaPageExportProvider, useVinaPageExportContext } from './vinacore-ui/components/VinaPageExportContext'
 
 function groupIcon(groupTitle = '') {
@@ -32,44 +29,6 @@ function groupIcon(groupTitle = '') {
   if (groupTitle.includes('Xe') || groupTitle.includes('Đại lý')) return 'car'
   if (groupTitle.includes('Hệ thống') || groupTitle.includes('Phân quyền')) return 'shield'
   return 'layers'
-}
-
-function HamburgerIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <line x1="3" y1="6" x2="21" y2="6" />
-      <line x1="3" y1="12" x2="21" y2="12" />
-      <line x1="3" y1="18" x2="21" y2="18" />
-    </svg>
-  )
-}
-
-function SidebarToggleIcon({ collapsed }) {
-  return collapsed ? (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect width="18" height="18" x="3" y="3" rx="2" />
-      <path d="M9 3v18" />
-      <path d="m14 9 3 3-3 3" />
-    </svg>
-  ) : (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect width="18" height="18" x="3" y="3" rx="2" />
-      <path d="M9 3v18" />
-      <path d="m16 15-3-3 3-3" />
-    </svg>
-  )
-}
-
-function ChevronIcon({ expanded }) {
-  return expanded ? (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  ) : (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m9 18 6-6-6-6" />
-    </svg>
-  )
 }
 
 function isLinkMatched(to, loc) {
@@ -177,11 +136,7 @@ function buildProcessTiers() {
 }
 
 function Shell({ user, ssoInfo, onLogout }) {
-  const [navQuery, setNavQuery] = useState('')
   const [cmdOpen, setCmdOpen] = useState(false)
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
-  const [openGroups, setOpenGroups] = useState({})
-  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [sessionModalOpen, setSessionModalOpen] = useState(false)
   const [exportErr, setExportErr] = useState('')
   const [exportBusy, setExportBusy] = useState('')
@@ -189,42 +144,52 @@ function Shell({ user, ssoInfo, onLogout }) {
   const loc = useLocation()
   const nav = useNavigate()
   const { exportConfig } = useVinaPageExportContext()
-  const [masterOpen, setMasterOpen] = useState(false)
 
   const ssoAuthority = (ssoInfo?.ssoAuthority || 'https://minisso-pw2f.onrender.com').replace(/\/$/, '')
 
   useEffect(() => {
-    setMobileNavOpen(false)
     setExportErr('')
   }, [loc.pathname, loc.search])
 
   const { tiers, masterGroups } = useMemo(() => buildProcessTiers(), [])
 
-  const findTierForPath = (pathname, search = '') => {
-    if (pathname === '/') return 'tier1'
-    for (const tier of tiers) {
-      if (tier.items.some(it => it.to !== '/' && isLinkMatched(it.to, { pathname, search }))) {
-        return tier.key
-      }
+  const skyGroups = useMemo(() => {
+    const tierShortLabels = {
+      tier1: 'Hội viên & Thẻ',
+      tier2: 'Tích điểm & Voucher',
+      tier3: 'Duyệt & Bù trừ',
+      tier4: 'Báo cáo & Hệ thống',
     }
-    if (pathname.startsWith('/catalog/')) return 'tier4'
-    if (pathname.startsWith('/reports')) return search.includes('id=biLiability') || search.includes('id=summary') ? 'tier3' : 'tier4'
-    if (pathname.startsWith('/ro-settlements')) return 'tier2'
-    if (pathname.startsWith('/members/')) return 'tier1'
-    if (pathname.startsWith('/promotions/')) return 'tier1'
-    if (pathname.startsWith('/transactions')) return search.includes('tab=fifo') ? 'tier4' : search.includes('tab=tx') ? 'tier3' : 'tier2'
-    if (pathname.startsWith('/promotions') || pathname.startsWith('/quick-loyalty')) return search.includes('tab=promo') || search.includes('tab=voucherNew') ? 'tier1' : 'tier2'
-    if (pathname.startsWith('/crd-')) return 'tier1'
-    return 'tier1'
-  }
-
-  const [activeTier, setActiveTier] = useState(() => findTierForPath(loc.pathname, loc.search))
-
-  useEffect(() => {
-    setActiveTier(findTierForPath(loc.pathname, loc.search))
-  }, [loc.pathname, loc.search, tiers])
-
-  const toggleGroup = (key) => setOpenGroups(o => ({ ...o, [key]: !o[key] }))
+    const base = tiers.map(tier => ({
+      id: tier.key,
+      label: tierShortLabels[tier.key] || tier.title,
+      items: tier.items.map(it => ({
+        id: it.to,
+        label: it.label,
+        to: it.to,
+        end: it.end,
+        badge: it.count,
+        active: isLinkMatched(it.to, loc),
+      })),
+    }))
+    const catalogItems = masterGroups.flatMap(g =>
+      g.items.map(it => ({
+        id: it.to,
+        label: it.label,
+        to: it.to,
+        badge: it.sub,
+        active: loc.pathname === it.to,
+      }))
+    )
+    if (catalogItems.length > 0) {
+      base.push({
+        id: 'catalogs',
+        label: 'Danh mục',
+        items: catalogItems,
+      })
+    }
+    return base
+  }, [tiers, masterGroups, loc])
 
   const EXPORT_ROUTES = ['/', '/crd-members', '/crd-cards', '/transactions', '/promotions', '/promotions/', '/ro-settlements/', '/members/', '/reports', '/quick-loyalty', '/catalog/']
   const exportAllowed = EXPORT_ROUTES.some(p => loc.pathname === p || (p.endsWith('/') && p.length > 1 && loc.pathname.startsWith(p)))
@@ -276,21 +241,6 @@ function Shell({ user, ssoInfo, onLogout }) {
     return { tab: 'MiniLoyalty', section: 'Điều hành', label: 'Bảng điều hành' }
   }, [tiers, masterGroups, loc])
 
-  const totalTabItems = useMemo(
-    () => tiers.reduce((acc, t) => acc + t.items.length, 0) + CATALOG_REGISTRY.length,
-    [tiers]
-  )
-
-  const q = navQuery.trim().toLowerCase()
-  const filterItems = (items) => {
-    if (!q) return items
-    return items.filter(it =>
-      it.label.toLowerCase().includes(q) ||
-      (it.sub || '').toLowerCase().includes(q) ||
-      it.to.toLowerCase().includes(q)
-    )
-  }
-
   const runPageExport = async (kind) => {
     const fn = kind === 'excel'
       ? exportExcelFn
@@ -313,275 +263,120 @@ function Shell({ user, ssoInfo, onLogout }) {
   const displayName = user?.userName || user?.name || user?.userCode || 'Quản trị viên'
 
   return (
-    <div className="ml-shell">
+    <div className="vsky-shell">
       <VinaRowDetailHost />
-      <header className="ml-topbar">
-        <div className="ml-top-left">
-          <button type="button" className="ml-mobile-toggle" onClick={() => setMobileNavOpen(o => !o)} aria-label="Mở menu">
-            <HamburgerIcon />
-          </button>
-          <button
-            type="button"
-            className="vc-tb-btn vc-tb-icon ml-desktop-toggle"
-            onClick={() => setSidebarCollapsed(c => !c)}
-            aria-label={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
-            title={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
-          >
-            <SidebarToggleIcon collapsed={sidebarCollapsed} />
-          </button>
-          <VinaAppSwitcherButton />
-          <NavLink to="/" className="ml-brand">
-            <div className="ml-brand-mark">ML</div>
-            <div style={{ minWidth: 0 }}>
-              <div className="ml-brand-name">MiniLoyalty</div>
-              <div className="ml-brand-sub">Giải pháp khách hàng thân thiết doanh nghiệp</div>
-            </div>
-          </NavLink>
-        </div>
+      <VinaSkyTopbar
+        brandName="MiniLoyalty"
+        brandMark="ML"
+        onBrandClick={() => nav('/')}
+        groups={skyGroups}
+        activePath={loc.pathname}
+        onNavigate={(item) => { if (item.to) nav(item.to) }}
+        showAppSwitcher={true}
+        rightSlot={
+          <>
+            <VinaNotifBell />
+            <VinaLanguageSwitcher />
+            <button
+              type="button"
+              id="btn-cmd-palette"
+              className="ml-top-btn"
+              onClick={() => setCmdOpen(true)}
+              title="Tìm nhanh phân hệ (Ctrl+K)"
+            >
+              <Icon name="search" size={14} />
+              <span className="ml-top-label">Tìm</span>
+              <span className="ml-kbd">Ctrl+K</span>
+            </button>
 
-        <div className="vc-top-context" title={`${activeCrumb.tab} · ${exportConfig?.label || activeCrumb.label}`}>
-          <span>{activeCrumb.tab}</span>
-          <span>/</span>
-          <b>{exportConfig?.label || activeCrumb.label}</b>
-        </div>
+            <a
+              href={`${ssoAuthority}/customer`}
+              target="_blank"
+              rel="noreferrer"
+              className="ml-top-btn ml-top-portal"
+              title="Mở Cổng Khách hàng MiniLoyalty"
+            >
+              <Icon name="globe" size={14} />
+              <span className="ml-top-label">Cổng KH</span>
+            </a>
 
-        <div className="ml-top-right">
-          <VinaNotifBell />
-          <VinaLanguageSwitcher />
-          <button
-            type="button"
-            id="btn-cmd-palette"
-            className="ml-top-btn"
-            onClick={() => setCmdOpen(true)}
-            title="Tìm nhanh phân hệ (Ctrl+K)"
-          >
-            <Icon name="search" size={14} />
-            <span className="ml-top-label">Tìm</span>
-            <span className="ml-kbd">Ctrl+K</span>
-          </button>
+            <button
+              type="button"
+              className="ml-user-badge"
+              style={{ cursor: 'pointer' }}
+              onClick={() => setSessionModalOpen(true)}
+              title={`Phiên làm việc: [${tenantLabel}] ${displayName}`}
+            >
+              [{tenantLabel}] {displayName}
+            </button>
 
-          <a
-            href={`${ssoAuthority}/customer`}
-            target="_blank"
-            rel="noreferrer"
-            className="ml-top-btn ml-top-portal"
-            title="Mở Cổng Khách hàng MiniLoyalty"
-          >
-            <Icon name="globe" size={14} />
-            <span className="ml-top-label">Cổng KH</span>
-          </a>
+            <button type="button" id="btn-logout" className="ml-top-btn" onClick={onLogout}>
+              Đăng xuất
+            </button>
+          </>
+        }
+      />
 
-          <button
-            type="button"
-            className="ml-user-badge"
-            style={{ cursor: 'pointer' }}
-            onClick={() => setSessionModalOpen(true)}
-            title={`Phiên làm việc: [${tenantLabel}] ${displayName}`}
-          >
-            [{tenantLabel}] {displayName}
-          </button>
-
-          <button type="button" id="btn-logout" className="ml-top-btn" onClick={onLogout}>
-            Đăng xuất
-          </button>
-        </div>
-      </header>
-
-      <div className="ml-body">
-        {mobileNavOpen && <div className="mobile-nav-backdrop" onClick={() => setMobileNavOpen(false)} />}
-        <aside className={`ml-sidebar ${sidebarCollapsed ? 'collapsed' : ''} ${mobileNavOpen ? 'mobile-open' : ''}`} aria-label="Menu phân hệ con">
-          <div className="ml-sidebar-head">
-            <span className="ml-sidebar-title">Menu chức năng</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <main className="vsky-main">
+        <div className="ml-subbar">
+          <div className="breadcrumb">
+            <span>MiniLoyalty</span>
+            <span>/</span>
+            <span>{activeCrumb.tab}</span>
+            <span>/</span>
+            <strong>{exportConfig?.label || activeCrumb.label}</strong>
+          </div>
+          <div className="row">
+            {showOfficialPointDistBtn && (
               <button
                 type="button"
-                id="btn-sidebar-toggle"
-                className="ml-collapse-btn"
-                onClick={() => setSidebarCollapsed(c => !c)}
-                aria-label={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
-                title={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+                id="btn-subbar-phan-bo-diem-xlsx"
+                className="btn ghost sm"
+                disabled={exportBusy === 'point-dist'}
+                onClick={() => runPageExport('point-dist')}
+                title="Tải Báo cáo Phân bổ điểm chính thức 3 sheet (.xlsx)"
               >
-                <SidebarToggleIcon collapsed={sidebarCollapsed} />
+                {exportBusy === 'point-dist' ? 'Đang xuất...' : 'Báo cáo Phân bổ điểm (.xlsx)'}
               </button>
-              {mobileNavOpen && (
-                <button
-                  type="button"
-                  className="ml-collapse-btn"
-                  onClick={() => setMobileNavOpen(false)}
-                  aria-label="Đóng menu"
-                >
-                  ✕
-                </button>
-              )}
-            </div>
+            )}
+            {exportExcelFn && (
+              <button
+                type="button"
+                className="btn ghost sm"
+                disabled={exportBusy === 'excel'}
+                onClick={() => runPageExport('excel')}
+                title={exportConfig?.label ? `Xuất Excel (.xlsx) — ${exportConfig.label}` : 'Xuất Excel (.xlsx)'}
+              >
+                {exportBusy === 'excel' ? 'Đang xuất...' : 'Xuất Excel (.xlsx)'}
+              </button>
+            )}
+            {exportPdfFn && (
+              <button
+                type="button"
+                className="btn ghost sm"
+                disabled={exportBusy === 'pdf'}
+                onClick={() => runPageExport('pdf')}
+                title={exportConfig?.label ? `In / Tải PDF — ${exportConfig.label}` : 'In / Tải PDF'}
+              >
+                {exportBusy === 'pdf' ? 'Đang in...' : 'In / Tải PDF'}
+              </button>
+            )}
           </div>
-
-          <div className="ml-sidebar-search">
-            <input
-              id="sidebar-filter-input"
-              placeholder={`Lọc nhanh (${totalTabItems} mục)...`}
-              value={navQuery}
-              onChange={e => setNavQuery(e.target.value)}
-            />
-          </div>
-
-          <nav className="ml-subnav">
-            {tiers.map(tier => {
-              const visible = filterItems(tier.items)
-              const showMaster = tier.key === 'tier4' && (masterOpen || Boolean(q))
-              const masterMatchCount = masterGroups.reduce((acc, g) => acc + filterItems(g.items).length, 0)
-              if (visible.length === 0 && !(tier.key === 'tier4' && masterMatchCount > 0)) return null
-              const isTierActive = activeTier === tier.key
-              const tierOpen = Boolean(q) || Boolean(openGroups[tier.key])
-              return (
-                <div key={tier.key} className={`ml-tier-block ${isTierActive ? 'tier-active' : ''}`}>
-                  <button
-                    type="button"
-                    className={`ml-tier-head ml-group-btn tier-phase-${tier.phase}`}
-                    title={tier.title}
-                    aria-expanded={tierOpen}
-                    onClick={() => toggleGroup(tier.key)}
-                  >
-                    <span className="ml-group-main">
-                      <span className="ml-tier-name">{tier.title}</span>
-                    </span>
-                    <span className="ml-group-chev" aria-hidden="true"><ChevronIcon expanded={tierOpen} /></span>
-                  </button>
-                  {tierOpen && visible.map(it => {
-                    const active = isLinkMatched(it.to, loc)
-                    return (
-                      <NavLink
-                        key={it.to}
-                        to={it.to}
-                        end={it.end}
-                        title={it.label}
-                        onClick={() => setMobileNavOpen(false)}
-                        className={() => `ml-sublink ${active ? 'active' : ''}`}
-                      >
-                        <Icon name={it.icon || 'layers'} size={15} />
-                        <span className="ml-sublink-label">{it.label}</span>
-                        {it.count !== undefined && <span className="ml-sublink-badge">{it.count}</span>}
-                      </NavLink>
-                    )
-                  })}
-                  {tierOpen && tier.key === 'tier4' && (
-                    <>
-                      <button
-                        type="button"
-                        className="ml-master-toggle"
-                        onClick={() => setMasterOpen(o => !o)}
-                        aria-expanded={showMaster}
-                      >
-                        <span>Danh mục dùng chung ({CATALOG_REGISTRY.length})</span>
-                        <span className="ml-group-chev" aria-hidden="true"><ChevronIcon expanded={showMaster} /></span>
-                      </button>
-                      {showMaster && masterGroups.map(sec => {
-                        const mVis = filterItems(sec.items)
-                        if (mVis.length === 0) return null
-                        const secKey = 'm:' + sec.title
-                        const secOpen = Boolean(q) || Boolean(openGroups[secKey])
-                        return (
-                          <div key={sec.title}>
-                            <button
-                              type="button"
-                              className="ml-subsec-title ml-group-btn"
-                              aria-expanded={secOpen}
-                              onClick={() => toggleGroup(secKey)}
-                            >
-                              <span>{sec.title}</span>
-                              <span className="ml-group-chev" aria-hidden="true"><ChevronIcon expanded={secOpen} /></span>
-                            </button>
-                            {secOpen && mVis.map(it => (
-                              <NavLink
-                                key={it.to}
-                                to={it.to}
-                                title={it.label}
-                                onClick={() => setMobileNavOpen(false)}
-                                className={({ isActive }) => `ml-sublink ${isActive ? 'active' : ''}`}
-                              >
-                                <Icon name={it.icon || 'layers'} size={14} />
-                                <span className="ml-sublink-label">{it.label}</span>
-                              </NavLink>
-                            ))}
-                          </div>
-                        )
-                      })}
-                    </>
-                  )}
-                </div>
-              )
-            })}
-          </nav>
-
-          <div className="ml-sidebar-foot">
-            <button type="button" onClick={() => { setSessionModalOpen(true); setMobileNavOpen(false) }} style={{ border: 'none', background: 'transparent', cursor: 'pointer', font: 'inherit', color: 'inherit', padding: 0 }}>
-              Tài khoản SSO
-            </button>
-            <NavLink to="/system/about">Thông tin nền tảng</NavLink>
-          </div>
-        </aside>
-
-        <div className="ml-main">
-          <div className="ml-subbar">
-            <div className="breadcrumb">
-              <span>MiniLoyalty</span>
-              <span>/</span>
-              <span>{activeCrumb.tab}</span>
-              <span>/</span>
-              <strong>{exportConfig?.label || activeCrumb.label}</strong>
-            </div>
-            <div className="row">
-              {showOfficialPointDistBtn && (
-                <button
-                  type="button"
-                  id="btn-subbar-phan-bo-diem-xlsx"
-                  className="btn ghost sm"
-                  disabled={exportBusy === 'point-dist'}
-                  onClick={() => runPageExport('point-dist')}
-                  title="Tải Báo cáo Phân bổ điểm chính thức 3 sheet (.xlsx)"
-                >
-                  {exportBusy === 'point-dist' ? 'Đang xuất...' : 'Báo cáo Phân bổ điểm (.xlsx)'}
-                </button>
-              )}
-              {exportExcelFn && (
-                <button
-                  type="button"
-                  className="btn ghost sm"
-                  disabled={exportBusy === 'excel'}
-                  onClick={() => runPageExport('excel')}
-                  title={exportConfig?.label ? `Xuất Excel (.xlsx) — ${exportConfig.label}` : 'Xuất Excel (.xlsx)'}
-                >
-                  {exportBusy === 'excel' ? 'Đang xuất...' : 'Xuất Excel (.xlsx)'}
-                </button>
-              )}
-              {exportPdfFn && (
-                <button
-                  type="button"
-                  className="btn ghost sm"
-                  disabled={exportBusy === 'pdf'}
-                  onClick={() => runPageExport('pdf')}
-                  title={exportConfig?.label ? `In / Tải PDF — ${exportConfig.label}` : 'In / Tải PDF'}
-                >
-                  {exportBusy === 'pdf' ? 'Đang in...' : 'In / Tải PDF'}
-                </button>
-              )}
-            </div>
-          </div>
-
-          {exportErr && (
-            <div style={{ padding: '8px 20px 0' }}>
-              <div className="flash err" role="alert">
-                <span>{exportErr}</span>
-                <button type="button" className="btn xs gray" onClick={() => setExportErr('')}>×</button>
-              </div>
-            </div>
-          )}
-
-          <main className="content-body">
-            <Outlet />
-          </main>
         </div>
-      </div>
+
+        {exportErr && (
+          <div style={{ marginBottom: 12 }}>
+            <div className="flash err" role="alert">
+              <span>{exportErr}</span>
+              <button type="button" className="btn xs gray" onClick={() => setExportErr('')}>×</button>
+            </div>
+          </div>
+        )}
+
+        <div className="content-body">
+          <Outlet />
+        </div>
+      </main>
 
       {sessionModalOpen && (
         <div
