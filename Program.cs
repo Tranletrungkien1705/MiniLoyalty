@@ -31,7 +31,7 @@ builder.Services.AddDbContext<AppDbContext>(o =>
     if (usePostgres) o.UseNpgsql(DbUtil.ToNpgsql(conn));
     else o.UseSqlite(conn);
 });
-builder.Services.AddScoped<ITenantContext, TenantContext>();   // multi-tenant: ngữ cảnh org/request
+builder.Services.AddScoped<ITenantContext, TenantContext>();   // multi-tenant: ngá»¯ cáº£nh org/request
 builder.Services.AddScoped<ILoyaltyService, LoyaltyService>();
 builder.Services.AddScoped<ISystemInfoService, SystemInfoService>();
 builder.Services.AddScoped<ILoyaltySummaryService, LoyaltySummaryService>();
@@ -43,7 +43,7 @@ builder.Services.AddDataProtection();
 builder.Services.AddHttpClient();
 builder.Services.AddMiniLoyaltyVinaPlatform(conn);
 
-// Khóa toàn bộ API theo mặc định: chỉ health, auth/* và static/SPA được ẩn danh.
+// KhĂ³a toĂ n bá»™ API theo máº·c Ä‘á»‹nh: chá»‰ health, auth/* vĂ  static/SPA Ä‘Æ°á»£c áº©n danh.
 static bool IsPublicPath(PathString p) =>
     p.StartsWithSegments("/health") || p.StartsWithSegments("/healthz")
     || p.StartsWithSegments("/api/auth") || p.StartsWithSegments("/api/v1/auth");
@@ -96,7 +96,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization(o =>
 {
     o.FallbackPolicy = requireUserPolicy;
-    // Đăng nhập (JWT/cookie) HOẶC X-Api-Key hợp lệ khớp Org trong DB.
+    // ÄÄƒng nháº­p (JWT/cookie) HOáº¶C X-Api-Key há»£p lá»‡ khá»›p Org trong DB.
     o.AddPolicy("AuthOrApiKey", p => p.RequireAssertion(c =>
         (c.User.Identity?.IsAuthenticated ?? false)
         || (c.Resource is HttpContext h && h.Items.ContainsKey("ApiKeyOrgValid"))));
@@ -108,7 +108,7 @@ static async Task InitializeDatabaseAsync(IServiceProvider services, Microsoft.E
 {
     using var scope = services.CreateScope();
     await Seeder.SeedAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>());
-    logger.LogInformation("Khởi tạo cơ sở dữ liệu MiniLoyalty hoàn tất.");
+    logger.LogInformation("Khá»Ÿi táº¡o cÆ¡ sá»Ÿ dá»¯ liá»‡u MiniLoyalty hoĂ n táº¥t.");
 }
 
 if (!app.Environment.IsEnvironment("Testing"))
@@ -126,7 +126,7 @@ if (!app.Environment.IsEnvironment("Testing"))
                 }
                 catch (Exception ex)
                 {
-                    app.Logger.LogError(ex, "Lỗi khi seed dữ liệu trên nền (lần {Attempt}/2).", attempt);
+                    app.Logger.LogError(ex, "Lá»—i khi seed dá»¯ liá»‡u trĂªn ná»n (láº§n {Attempt}/2).", attempt);
                     if (attempt < 2)
                     {
                         await Task.Delay(TimeSpan.FromSeconds(3));
@@ -154,6 +154,7 @@ FleetObs.ReportLicense(ssoAuthority, "miniloyalty");
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
+app.UseVinaSsoSilentRefresh();
 app.UseAuthentication();
 app.Use(async (ctx, next) =>
 {
@@ -165,7 +166,7 @@ app.Use(async (ctx, next) =>
     await next();
 });
 
-// Multi-tenant: X-Api-Key → OrgId (đặt TRƯỚC UseAuthorization để chính sách AuthOrApiKey đọc được kết quả).
+// Multi-tenant: X-Api-Key â†’ OrgId (Ä‘áº·t TRÆ¯á»C UseAuthorization Ä‘á»ƒ chĂ­nh sĂ¡ch AuthOrApiKey Ä‘á»c Ä‘Æ°á»£c káº¿t quáº£).
 app.Use(async (ctx, next) =>
 {
     if (!ctx.Request.Path.StartsWithSegments("/healthz"))
@@ -184,7 +185,7 @@ app.Use(async (ctx, next) =>
                     ctx.Items["ApiKeyOrgValid"] = true;
                 }
             }
-            catch { /* DB đang khởi tạo cold-start */ }
+            catch { /* DB Ä‘ang khá»Ÿi táº¡o cold-start */ }
         }
     }
     await next();
@@ -203,38 +204,38 @@ app.Use(async (ctx, next) =>
 app.MapGet("/healthz", () => "ok").AllowAnonymous();
 app.MapGet("/health", () => "ok").AllowAnonymous();
 
-// Đăng ký tổ chức mới (nhận khách) — trả về ApiKey để gọi API với dữ liệu cô lập.
+// ÄÄƒng kĂ½ tá»• chá»©c má»›i (nháº­n khĂ¡ch) â€” tráº£ vá» ApiKey Ä‘á»ƒ gá»i API vá»›i dá»¯ liá»‡u cĂ´ láº­p.
 app.MapPost("/api/orgs/register", async (RegisterOrgDto dto, AppDbContext db) =>
 {
-    if (string.IsNullOrWhiteSpace(dto.Name)) return Results.BadRequest(new { error = "Cần Name." });
+    if (string.IsNullOrWhiteSpace(dto.Name)) return Results.BadRequest(new { error = "Cáº§n Name." });
     var apiKey = "lyl_" + Guid.NewGuid().ToString("N");
     var org = new Org { Name = dto.Name.Trim(), ApiKey = apiKey };
     db.Orgs.Add(org);
     await db.SaveChangesAsync();
-    return Results.Ok(new { orgId = org.Id, apiKey, note = "Gửi header X-Api-Key khi gọi API để dữ liệu cô lập." });
+    return Results.Ok(new { orgId = org.Id, apiKey, note = "Gá»­i header X-Api-Key khi gá»i API Ä‘á»ƒ dá»¯ liá»‡u cĂ´ láº­p." });
 }).RequireAuthorization();
 
-// API tích điểm từ đơn hàng (MiniDMS gọi): theo SĐT hoặc mã hội viên.
+// API tĂ­ch Ä‘iá»ƒm tá»« Ä‘Æ¡n hĂ ng (MiniDMS gá»i): theo SÄT hoáº·c mĂ£ há»™i viĂªn.
 app.MapPost("/api/earn", async (EarnDto dto, ILoyaltyService svc) =>
 {
     Member? m = dto.Phone is { Length: > 0 } p ? await svc.GetByPhoneAsync(p) : null;
     if (m == null && dto.MemberId is { } mid) m = await svc.GetAsync(mid);
-    if (m == null) return Results.NotFound(new { error = "Không tìm thấy hội viên" });
+    if (m == null) return Results.NotFound(new { error = "KhĂ´ng tĂ¬m tháº¥y há»™i viĂªn" });
     var tx = await svc.EarnFromPurchaseAsync(m.Id, dto.Amount, dto.RefNo);
     var member = await svc.GetAsync(m.Id);
     return Results.Ok(new { memberCode = member!.Code, earned = tx.Points, balance = member.Points, rank = member.RankTier?.Name });
 }).RequireAuthorization("AuthOrApiKey");
 
-// API tích hợp: mua xe / sửa xe → tự tạo hội viên nếu chưa có (theo SĐT) rồi tích điểm.
+// API tĂ­ch há»£p: mua xe / sá»­a xe â†’ tá»± táº¡o há»™i viĂªn náº¿u chÆ°a cĂ³ (theo SÄT) rá»“i tĂ­ch Ä‘iá»ƒm.
 app.MapPost("/api/ext/auto-earn", async (AutoEarnDto dto, ILoyaltyService svc) =>
 {
-    if (string.IsNullOrWhiteSpace(dto.Phone)) return Results.BadRequest(new { error = "Cần số điện thoại." });
-    if (dto.Amount <= 0) return Results.BadRequest(new { error = "Số tiền phải > 0." });
+    if (string.IsNullOrWhiteSpace(dto.Phone)) return Results.BadRequest(new { error = "Cáº§n sá»‘ Ä‘iá»‡n thoáº¡i." });
+    if (dto.Amount <= 0) return Results.BadRequest(new { error = "Sá»‘ tiá»n pháº£i > 0." });
     var m = await svc.GetByPhoneAsync(dto.Phone.Trim());
     var enrolled = false;
     if (m == null)
     {
-        var id = await svc.CreateAsync(new Member { Name = dto.Name ?? "Khách hàng", Phone = dto.Phone.Trim() });
+        var id = await svc.CreateAsync(new Member { Name = dto.Name ?? "KhĂ¡ch hĂ ng", Phone = dto.Phone.Trim() });
         m = await svc.GetAsync(id); enrolled = true;
     }
     var tx = await svc.EarnFromPurchaseAsync(m!.Id, dto.Amount, dto.RefNo);
@@ -242,10 +243,10 @@ app.MapPost("/api/ext/auto-earn", async (AutoEarnDto dto, ILoyaltyService svc) =
     return Results.Ok(new { memberCode = member!.Code, enrolled, earned = tx.Points, balance = member.Points, rank = member.RankTier?.Name });
 });
 
-// Import members thật từ DB nguồn (dedupe theo Phone)
+// Import members tháº­t tá»« DB nguá»“n (dedupe theo Phone)
 app.MapPost("/api/import/members", async (List<ImportMemberDto> rows, AppDbContext db, ITenantContext tc) =>
 {
-    if (rows == null || rows.Count == 0) return Results.BadRequest(new { error = "Không có dữ liệu import." });
+    if (rows == null || rows.Count == 0) return Results.BadRequest(new { error = "KhĂ´ng cĂ³ dá»¯ liá»‡u import." });
     int added = 0, skipped = 0;
     var orgId = tc.OrgId != Guid.Empty ? tc.OrgId : db.Orgs.Select(o => o.Id).FirstOrDefault();
     var defaultRank = db.RankTiers.OrderBy(r => r.MinLifetimePoints).FirstOrDefault()?.Id ?? 1;
@@ -257,7 +258,7 @@ app.MapPost("/api/import/members", async (List<ImportMemberDto> rows, AppDbConte
         db.Members.Add(new Member
         {
             OrgId = orgId, Code = row.Code ?? ("M" + Guid.NewGuid().ToString("N")[..8].ToUpper()),
-            Name = row.Name?.Trim() ?? "Hội viên", Phone = phone,
+            Name = row.Name?.Trim() ?? "Há»™i viĂªn", Phone = phone,
             Dob = row.Dob.HasValue ? row.Dob.Value : null,
             Points = row.Points, LifetimePoints = row.LifetimePoints, RankTierId = defaultRank
         });
