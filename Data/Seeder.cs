@@ -12,6 +12,7 @@ public static class Seeder
     public static async Task SeedAsync(AppDbContext db)
     {
         await db.Database.EnsureCreatedAsync();
+        await VinaCore.Data.VinaEfSchemaHealer.EnsureSchemaAsync(db);
         await MigratePostgresAsync(db);   // DB cloud cũ: thêm Orgs + cột OrgId nếu thiếu
         await EnsurePortedTablesAsync(db); // Bẫy #28: tạo bảng/thêm cột mới idempotent cho cả SQLite lẫn Postgres
 
