@@ -273,7 +273,7 @@ function Shell({ user, ssoInfo, onLogout }) {
     if (loc.pathname === '/ro-settlements/new') return { tab: 'Tích điểm Sửa chữa & Voucher', section: 'Quyết toán RO', label: 'Tạo Quyết toán RO' }
     if (loc.pathname.startsWith('/ro-settlements/')) return { tab: 'Tích điểm Sửa chữa & Voucher', section: 'Quyết toán RO', label: 'Chi tiết Quyết toán RO' }
     if (loc.pathname.startsWith('/promotions/')) return { tab: 'Hội viên & Chính sách Thẻ', section: 'Ưu đãi', label: 'Chi tiết CT Ưu đãi' }
-    return { tab: 'Hyundai Membership', section: 'Điều hành', label: 'Bảng điều hành' }
+    return { tab: 'MiniLoyalty', section: 'Điều hành', label: 'Bảng điều hành' }
   }, [tiers, masterGroups, loc])
 
   const totalTabItems = useMemo(
@@ -331,9 +331,9 @@ function Shell({ user, ssoInfo, onLogout }) {
           </button>
           <VinaAppSwitcherButton />
           <NavLink to="/" className="ml-brand">
-            <div className="ml-brand-mark">HM</div>
+            <div className="ml-brand-mark">ML</div>
             <div style={{ minWidth: 0 }}>
-              <div className="ml-brand-name">Hyundai Membership</div>
+              <div className="ml-brand-name">MiniLoyalty</div>
               <div className="ml-brand-sub">Giải pháp khách hàng thân thiết doanh nghiệp</div>
             </div>
           </NavLink>
@@ -365,7 +365,7 @@ function Shell({ user, ssoInfo, onLogout }) {
             target="_blank"
             rel="noreferrer"
             className="ml-top-btn ml-top-portal"
-            title="Mở Cổng Khách hàng Hyundai Membership"
+            title="Mở Cổng Khách hàng MiniLoyalty"
           >
             <Icon name="globe" size={14} />
             <span className="ml-top-label">Cổng KH</span>
@@ -524,7 +524,7 @@ function Shell({ user, ssoInfo, onLogout }) {
         <div className="ml-main">
           <div className="ml-subbar">
             <div className="breadcrumb">
-              <span>Hyundai Membership</span>
+              <span>MiniLoyalty</span>
               <span>/</span>
               <span>{activeCrumb.tab}</span>
               <span>/</span>
@@ -755,7 +755,7 @@ export default function App() {
     return (
       <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', background: '#0f172a', padding: 24 }}>
         <div className="card" style={{ maxWidth: 420, width: '100%', textAlign: 'center', marginBottom: 0 }}>
-          <h2 style={{ margin: '0 0 8px' }}>Hyundai Membership Loyalty</h2>
+          <h2 style={{ margin: '0 0 8px' }}>MiniLoyalty · VinaCore</h2>
           <div className="flash err" role="alert" style={{ justifyContent: 'center' }}>Đăng nhập MiniSSO không thành công: {ssoError}</div>
           <div style={{ display: 'grid', gap: 10 }}>
             <button type="button" className="btn" onClick={startSsoLogin}>Đăng nhập qua MiniSSO</button>
