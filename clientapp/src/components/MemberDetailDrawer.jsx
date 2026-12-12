@@ -497,7 +497,7 @@ export default function MemberDetailDrawer({ member, initialTab = 'info', onClos
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14, flexWrap: 'wrap' }}>
                   <div>
                     <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.2, color: '#fde68a', fontWeight: 700 }}>
-                      Hyundai Membership Loyalty Card
+                      VinaCore Membership Loyalty Card
                     </div>
                     <div style={{ fontSize: 21, fontWeight: 800, marginTop: 4 }}>{member.memberName}</div>
                     <div className="mono" style={{ fontSize: 13.5, color: '#fef3c7', marginTop: 3 }}>
@@ -601,7 +601,7 @@ export default function MemberDetailDrawer({ member, initialTab = 'info', onClos
                 <div className="dl" style={{ marginBottom: 0 }}>
                   <div className="dl-item"><span className="k">Biển số xe</span><span className="v mono">{member.carNo || '—'}</span></div>
                   <div className="dl-item"><span className="k">Số khung (VIN)</span><span className="v mono">{member.vin || '—'}</span></div>
-                  <div className="dl-item"><span className="k">Hiệu xe</span><span className="v">{member.tradeMarkCode || 'HYUNDAI'}</span></div>
+                  <div className="dl-item"><span className="k">Hiệu xe</span><span className="v">{member.tradeMarkCode || 'VINACORE'}</span></div>
                   <div className="dl-item"><span className="k">Model</span><span className="v">{member.modelName || member.modelCode || '—'}</span></div>
                   <div className="dl-item"><span className="k">Ngày hết hạn bảo hành</span><span className="v mono">{fmtDate(member.warrantyExpiryDate)}</span></div>
                   <div className="dl-item"><span className="k">Ngày hóa đơn</span><span className="v mono">{fmtDate(member.invoiceDate)}</span></div>
@@ -1379,8 +1379,8 @@ function BuyUsedCarModal({ member, onClose, onSaved }) {
     CarNo: member.carNo || '',
     VIN: member.vin || '',
     ModelCode: member.modelCode || 'SU2ID-CKD',
-    ModelName: member.modelName || 'Hyundai Creta',
-    TradeMarkCode: member.tradeMarkCode || 'HYUNDAI',
+    ModelName: member.modelName || 'VinaCore CUV',
+    TradeMarkCode: member.tradeMarkCode || 'VINACORE',
     DLCodeRegis: member.dlCodeRegis || 'DL001',
     OrgID: member.orgID || '3253935001',
     CardTypeUse: 'I',

@@ -144,7 +144,7 @@ public class EnterpriseWorkflowsController(AppDbContext db, IFifoPointExpiryServ
         if (pendingExists)
             return BadRequest(new { Success = false, Message = $"RO '{roNo}' đã có yêu cầu hủy đang chờ duyệt." });
 
-        var maker = string.IsNullOrWhiteSpace(req.MakerUserCode) ? "dl001@hyundaidongdo.vn" : req.MakerUserCode.Trim();
+        var maker = string.IsNullOrWhiteSpace(req.MakerUserCode) ? "dl001@vinacoredongdo.vn" : req.MakerUserCode.Trim();
         var adj = new CrdAdjustmentRequestEntity
         {
             AdjCode = $"VOID-{roNo}-{VnNow():HHmmss}",

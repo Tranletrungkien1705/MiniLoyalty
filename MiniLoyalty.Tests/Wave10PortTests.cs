@@ -491,14 +491,14 @@ public class Wave10PortTests
         {
             // MstCarBrand: Update without NetworkID in Ft_Cols_Upd must preserve existing NetworkID
             var cbCtrl = new MstCarBrandController(db);
-            var cbBefore = (await db.MstCarBrands.AsNoTracking().FirstAsync(x => x.BrandCode == "HYUNDAI")).NetworkID;
+            var cbBefore = (await db.MstCarBrands.AsNoTracking().FirstAsync(x => x.BrandCode == "VINACORE")).NetworkID;
             var cbUpd = ReadResult(await cbCtrl.Update(new MstCarBrandWriteReq
             {
                 Ft_Cols_Upd = "Mst_CarBrand.Remark",
-                Mst_CarBrand = new MstCarBrandItemReq { BrandCode = "HYUNDAI", NetworkID = "HIJACK", Remark = "W10 Check" }
+                Mst_CarBrand = new MstCarBrandItemReq { BrandCode = "VINACORE", NetworkID = "HIJACK", Remark = "W10 Check" }
             }));
             Assert.Equal(200, cbUpd.Status);
-            Assert.Equal(cbBefore, (await db.MstCarBrands.AsNoTracking().FirstAsync(x => x.BrandCode == "HYUNDAI")).NetworkID);
+            Assert.Equal(cbBefore, (await db.MstCarBrands.AsNoTracking().FirstAsync(x => x.BrandCode == "VINACORE")).NetworkID);
 
             // MstCarModel: Update without NetworkID in Ft_Cols_Upd must preserve existing NetworkID
             var cmCtrl = new MstCarModelController(db);

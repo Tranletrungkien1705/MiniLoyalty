@@ -265,7 +265,7 @@ export default function DashboardPage() {
           <div>
             <h1 className="card-title" style={{ fontSize: 18 }}>
               <Icon name="dashboard" size={19} />
-              Bảng Điều hành Hyundai Membership Loyalty
+              Bảng Điều hành VinaCore Membership Loyalty
               <span className="pill">Trung tâm Điều hành 3S</span>
             </h1>
             <div className="muted" style={{ marginTop: 4 }}>

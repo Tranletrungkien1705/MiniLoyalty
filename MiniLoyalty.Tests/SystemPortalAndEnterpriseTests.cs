@@ -34,7 +34,7 @@ public class SystemPortalAndEnterpriseTests
             ISystemInfoService svc = new SystemInfoService(db);
 
             var about = await svc.GetAboutAsync();
-            Assert.Equal("Hyundai Membership Loyalty", about.ProductName);
+            Assert.Equal("VinaCore Membership Loyalty", about.ProductName);
             Assert.True(about.TotalMembers >= 15);
             Assert.True(about.TotalCards >= 15);
             Assert.True(about.ActivePromotions >= 6);
@@ -50,7 +50,7 @@ public class SystemPortalAndEnterpriseTests
             var ticket = svc.SubmitInquiry(new ContactInquiryReq
             {
                 FullName = "Nguyễn Văn A",
-                Email = "a@hyundai.vn",
+                Email = "a@vinacore.vn",
                 DealerCode = "DL001",
                 Subject = "Hỗ trợ đối soát",
                 Content = "Kiểm tra kỳ tháng"

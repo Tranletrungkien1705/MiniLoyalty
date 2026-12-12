@@ -200,7 +200,7 @@ public class Wave5PortTests
                 CustomerAddress = "100 Láng Hạ, Hà Nội",
                 TaxCode = "0109998887",
                 FlagActive = "1",
-                Lst_UserOwner_Customer = [new UserOwnerCustomerItemReq { UserCode = "dl001@hyundaidongdo.vn", FlagActive = "1" }]
+                Lst_UserOwner_Customer = [new UserOwnerCustomerItemReq { UserCode = "dl001@vinacoredongdo.vn", FlagActive = "1" }]
             }));
             Assert.Equal(200, createRes.Status);
 

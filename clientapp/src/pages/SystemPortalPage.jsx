@@ -118,7 +118,7 @@ export default function SystemPortalPage({ initialTab }) {
         })
       }
       return api.exportTableXlsx({
-        title: 'THÔNG TIN NỀN TẢNG HYUNDAI MEMBERSHIP LOYALTY',
+        title: 'THÔNG TIN NỀN TẢNG VINACORE MEMBERSHIP LOYALTY',
         sheetName: 'ThongTinHeThong',
         fileName: 'thong-tin-nen-tang-loyalty.xlsx',
         columns: [
@@ -159,7 +159,7 @@ export default function SystemPortalPage({ initialTab }) {
         })
       }
       return api.exportTablePdf({
-        title: 'THÔNG TIN NỀN TẢNG HYUNDAI MEMBERSHIP LOYALTY',
+        title: 'THÔNG TIN NỀN TẢNG VINACORE MEMBERSHIP LOYALTY',
         subtitle: 'Giới thiệu hệ thống & số liệu tổng quan',
         fileName: 'thong-tin-nen-tang-loyalty.pdf',
         columns: [
@@ -182,7 +182,7 @@ export default function SystemPortalPage({ initialTab }) {
               <span className="pill">{provenanceLabel}</span>
             </h1>
             <div className="muted">
-              Hyundai Membership Loyalty · Tổng quan sản phẩm, danh bạ tổng đài đại lý 3S &amp; tài liệu kết nối WebAPI.
+              VinaCore Membership Loyalty · Tổng quan sản phẩm, danh bạ tổng đài đại lý 3S &amp; tài liệu kết nối WebAPI.
             </div>
           </div>
           <div className="row">
@@ -297,7 +297,7 @@ export default function SystemPortalPage({ initialTab }) {
                   </div>
                   <div style={{ marginBottom: 10 }}>
                     <label>Email phản hồi *</label>
-                    <input type="email" value={inquiry.email} onChange={e => setInquiry(p => ({ ...p, email: e.target.value }))} placeholder="cskh@hyundaidongdo.vn" required />
+                    <input type="email" value={inquiry.email} onChange={e => setInquiry(p => ({ ...p, email: e.target.value }))} placeholder="cskh@vinacoredongdo.vn" required />
                   </div>
                   <div style={{ marginBottom: 10 }}>
                     <label>Mã đại lý</label>
@@ -327,7 +327,7 @@ export default function SystemPortalPage({ initialTab }) {
               <div className="dl-item"><span className="k">Tổng phân hệ API</span><span className="v">{portal.registeredEndpoints} phân hệ</span></div>
             </div>
 
-            <div className="section-h">Danh mục API Tích hợp Cốt lõi (DMS &amp; HyundaiMe)</div>
+            <div className="section-h">Danh mục API Tích hợp Cốt lõi (DMS &amp; VinaCore App)</div>
             <div className="table-wrap">
               <table>
                 <thead><tr><th>Nhóm Nghiệp vụ</th><th>Method</th><th>Endpoint</th><th>Mô tả chức năng</th></tr></thead>

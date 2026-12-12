@@ -1368,7 +1368,7 @@ public sealed class LoyaltyExportService : ILoyaltyExportService
             g.DrawString(Truncate(_subtitle, 105), _fSub, new XSolidBrush(BrandSubText),
                 new XRect(_margin + 10, _margin + 27, _contentW - 180, 14), XStringFormats.TopLeft);
 
-            g.DrawString("Hyundai Membership Loyalty", _fBrand, XBrushes.White,
+            g.DrawString("VinaCore Membership Loyalty", _fBrand, XBrushes.White,
                 new XRect(_pageW - _margin - 175, _margin + 9, 165, 14), XStringFormats.TopRight);
             g.DrawString($"Xuất lúc: {DateTime.Now:dd/MM/yyyy HH:mm}", _fSmall, new XSolidBrush(BrandSubText),
                 new XRect(_pageW - _margin - 175, _margin + 26, 165, 12), XStringFormats.TopRight);

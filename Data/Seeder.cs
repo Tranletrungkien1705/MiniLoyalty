@@ -346,7 +346,7 @@ public static class Seeder
                     ProvinceCode = "01", DistrictCode = "001", DLCode = "HTV",
                     NNTAddress = "Số 79 Dịch Vọng Hậu, Cầu Giấy, Hà Nội", NNTPhone = "1900561212",
                     PresentBy = "Nguyễn Anh Tuấn", NNTPosition = "Tổng Giám đốc",
-                    ContactName = "Ban Quản trị Loyalty", ContactPhone = "02437959999", ContactEmail = "loyalty@hyundai.thanhcong.vn",
+                    ContactName = "Ban Quản trị Loyalty", ContactPhone = "02437959999", ContactEmail = "loyalty@vinacore.vn",
                     BizType = "TCT", DealerType = "HO", AreaCode = "NORTH",
                     RegisterStatus = LoyaltyConst.RegisterStatus.Finish, TCTStatus = "1", FlagActive = "1",
                     CreatedDate = "2022-07-01", CreateDTimeUTC = nowUtc, CreateBy = "SYSTEM",
@@ -355,13 +355,13 @@ public static class Seeder
                 new MstNntEntity
                 {
                     MST = "0100100001", OrgID = "3253935000", NetworkID = "3253935000",
-                    NNTFullName = "Công ty Cổ phần Liên doanh Ô tô Hyundai Thành Công Việt Nam", NNTShortName = "HTV",
+                    NNTFullName = "Công ty Cổ phần Liên doanh Ô tô VinaCore Auto Việt Nam", NNTShortName = "HTV",
                     MSTParent = "ALL", MSTBUCode = "ALL.0100100001", MSTBUPattern = "ALL.0100100001%", MSTLevel = 2,
                     ProvinceCode = "01", DistrictCode = "005", DLCode = "HTV",
                     NNTAddress = "Tầng 12, Tòa nhà Thành Công, Cầu Giấy, Hà Nội", NNTPhone = "02437959999", NNTMobile = "0901000001",
                     PresentBy = "Lê Ngọc Đức", NNTPosition = "Tổng Giám đốc", BusinessRegNo = "0100100001",
                     GovTaxID = "10100", ContactName = "Trần Minh Quân", ContactPhone = "0901000001", ContactEmail = "admin@htv.vn",
-                    Website = "https://hyundai.thanhcong.vn", PackageCode = "ENTERPRISE",
+                    Website = "https://vinacore.vn", PackageCode = "ENTERPRISE",
                     AccNo = "101000123456", AccHolder = "HTV JSC", BankName = "Vietcombank",
                     BizType = "CP", BizFieldCode = "AUTO", BizSizeCode = "LARGE", DealerType = "NPP", AreaCode = "NORTH",
                     RegisterStatus = LoyaltyConst.RegisterStatus.Approve, TCTStatus = "1", FlagActive = "1",
@@ -371,12 +371,12 @@ public static class Seeder
                 new MstNntEntity
                 {
                     MST = "0100100001-001", OrgID = "3253935001", NetworkID = "3253935000",
-                    NNTFullName = "Hyundai Đông Đô — Đại lý 3S Hà Nội", NNTShortName = "DL001",
+                    NNTFullName = "VinaCore Đông Đô — Đại lý 3S Hà Nội", NNTShortName = "DL001",
                     MSTParent = "0100100001", MSTBUCode = "ALL.0100100001.0100100001-001", MSTBUPattern = "ALL.0100100001.0100100001-001%", MSTLevel = 3,
                     ProvinceCode = "01", DistrictCode = "009", DLCode = "DL001",
                     NNTAddress = "Số 987 Tam Trinh, Hoàng Mai, Hà Nội", NNTPhone = "02436451111", NNTMobile = "0912000111",
                     PresentBy = "Phạm Văn Hùng", NNTPosition = "Giám đốc Đại lý", BusinessRegNo = "0100100001-001",
-                    GovTaxID = "10109", ContactName = "Nguyễn Thu Hà", ContactPhone = "0912000111", ContactEmail = "dl001@hyundaidongdo.vn",
+                    GovTaxID = "10109", ContactName = "Nguyễn Thu Hà", ContactPhone = "0912000111", ContactEmail = "dl001@vinacoredongdo.vn",
                     BizType = "TNHH", BizFieldCode = "AUTO", BizSizeCode = "MEDIUM", DealerType = "DEALER", AreaCode = "NORTH",
                     RegisterStatus = LoyaltyConst.RegisterStatus.Approve, TCTStatus = "1", FlagActive = "1",
                     CreatedDate = "2022-08-01", CreateDTimeUTC = nowUtc, CreateBy = "SYSTEM",
@@ -385,12 +385,12 @@ public static class Seeder
                 new MstNntEntity
                 {
                     MST = "0100100001-002", OrgID = "3253935002", NetworkID = "3253935000",
-                    NNTFullName = "Hyundai Gia Định — Đại lý 3S TP.HCM", NNTShortName = "DL002",
+                    NNTFullName = "VinaCore Gia Định — Đại lý 3S TP.HCM", NNTShortName = "DL002",
                     MSTParent = "0100100001", MSTBUCode = "ALL.0100100001.0100100001-002", MSTBUPattern = "ALL.0100100001.0100100001-002%", MSTLevel = 3,
                     ProvinceCode = "79", DistrictCode = "765", DLCode = "DL002",
                     NNTAddress = "94-96 Phạm Đình Hổ, Quận 6, TP.HCM", NNTPhone = "02839602222", NNTMobile = "0912000222",
                     PresentBy = "Võ Quốc Bảo", NNTPosition = "Giám đốc Đại lý", BusinessRegNo = "0100100001-002",
-                    GovTaxID = "70106", ContactName = "Lê Kim Ngân", ContactPhone = "0912000222", ContactEmail = "dl002@hyundaigiadinh.vn",
+                    GovTaxID = "70106", ContactName = "Lê Kim Ngân", ContactPhone = "0912000222", ContactEmail = "dl002@vinacoregiadinh.vn",
                     BizType = "CP", BizFieldCode = "AUTO", BizSizeCode = "MEDIUM", DealerType = "DEALER", AreaCode = "SOUTH",
                     RegisterStatus = LoyaltyConst.RegisterStatus.Approve, TCTStatus = "1", FlagActive = "1",
                     CreatedDate = "2022-08-15", CreateDTimeUTC = nowUtc, CreateBy = "SYSTEM",
@@ -399,12 +399,12 @@ public static class Seeder
                 new MstNntEntity
                 {
                     MST = "0100100001-003", OrgID = "3253935003", NetworkID = "3253935000",
-                    NNTFullName = "Hyundai Sông Hàn — Đại lý 3S Đà Nẵng (Chờ duyệt)", NNTShortName = "DL003",
+                    NNTFullName = "VinaCore Sông Hàn — Đại lý 3S Đà Nẵng (Chờ duyệt)", NNTShortName = "DL003",
                     MSTParent = "0100100001", MSTBUCode = "ALL.0100100001.0100100001-003", MSTBUPattern = "ALL.0100100001.0100100001-003%", MSTLevel = 3,
                     ProvinceCode = "48", DistrictCode = "492", DLCode = "DL003",
                     NNTAddress = "86 Duy Tân, Hải Châu, Đà Nẵng", NNTPhone = "02363783333", NNTMobile = "0912000333",
                     PresentBy = "Đặng Thanh Sơn", NNTPosition = "Giám đốc",
-                    ContactName = "Hoàng Thị Mai", ContactPhone = "0912000333", ContactEmail = "dl003@hyundaisonghan.vn",
+                    ContactName = "Hoàng Thị Mai", ContactPhone = "0912000333", ContactEmail = "dl003@vinacoresonghan.vn",
                     BizType = "TNHH", BizFieldCode = "AUTO", BizSizeCode = "MEDIUM", DealerType = "DEALER", AreaCode = "CENTRAL",
                     RegisterStatus = LoyaltyConst.RegisterStatus.Pending, TCTStatus = "1", FlagActive = "1",
                     CreatedDate = today, CreateDTimeUTC = nowUtc, CreateBy = "SYSTEM",
@@ -425,7 +425,7 @@ public static class Seeder
                     RegistrationDate = "2025-01-10", CustomerCode = "CUS001", ProvinceCode = "01", DistrictCode = "009",
                     MemberName = "Nguyễn Văn An", MemberGender = "M", IDCardNo = "001090001111", PhoneNo = "0901111111",
                     DateOfBirth = "1990-05-15", MemAddress = "12 Giải Phóng, Hà Nội", CarNo = "30A-111.11",
-                    VIN = "RLHJF100000000001", ModelCode = "NX4-CKD", ModelName = "Hyundai Tucson 2.0", TradeMarkCode = "HYUNDAI",
+                    VIN = "RLHJF100000000001", ModelCode = "NX4-CKD", ModelName = "VinaCore SUV 2.0", TradeMarkCode = "VINACORE",
                     EffDateStart = "2025-01-10", EffDateEnd = "2026-01-31",
                     PointTotal = 12500, PointBlock = 0, PointAvail = 3200, AmountTotal = 85000000, AmountBlock = 0, AmountAvail = 85000000,
                     QtyVisitTotal = 6, QtyVisitBlock = 0, QtyVisitAvail = 6, PointBegin = 0, PointEnd = 3200, AmountEnd = 85000000,
@@ -445,7 +445,7 @@ public static class Seeder
                     RegistrationDate = "2025-03-15", CustomerCode = "CUS002", ProvinceCode = "01", DistrictCode = "005",
                     MemberName = "Trần Thị Bình", MemberGender = "F", IDCardNo = "001092002222", PhoneNo = "0902222222",
                     DateOfBirth = "1992-08-20", MemAddress = "45 Cầu Giấy, Hà Nội", CarNo = "30A-222.22",
-                    VIN = "RLHJF100000000002", ModelCode = "TM-CKD", ModelName = "Hyundai SantaFe", TradeMarkCode = "HYUNDAI",
+                    VIN = "RLHJF100000000002", ModelCode = "TM-CKD", ModelName = "VinaCore SUV-D", TradeMarkCode = "VINACORE",
                     EffDateStart = "2025-03-15", EffDateEnd = "2026-03-31",
                     PointTotal = 6200, PointBlock = 0, PointAvail = 1800, AmountTotal = 42000000, AmountBlock = 0, AmountAvail = 42000000,
                     QtyVisitTotal = 4, QtyVisitBlock = 0, QtyVisitAvail = 4, PointBegin = 0, PointEnd = 1800, AmountEnd = 42000000,
@@ -465,7 +465,7 @@ public static class Seeder
                     RegistrationDate = "2025-05-01", CustomerCode = "CUS003", ProvinceCode = "79", DistrictCode = "765",
                     MemberName = "Lê Hoàng Cường", MemberGender = "M", IDCardNo = "079088003333", PhoneNo = "0903333333",
                     DateOfBirth = "1988-11-02", MemAddress = "90 Võ Văn Kiệt, TP.HCM", CarNo = "51G-333.33",
-                    VIN = "RLHJF100000000003", ModelCode = "SU2ID-CKD", ModelName = "Hyundai Creta", TradeMarkCode = "HYUNDAI",
+                    VIN = "RLHJF100000000003", ModelCode = "SU2ID-CKD", ModelName = "VinaCore CUV", TradeMarkCode = "VINACORE",
                     EffDateStart = "2025-05-01", EffDateEnd = "2026-05-31",
                     PointTotal = 2400, PointBlock = 0, PointAvail = 900, AmountTotal = 18000000, AmountBlock = 0, AmountAvail = 18000000,
                     QtyVisitTotal = 2, QtyVisitBlock = 0, QtyVisitAvail = 2, PointBegin = 0, PointEnd = 900, AmountEnd = 18000000,
@@ -475,7 +475,7 @@ public static class Seeder
                     CardSourceCode = LoyaltyConst.CardSourceCode.New, CardStatus = LoyaltyConst.CardStatus.Approve,
                     SourceRegisType = LoyaltyConst.SourceRegisType.Offline, PurchaseType = LoyaltyConst.PurchaseType.BuyAdd,
                     WarrantyExpiryDate = "2030-05-01", InvoiceDate = "2025-04-30",
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@hyundaigiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@vinacoregiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@vinacoregiadinh.vn",
                     RegisFinishDTimeUTC = nowUtc, RegisFinishBy = "admin@htv.vn", ApproveDTimeUTC = nowUtc, ApproveBy = "admin@htv.vn",
                     LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn", Remark = "Hội viên Bạc mẫu"
                 },
@@ -485,7 +485,7 @@ public static class Seeder
                     RegistrationDate = "2025-07-20", CustomerCode = "CUS004", ProvinceCode = "79", DistrictCode = "760",
                     MemberName = "Phạm Thu Dung", MemberGender = "F", IDCardNo = "079095004444", PhoneNo = "0904444444",
                     DateOfBirth = "1995-02-14", MemAddress = "18 Lê Lợi, Quận 1, TP.HCM", CarNo = "51H-444.44",
-                    VIN = "RLHJF100000000004", ModelCode = "HC-CKD", ModelName = "Hyundai Accent", TradeMarkCode = "HYUNDAI",
+                    VIN = "RLHJF100000000004", ModelCode = "HC-CKD", ModelName = "VinaCore Sedan", TradeMarkCode = "VINACORE",
                     EffDateStart = "2025-07-20", EffDateEnd = "2026-07-31",
                     PointTotal = 700, PointBlock = 0, PointAvail = 350, AmountTotal = 6500000, AmountBlock = 0, AmountAvail = 6500000,
                     QtyVisitTotal = 1, QtyVisitBlock = 0, QtyVisitAvail = 1, PointBegin = 0, PointEnd = 350, AmountEnd = 6500000,
@@ -495,7 +495,7 @@ public static class Seeder
                     CardSourceCode = LoyaltyConst.CardSourceCode.New, CardStatus = LoyaltyConst.CardStatus.Approve,
                     SourceRegisType = LoyaltyConst.SourceRegisType.Online, PurchaseType = LoyaltyConst.PurchaseType.BuyNew,
                     WarrantyExpiryDate = "2030-07-20", InvoiceDate = "2025-07-18",
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@hyundaigiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@vinacoregiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@vinacoregiadinh.vn",
                     RegisFinishDTimeUTC = nowUtc, RegisFinishBy = "admin@htv.vn", ApproveDTimeUTC = nowUtc, ApproveBy = "admin@htv.vn",
                     LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn", Remark = "Hội viên Thường (N) mẫu"
                 },
@@ -506,14 +506,14 @@ public static class Seeder
                     RegistrationDate = today, CustomerCode = "CUS005", ProvinceCode = "01", DistrictCode = "009",
                     MemberName = "Vũ Minh Đức", MemberGender = "M", IDCardNo = "001096005555", PhoneNo = "0905555555",
                     DateOfBirth = "1996-09-09", MemAddress = "55 Minh Khai, Hà Nội", CarNo = "30K-555.55",
-                    VIN = "RLHJF100000000005", ModelCode = "SU2ID-CKD", ModelName = "Hyundai Creta Đặc biệt", TradeMarkCode = "HYUNDAI",
+                    VIN = "RLHJF100000000005", ModelCode = "SU2ID-CKD", ModelName = "VinaCore CUV Đặc biệt", TradeMarkCode = "VINACORE",
                     CardTypeUse = "P", CardTypeInit = "I", FlagExceptionally = "1", PointBuyCar = 1000, PointVoucherNewCar = 500,
                     MemberStatus = LoyaltyConst.MemberStatus.Pending, RegisStatus = LoyaltyConst.RegisStatus.Pending,
                     CardSourceCode = LoyaltyConst.CardSourceCode.New, CardStatus = LoyaltyConst.CardStatus.Pending,
                     SourceRegisType = LoyaltyConst.SourceRegisType.Offline, PurchaseType = LoyaltyConst.PurchaseType.BuyNew,
                     WarrantyExpiryDate = "2031-08-01", InvoiceDate = today,
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn",
-                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@vinacoredongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@vinacoredongdo.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@vinacoredongdo.vn",
                     Remark = "Đề xuất đặc cách hạng P (chờ duyệt 1 → duyệt 2 → hoàn tất)"
                 },
                 new()
@@ -523,14 +523,14 @@ public static class Seeder
                     RegistrationDate = today, CustomerCode = "CUS006", ProvinceCode = "79", DistrictCode = "765",
                     MemberName = "Đỗ Hải Yến", MemberGender = "F", IDCardNo = "079094006666", PhoneNo = "0906666666",
                     DateOfBirth = "1994-12-01", MemAddress = "210 Nguyễn Trãi, TP.HCM", CarNo = "51K-666.66",
-                    VIN = "RLHJF100000000006", ModelCode = "KSV-CKD", ModelName = "Hyundai Custin", TradeMarkCode = "HYUNDAI",
+                    VIN = "RLHJF100000000006", ModelCode = "KSV-CKD", ModelName = "VinaCore MPV", TradeMarkCode = "VINACORE",
                     CardTypeUse = "G", CardTypeInit = "N", FlagExceptionally = "1",
                     MemberStatus = LoyaltyConst.MemberStatus.Pending, RegisStatus = LoyaltyConst.RegisStatus.Approve1,
                     CardSourceCode = LoyaltyConst.CardSourceCode.New, CardStatus = LoyaltyConst.CardStatus.Pending,
                     SourceRegisType = LoyaltyConst.SourceRegisType.Online, PurchaseType = LoyaltyConst.PurchaseType.BuyNew,
-                    RegisAppr1DTimeUTC = nowUtc, RegisAppr1By = "dl002@hyundaigiadinh.vn",
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@hyundaigiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
-                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@hyundaigiadinh.vn",
+                    RegisAppr1DTimeUTC = nowUtc, RegisAppr1By = "dl002@vinacoregiadinh.vn",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@vinacoregiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@vinacoregiadinh.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@vinacoregiadinh.vn",
                     Remark = "Đã duyệt cấp 1 đại lý, chờ HTV duyệt cấp 2"
                 }
             };
@@ -647,7 +647,7 @@ public static class Seeder
                     RegistrationDate = start30, CustomerCode = "CUS007", ProvinceCode = "01", DistrictCode = "009",
                     MemberName = "Hoàng Quốc Việt", MemberGender = "M", IDCardNo = "001089007777", PhoneNo = "0907777777",
                     DateOfBirth = "1989-04-12", MemAddress = "88 Kim Mã, Hà Nội", CarNo = "30L-777.77",
-                    VIN = "RLHJF100000000007", ModelCode = "TM-CKD", ModelName = "Hyundai SantaFe Calligraphy", TradeMarkCode = "HYUNDAI",
+                    VIN = "RLHJF100000000007", ModelCode = "TM-CKD", ModelName = "VinaCore SUV-D Calligraphy", TradeMarkCode = "VINACORE",
                     EffDateStart = start30, EffDateEnd = nextYearEnd,
                     PointTotal = 6500, PointBlock = 0, PointAvail = 2800, AmountTotal = 48000000, AmountBlock = 0, AmountAvail = 48000000,
                     QtyVisitTotal = 4, QtyVisitBlock = 0, QtyVisitAvail = 4, PointBegin = 500, PointEnd = 3300, AmountEnd = 48000000,
@@ -666,7 +666,7 @@ public static class Seeder
                     RegistrationDate = start30, CustomerCode = "CUS008", ProvinceCode = "79", DistrictCode = "765",
                     MemberName = "Ngô Thanh Thảo", MemberGender = "F", IDCardNo = "079093008888", PhoneNo = "0908888888",
                     DateOfBirth = "1993-07-22", MemAddress = "120 Nguyễn Văn Linh, TP.HCM", CarNo = "51K-888.88",
-                    VIN = "RLHJF100000000008", ModelCode = "SU2ID-CKD", ModelName = "Hyundai Creta", TradeMarkCode = "HYUNDAI",
+                    VIN = "RLHJF100000000008", ModelCode = "SU2ID-CKD", ModelName = "VinaCore CUV", TradeMarkCode = "VINACORE",
                     EffDateStart = start30, EffDateEnd = nextYearEnd,
                     PointTotal = 2000, PointBlock = 0, PointAvail = 1200, AmountTotal = 16000000, AmountBlock = 0, AmountAvail = 16000000,
                     QtyVisitTotal = 2, QtyVisitBlock = 0, QtyVisitAvail = 2, PointBegin = 0, PointEnd = 1200, AmountEnd = 16000000,
@@ -675,7 +675,7 @@ public static class Seeder
                     MemberStatus = LoyaltyConst.MemberStatus.Approve, RegisStatus = LoyaltyConst.RegisStatus.Finish,
                     CardSourceCode = LoyaltyConst.CardSourceCode.New, CardStatus = LoyaltyConst.CardStatus.Approve,
                     SourceRegisType = LoyaltyConst.SourceRegisType.Online, PurchaseType = LoyaltyConst.PurchaseType.BuyNew,
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@hyundaigiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@vinacoregiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@vinacoregiadinh.vn",
                     RegisFinishDTimeUTC = nowUtc, RegisFinishBy = "admin@htv.vn", ApproveDTimeUTC = nowUtc, ApproveBy = "admin@htv.vn",
                     LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn", Remark = "Hội viên Bạc kỳ hiện tại"
                 }
@@ -728,8 +728,8 @@ public static class Seeder
                     FlagViewUI = "1", FlagPoint = "1", FlagAmount = "1",
                     FunctionName = "Crd_DealSerRO_Add", FunctionActionType = "ADD",
                     FunctionRemark = "Tích điểm sửa chữa bảo dưỡng 40.000km",
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn",
-                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn"
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@vinacoredongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@vinacoredongdo.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@vinacoredongdo.vn"
                 },
                 new CrdCardTransactionEntity
                 {
@@ -742,8 +742,8 @@ public static class Seeder
                     FlagViewUI = "1", FlagPoint = "1", FlagAmount = "1",
                     FunctionName = "Crd_CardTransaction_Use", FunctionActionType = "USE",
                     FunctionRemark = "Tiêu điểm thanh toán dịch vụ",
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn",
-                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn"
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@vinacoredongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@vinacoredongdo.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@vinacoredongdo.vn"
                 },
                 new CrdCardTransactionEntity
                 {
@@ -756,8 +756,8 @@ public static class Seeder
                     FlagViewUI = "1", FlagPr = "1",
                     FunctionName = "Crd_DealUsePromotion_Save", FunctionActionType = "USE",
                     FunctionRemark = "Sử dụng ưu đãi thay dầu miễn phí",
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@hyundaigiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
-                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@hyundaigiadinh.vn"
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@vinacoregiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@vinacoregiadinh.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@vinacoregiadinh.vn"
                 }
             );
             await db.SaveChangesAsync();
@@ -841,8 +841,8 @@ public static class Seeder
                     PointVCRemain = 800, PointActualVCRemain = 800,
                     PointVCLimit = 400, PointExpireDate = expireNextYear,
                     QtyUseVCLimit = 2, QtyUseVCRemain = 2, FlagActive = "1",
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@hyundaigiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
-                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@hyundaigiadinh.vn"
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@vinacoregiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@vinacoregiadinh.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@vinacoregiadinh.vn"
                 }
             );
             await db.SaveChangesAsync();
@@ -887,8 +887,8 @@ public static class Seeder
                 PointVCLimit = 500, PointExpiryDate = expireNextYear, PointVCMemberRemain = 700, PointActualVCMemberRM = 700,
                 PointVCRO = 300, PointActualVCRO = 300, QtyUseVCLimit = 5, QtyUseVCRemain = 4,
                 RefCode00 = "RO-2026-8801", RefCode01 = "VC-XM-2026-0001",
-                CreateDate = today, CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn",
-                LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn", LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn"
+                CreateDate = today, CreateDTimeUTC = nowUtc, CreateBy = "dl001@vinacoredongdo.vn",
+                LUDTimeUTC = nowUtc, LUBy = "dl001@vinacoredongdo.vn", LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@vinacoredongdo.vn"
             };
             db.CrdMemberVoucherTransactions.Add(txSd1);
             await db.SaveChangesAsync();
@@ -899,7 +899,7 @@ public static class Seeder
                 MemberNo = "HV000001", CardNo = "HV000001-01",
                 RefNoIC = txXm1.AutoId, RefNoDC = txSd1.AutoId,
                 NetworkID = "3253935000", VoucherNo = "VC-XM-2026-0001", PointDeCrease = -300, PointActualDeCrease = -300,
-                CreateDTimeUTC = nowUtc, LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn"
+                CreateDTimeUTC = nowUtc, LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@vinacoredongdo.vn"
             });
             await db.SaveChangesAsync();
         }
@@ -956,13 +956,13 @@ public static class Seeder
             {
                 DealUsePrmNo = "PRM-2026-0001", NetworkID = "3253935000", OrgID = "3253935002",
                 DLCPCode = "DL002", UsePrmDTime = past10 + " 09:30:00", CardNo = "HV000008-01", CardType = "S",
-                Remark = "Sử dụng ưu đãi thay dầu miễn phí", LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@hyundaigiadinh.vn"
+                Remark = "Sử dụng ưu đãi thay dầu miễn phí", LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@vinacoregiadinh.vn"
             });
             db.CrdDealUsePromotionDtls.Add(new CrdDealUsePromotionDtlEntity
             {
                 DealUsePrmNo = "PRM-2026-0001", PrProgramCode = "PRM-OIL-2026",
                 NetworkID = "3253935000", OrgID = "3253935002", QtyPrChTotal = 1, QtyPrUsed = 0,
-                Remark = "Thay dầu định kỳ lần 1", LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@hyundaigiadinh.vn"
+                Remark = "Thay dầu định kỳ lần 1", LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@vinacoregiadinh.vn"
             });
             await db.SaveChangesAsync();
         }
@@ -992,15 +992,15 @@ public static class Seeder
             db.OsInosOrgs.AddRange(
                 new OsInosOrgEntity
                 {
-                    ParentId = 0, Name = "Hyundai Thành Công Việt Nam (HTV)", BizType = "1", BizField = "10",
+                    ParentId = 0, Name = "VinaCore Auto Việt Nam (HTV)", BizType = "1", BizField = "10",
                     OrgSize = "Large", ContactName = "Trần Minh Quân", Email = "admin@htv.vn", PhoneNo = "0901000001",
                     Description = "Tổng công ty vận hành Loyalty", Enable = true, CurrentUserRole = "Admin",
                     FlagActive = "1", FlagNetworkExist = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
                 },
                 new OsInosOrgEntity
                 {
-                    ParentId = 1, Name = "Hyundai Đông Đô (DL001)", BizType = "2", BizField = "10",
-                    OrgSize = "Medium", ContactName = "Nguyễn Thu Hà", Email = "dl001@hyundaidongdo.vn", PhoneNo = "0912000111",
+                    ParentId = 1, Name = "VinaCore Đông Đô (DL001)", BizType = "2", BizField = "10",
+                    OrgSize = "Medium", ContactName = "Nguyễn Thu Hà", Email = "dl001@vinacoredongdo.vn", PhoneNo = "0912000111",
                     Description = "Đại lý 3S Hà Nội", Enable = true, CurrentUserRole = "Member",
                     FlagActive = "1", FlagNetworkExist = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
                 }
@@ -1024,7 +1024,7 @@ public static class Seeder
         {
             db.OsInosOrgSolutions.Add(new OsInosOrgSolutionEntity
             {
-                OrgID = "3253935000", LicId = 1, PackageId = 2, Domain = "loyalty.hyundai.thanhcong.vn",
+                OrgID = "3253935000", LicId = 1, PackageId = 2, Domain = "loyalty.vinacore.vn",
                 Name = "idn.Loyalty V10", Price = 48000000,
                 Description = "Giải pháp Loyalty & CSKH Ô tô", Detail = "Module LOYALTYBASE + OSCarSv + DMS Integration",
                 FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
@@ -1238,27 +1238,27 @@ public static class Seeder
                     MST = "0100100001", DepartmentCode = "IT", Position = "Quản trị hệ thống",
                     FlagDLAdmin = "0", FlagSysAdmin = "1", FlagNNTAdmin = "1", FlagActive = "1",
                     ACLanguage = "vi", ACTimeZone = "7", ACName = "Quản trị viên HTV", ACEmail = "admin@htv.vn", ACPhone = "0901000001",
-                    mdcpo_DLCPCode = "HTV", mdcp_DLCPName = "Hyundai Thành Công Việt Nam", mnnt_DealerType = "NPP",
+                    mdcpo_DLCPCode = "HTV", mdcp_DLCPName = "VinaCore Auto Việt Nam", mnnt_DealerType = "NPP",
                     CreateDTimeUTC = nowUtc, UpdateDTimeUTC = nowUtc, LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
                 },
                 new SysUserEntity
                 {
-                    UserCode = "dl001@hyundaidongdo.vn", NetworkID = "3253935000", OrgID = "3253935001",
-                    UserName = "Nguyễn Thu Hà (Đông Đô)", PhoneNo = "0912000111", EMail = "dl001@hyundaidongdo.vn",
+                    UserCode = "dl001@vinacoredongdo.vn", NetworkID = "3253935000", OrgID = "3253935001",
+                    UserName = "Nguyễn Thu Hà (Đông Đô)", PhoneNo = "0912000111", EMail = "dl001@vinacoredongdo.vn",
                     MST = "0100100001-001", DepartmentCode = "CSKH", Position = "Trưởng phòng CSKH",
                     FlagDLAdmin = "1", FlagSysAdmin = "0", FlagNNTAdmin = "1", FlagActive = "1",
-                    ACLanguage = "vi", ACTimeZone = "7", ACName = "Nguyễn Thu Hà", ACEmail = "dl001@hyundaidongdo.vn", ACPhone = "0912000111",
-                    mdcpo_DLCPCode = "DL001", mdcp_DLCPName = "Hyundai Đông Đô", mnnt_DealerType = "DEALER",
+                    ACLanguage = "vi", ACTimeZone = "7", ACName = "Nguyễn Thu Hà", ACEmail = "dl001@vinacoredongdo.vn", ACPhone = "0912000111",
+                    mdcpo_DLCPCode = "DL001", mdcp_DLCPName = "VinaCore Đông Đô", mnnt_DealerType = "DEALER",
                     CreateDTimeUTC = nowUtc, UpdateDTimeUTC = nowUtc, LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
                 },
                 new SysUserEntity
                 {
-                    UserCode = "dl002@hyundaigiadinh.vn", NetworkID = "3253935000", OrgID = "3253935002",
-                    UserName = "Lê Kim Ngân (Gia Định)", PhoneNo = "0912000222", EMail = "dl002@hyundaigiadinh.vn",
+                    UserCode = "dl002@vinacoregiadinh.vn", NetworkID = "3253935000", OrgID = "3253935002",
+                    UserName = "Lê Kim Ngân (Gia Định)", PhoneNo = "0912000222", EMail = "dl002@vinacoregiadinh.vn",
                     MST = "0100100001-002", DepartmentCode = "CSKH", Position = "Nhân viên Loyalty",
                     FlagDLAdmin = "1", FlagSysAdmin = "0", FlagNNTAdmin = "0", FlagActive = "1",
-                    ACLanguage = "vi", ACTimeZone = "7", ACName = "Lê Kim Ngân", ACEmail = "dl002@hyundaigiadinh.vn", ACPhone = "0912000222",
-                    mdcpo_DLCPCode = "DL002", mdcp_DLCPName = "Hyundai Gia Định", mnnt_DealerType = "DEALER",
+                    ACLanguage = "vi", ACTimeZone = "7", ACName = "Lê Kim Ngân", ACEmail = "dl002@vinacoregiadinh.vn", ACPhone = "0912000222",
+                    mdcpo_DLCPCode = "DL002", mdcp_DLCPName = "VinaCore Gia Định", mnnt_DealerType = "DEALER",
                     CreateDTimeUTC = nowUtc, UpdateDTimeUTC = nowUtc, LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
                 },
                 new SysUserEntity
@@ -1268,7 +1268,7 @@ public static class Seeder
                     MST = "0100100001-001", DepartmentCode = "SALES", Position = "TVBH",
                     FlagDLAdmin = "0", FlagSysAdmin = "0", FlagNNTAdmin = "0", FlagActive = "0",
                     ACLanguage = "vi", ACTimeZone = "7", ACName = "Nhân viên Đã Nghỉ", ACEmail = "inactive@htv.vn", ACPhone = "0909999888",
-                    mdcpo_DLCPCode = "DL001", mdcp_DLCPName = "Hyundai Đông Đô", mnnt_DealerType = "DEALER",
+                    mdcpo_DLCPCode = "DL001", mdcp_DLCPName = "VinaCore Đông Đô", mnnt_DealerType = "DEALER",
                     CreateDTimeUTC = nowUtc, UpdateDTimeUTC = nowUtc, LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
                 }
             };
@@ -1283,8 +1283,8 @@ public static class Seeder
             db.SysUsers.AddRange(seededUsers);
             db.SysUserInGroups.AddRange(
                 new SysUserInGroupEntity { GroupCode = "SYSADMIN", UserCode = "admin@htv.vn", MST = "0100100001", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new SysUserInGroupEntity { GroupCode = "DEALER_ADMIN", UserCode = "dl001@hyundaidongdo.vn", MST = "0100100001-001", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new SysUserInGroupEntity { GroupCode = "DEALER_ADMIN", UserCode = "dl002@hyundaigiadinh.vn", MST = "0100100001-002", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+                new SysUserInGroupEntity { GroupCode = "DEALER_ADMIN", UserCode = "dl001@vinacoredongdo.vn", MST = "0100100001-001", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new SysUserInGroupEntity { GroupCode = "DEALER_ADMIN", UserCode = "dl002@vinacoregiadinh.vn", MST = "0100100001-002", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
             await db.SaveChangesAsync();
         }
@@ -1327,8 +1327,8 @@ public static class Seeder
                     MemberNo = "HV000001", DLCodeRequest = "DL001", RequestType = LoyaltyConst.RequestType.ChangeInfo,
                     RequestStatus = LoyaltyConst.RequestStatus.Pending,
                     Remark = "Khách hàng đổi số điện thoại và địa chỉ liên hệ",
-                    ApproveDLCode = "DL001", CreateDTimeUTC = d1, CreateBy = "dl001@hyundaidongdo.vn",
-                    LUDTimeUTC = d1, LUBy = "dl001@hyundaidongdo.vn", LogLUDTimeUTC = d1, LogLUBy = "dl001@hyundaidongdo.vn"
+                    ApproveDLCode = "DL001", CreateDTimeUTC = d1, CreateBy = "dl001@vinacoredongdo.vn",
+                    LUDTimeUTC = d1, LUBy = "dl001@vinacoredongdo.vn", LogLUDTimeUTC = d1, LogLUBy = "dl001@vinacoredongdo.vn"
                 },
                 new CrdMemberChangeInfoEntity
                 {
@@ -1336,7 +1336,7 @@ public static class Seeder
                     MemberNo = "HV000002", DLCodeRequest = "DL001", RequestType = LoyaltyConst.RequestType.ChangeInfo,
                     RequestStatus = LoyaltyConst.RequestStatus.Approve,
                     Remark = "Cập nhật biển số xe mới sau đăng ký", RemarkHTV = "Đã kiểm tra đăng ký xe",
-                    ApproveDLCode = "DL001", CreateDTimeUTC = d3, CreateBy = "dl001@hyundaidongdo.vn",
+                    ApproveDLCode = "DL001", CreateDTimeUTC = d3, CreateBy = "dl001@vinacoredongdo.vn",
                     LUDTimeUTC = d1, LUBy = "admin@htv.vn", ApproveDTimeUTC = d1, ApproveBy = "admin@htv.vn",
                     LogLUDTimeUTC = d1, LogLUBy = "admin@htv.vn"
                 },
@@ -1346,7 +1346,7 @@ public static class Seeder
                     MemberNo = "HV000007", DLCodeRequest = "DL001", RequestType = LoyaltyConst.RequestType.ChangeInfo,
                     RequestStatus = LoyaltyConst.RequestStatus.Finish,
                     Remark = "Cập nhật địa chỉ thường trú", RemarkHTV = "Đã hoàn tất đồng bộ",
-                    ApproveDLCode = "DL001", CreateDTimeUTC = d3, CreateBy = "dl001@hyundaidongdo.vn",
+                    ApproveDLCode = "DL001", CreateDTimeUTC = d3, CreateBy = "dl001@vinacoredongdo.vn",
                     LUDTimeUTC = d1, LUBy = "admin@htv.vn", ApproveDTimeUTC = d3, ApproveBy = "admin@htv.vn",
                     FinishDTimeUTC = d1, FinishBy = "admin@htv.vn",
                     LogLUDTimeUTC = d1, LogLUBy = "admin@htv.vn"
@@ -1358,7 +1358,7 @@ public static class Seeder
                     RequestNo = "YCDT-2026-0001", ColumnCode = "PhoneNo", NetworkID = "3253935000", OrgID = "3253935001",
                     ColumnValueOld = "0901111111", ColumnValueNew = "0901119999",
                     Remark = "SĐT mới xác thực OTP", RequestDtlStatus = LoyaltyConst.RequestStatus.Pending,
-                    LogLUDTimeUTC = d1, LogLUBy = "dl001@hyundaidongdo.vn"
+                    LogLUDTimeUTC = d1, LogLUBy = "dl001@vinacoredongdo.vn"
                 },
                 new CrdMemberChangeInfoDtlEntity
                 {
@@ -1451,9 +1451,9 @@ public static class Seeder
                     ProvinceCode = "01", DistrictCode = "009", AreaCode = "NORTH",
                     CustomerAddress = "12 Giải Phóng, Hoàng Mai, Hà Nội", CustomerEmail = "an.nguyen@gmail.com", CustomerDateOfBirth = "1990-05-15",
                     GovIDType = "CCCD", GovIDCardNo = "001090001111", GovIDCardDate = "2021-06-01", GovIDCardPlace = "Cục CSQLHC về TTXH",
-                    UserCodeOwner = "dl001@hyundaidongdo.vn", FlagEndUser = "1", FlagActive = "1",
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn",
-                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM", Remark = "Khách hàng VIP Hyundai Tucson"
+                    UserCodeOwner = "dl001@vinacoredongdo.vn", FlagEndUser = "1", FlagActive = "1",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@vinacoredongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@vinacoredongdo.vn",
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM", Remark = "Khách hàng VIP VinaCore SUV"
                 },
                 new MstCustomerEntity
                 {
@@ -1463,8 +1463,8 @@ public static class Seeder
                     CustomerMobilePhone = "0902222222", ProvinceCode = "01", DistrictCode = "005", AreaCode = "NORTH",
                     CustomerAddress = "45 Cầu Giấy, Hà Nội", CustomerEmail = "binh.tran@gmail.com", CustomerDateOfBirth = "1992-08-20",
                     GovIDType = "CCCD", GovIDCardNo = "001092002222",
-                    UserCodeOwner = "dl001@hyundaidongdo.vn", FlagEndUser = "1", FlagActive = "1",
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn",
+                    UserCodeOwner = "dl001@vinacoredongdo.vn", FlagEndUser = "1", FlagActive = "1",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@vinacoredongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@vinacoredongdo.vn",
                     LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM", Remark = "Khách hàng SantaFe"
                 },
                 new MstCustomerEntity
@@ -1478,8 +1478,8 @@ public static class Seeder
                     TaxCode = "0309988776", MST = "0309988776", RepresentName = "Lê Hoàng Cường", RepresentPosition = "Giám đốc",
                     ContactName = "Lê Hoàng Cường", ContactPhone = "0903333333", ContactEmail = "cuong.le@phuongnam.vn",
                     InvoiceOrgName = "Công ty Vận tải Phương Nam", InvoiceEmailSend = "ketoan@phuongnam.vn", InvoiceCustomerAddress = "90 Võ Văn Kiệt, TP.HCM",
-                    UserCodeOwner = "dl002@hyundaigiadinh.vn", FlagEndUser = "1", FlagActive = "1",
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@hyundaigiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
+                    UserCodeOwner = "dl002@vinacoregiadinh.vn", FlagEndUser = "1", FlagActive = "1",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@vinacoregiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@vinacoregiadinh.vn",
                     LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM", Remark = "Khách hàng doanh nghiệp đội xe"
                 },
                 new MstCustomerEntity
@@ -1490,8 +1490,8 @@ public static class Seeder
                     CustomerMobilePhone = "0904444444", ProvinceCode = "79", DistrictCode = "760", AreaCode = "SOUTH",
                     CustomerAddress = "18 Lê Lợi, Quận 1, TP.HCM", CustomerEmail = "dung.pham@gmail.com", CustomerDateOfBirth = "1995-02-14",
                     GovIDType = "CCCD", GovIDCardNo = "079095004444",
-                    UserCodeOwner = "dl002@hyundaigiadinh.vn", FlagEndUser = "1", FlagActive = "1",
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@hyundaigiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
+                    UserCodeOwner = "dl002@vinacoregiadinh.vn", FlagEndUser = "1", FlagActive = "1",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@vinacoregiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@vinacoregiadinh.vn",
                     LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
                 },
                 new MstCustomerEntity
@@ -1501,8 +1501,8 @@ public static class Seeder
                     CustomerName = "Vũ Minh Đức (Ngừng giao dịch)", CustomerGender = "M",
                     CustomerMobilePhone = "0905555555", ProvinceCode = "01", DistrictCode = "009", AreaCode = "NORTH",
                     CustomerAddress = "55 Minh Khai, Hà Nội", CustomerEmail = "duc.vu@gmail.com",
-                    UserCodeOwner = "dl001@hyundaidongdo.vn", FlagEndUser = "1", FlagActive = "0",
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn",
+                    UserCodeOwner = "dl001@vinacoredongdo.vn", FlagEndUser = "1", FlagActive = "0",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@vinacoredongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@vinacoredongdo.vn",
                     LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM", Remark = "Khách hàng ngừng hoạt động (FlagActive=0)"
                 }
             );
@@ -1513,8 +1513,8 @@ public static class Seeder
                 new MstCustomerInCustomerGroupEntity { CustomerGrpCode = "GRP_RETAIL", CustomerCodeSys = "CTMSYS004", OrgID = "3253935002", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
             db.UserOwnerCustomers.AddRange(
-                new UserOwnerCustomerEntity { UserCode = "dl001@hyundaidongdo.vn", OrgID = "3253935001", CustomerCodeSys = "CTMSYS001", NetworkID = "3253935000", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new UserOwnerCustomerEntity { UserCode = "dl002@hyundaigiadinh.vn", OrgID = "3253935002", CustomerCodeSys = "CTMSYS003", NetworkID = "3253935000", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+                new UserOwnerCustomerEntity { UserCode = "dl001@vinacoredongdo.vn", OrgID = "3253935001", CustomerCodeSys = "CTMSYS001", NetworkID = "3253935000", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new UserOwnerCustomerEntity { UserCode = "dl002@vinacoregiadinh.vn", OrgID = "3253935002", CustomerCodeSys = "CTMSYS003", NetworkID = "3253935000", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
             db.MstCustomerInAreas.AddRange(
                 new MstCustomerInAreaEntity { AreaCode = "NORTH", CustomerCodeSys = "CTMSYS001", OrgID = "3253935001", NetworkID = "3253935000", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
@@ -1539,7 +1539,7 @@ public static class Seeder
                 {
                     DLCPCode = "HO", NetworkID = "3253935000", DLCPCodeParent = null,
                     DLCPBUCode = "HO", DLCPBUPattern = "HO%", DLCPLevel = 1,
-                    DLCPName = "Tổng công ty Hyundai Thành Công (HO)", DLCPPhoneNo = "1900561212",
+                    DLCPName = "Tổng công ty VinaCore Auto (HO)", DLCPPhoneNo = "1900561212",
                     FlagRoot = "1", FlagActive = "1", FlagBirthPoints = "0",
                     Remark = "Đơn vị gốc hệ thống đại lý", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM"
                 },
@@ -1547,7 +1547,7 @@ public static class Seeder
                 {
                     DLCPCode = "DL001", NetworkID = "3253935000", DLCPCodeParent = "HO",
                     DLCPBUCode = "HO.DL001", DLCPBUPattern = "HO.DL001%", DLCPLevel = 2,
-                    DLCPName = "Hyundai Đông Đô", DLCPPhoneNo = "02437668899",
+                    DLCPName = "VinaCore Đông Đô", DLCPPhoneNo = "02437668899",
                     FlagRoot = "0", FlagActive = "1", FlagBirthPoints = "1",
                     Remark = "Đại lý 3S Hà Nội", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
                 },
@@ -1555,7 +1555,7 @@ public static class Seeder
                 {
                     DLCPCode = "DL002", NetworkID = "3253935000", DLCPCodeParent = "HO",
                     DLCPBUCode = "HO.DL002", DLCPBUPattern = "HO.DL002%", DLCPLevel = 2,
-                    DLCPName = "Hyundai Gia Định", DLCPPhoneNo = "02838990011",
+                    DLCPName = "VinaCore Gia Định", DLCPPhoneNo = "02838990011",
                     FlagRoot = "0", FlagActive = "1", FlagBirthPoints = "1",
                     Remark = "Đại lý 3S TP.HCM", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
                 },
@@ -1563,7 +1563,7 @@ public static class Seeder
                 {
                     DLCPCode = "DL003", NetworkID = "3253935000", DLCPCodeParent = "HO",
                     DLCPBUCode = "HO.DL003", DLCPBUPattern = "HO.DL003%", DLCPLevel = 2,
-                    DLCPName = "Hyundai Đà Nẵng", DLCPPhoneNo = "02363889977",
+                    DLCPName = "VinaCore Đà Nẵng", DLCPPhoneNo = "02363889977",
                     FlagRoot = "0", FlagActive = "0", FlagBirthPoints = "0",
                     Remark = "Đại lý tạm ngừng (FlagActive=0)", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
                 }
@@ -1586,42 +1586,42 @@ public static class Seeder
                     ReqMemberRegisterCodeSys = "RQMEM.2026.0001", NetworkID = "3253935000", OrgID = "3253935001",
                     ReqMemberRegisterCode = "DKOL-2026-0001", ReqMemberRegisterCodeOS = "HME-20260001",
                     DLCodeRegis = "DL001", RegisterDate = today,
-                    VIN = "RLHJF100000009001", CarNo = "30K-900.01", TradeMarkName = "HYUNDAI", ModelName = "TUCSON",
+                    VIN = "RLHJF100000009001", CarNo = "30K-900.01", TradeMarkName = "VINACORE", ModelName = "TUCSON",
                     CustomerName = "Ngô Quang Khải", CustomerPhoneNo = "0909111222", CustomerDateOfBirth = "1989-04-12",
                     CustomerIDNo = "001089009001", CustomerEmail = "khai.ngo@gmail.com", CustomerAddress = "102 Láng Hạ, Đống Đa, Hà Nội",
                     GenderCode = "M", GenderName = "Nam", ProvinceCode = "01", ProvinceName = "Hà Nội", DistrictCode = "006", DistrictName = "Đống Đa",
                     MemberNoIntro = "HV000001", FlagIsSyncDMS = "0",
-                    CreateDTimeUTC = nowUtc, CreateBy = "hyundaime@htv.vn", LUDTimeUTC = nowUtc, LUBy = "hyundaime@htv.vn",
+                    CreateDTimeUTC = nowUtc, CreateBy = "app@vinacore.vn", LUDTimeUTC = nowUtc, LUBy = "app@vinacore.vn",
                     ReqMemberRegisterStatus = LoyaltyConst.ReqMemberRegisterStatus.Pending,
-                    Remark = "Đăng ký qua ứng dụng HyundaiMe", LogLUDTimeUTC = nowUtc, LogLUBy = "hyundaime@htv.vn"
+                    Remark = "Đăng ký qua ứng dụng VinaCore App", LogLUDTimeUTC = nowUtc, LogLUBy = "app@vinacore.vn"
                 },
                 new ReqMemberRegisterEntity
                 {
                     ReqMemberRegisterCodeSys = "RQMEM.2026.0002", NetworkID = "3253935000", OrgID = "3253935002",
                     ReqMemberRegisterCode = "DKOL-2026-0002", ReqMemberRegisterCodeOS = "HME-20260002",
                     DLCodeRegis = "DL002", RegisterDate = effStart,
-                    VIN = "RLHJF100000009002", CarNo = "51K-900.02", TradeMarkName = "HYUNDAI", ModelName = "SANTA-FE",
+                    VIN = "RLHJF100000009002", CarNo = "51K-900.02", TradeMarkName = "VINACORE", ModelName = "SANTA-FE",
                     CustomerName = "Đặng Ngọc Mai", CustomerPhoneNo = "0909333444", CustomerDateOfBirth = "1991-09-25",
                     CustomerIDNo = "079191009002", CustomerEmail = "mai.dang@gmail.com", CustomerAddress = "25 Nguyễn Thị Minh Khai, Quận 1, TP.HCM",
                     GenderCode = "F", GenderName = "Nữ", ProvinceCode = "79", ProvinceName = "TP. Hồ Chí Minh", DistrictCode = "760", DistrictName = "Quận 1",
-                    FlagIsSyncDMS = "1", SyncDMSDTime = nowUtc, SyncDMSBy = "dl002@hyundaigiadinh.vn",
-                    CreateDTimeUTC = nowUtc, CreateBy = "hyundaime@htv.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
-                    ApproveDTimeUTC = nowUtc, ApproveBy = "dl002@hyundaigiadinh.vn",
+                    FlagIsSyncDMS = "1", SyncDMSDTime = nowUtc, SyncDMSBy = "dl002@vinacoregiadinh.vn",
+                    CreateDTimeUTC = nowUtc, CreateBy = "app@vinacore.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@vinacoregiadinh.vn",
+                    ApproveDTimeUTC = nowUtc, ApproveBy = "dl002@vinacoregiadinh.vn",
                     ReqMemberRegisterStatus = LoyaltyConst.ReqMemberRegisterStatus.Approve,
-                    Remark = "Đã đối chiếu đăng ký xe hợp lệ", LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@hyundaigiadinh.vn"
+                    Remark = "Đã đối chiếu đăng ký xe hợp lệ", LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@vinacoregiadinh.vn"
                 },
                 new ReqMemberRegisterEntity
                 {
                     ReqMemberRegisterCodeSys = "RQMEM.2026.0003", NetworkID = "3253935000", OrgID = "3253935001",
                     ReqMemberRegisterCode = "DKOL-2026-0003", ReqMemberRegisterCodeOS = "HME-20260003",
                     DLCodeRegis = "DL001", RegisterDate = effStart,
-                    VIN = "RLHJF100000000001", CarNo = "30A-111.11", TradeMarkName = "HYUNDAI", ModelName = "SANTA-FE",
+                    VIN = "RLHJF100000000001", CarNo = "30A-111.11", TradeMarkName = "VINACORE", ModelName = "SANTA-FE",
                     CustomerName = "Nguyễn Văn An", CustomerPhoneNo = "0901111111", CustomerDateOfBirth = "1990-05-15",
                     CustomerIDNo = "001090001111", CustomerEmail = "an.nguyen@gmail.com", CustomerAddress = "12 Giải Phóng, Hà Nội",
                     GenderCode = "M", GenderName = "Nam", ProvinceCode = "01", ProvinceName = "Hà Nội", DistrictCode = "009", DistrictName = "Hoàng Mai",
-                    FlagIsSyncDMS = "1", SyncDMSDTime = nowUtc, SyncDMSBy = "dl001@hyundaidongdo.vn",
-                    CreateDTimeUTC = nowUtc, CreateBy = "hyundaime@htv.vn", LUDTimeUTC = nowUtc, LUBy = "admin@htv.vn",
-                    ApproveDTimeUTC = nowUtc, ApproveBy = "dl001@hyundaidongdo.vn", FinishDTimeUTC = nowUtc, FinishBy = "admin@htv.vn",
+                    FlagIsSyncDMS = "1", SyncDMSDTime = nowUtc, SyncDMSBy = "dl001@vinacoredongdo.vn",
+                    CreateDTimeUTC = nowUtc, CreateBy = "app@vinacore.vn", LUDTimeUTC = nowUtc, LUBy = "admin@htv.vn",
+                    ApproveDTimeUTC = nowUtc, ApproveBy = "dl001@vinacoredongdo.vn", FinishDTimeUTC = nowUtc, FinishBy = "admin@htv.vn",
                     ReqMemberRegisterStatus = LoyaltyConst.ReqMemberRegisterStatus.Finish,
                     Remark = "Đã hoàn tất cấp thẻ HV000001", LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
                 }
@@ -1630,19 +1630,19 @@ public static class Seeder
             {
                 ReqMemberRegisterCodeSys = "RQMEM.2026.0001", Idx = 1, NetworkID = "3253935000", OrgID = "3253935001",
                 FileType = "jpg", FileName = "cccd_0001.jpg", FilePath = "/uploads/req/cccd_0001.jpg",
-                LogLUDTimeUTC = nowUtc, LogLUBy = "hyundaime@htv.vn"
+                LogLUDTimeUTC = nowUtc, LogLUBy = "app@vinacore.vn"
             });
             db.ReqMemberRegisterVehicleAttachFiles.Add(new ReqMemberRegisterVehicleAttachFileEntity
             {
                 ReqMemberRegisterCodeSys = "RQMEM.2026.0001", Idx = 1, NetworkID = "3253935000", OrgID = "3253935001",
                 FileType = "jpg", FileName = "dangkyxe_0001.jpg", FilePath = "/uploads/req/dangkyxe_0001.jpg",
-                LogLUDTimeUTC = nowUtc, LogLUBy = "hyundaime@htv.vn"
+                LogLUDTimeUTC = nowUtc, LogLUBy = "app@vinacore.vn"
             });
             db.ReqMemberRegisterAttachFiles.Add(new ReqMemberRegisterAttachFileEntity
             {
                 ReqMemberRegisterCodeSys = "RQMEM.2026.0002", Idx = 1, NetworkID = "3253935000", OrgID = "3253935002",
                 FileType = "pdf", FileName = "bienban_xacnhan.pdf", FilePath = "/uploads/req/bienban_xacnhan.pdf",
-                LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@hyundaigiadinh.vn"
+                LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@vinacoregiadinh.vn"
             });
             await db.SaveChangesAsync();
         }
@@ -1697,8 +1697,8 @@ public static class Seeder
                     DLCPCode = "DL001", PRMCRCode = "GT-DL001-2026", PRMCRName = "Thưởng giới thiệu mua xe DL001",
                     EffDateStart = effStart, EffDateEnd = LoyaltyConst.DateTimeSpecial.DateMax,
                     FlagAllModel = "0", PointValAllModel = 0,
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn",
-                    ApprDTimeUTC = nowUtc, ApprBy = "dl001@hyundaidongdo.vn", FinishDTimeUTC = nowUtc, FinishBy = "admin@htv.vn",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@vinacoredongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@vinacoredongdo.vn",
+                    ApprDTimeUTC = nowUtc, ApprBy = "dl001@vinacoredongdo.vn", FinishDTimeUTC = nowUtc, FinishBy = "admin@htv.vn",
                     PRMCRStatus = LoyaltyConst.PrmStatus.Finish, Remark = "Giới thiệu thành công nhận điểm thưởng",
                     LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
                 },
@@ -1708,9 +1708,9 @@ public static class Seeder
                     DLCPCode = "DL002", PRMCRCode = "GT-DL002-2026", PRMCRName = "Dự thảo giới thiệu mua xe DL002",
                     EffDateStart = nextMonth, EffDateEnd = LoyaltyConst.DateTimeSpecial.DateMax,
                     FlagAllModel = "1", PointValAllModel = 1200,
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@hyundaigiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@vinacoregiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@vinacoregiadinh.vn",
                     PRMCRStatus = LoyaltyConst.PrmStatus.Pending, Remark = "Chờ duyệt",
-                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@hyundaigiadinh.vn"
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@vinacoregiadinh.vn"
                 }
             );
             db.PrmCarRecommendDtls.Add(new PrmCarRecommendDtlEntity
@@ -1736,8 +1736,8 @@ public static class Seeder
                     DLCPCode = "DL001", PRMCNCode = "XM-DL001-2026", PRMCNName = "Tặng điểm mua xe mới DL001",
                     EffDateStart = effStart, EffDateEnd = LoyaltyConst.DateTimeSpecial.DateMax,
                     FlagAllModel = "0", PointValAllModel = 0,
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn",
-                    ApprDTimeUTC = nowUtc, ApprBy = "dl001@hyundaidongdo.vn", FinishDTimeUTC = nowUtc, FinishBy = "admin@htv.vn",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl001@vinacoredongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@vinacoredongdo.vn",
+                    ApprDTimeUTC = nowUtc, ApprBy = "dl001@vinacoredongdo.vn", FinishDTimeUTC = nowUtc, FinishBy = "admin@htv.vn",
                     PRMCNStatus = LoyaltyConst.PrmStatus.Finish, Remark = "Ưu đãi mở thẻ khi mua xe mới",
                     LogLUDTimeUTC = nowUtc, LogLUBy = "admin@htv.vn"
                 },
@@ -1747,9 +1747,9 @@ public static class Seeder
                     DLCPCode = "DL002", PRMCNCode = "XM-DL002-2026", PRMCNName = "Dự thảo mua xe mới DL002",
                     EffDateStart = nextMonth, EffDateEnd = LoyaltyConst.DateTimeSpecial.DateMax,
                     FlagAllModel = "1", PointValAllModel = 1000,
-                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@hyundaigiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@hyundaigiadinh.vn",
+                    CreateDTimeUTC = nowUtc, CreateBy = "dl002@vinacoregiadinh.vn", LUDTimeUTC = nowUtc, LUBy = "dl002@vinacoregiadinh.vn",
                     PRMCNStatus = LoyaltyConst.PrmStatus.Pending, Remark = "Chờ duyệt",
-                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@hyundaigiadinh.vn"
+                    LogLUDTimeUTC = nowUtc, LogLUBy = "dl002@vinacoregiadinh.vn"
                 }
             );
             db.PrmCarNewDtls.Add(new PrmCarNewDtlEntity
@@ -1881,9 +1881,9 @@ public static class Seeder
                 PointConsumptionPrm = 0, PointVoucher = 0, PointActualVoucher = 0,
                 TotalDiscount = 1200000, TotalAmountForDC = 15000000, EffDateEnd = nextYearEnd,
                 DealSerROStatus = LoyaltyConst.CardStatus.Approve, FlagOnlyPoint = "0",
-                Remark = "Bảo dưỡng định kỳ 40.000km mẫu", CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn",
-                LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn", ApprDTimeUTC = nowUtc, ApprBy = "dl001@hyundaidongdo.vn",
-                LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn", FlagNoServiceTurn = "0"
+                Remark = "Bảo dưỡng định kỳ 40.000km mẫu", CreateDTimeUTC = nowUtc, CreateBy = "dl001@vinacoredongdo.vn",
+                LUDTimeUTC = nowUtc, LUBy = "dl001@vinacoredongdo.vn", ApprDTimeUTC = nowUtc, ApprBy = "dl001@vinacoredongdo.vn",
+                LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@vinacoredongdo.vn", FlagNoServiceTurn = "0"
             });
             db.CrdDealSerRoDtls.Add(new CrdDealSerRoDtlEntity
             {
@@ -1891,8 +1891,8 @@ public static class Seeder
                 PolicyExpenseTypeNo = "PET-2026", Amount = 15000000, FlagPoint = "1", AmountRate = 1.0,
                 FlagDiscount = "1", DiscountRate = 100.0, AmountForDC = 15000000,
                 FunctionName = "Crd_DealSerRO_Add", FunctionActionType = "ADD", RefType = "CRD_DEALSERRO",
-                DealSerROStatusDtl = LoyaltyConst.CardStatus.Approve, CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn",
-                LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn"
+                DealSerROStatusDtl = LoyaltyConst.CardStatus.Approve, CreateDTimeUTC = nowUtc, CreateBy = "dl001@vinacoredongdo.vn",
+                LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@vinacoredongdo.vn"
             });
             await db.SaveChangesAsync();
         }
@@ -1911,8 +1911,8 @@ public static class Seeder
                 FlagViewUI = "1", FlagPoint = "0", FlagAmount = "1",
                 FunctionName = "Crd_DealSerRO_Add", FunctionActionType = "ADD", FunctionRemark = "Ghi nhận lượt dịch vụ RO-2026-0001",
                 RefType = "CRD_DEALSERRO", RefCode07 = "RO-2026-0001",
-                CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn",
-                LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn"
+                CreateDTimeUTC = nowUtc, CreateBy = "dl001@vinacoredongdo.vn", LUDTimeUTC = nowUtc, LUBy = "dl001@vinacoredongdo.vn",
+                LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@vinacoredongdo.vn"
             });
             await db.SaveChangesAsync();
         }
@@ -1926,8 +1926,8 @@ public static class Seeder
                 DealPointType = LoyaltyConst.DealPointType.DiscountRO, PolicyCode = "PMPS-2026", PolicyDiscountRate = 8.0,
                 FlagExceptionally = "0", EffDateStart = today, EffDateEnd = nextYearEnd,
                 PointChTotal = 1200000, AmountForDC = 15000000, CreateDate = today,
-                CreateDTimeUTC = nowUtc, CreateBy = "dl001@hyundaidongdo.vn",
-                LUDTimeUTC = nowUtc, LUBy = "dl001@hyundaidongdo.vn", LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@hyundaidongdo.vn"
+                CreateDTimeUTC = nowUtc, CreateBy = "dl001@vinacoredongdo.vn",
+                LUDTimeUTC = nowUtc, LUBy = "dl001@vinacoredongdo.vn", LogLUDTimeUTC = nowUtc, LogLUBy = "dl001@vinacoredongdo.vn"
             });
             await db.SaveChangesAsync();
         }
@@ -2018,16 +2018,16 @@ public static class Seeder
                     NetworkID = "3253935000",
                     OrgID = "3253935001",
                     TempPrintType = "RO",
-                    IF_TempPrintName = "Mẫu in Phiếu dịch vụ Hyundai Đông Đô",
-                    LogoFilePath = "/images/hyundai-logo.png",
+                    IF_TempPrintName = "Mẫu in Phiếu dịch vụ VinaCore Đông Đô",
+                    LogoFilePath = "/images/vinacore-logo.png",
                     BackgroundFilePath = "/images/ro-bg.png",
                     TempPrintBody = "<div class='print-doc'><h3>PHIẾU DỊCH VỤ {{DealSerRONo}}</h3><p>Hội viên: {{MemberName}} ({{MemberNo}})</p></div>",
-                    NNTName = "Công ty CP Hyundai Đông Đô",
+                    NNTName = "Công ty CP VinaCore Đông Đô",
                     NNTAddress = "Số 987 Tam Trinh, Hoàng Mai, Hà Nội",
                     NNTPhone = "02436451111",
                     NNTFax = "02436451112",
-                    NNTEmail = "cskh@hyundaidongdo.vn",
-                    NNTWebsite = "https://hyundaidongdo.vn",
+                    NNTEmail = "cskh@vinacoredongdo.vn",
+                    NNTWebsite = "https://vinacoredongdo.vn",
                     NNTBankName = "Vietcombank Hà Nội",
                     NNTAccNo = "0011001234567",
                     CreateDTimeUTC = nowUtc,
@@ -2046,10 +2046,10 @@ public static class Seeder
                     IF_TempPrintName = "Mẫu in Voucher Sinh nhật HTV",
                     LogoFilePath = "/images/htv-logo.png",
                     TempPrintBody = "<div class='print-doc'><h3>E-VOUCHER {{VoucherNo}}</h3><p>Giá trị: {{PointVCTotal}}</p></div>",
-                    NNTName = "Công ty CP Liên doanh Ô tô Hyundai Thành Công VN",
+                    NNTName = "Công ty CP Liên doanh Ô tô VinaCore Auto VN",
                     NNTAddress = "KCN Gián Khẩu, Gia Viễn, Ninh Bình",
                     NNTPhone = "1900561212",
-                    NNTEmail = "loyalty@hyundai.thanhcong.vn",
+                    NNTEmail = "loyalty@vinacore.vn",
                     CreateDTimeUTC = nowUtc,
                     CreateBy = "SYSTEM",
                     Remark = "Mẫu voucher mặc định toàn mạng lưới",
@@ -2088,7 +2088,7 @@ public static class Seeder
         {
             db.MstManageNotifies.AddRange(
                 new MstManageNotifyEntity { UserCode = "admin@htv.vn", UserName = "Quản trị HTV", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new MstManageNotifyEntity { UserCode = "dl001@hyundaidongdo.vn", UserName = "Admin Hyundai Đông Đô", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+                new MstManageNotifyEntity { UserCode = "dl001@vinacoredongdo.vn", UserName = "Admin VinaCore Đông Đô", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
             await db.SaveChangesAsync();
         }
@@ -2100,8 +2100,8 @@ public static class Seeder
                 new MapUserInNotifyTypeEntity { UserCode = "admin@htv.vn", NotifyType = "RankChanged", FlagNotify = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new MapUserInNotifyTypeEntity { UserCode = "admin@htv.vn", NotifyType = "DealSerROCreated", FlagNotify = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new MapUserInNotifyTypeEntity { UserCode = "admin@htv.vn", NotifyType = "BirthdayVoucher", FlagNotify = "0", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new MapUserInNotifyTypeEntity { UserCode = "dl001@hyundaidongdo.vn", NotifyType = "MemberApproved", FlagNotify = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new MapUserInNotifyTypeEntity { UserCode = "dl001@hyundaidongdo.vn", NotifyType = "DealSerROCreated", FlagNotify = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+                new MapUserInNotifyTypeEntity { UserCode = "dl001@vinacoredongdo.vn", NotifyType = "MemberApproved", FlagNotify = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MapUserInNotifyTypeEntity { UserCode = "dl001@vinacoredongdo.vn", NotifyType = "DealSerROCreated", FlagNotify = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
             await db.SaveChangesAsync();
         }
@@ -2165,7 +2165,7 @@ public static class Seeder
         if (!await db.MstCarBrands.AnyAsync())
         {
             db.MstCarBrands.AddRange(
-                new MstCarBrandEntity { BrandCode = "HYUNDAI", NetworkID = "3253935000", BrandName = "Hyundai", FlagActive = "1", Remark = "Nhãn hiệu xe chủ lực Hyundai Thành Công", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCarBrandEntity { BrandCode = "VINACORE", NetworkID = "3253935000", BrandName = "VinaCore", FlagActive = "1", Remark = "Nhãn hiệu xe chủ lực VinaCore Auto", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new MstCarBrandEntity { BrandCode = "GENESIS", NetworkID = "3253935000", BrandName = "Genesis", FlagActive = "1", Remark = "Dòng xe hạng sang Genesis", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new MstCarBrandEntity { BrandCode = "OTHER", NetworkID = "3253935000", BrandName = "Hãng khác", FlagActive = "1", Remark = "Xe ngoài hãng bảo dưỡng tại xưởng", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
@@ -2176,10 +2176,10 @@ public static class Seeder
         if (!await db.MstCarModels.AnyAsync())
         {
             db.MstCarModels.AddRange(
-                new MstCarModelEntity { ModelCode = "ACCENT", NetworkID = "3253935000", BrandCode = "HYUNDAI", ModelName = "Hyundai Accent", FlagActive = "1", Remark = "Sedan hạng B", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new MstCarModelEntity { ModelCode = "CRETA", NetworkID = "3253935000", BrandCode = "HYUNDAI", ModelName = "Hyundai Creta", FlagActive = "1", Remark = "B-SUV", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new MstCarModelEntity { ModelCode = "TUCSON", NetworkID = "3253935000", BrandCode = "HYUNDAI", ModelName = "Hyundai Tucson", FlagActive = "1", Remark = "C-SUV", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new MstCarModelEntity { ModelCode = "SANTAFE", NetworkID = "3253935000", BrandCode = "HYUNDAI", ModelName = "Hyundai Santa Fe", FlagActive = "1", Remark = "D-SUV", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCarModelEntity { ModelCode = "ACCENT", NetworkID = "3253935000", BrandCode = "VINACORE", ModelName = "VinaCore Sedan", FlagActive = "1", Remark = "Sedan hạng B", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCarModelEntity { ModelCode = "CRETA", NetworkID = "3253935000", BrandCode = "VINACORE", ModelName = "VinaCore CUV", FlagActive = "1", Remark = "B-SUV", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCarModelEntity { ModelCode = "TUCSON", NetworkID = "3253935000", BrandCode = "VINACORE", ModelName = "VinaCore SUV", FlagActive = "1", Remark = "C-SUV", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstCarModelEntity { ModelCode = "SANTAFE", NetworkID = "3253935000", BrandCode = "VINACORE", ModelName = "VinaCore SUV-D", FlagActive = "1", Remark = "D-SUV", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new MstCarModelEntity { ModelCode = "G80", NetworkID = "3253935000", BrandCode = "GENESIS", ModelName = "Genesis G80", FlagActive = "1", Remark = "Sedan hạng sang", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
             await db.SaveChangesAsync();
@@ -2442,7 +2442,7 @@ public static class Seeder
             db.SysUserInGroups.AddRange(
                 new SysUserInGroupEntity { GroupCode = "ADMIN", UserCode = "admin@htv.vn", NetworkID = "3253935000", MST = "0100100001", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
                 new SysUserInGroupEntity { GroupCode = "HTV_OP", UserCode = "admin@htv.vn", NetworkID = "3253935000", MST = "0100100001", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new SysUserInGroupEntity { GroupCode = "DEALER_MGR", UserCode = "dl001@hyundaidongdo.vn", NetworkID = "3253935000", MST = "0100100001-001", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+                new SysUserInGroupEntity { GroupCode = "DEALER_MGR", UserCode = "dl001@vinacoredongdo.vn", NetworkID = "3253935000", MST = "0100100001-001", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
             await db.SaveChangesAsync();
         }
@@ -2462,8 +2462,8 @@ public static class Seeder
         {
             db.MstOrgs.AddRange(
                 new MstOrgEntity { OrgID = "3253935000", NetworkID = "3253935000", OrgParent = null, OrgBUCode = "3253935000", OrgBUPattern = "3253935000%", OrgLevel = 1, MST = "ALL", Remark = "Tổ chức gốc HTV", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new MstOrgEntity { OrgID = "3253935001", NetworkID = "3253935000", OrgParent = "3253935000", OrgBUCode = "3253935000.3253935001", OrgBUPattern = "3253935000.3253935001%", OrgLevel = 2, MST = "0100100001-001", Remark = "Chi nhánh Hyundai Đông Đô", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
-                new MstOrgEntity { OrgID = "3253935002", NetworkID = "3253935000", OrgParent = "3253935000", OrgBUCode = "3253935000.3253935002", OrgBUPattern = "3253935000.3253935002%", OrgLevel = 2, MST = "0100100001-002", Remark = "Chi nhánh Hyundai Giải Phóng", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
+                new MstOrgEntity { OrgID = "3253935001", NetworkID = "3253935000", OrgParent = "3253935000", OrgBUCode = "3253935000.3253935001", OrgBUPattern = "3253935000.3253935001%", OrgLevel = 2, MST = "0100100001-001", Remark = "Chi nhánh VinaCore Đông Đô", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" },
+                new MstOrgEntity { OrgID = "3253935002", NetworkID = "3253935000", OrgParent = "3253935000", OrgBUCode = "3253935000.3253935002", OrgBUPattern = "3253935000.3253935002%", OrgLevel = 2, MST = "0100100001-002", Remark = "Chi nhánh VinaCore Giải Phóng", FlagActive = "1", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" }
             );
             await db.SaveChangesAsync();
         }
@@ -2670,18 +2670,18 @@ public static class Seeder
             var idx = await db.Members.CountAsync();
             var quickSamples = new (string Name, string Phone, int Lp, int Bal, string Model)[]
             {
-                ("Đinh Gia Bảo", "0913100009", 14800, 5600, "Hyundai Palisade"),
-                ("Bùi Thị Ngọc Lan", "0913100010", 11200, 4100, "Hyundai SantaFe"),
-                ("Trương Minh Khoa", "0913100011", 7800, 2950, "Hyundai Tucson"),
-                ("Phan Thị Mỹ Linh", "0913100012", 5400, 2100, "Hyundai Custin"),
-                ("Huỳnh Tấn Phát", "0913100013", 3600, 1450, "Hyundai Creta"),
-                ("Nguyễn Thị Phương Thảo", "0913100014", 2200, 980, "Hyundai Accent"),
-                ("Lương Văn Hùng", "0913100015", 1350, 620, "Hyundai Elantra"),
-                ("Đoàn Minh Tú", "0913100016", 850, 410, "Hyundai Stargazer"),
-                ("Vương Quốc Anh", "0913100017", 520, 280, "Hyundai Venue"),
-                ("Tạ Thị Hồng Nhung", "0913100018", 240, 240, "Hyundai Grand i10"),
-                ("Châu Thanh Sơn", "0913100019", 9600, 3400, "Hyundai Ioniq 5"),
-                ("Mai Xuân Trường", "0913100020", 4300, 1650, "Hyundai Tucson Hybrid"),
+                ("Đinh Gia Bảo", "0913100009", 14800, 5600, "VinaCore Flagship"),
+                ("Bùi Thị Ngọc Lan", "0913100010", 11200, 4100, "VinaCore SUV-D"),
+                ("Trương Minh Khoa", "0913100011", 7800, 2950, "VinaCore SUV"),
+                ("Phan Thị Mỹ Linh", "0913100012", 5400, 2100, "VinaCore MPV"),
+                ("Huỳnh Tấn Phát", "0913100013", 3600, 1450, "VinaCore CUV"),
+                ("Nguyễn Thị Phương Thảo", "0913100014", 2200, 980, "VinaCore Sedan"),
+                ("Lương Văn Hùng", "0913100015", 1350, 620, "VinaCore Sedan-C"),
+                ("Đoàn Minh Tú", "0913100016", 850, 410, "VinaCore MPV-X"),
+                ("Vương Quốc Anh", "0913100017", 520, 280, "VinaCore Urban"),
+                ("Tạ Thị Hồng Nhung", "0913100018", 240, 240, "VinaCore Compact"),
+                ("Châu Thanh Sơn", "0913100019", 9600, 3400, "VinaCore EV5"),
+                ("Mai Xuân Trường", "0913100020", 4300, 1650, "VinaCore SUV Hybrid"),
             };
 
             var existingCodes = (await db.Members.Select(m => m.Code).ToListAsync()).ToHashSet();
@@ -2728,16 +2728,16 @@ public static class Seeder
         {
             var richSpecs = new (string No, string Name, string Gender, string Phone, string CarNo, string Vin, string ModelCode, string ModelName, string Dealer, string Org, string Rank, double PtTotal, double PtAvail, int Visits, string RegisSt, string MemSt, string CardSt)[]
             {
-                ("HV000009", "Đinh Gia Bảo", "M", "0913100009", "30K-901.19", "RLHJF202600000009", "LX2-CKD", "Hyundai Palisade Exclusive", "DL001", "3253935001", "P", 14800, 5600, 7, "FINISH", "APPROVE", "APPROVE"),
-                ("HV000010", "Bùi Thị Ngọc Lan", "F", "0913100010", "30K-902.20", "RLHJF202600000010", "TM-CKD", "Hyundai SantaFe Hybrid", "DL001", "3253935001", "P", 11200, 4100, 5, "FINISH", "APPROVE", "APPROVE"),
-                ("HV000011", "Trương Minh Khoa", "M", "0913100011", "51K-903.21", "RLHJF202600000011", "NX4-CKD", "Hyundai Tucson Turbo", "DL002", "3253935002", "G", 7800, 2950, 4, "FINISH", "APPROVE", "APPROVE"),
-                ("HV000012", "Phan Thị Mỹ Linh", "F", "0913100012", "51K-904.22", "RLHJF202600000012", "KSV-CKD", "Hyundai Custin Cao cấp", "DL002", "3253935002", "G", 5400, 2100, 3, "FINISH", "APPROVE", "APPROVE"),
-                ("HV000013", "Huỳnh Tấn Phát", "M", "0913100013", "51L-905.23", "RLHJF202600000013", "SU2ID-CKD", "Hyundai Creta Đặc biệt", "DL002", "3253935002", "S", 3600, 1450, 3, "FINISH", "APPROVE", "APPROVE"),
-                ("HV000014", "Nguyễn Thị Phương Thảo", "F", "0913100014", "30L-906.24", "RLHJF202600000014", "HC-CKD", "Hyundai Accent AT", "DL001", "3253935001", "S", 2200, 980, 2, "FINISH", "APPROVE", "APPROVE"),
-                ("HV000015", "Lương Văn Hùng", "M", "0913100015", "30L-907.25", "RLHJF202600000015", "CN7-CKD", "Hyundai Elantra N-Line", "DL001", "3253935001", "N", 1350, 620, 2, "FINISH", "APPROVE", "APPROVE"),
-                ("HV000016", "Đoàn Minh Tú", "M", "0913100016", "51L-908.26", "RLHJF202600000016", "KS-CKD", "Hyundai Stargazer X", "DL002", "3253935002", "N", 850, 410, 1, "FINISH", "APPROVE", "APPROVE"),
-                ("HV000017", "Vương Quốc Anh", "M", "0913100017", "30M-909.27", "RLHJF202600000017", "QX-CKD", "Hyundai Venue Turbo", "DL001", "3253935001", "I", 520, 280, 1, "FINISH", "APPROVE", "APPROVE"),
-                ("HV000018", "Tạ Thị Hồng Nhung", "F", "0913100018", "30M-910.28", "RLHJF202600000018", "AI3-CKD", "Hyundai Grand i10 Sedan", "DL001", "3253935001", "G", 2400, 1200, 2, "APPROVE2", "PENDING", "PENDING"),
+                ("HV000009", "Đinh Gia Bảo", "M", "0913100009", "30K-901.19", "RLHJF202600000009", "LX2-CKD", "VinaCore Flagship Exclusive", "DL001", "3253935001", "P", 14800, 5600, 7, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000010", "Bùi Thị Ngọc Lan", "F", "0913100010", "30K-902.20", "RLHJF202600000010", "TM-CKD", "VinaCore SUV-D Hybrid", "DL001", "3253935001", "P", 11200, 4100, 5, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000011", "Trương Minh Khoa", "M", "0913100011", "51K-903.21", "RLHJF202600000011", "NX4-CKD", "VinaCore SUV Turbo", "DL002", "3253935002", "G", 7800, 2950, 4, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000012", "Phan Thị Mỹ Linh", "F", "0913100012", "51K-904.22", "RLHJF202600000012", "KSV-CKD", "VinaCore MPV Cao cấp", "DL002", "3253935002", "G", 5400, 2100, 3, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000013", "Huỳnh Tấn Phát", "M", "0913100013", "51L-905.23", "RLHJF202600000013", "SU2ID-CKD", "VinaCore CUV Đặc biệt", "DL002", "3253935002", "S", 3600, 1450, 3, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000014", "Nguyễn Thị Phương Thảo", "F", "0913100014", "30L-906.24", "RLHJF202600000014", "HC-CKD", "VinaCore Sedan AT", "DL001", "3253935001", "S", 2200, 980, 2, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000015", "Lương Văn Hùng", "M", "0913100015", "30L-907.25", "RLHJF202600000015", "CN7-CKD", "VinaCore Sedan-C N-Line", "DL001", "3253935001", "N", 1350, 620, 2, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000016", "Đoàn Minh Tú", "M", "0913100016", "51L-908.26", "RLHJF202600000016", "KS-CKD", "VinaCore MPV-X X", "DL002", "3253935002", "N", 850, 410, 1, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000017", "Vương Quốc Anh", "M", "0913100017", "30M-909.27", "RLHJF202600000017", "QX-CKD", "VinaCore Urban Turbo", "DL001", "3253935001", "I", 520, 280, 1, "FINISH", "APPROVE", "APPROVE"),
+                ("HV000018", "Tạ Thị Hồng Nhung", "F", "0913100018", "30M-910.28", "RLHJF202600000018", "AI3-CKD", "VinaCore Compact Sedan", "DL001", "3253935001", "G", 2400, 1200, 2, "APPROVE2", "PENDING", "PENDING"),
             };
 
             foreach (var r in richSpecs)
@@ -2763,7 +2763,7 @@ public static class Seeder
                     VIN = r.Vin,
                     ModelCode = r.ModelCode,
                     ModelName = r.ModelName,
-                    TradeMarkCode = "HYUNDAI",
+                    TradeMarkCode = "VINACORE",
                     EffDateStart = effStart,
                     EffDateEnd = expireNextYear,
                     PointTotal = r.PtTotal,
@@ -2798,7 +2798,7 @@ public static class Seeder
                     LUDTimeUTC = nowUtc,
                     LUBy = "admin@htv.vn",
                     RegisAppr1DTimeUTC = nowUtc,
-                    RegisAppr1By = "dl001@hyundaidongdo.vn",
+                    RegisAppr1By = "dl001@vinacoredongdo.vn",
                     RegisAppr2DTimeUTC = r.RegisSt is "APPROVE2" or "FINISH" ? nowUtc : null,
                     RegisAppr2By = r.RegisSt is "APPROVE2" or "FINISH" ? "admin@htv.vn" : null,
                     RegisFinishDTimeUTC = isApproved ? nowUtc : null,
@@ -2857,7 +2857,7 @@ public static class Seeder
             var extraPromos = new (string Code, string Name, string Remark, string AllDl)[]
             {
                 ("PRM-BRAKE-2026", "Miễn phí bảo dưỡng phanh 4 bánh", "Áp dụng cho hạng Vàng & Bạch kim tại tất cả đại lý 3S", "1"),
-                ("PRM-AC-2026", "Vệ sinh giàn lạnh & khử mùi điều hòa", "Ưu đãi mùa hè 2026 cho xe Hyundai", "1"),
+                ("PRM-AC-2026", "Vệ sinh giàn lạnh & khử mùi điều hòa", "Ưu đãi mùa hè 2026 cho xe VinaCore", "1"),
                 ("PRM-TIRE-2026", "Cân bằng động & đảo lốp định kỳ", "Áp dụng định mức theo hạng thẻ S/G/P", "0"),
                 ("PRM-DETAIL-2026", "Phủ gầm & đánh bóng sơn cao cấp", "Đặc quyền hội viên Bạch kim (Platinum)", "1"),
             };
@@ -3239,7 +3239,7 @@ public static class Seeder
                     ACName = fullName,
                     ACEmail = email,
                     mdcpo_DLCPCode = "HTV",
-                    mdcp_DLCPName = "Hyundai Thành Công Việt Nam",
+                    mdcp_DLCPName = "VinaCore Auto Việt Nam",
                     mnnt_DealerType = "NPP",
                     CreateDTimeUTC = nowUtc,
                     UpdateDTimeUTC = nowUtc,

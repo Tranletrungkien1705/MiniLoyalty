@@ -77,11 +77,11 @@ public class Wave12PortTests
                 Scoped = true,
                 NetworkID = "3253939000",
                 MST = "0100100999",
-                Lst_Sys_UserInGroup = [new SysUserInGroupItemReq { UserCode = "dl001@hyundaidongdo.vn" }]
+                Lst_Sys_UserInGroup = [new SysUserInGroupItemReq { UserCode = "dl001@vinacoredongdo.vn" }]
             }));
             Assert.Equal(200, ok.Status);
             var saved = await db.SysUserInGroups.AsNoTracking().FirstAsync(x => x.GroupCode == "HTV_OP");
-            Assert.Equal("dl001@hyundaidongdo.vn", saved.UserCode);
+            Assert.Equal("dl001@vinacoredongdo.vn", saved.UserCode);
             Assert.Equal("3253939000", saved.NetworkID);
             Assert.Equal("0100100999", saved.MST);
         }

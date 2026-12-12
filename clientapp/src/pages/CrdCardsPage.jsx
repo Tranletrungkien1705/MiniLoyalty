@@ -246,7 +246,7 @@ function CardsTab({ flash }) {
           <div className="print-card-preview">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
               <div>
-                <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.2, color: '#fde68a', fontWeight: 700 }}>Hyundai Membership Card</div>
+                <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.2, color: '#fde68a', fontWeight: 700 }}>VinaCore Membership Card</div>
                 <div style={{ fontSize: 20, fontWeight: 800, marginTop: 4 }}>{detail.memberName || detail.memberNo}</div>
                 <div className="mono" style={{ fontSize: 13.5, color: '#fef3c7', marginTop: 2 }}>Số thẻ: {detail.cardNo} · Mã HV: {detail.memberNo}</div>
                 <div style={{ fontSize: 12, color: '#d1fae5', marginTop: 4 }}>Hiệu lực: {fmtDate(detail.effDateStart)} → {fmtDate(detail.effDateEnd)}</div>

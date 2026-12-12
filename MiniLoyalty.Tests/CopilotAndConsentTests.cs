@@ -88,8 +88,8 @@ public sealed class CopilotAndConsentTests
 
         var badResp = await host.Client.PostAsJsonAsync("/api/v1/consent/accept", new
         {
-            userId = "dl001@hyundaidongdo.vn",
-            email = "dl001@hyundaidongdo.vn",
+            userId = "dl001@vinacoredongdo.vn",
+            email = "dl001@vinacoredongdo.vn",
             fullName = "Nguyễn Thu Hà",
             consentProfileAndLogin = false,
             consentPreferencesAndAiHistory = true
@@ -98,8 +98,8 @@ public sealed class CopilotAndConsentTests
 
         var okResp = await host.Client.PostAsJsonAsync("/api/v1/consent/accept", new
         {
-            userId = "dl001@hyundaidongdo.vn",
-            email = "dl001@hyundaidongdo.vn",
+            userId = "dl001@vinacoredongdo.vn",
+            email = "dl001@vinacoredongdo.vn",
             fullName = "Nguyễn Thu Hà",
             role = "CRM",
             consentProfileAndLogin = true,
@@ -124,8 +124,8 @@ public sealed class CopilotAndConsentTests
         var guestAdjust = await host.Client.PostAsJsonAsync("/api/v1/copilot/chat", new { message = "Điều chỉnh cộng 200 điểm cho hội viên 0902222222" });
         Assert.True(guestAdjust.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden);
 
-        // 2. CSKH user (dl002@hyundaigiadinh.vn, FlagNNTAdmin=0) can lookup member, vouchers & FIFO summary, but blocked on point adjustment!
-        var cskhLogin = await host.Client.PostAsJsonAsync("/api/v1/auth/login", new { userCode = "dl002@hyundaigiadinh.vn", password = TestCreds.AdminPassword });
+        // 2. CSKH user (dl002@vinacoregiadinh.vn, FlagNNTAdmin=0) can lookup member, vouchers & FIFO summary, but blocked on point adjustment!
+        var cskhLogin = await host.Client.PostAsJsonAsync("/api/v1/auth/login", new { userCode = "dl002@vinacoregiadinh.vn", password = TestCreds.AdminPassword });
         Assert.Equal(HttpStatusCode.OK, cskhLogin.StatusCode);
 
         var memberLookup = await host.Client.PostAsJsonAsync("/api/v1/copilot/chat", new { message = "Tra cứu điểm hội viên SĐT 0901111111" });

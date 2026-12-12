@@ -308,7 +308,7 @@ public class Wave8PortTests
             Assert.Equal(200, createMgr.Status);
             Assert.True(await db.MapUserInNotifyTypes.AnyAsync(x => x.UserCode == "cskh_w8@htv.vn" && x.NotifyType == "MemberApproved" && x.FlagNotify == "1"));
 
-            // Uncheck-all cho admin@htv.vn: KHÔNG được wipe dl001@hyundaidongdo.vn (user ẩn)
+            // Uncheck-all cho admin@htv.vn: KHÔNG được wipe dl001@vinacoredongdo.vn (user ẩn)
             var uncheck = ReadResult(await ctrl.Save(new MapUserInNotifyTypeSaveReq
             {
                 TargetUserCode = "admin@htv.vn",
@@ -322,8 +322,8 @@ public class Wave8PortTests
             Assert.NotEmpty(adminRows);
             Assert.All(adminRows, r => Assert.Equal("0", r.FlagNotify));
 
-            // User ẩn dl001@hyundaidongdo.vn vẫn nguyên vẹn FlagNotify = "1"
-            var hiddenUserRows = await db.MapUserInNotifyTypes.AsNoTracking().Where(x => x.UserCode == "dl001@hyundaidongdo.vn").ToListAsync();
+            // User ẩn dl001@vinacoredongdo.vn vẫn nguyên vẹn FlagNotify = "1"
+            var hiddenUserRows = await db.MapUserInNotifyTypes.AsNoTracking().Where(x => x.UserCode == "dl001@vinacoredongdo.vn").ToListAsync();
             Assert.NotEmpty(hiddenUserRows);
             Assert.Contains(hiddenUserRows, r => r.FlagNotify == "1");
 

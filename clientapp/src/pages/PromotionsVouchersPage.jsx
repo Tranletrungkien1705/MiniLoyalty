@@ -1081,7 +1081,7 @@ function MemberVoucherTab({ flash }) {
       {showBatchIssue && <BatchIssueVoucherModal onClose={() => setShowBatchIssue(false)} onSaved={(cnt) => { setShowBatchIssue(false); flash(true, `Đã phát hành lô ${cnt} E-Voucher thành công!`); load(q) }} />}
       {printVc && (
         <DetailDrawer
-          title={`Phiếu E-Voucher Hyundai — ${printVc.voucherNo}`}
+          title={`Phiếu E-Voucher VinaCore — ${printVc.voucherNo}`}
           subtitle={printVc.memberName || printVc.memberNo}
           narrow
           onClose={() => setPrintVc(null)}
@@ -1092,7 +1092,7 @@ function MemberVoucherTab({ flash }) {
           }
         >
           <div className="print-card-preview">
-            <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.2, color: '#fde68a', fontWeight: 700 }}>Hyundai Membership E-Voucher</div>
+            <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.2, color: '#fde68a', fontWeight: 700 }}>VinaCore Membership E-Voucher</div>
             <div style={{ fontSize: 22, fontWeight: 800, marginTop: 4 }} className="mono">{printVc.voucherNo}</div>
             <div style={{ marginTop: 8, fontSize: 14 }}>Chủ sở hữu: <b>{printVc.memberName || printVc.memberNo}</b> (<span className="mono">{printVc.memberNo}</span>)</div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 14, paddingTop: 10, borderTop: '1px solid rgba(255,255,255,0.2)' }}>
@@ -1101,7 +1101,7 @@ function MemberVoucherTab({ flash }) {
               <div><div style={{ fontSize: 11, color: '#fde68a' }}>Hết hạn</div><div style={{ fontSize: 15, fontWeight: 700 }} className="mono">{fmtDate(printVc.pointExpireDate)}</div></div>
             </div>
           </div>
-          <div className="muted">Áp dụng tại toàn bộ xưởng dịch vụ 3S Hyundai trên toàn quốc.</div>
+          <div className="muted">Áp dụng tại toàn bộ xưởng dịch vụ 3S VinaCore trên toàn quốc.</div>
         </DetailDrawer>
       )}
     </>

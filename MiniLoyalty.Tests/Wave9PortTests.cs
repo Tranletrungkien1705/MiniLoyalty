@@ -165,8 +165,8 @@ public class Wave9PortTests
             Assert.Equal(400, badEmpty.Status);
             Assert.Equal(LoyaltyErrors.Mst_CarBrand_Create_InvalidBrandCode, badEmpty.Body.GetProperty("ErrorCode").GetString());
 
-            // Negative duplicate HYUNDAI
-            var dup = ReadResult(await ctrl.Create(new MstCarBrandWriteReq { BrandCode = "HYUNDAI", BrandName = "Dup" }));
+            // Negative duplicate VINACORE
+            var dup = ReadResult(await ctrl.Create(new MstCarBrandWriteReq { BrandCode = "VINACORE", BrandName = "Dup" }));
             Assert.Equal(400, dup.Status);
             Assert.Equal(LoyaltyErrors.Mst_CarBrand_CheckDB_BrandExist, dup.Body.GetProperty("ErrorCode").GetString());
 
@@ -217,7 +217,7 @@ public class Wave9PortTests
             // Positive Create
             var create = ReadResult(await ctrl.Create(new MstCarModelWriteReq
             {
-                Mst_CarModel = new MstCarModelItemReq { ModelCode = "PALISADE", BrandCode = "HYUNDAI", ModelName = "Hyundai Palisade", Remark = "SUV cỡ lớn" }
+                Mst_CarModel = new MstCarModelItemReq { ModelCode = "PALISADE", BrandCode = "VINACORE", ModelName = "VinaCore Flagship", Remark = "SUV cỡ lớn" }
             }));
             Assert.Equal(200, create.Status);
 
@@ -234,7 +234,7 @@ public class Wave9PortTests
             // Get enrich mcb_BrandName
             var get = ReadResult(await ctrl.Get(new MstCarModelSearchReq { ModelCode = "PALISADE" }));
             Assert.Equal(200, get.Status);
-            Assert.Equal("Hyundai", get.Body.GetProperty("Lst_Mst_CarModel")[0].GetProperty("mcb_BrandName").GetString());
+            Assert.Equal("VinaCore", get.Body.GetProperty("Lst_Mst_CarModel")[0].GetProperty("mcb_BrandName").GetString());
 
             // Delete
             var del = ReadResult(await ctrl.Delete(new MstCarModelWriteReq { ModelCode = "PALISADE" }));

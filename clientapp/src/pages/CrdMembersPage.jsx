@@ -99,7 +99,7 @@ export default function CrdMembersPage() {
   useVinaPageExport({
     label: 'Danh sách Hội viên Loyalty',
     onExcel: () => api.exportTableXlsx({
-      title: 'DANH SÁCH HỘI VIÊN HYUNDAI MEMBERSHIP LOYALTY',
+      title: 'DANH SÁCH HỘI VIÊN VINACORE MEMBERSHIP LOYALTY',
       sheetName: 'HoiVienLoyalty',
       fileName: 'danh-sach-hoi-vien-loyalty.xlsx',
       columns: [
@@ -117,7 +117,7 @@ export default function CrdMembersPage() {
       rows
     }),
     onPdf: () => api.exportTablePdf({
-      title: 'DANH SÁCH HỘI VIÊN HYUNDAI MEMBERSHIP LOYALTY',
+      title: 'DANH SÁCH HỘI VIÊN VINACORE MEMBERSHIP LOYALTY',
       subtitle: `${rows.length} hội viên hiển thị (Tổng ${total})`,
       fileName: 'danh-sach-hoi-vien-loyalty.pdf',
       columns: [
@@ -340,7 +340,7 @@ export default function CrdMembersPage() {
 function MemberCreateModal({ onClose, onSaved }) {
   const [f, setF] = useState({
     MemberName: '', PhoneNo: '', IDCardNo: '', MemberGender: 'M', DateOfBirth: '1990-01-01',
-    CarNo: '', VIN: '', ModelCode: 'SU2ID-CKD', ModelName: 'Hyundai Creta', TradeMarkCode: 'HYUNDAI',
+    CarNo: '', VIN: '', ModelCode: 'SU2ID-CKD', ModelName: 'VinaCore CUV', TradeMarkCode: 'VINACORE',
     DLCodeRegis: 'DL001', OrgID: '3253935001', CardTypeUse: 'I', CardTypeInit: 'I',
     PurchaseType: 'BUYNEW', SourceRegisType: 'OFF',
     PointBuyCar: 0, PointIntro: 0, MemberNoIntro: '', PointBuyCreta: 0, PointVoucherNewCar: 0,

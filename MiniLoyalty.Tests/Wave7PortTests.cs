@@ -283,7 +283,7 @@ public class Wave7PortTests
                 CarNo = "30K-777.88",
                 VIN = "KMHW7SALES0000001",
                 ModelCode = "SANTA-FE",
-                TradeMarkCode = "HYUNDAI",
+                TradeMarkCode = "VINACORE",
                 CardTypeUse = "N",
                 CardTypeInit = "N",
                 PointBuyCar = 250,

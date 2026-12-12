@@ -53,7 +53,7 @@ export default function LoginPage({ onLoggedIn, ssoInfo }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
             <div className="brand-mark">HM</div>
             <div>
-              <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--text)' }}>Hyundai Membership</h1>
+              <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--text)' }}>VinaCore Membership</h1>
               <div className="muted" style={{ fontSize: 12 }}>Hệ thống Khách hàng Thân thiết 3S</div>
             </div>
           </div>

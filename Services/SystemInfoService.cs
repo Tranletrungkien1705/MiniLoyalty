@@ -117,11 +117,11 @@ public sealed class SystemInfoService(AppDbContext db) : ISystemInfoService
         var activePromos = await db.MstPromotionPrograms.AsNoTracking().CountAsync(x => x.FlagActive == "1", ct);
 
         return new SystemAboutDto(
-            ProductName: "Hyundai Membership Loyalty",
+            ProductName: "VinaCore Membership Loyalty",
             Version: "10.2.0 Enterprise",
             SourceOrigin: "2022.7.Loyalty (1:1 Port)",
-            OperatorName: "Hyundai Thành Công Việt Nam (HTV)",
-            Description: "Nền tảng quản trị Khách hàng Thân thiết toàn mạng lưới đại lý 3S: Quản lý hồ sơ hội viên, phát hành & xét hạng thẻ I/N/S/G/P, tích/tiêu điểm tại xưởng dịch vụ RO đa dòng, chương trình ưu đãi & e-voucher xe mới, đối soát công nợ kỳ và tích hợp đồng bộ DMS / HyundaiMe.",
+            OperatorName: "VinaCore Auto Việt Nam (VCV)",
+            Description: "Nền tảng quản trị Khách hàng Thân thiết toàn mạng lưới đại lý 3S: Quản lý hồ sơ hội viên, phát hành & xét hạng thẻ I/N/S/G/P, tích/tiêu điểm tại xưởng dịch vụ RO đa dòng, chương trình ưu đãi & e-voucher xe mới, đối soát công nợ kỳ và tích hợp đồng bộ DMS / VinaCore App.",
             TotalDealers: totalDealers,
             TotalMembers: totalMembers,
             TotalCards: totalCards,
@@ -150,14 +150,14 @@ public sealed class SystemInfoService(AppDbContext db) : ISystemInfoService
             DealerName: x.NNTFullName ?? x.NNTShortName ?? x.MST,
             Phone: x.NNTPhone ?? x.ContactPhone ?? "1900 5612 12",
             Address: x.NNTAddress ?? "Việt Nam",
-            Email: x.ContactEmail ?? "loyalty@hyundai.thanhcong.vn",
+            Email: x.ContactEmail ?? "loyalty@vinacore.vn",
             Status: x.FlagActive == "1" ? "Hoạt động" : "Tạm ngưng"
         )).ToList();
 
         return new SystemContactDto(
             Hotline: "1900 5612 12 (Nhánh 2 — Loyalty & CSKH)",
-            SupportEmail: "loyalty-support@hyundai.thanhcong.vn",
-            IntegrationEmail: "api-dms@hyundaime.vn",
+            SupportEmail: "loyalty-support@vinacore.vn",
+            IntegrationEmail: "api-dms@vinacore.vn",
             Headquarters: "Tầng 12, Tòa nhà Thành Công, 79 Dịch Vọng Hậu, Cầu Giấy, Hà Nội",
             WorkingHours: "Thứ 2 – Thứ 7 · 08:00 – 17:30 (GMT+7)",
             Dealers: dealers);
@@ -183,7 +183,7 @@ public sealed class SystemInfoService(AppDbContext db) : ISystemInfoService
         ];
 
         return new SystemPortalDto(
-            GatewayTitle: "Cổng WebAPI Hyundai Membership Loyalty",
+            GatewayTitle: "Cổng WebAPI VinaCore Membership Loyalty",
             EnvironmentName: Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production",
             DatabaseProvider: provider,
             RegisteredEndpoints: 82,
