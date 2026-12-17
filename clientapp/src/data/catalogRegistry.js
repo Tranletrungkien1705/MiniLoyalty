@@ -898,8 +898,8 @@ export const CATALOG_REGISTRY = [
       },
       {
         "name": "AttachFilePath",
-        "label": "AttachFilePath",
-        "type": "text",
+        "label": "Tệp đính kèm / Video / PDF",
+        "type": "media-file",
         "required": false
       },
       {
@@ -1727,14 +1727,14 @@ export const CATALOG_REGISTRY = [
       },
       {
         "name": "LogoFilePath",
-        "label": "LogoFilePath",
-        "type": "text",
+        "label": "Ảnh Logo mẫu in (URL hoặc tệp)",
+        "type": "media-image",
         "required": false
       },
       {
         "name": "BackgroundFilePath",
-        "label": "BackgroundFilePath",
-        "type": "text",
+        "label": "Ảnh nền mẫu in (URL hoặc tệp)",
+        "type": "media-image",
         "required": false
       },
       {
@@ -2513,6 +2513,18 @@ export const CATALOG_REGISTRY = [
         "label": "Người cập nhật",
         "type": "text",
         "required": false
+      },
+      {
+        "name": "ImageUrl",
+        "label": "Ảnh nhãn hiệu xe (PNG/JPG/SVG URL hoặc tải tệp)",
+        "type": "media-image",
+        "required": false
+      },
+      {
+        "name": "MediaUrls",
+        "label": "Video MP4 / Catalogue PDF đính kèm",
+        "type": "media-file",
+        "required": false
       }
     ]
   },
@@ -2681,6 +2693,18 @@ export const CATALOG_REGISTRY = [
         "name": "Remark",
         "label": "Remark",
         "type": "text",
+        "required": false
+      },
+      {
+        "name": "ImageUrl",
+        "label": "Ảnh dòng xe (PNG/JPG/SVG URL hoặc tải tệp)",
+        "type": "media-image",
+        "required": false
+      },
+      {
+        "name": "MediaUrls",
+        "label": "Video giới thiệu MP4 / Tài liệu PDF",
+        "type": "media-file",
         "required": false
       }
     ]
@@ -4941,6 +4965,18 @@ export const CATALOG_REGISTRY = [
         "name": "Enable",
         "label": "Enable",
         "type": "checkbox",
+        "required": false
+      },
+      {
+        "name": "ImageUrl",
+        "label": "Ảnh gói giải pháp (PNG/JPG/SVG URL hoặc tải tệp)",
+        "type": "media-image",
+        "required": false
+      },
+      {
+        "name": "IntroUrl",
+        "label": "Video MP4 / Tài liệu giới thiệu PDF",
+        "type": "media-file",
         "required": false
       }
     ]

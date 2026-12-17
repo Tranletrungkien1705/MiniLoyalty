@@ -93,6 +93,10 @@ export default function DashboardPage() {
       pendingCount: summary?.crdMembersPending ?? 0,
       status: (summary?.crdMembersPending ?? 0) > 0 ? 'warn' : 'ok',
       to: '/crd-members',
+      passLabel: 'Bước 2 · Chính sách Ưu đãi',
+      passRoute: '/promotions?tab=promo',
+      failLabel: 'Yêu cầu Đổi TT / Bổ sung',
+      failRoute: '/catalog/crd-member-change-info',
     },
     {
       id: 'b2',
@@ -129,6 +133,10 @@ export default function DashboardPage() {
       countLabel: 'giao dịch',
       status: 'ok',
       to: '/promotions?tab=usePromo',
+      passLabel: 'Bước 5 · Duyệt 4 mắt',
+      passRoute: '/transactions?tab=tx',
+      failLabel: 'Kiểm tra Voucher Hội viên',
+      failRoute: '/promotions?tab=memberVc',
     },
     {
       id: 'b5',
@@ -141,6 +149,10 @@ export default function DashboardPage() {
       countLabel: 'hồ sơ',
       status: 'ok',
       to: '/transactions?tab=tx',
+      passLabel: 'Bước 6 · Bù trừ Đại lý',
+      passRoute: '/reports?id=biLiability',
+      failLabel: 'Kiểm tra Tuổi điểm FIFO',
+      failRoute: '/transactions?tab=fifo',
     },
     {
       id: 'b6',
@@ -257,7 +269,7 @@ export default function DashboardPage() {
         subtitle="Từ Đăng ký & Cấp thẻ → Chính sách Ưu đãi → Tích điểm RO → Đổi E-Voucher → Duyệt 4 mắt → Bù trừ Đại lý → Tuổi điểm FIFO & BI."
         steps={workflowSteps}
         activeStepId={(summary?.crdMembersPending ?? 0) > 0 ? 'b1' : 'b3'}
-        onSelectStep={(step) => step?.to && nav(step.to)}
+        onSelectStep={(step) => (step?.route || step?.to) && nav(step.route || step.to)}
       />
 
       <div className="card">
