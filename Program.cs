@@ -111,7 +111,7 @@ static async Task InitializeDatabaseAsync(IServiceProvider services, Microsoft.E
     logger.LogInformation("Khá»Ÿi táº¡o cÆ¡ sá»Ÿ dá»¯ liá»‡u MiniLoyalty hoĂ n táº¥t.");
 }
 
-if (!app.Environment.IsEnvironment("Testing"))
+if (usePostgres && !app.Environment.IsEnvironment("Testing"))
 {
     app.Lifetime.ApplicationStarted.Register(() =>
     {
