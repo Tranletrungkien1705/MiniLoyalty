@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -10,6 +11,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 ReqMemberRegisterController.cs &amp; Member.cs — Req_MemberRegister
 /// (Search, Get, GetByReqMemberRegisterCodeSys, GetByReqMemberRegisterCode, Save, Approve, ApproveOld, Cancel, Reject, Finish, SyncCarSV, Export).
 /// </summary>
+[Authorize]
 public class ReqMemberRegisterController(AppDbContext db) : ControllerBase
 {
 
@@ -172,7 +174,7 @@ public class ReqMemberRegisterController(AppDbContext db) : ControllerBase
         var q = ApplyFilter(req);
         var myCount = await q.CountAsync();
         var rows = await q.OrderByDescending(x => x.CreateDTimeUTC)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var enriched = await EnrichRequestsAsync(rows);
 
         var sysCodes = rows.Select(r => r.ReqMemberRegisterCodeSys).ToList();
@@ -203,7 +205,7 @@ public class ReqMemberRegisterController(AppDbContext db) : ControllerBase
         var q = ApplyFilter(req);
         var itemCount = await q.CountAsync();
         var rows = await q.OrderByDescending(x => x.CreateDTimeUTC)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var pageCount = itemCount == 0 ? 0 : (int)Math.Ceiling((double)itemCount / pageSize);
         var enriched = await EnrichRequestsAsync(rows);
 
@@ -680,7 +682,7 @@ public class ReqMemberRegisterController(AppDbContext db) : ControllerBase
      HttpGet("/ReqMemberRegister/Export"), HttpPost("/ReqMemberRegister/Export")]
     public async Task<IActionResult> Export([FromQuery] ReqMemberRegisterSearchReq req)
     {
-        var rows = await ApplyFilter(req).OrderByDescending(x => x.CreateDTimeUTC).ToListAsync();
+        var rows = await ApplyFilter(req).OrderByDescending(x => x.CreateDTimeUTC).AsNoTracking().ToListAsync();
         var sb = new StringBuilder();
         sb.AppendLine("Mã lượt đăng ký,Đại lý đăng ký,Ngày HV đăng ký,Trạng thái yêu cầu,Trạng thái đồng bộ DMS,Biển số,Số khung,Tên Model,Tên khách hàng,MST/CCCD,Số điện thoại,Ngày sinh,Mã Giới tính,Tên Giới tính,Mã Tỉnh/TP,Tên Tỉnh/TP,Ghi chú");
         foreach (var x in rows)

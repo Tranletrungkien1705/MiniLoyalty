@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -10,6 +11,7 @@ namespace MiniLoyalty.Controllers;
 /// (Search, GetByMemberNo, GetByPhoneNo, GetForMemberNo, Save + guard hạn mức/1 lần/ngày + Crd_CardTransaction PRPROGRAM,
 /// Update partial, GetDeals).
 /// </summary>
+[Authorize]
 public class CrdDealUsePromotionController(AppDbContext db) : ControllerBase
 {
 
@@ -155,7 +157,7 @@ public class CrdDealUsePromotionController(AppDbContext db) : ControllerBase
         var cards = await cq.OrderByDescending(c => c.LogLUDTimeUTC)
             .Skip(pageIndex * pageSize)
             .Take(pageSize)
-            .ToListAsync();
+            .AsNoTracking().ToListAsync();
 
         var list = cards.Select(c =>
         {
@@ -215,7 +217,7 @@ public class CrdDealUsePromotionController(AppDbContext db) : ControllerBase
             q = q.Where(x => string.Compare(x.UsePrmDTime, d) <= 0);
         }
 
-        var deals = await q.OrderByDescending(d => d.LogLUDTimeUTC).Take(200).ToListAsync();
+        var deals = await q.OrderByDescending(d => d.LogLUDTimeUTC).Take(200).AsNoTracking().ToListAsync();
         var cardNos = deals.Select(d => d.CardNo).Distinct().ToList();
         var cards = await db.CrdCards.AsNoTracking().Where(c => cardNos.Contains(c.CardNo))
             .ToDictionaryAsync(c => c.CardNo, StringComparer.OrdinalIgnoreCase);
@@ -385,7 +387,7 @@ public class CrdDealUsePromotionController(AppDbContext db) : ControllerBase
             mq = mq.Where(m => m.VIN.ToLower() == vin);
         }
 
-        var members = await mq.ToListAsync();
+        var members = await mq.AsNoTracking().ToListAsync();
         var memberNos = members.Select(m => m.MemberNo).ToList();
 
         var txQ = db.CrdCardTransactions.AsNoTracking()
@@ -412,7 +414,7 @@ public class CrdDealUsePromotionController(AppDbContext db) : ControllerBase
             txQ = txQ.Where(t => t.UsePrmDTime != null && string.Compare(t.UsePrmDTime, d) <= 0);
         }
 
-        var txRows = await txQ.OrderByDescending(t => t.AutoId).Take(200).ToListAsync();
+        var txRows = await txQ.OrderByDescending(t => t.AutoId).Take(200).AsNoTracking().ToListAsync();
         var progMap = await db.MstPromotionPrograms.AsNoTracking()
             .ToDictionaryAsync(p => p.PrProgramCode, StringComparer.OrdinalIgnoreCase);
 

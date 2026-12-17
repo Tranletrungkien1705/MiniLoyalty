@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstPolicyExpenseTypeController.cs &amp; Master.Loyalty.cs:7876-8600 — Mst_PolicyExpenseType
 /// (WA_Mst_PolicyExpenseType_Get / WA_Mst_PolicyExpenseType_Save + validate DiscountRate 0..100 &amp; FlagDiscount!='1'=>DiscountRate==0 + Scoped anti-wipe + partial PUT Ft_Cols_Upd).
 /// </summary>
+[Authorize]
 public class MstPolicyExpenseTypeController(AppDbContext db) : ControllerBase
 {
 
@@ -85,7 +87,7 @@ public class MstPolicyExpenseTypeController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.PolicyExpenseTypeNo).ThenBy(x => x.ExpenseType)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
 
         var etMap = await db.MstExpenseTypes.AsNoTracking()
             .ToDictionaryAsync(e => e.ExpenseType, e => e.ExpenseTypeName);

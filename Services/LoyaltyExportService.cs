@@ -660,7 +660,7 @@ public sealed class LoyaltyExportService : ILoyaltyExportService
             txQuery = txQuery.Where(t => t.DLCode == dl);
         }
 
-        var members = await membersQuery.ToListAsync(ct);
+        var members = await membersQuery.AsNoTracking().ToListAsync(ct);
         var allTxs = await txQuery.OrderByDescending(t => t.AutoId).Take(2000).ToListAsync(ct);
         var activeTxs = allTxs.Where(t => t.IsReversed != "1").ToList();
 

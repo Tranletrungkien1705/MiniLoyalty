@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 SysGroupController.cs &amp; System.cs:2171-3800 + zTemp.cs:1034 — Sys_Group &amp; Sys_UserInGroup
 /// (WA_Sys_Group_Get / WA_Sys_Group_Create / WA_Sys_Group_Update / WA_Sys_Group_Delete / DeleteMultiple + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
+[Authorize]
 public class SysGroupController(AppDbContext db) : ControllerBase
 {
 
@@ -79,7 +81,7 @@ public class SysGroupController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.GroupCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
 
         var gCodes = rows.Select(r => r.GroupCode).ToList();
         var gMap = rows.ToDictionary(r => r.GroupCode);

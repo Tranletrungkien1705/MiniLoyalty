@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstWardController.cs &amp; Master.1.cs:5689-6155 — Mst_Ward
 /// (WA_Mst_Ward_Get / GetAllActive / GetWardDetail + Create / Update / Delete + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
+[Authorize]
 public class MstWardController(AppDbContext db) : ControllerBase
 {
 
@@ -91,7 +93,7 @@ public class MstWardController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.WardCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
 
         var pCodes = rows.Select(r => r.ProvinceCode).Distinct().ToList();
         var provMap = await db.MstProvinces.AsNoTracking()

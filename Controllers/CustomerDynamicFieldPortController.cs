@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -10,6 +11,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 CustomerDynamicFieldController.cs &amp; Master.1.cs:7400-8194 — Customer_DynamicField
 /// (WA_Customer_DynamicField_Get / WA_Customer_DynamicField_Save + partial PUT anti-wipe).
 /// </summary>
+[Authorize]
 public class CustomerDynamicFieldController(AppDbContext db) : ControllerBase
 {
 
@@ -78,7 +80,7 @@ public class CustomerDynamicFieldController(AppDbContext db) : ControllerBase
                 (x.Detail != null && (EF.Functions.Like(x.Detail.ToLower(), pat, "\\") || EF.Functions.Like(x.Detail, patRaw, "\\"))));
         }
 
-        var rows = await q.OrderBy(x => x.OrgID).ToListAsync();
+        var rows = await q.OrderBy(x => x.OrgID).AsNoTracking().ToListAsync();
         return Ok(new
         {
             Success = true,

@@ -1,7 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Claims;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using ClosedXML.Excel;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -9,6 +12,8 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using MiniLoyalty.Controllers;
 using MiniLoyalty.Data;
 using MiniLoyalty.Services;
@@ -18,6 +23,20 @@ namespace MiniLoyalty.Tests;
 
 public sealed class OfficialReportsAndMasterV1Tests
 {
+    private sealed class OfficialTestAuthHandler(
+        IOptionsMonitor<AuthenticationSchemeOptions> options,
+        ILoggerFactory logger,
+        UrlEncoder encoder) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
+    {
+        protected override Task<AuthenticateResult> HandleAuthenticateAsync()
+        {
+            var identity = new ClaimsIdentity(
+                [new Claim(ClaimTypes.Name, "admin@htv.vn"), new Claim(ClaimTypes.Role, "Admin")],
+                "TestAuth");
+            return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), "TestAuth")));
+        }
+    }
+
     private sealed class ApiTestHost : IAsyncDisposable
     {
         private readonly string _dbPath;
@@ -46,6 +65,9 @@ public sealed class OfficialReportsAndMasterV1Tests
             builder.Services.AddScoped<ILoyaltyExportService, LoyaltyExportService>();
             builder.Services.AddScoped<IFifoPointExpiryService, FifoPointExpiryService>();
             builder.Services.AddScoped<ILoyaltyBiService, LoyaltyBiService>();
+            builder.Services.AddAuthentication("TestAuth")
+                .AddScheme<AuthenticationSchemeOptions, OfficialTestAuthHandler>("TestAuth", _ => { });
+            builder.Services.AddAuthorization();
             builder.Services.AddControllers().AddApplicationPart(typeof(ReportsExportController).Assembly);
 
             var app = builder.Build();
@@ -54,6 +76,8 @@ public sealed class OfficialReportsAndMasterV1Tests
                 await Seeder.SeedAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>());
             }
 
+            app.UseAuthentication();
+            app.UseAuthorization();
             app.MapControllers();
             await app.StartAsync();
 

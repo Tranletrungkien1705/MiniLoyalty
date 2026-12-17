@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 SysUserInGroupController.cs &amp; zTemp.cs:1255-1476 — Sys_UserInGroup
 /// (WA_Sys_UserInGroup_Get / WA_Sys_UserInGroup_Save + anti-wipe Scoped=true + transaction).
 /// </summary>
+[Authorize]
 public class SysUserInGroupController(AppDbContext db) : ControllerBase
 {
 
@@ -66,7 +68,7 @@ public class SysUserInGroupController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.GroupCode).ThenBy(x => x.UserCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
 
         var uCodes = rows.Select(r => r.UserCode).Distinct().ToList();
         var gCodes = rows.Select(r => r.GroupCode).Distinct().ToList();

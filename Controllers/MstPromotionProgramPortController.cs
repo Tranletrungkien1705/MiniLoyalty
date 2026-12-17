@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstPromotionProgramController.cs &amp; Master.Loyalty.cs:13179-14400 — Mst_PromotionProgram, Mst_PromotionProgramDtl, Mst_PromotionProgramSpec
 /// (WA_Mst_PromotionProgram_Get / WA_Mst_PromotionProgram_Save / Update / Delete + EffDateStart &gt; today delete guard + partial PUT anti-wipe).
 /// </summary>
+[Authorize]
 public class MstPromotionProgramController(AppDbContext db) : ControllerBase
 {
 
@@ -115,7 +117,7 @@ public class MstPromotionProgramController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderByDescending(x => x.LogLUDTimeUTC).ThenBy(x => x.PrProgramCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
 
         var codes = rows.Select(x => x.PrProgramCode).ToList();
         var dtls = codes.Count == 0

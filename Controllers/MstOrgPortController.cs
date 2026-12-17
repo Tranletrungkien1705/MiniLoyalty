@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstOrgController.cs &amp; MasterData.Org.cs:29-1055 — Mst_Org
 /// (WA_Mst_Org_Get / Search / GetAllActive / GetAllOrg / GetOrgsNotInSolution + Create / Update / Delete).
 /// </summary>
+[Authorize]
 public class MstOrgController(AppDbContext db) : ControllerBase
 {
 
@@ -92,7 +94,7 @@ public class MstOrgController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.OrgID)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
 
         var orgIds = rows.Select(r => r.OrgID).Distinct().ToList();
         var nntMap = await db.MstNnts.AsNoTracking()

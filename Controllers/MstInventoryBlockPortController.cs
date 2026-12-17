@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -8,6 +9,7 @@ namespace MiniLoyalty.Controllers;
 /// <summary>
 /// Port 1:1 MstInventoryBlockController.cs — Mst_InventoryBlock (Kho kệ quà tặng &amp; ấn phẩm Loyalty).
 /// </summary>
+[Authorize]
 public class MstInventoryBlockController(AppDbContext db) : ControllerBase
 {
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
@@ -79,7 +81,7 @@ public class MstInventoryBlockController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.ShelfCode).ThenBy(x => x.InvBlockCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var projected = rows.Select(Project).ToList();
 
         return Ok(new

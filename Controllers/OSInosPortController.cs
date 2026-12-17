@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 OSInosController.cs — OS_Inos_Package, OS_Inos_Org, OS_Inos_OrgLicense,
 /// OS_Inos_OrgSolution, OS_Inos_Order, OS_Inos_User, OS_Inos_DiscountCode.
 /// </summary>
+[Authorize]
 public class OSInosController(AppDbContext db) : ControllerBase
 {
 
@@ -39,7 +41,7 @@ public class OSInosController(AppDbContext db) : ControllerBase
             pq = pq.Where(p => EF.Functions.Like(p.Name.ToLower(), pat, "\\")
                 || (p.Description != null && EF.Functions.Like(p.Description.ToLower(), pat, "\\")));
         }
-        var list = await pq.OrderBy(p => p.Id).ToListAsync();
+        var list = await pq.OrderBy(p => p.Id).AsNoTracking().ToListAsync();
         return Ok(new
         {
             Success = true,
@@ -64,7 +66,7 @@ public class OSInosController(AppDbContext db) : ControllerBase
                 || (o.Email != null && EF.Functions.Like(o.Email.ToLower(), pat, "\\"))
                 || (o.PhoneNo != null && EF.Functions.Like(o.PhoneNo.ToLower(), pat, "\\")));
         }
-        var list = await oq.OrderBy(o => o.Id).ToListAsync();
+        var list = await oq.OrderBy(o => o.Id).AsNoTracking().ToListAsync();
         return Ok(new
         {
             Success = true,

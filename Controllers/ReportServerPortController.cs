@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Services;
@@ -10,6 +11,7 @@ namespace MiniLoyalty.Controllers;
 /// Invoice_Get, Invoice_GetByMST, Mst_NNT_Get, MstSv_Inos_Org_Get, MstSv_Inos_User_Get,
 /// Inv_InventoryBalanceSerial_Get, Rpt_Inv_InventoryBalanceSerialForSearch, Seq_MST_Get.
 /// </summary>
+[Authorize]
 public class ReportServerController(AppDbContext db, ILoyaltyBiService biSvc) : ControllerBase
 {
     private static string LikePat(string raw)
@@ -41,7 +43,7 @@ public class ReportServerController(AppDbContext db, ILoyaltyBiService biSvc) : 
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var total = await q.CountAsync();
         var ros = await q.OrderByDescending(x => x.CreateDTimeUTC)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
 
         var nnts = (await db.MstNnts.AsNoTracking().ToListAsync())
             .GroupBy(n => n.OrgID).ToDictionary(g => g.Key, g => g.First());
@@ -100,7 +102,7 @@ public class ReportServerController(AppDbContext db, ILoyaltyBiService biSvc) : 
                 TotalAmount = r.TotalAmountRO ?? 0,
                 r.DealSerROStatus,
                 r.CreateDTimeUTC
-            }).ToListAsync();
+            }).AsNoTracking().ToListAsync();
 
         return Ok(new
         {
@@ -123,7 +125,7 @@ public class ReportServerController(AppDbContext db, ILoyaltyBiService biSvc) : 
             var pat = LikePat(kw);
             q = q.Where(n => EF.Functions.Like(n.MST.ToLower(), pat, "\\") || EF.Functions.Like(n.NNTFullName.ToLower(), pat, "\\"));
         }
-        var rows = await q.OrderBy(n => n.MSTLevel).ThenBy(n => n.MST).ToListAsync();
+        var rows = await q.OrderBy(n => n.MSTLevel).ThenBy(n => n.MST).AsNoTracking().ToListAsync();
         return Ok(new { Success = true, MySummaryTable = new { MyCount = rows.Count }, Lst_Mst_NNT = rows, Data = new { Lst_Mst_NNT = rows, Total = rows.Count } });
     }
 
@@ -139,7 +141,7 @@ public class ReportServerController(AppDbContext db, ILoyaltyBiService biSvc) : 
             var pat = LikePat(kw);
             q = q.Where(o => EF.Functions.Like(o.Name.ToLower(), pat, "\\"));
         }
-        var rows = await q.OrderBy(o => o.Id).ToListAsync();
+        var rows = await q.OrderBy(o => o.Id).AsNoTracking().ToListAsync();
         return Ok(new { Success = true, Lst_MstSv_Inos_Org = rows, Data = new { Lst_MstSv_Inos_Org = rows, Total = rows.Count } });
     }
 
@@ -155,7 +157,7 @@ public class ReportServerController(AppDbContext db, ILoyaltyBiService biSvc) : 
             var pat = LikePat(kw);
             q = q.Where(u => EF.Functions.Like(u.Email.ToLower(), pat, "\\") || EF.Functions.Like(u.Name.ToLower(), pat, "\\"));
         }
-        var rows = await q.OrderBy(u => u.Id).ToListAsync();
+        var rows = await q.OrderBy(u => u.Id).AsNoTracking().ToListAsync();
         return Ok(new { Success = true, Lst_MstSv_Inos_User = rows, Data = new { Lst_MstSv_Inos_User = rows, Total = rows.Count } });
     }
 

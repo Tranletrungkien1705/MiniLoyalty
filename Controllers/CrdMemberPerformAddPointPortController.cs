@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -10,6 +11,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 CrdMemberPerformAddPointController.cs &amp; Transaction.AddPoint.cs:28-647
 /// — Tích điểm mua xe mới bù (SALES) cho hội viên theo PointBuyCar × UNITPOINTTOMONEY.
 /// </summary>
+[Authorize]
 public class CrdMemberPerformAddPointController(AppDbContext db) : ControllerBase
 {
 
@@ -91,7 +93,7 @@ public class CrdMemberPerformAddPointController(AppDbContext db) : ControllerBas
         if (!string.IsNullOrWhiteSpace(r.MemberNo))
             mq = mq.Where(m => m.MemberNo == r.MemberNo.Trim());
 
-        var members = await mq.OrderBy(m => m.MemberNo).ToListAsync();
+        var members = await mq.OrderBy(m => m.MemberNo).AsNoTracking().ToListAsync();
         if (!string.IsNullOrWhiteSpace(r.MemberNo) && members.Count == 0)
         {
             var anyMem = await db.CrdMembers.AsNoTracking().FirstOrDefaultAsync(m => m.MemberNo == r.MemberNo.Trim());

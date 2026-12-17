@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstAgentController.cs &amp; MasterData.cs:11016-12340 — Mst_Agent
 /// (WA_Mst_Agent_Get / WA_Mst_Agent_Create / WA_Mst_Agent_Update / WA_Mst_Agent_Delete).
 /// </summary>
+[Authorize]
 public class MstAgentController(AppDbContext db) : ControllerBase
 {
 
@@ -100,7 +102,7 @@ public class MstAgentController(AppDbContext db) : ControllerBase
                 (x.AgentAddress != null && EF.Functions.Like(x.AgentAddress.ToLower(), pat, "\\")));
         }
 
-        var rows = await q.OrderBy(x => x.AgentCode).ToListAsync();
+        var rows = await q.OrderBy(x => x.AgentCode).AsNoTracking().ToListAsync();
         var projected = await ProjectAgentsAsync(rows);
         return Ok(new
         {

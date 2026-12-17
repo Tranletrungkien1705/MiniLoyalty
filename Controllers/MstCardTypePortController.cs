@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -11,6 +12,7 @@ namespace MiniLoyalty.Controllers;
 /// (WA_Mst_CardType_Get, WA_Mst_CardType_Create, WA_Mst_CardType_Update, WA_Mst_CardType_Delete,
 /// Search, GetAllActive, GetByCardType, DeleteMultiple, Export, ExportTemplate).
 /// </summary>
+[Authorize]
 public class MstCardTypeController(AppDbContext db) : ControllerBase
 {
 
@@ -77,7 +79,7 @@ public class MstCardTypeController(AppDbContext db) : ControllerBase
         var q = ApplyCardTypeFilter(req);
         var myCount = await q.CountAsync();
         var rows = await q.OrderBy(x => x.Value).ThenBy(x => x.CardType)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
 
         return Ok(new
         {
@@ -99,7 +101,7 @@ public class MstCardTypeController(AppDbContext db) : ControllerBase
         var q = ApplyCardTypeFilter(req);
         var itemCount = await q.CountAsync();
         var rows = await q.OrderBy(x => x.Value).ThenBy(x => x.CardType)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var pageCount = itemCount == 0 ? 0 : (int)Math.Ceiling((double)itemCount / pageSize);
 
         return Ok(new
@@ -294,7 +296,7 @@ public class MstCardTypeController(AppDbContext db) : ControllerBase
     [HttpGet("/api/mst-card-type/export"), HttpGet("/Mst_CardType/Export")]
     public async Task<IActionResult> Export([FromQuery] MstCardTypeSearchReq query)
     {
-        var rows = await ApplyCardTypeFilter(query).OrderBy(x => x.Value).ThenBy(x => x.CardType).ToListAsync();
+        var rows = await ApplyCardTypeFilter(query).OrderBy(x => x.Value).ThenBy(x => x.CardType).AsNoTracking().ToListAsync();
         var sb = new StringBuilder();
         sb.AppendLine("CardType,CardTypeName,Value,FlagActive,NetworkID,LogLUDTimeUTC");
         foreach (var r in rows)

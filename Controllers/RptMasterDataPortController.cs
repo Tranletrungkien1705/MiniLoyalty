@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -10,6 +11,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 RptMasterDataController.cs &amp; Report.cs:6279-9750, 10050-10870 — Rpt_MasterData &amp; Rpt_MasterDataSpec
 /// (WA_Rpt_MasterData_Get / WA_Rpt_MasterData_Perform).
 /// </summary>
+[Authorize]
 public class RptMasterDataController(AppDbContext db) : ControllerBase
 {
 

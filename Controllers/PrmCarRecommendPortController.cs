@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 Prm_CarRecommendController.cs, Promotion.cs &amp; Promotion.Calc.cs — Prm_CarRecommend
 /// (Search, Get, GetByPRMCRCodeSys, Save, Approve, Finish, Delete, Cancel, CalcPrm).
 /// </summary>
+[Authorize]
 public class PrmCarRecommendController(AppDbContext db) : ControllerBase
 {
 
@@ -117,7 +119,7 @@ public class PrmCarRecommendController(AppDbContext db) : ControllerBase
 
         var q = ApplyFilter(req, today);
         var myCount = await q.CountAsync();
-        var rows = await q.OrderByDescending(x => x.CreateDTimeUTC).Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+        var rows = await q.OrderByDescending(x => x.CreateDTimeUTC).Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var codes = rows.Select(r => r.PRMCRCodeSys).ToList();
         var dtls = await db.PrmCarRecommendDtls.AsNoTracking().Where(d => codes.Contains(d.PRMCRCodeSys)).OrderBy(d => d.Idx).ToListAsync();
         var specs = await db.PrmCarRecommendSpecs.AsNoTracking().Where(s => codes.Contains(s.PRMCRCodeSys)).OrderBy(s => s.Idx).ToListAsync();
@@ -144,7 +146,7 @@ public class PrmCarRecommendController(AppDbContext db) : ControllerBase
 
         var q = ApplyFilter(req, today);
         var itemCount = await q.CountAsync();
-        var rows = await q.OrderByDescending(x => x.CreateDTimeUTC).Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+        var rows = await q.OrderByDescending(x => x.CreateDTimeUTC).Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var pageCount = itemCount == 0 ? 0 : (int)Math.Ceiling((double)itemCount / pageSize);
 
         return Ok(new

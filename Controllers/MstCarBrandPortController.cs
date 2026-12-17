@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstCarBrandController.cs &amp; Master.Loyalty.cs:28-1430 — Mst_CarBrand
 /// (WA_Mst_CarBrand_Get / WA_Mst_CarBrand_Create / WA_Mst_CarBrand_Update / WA_Mst_CarBrand_Delete + partial PUT anti-wipe).
 /// </summary>
+[Authorize]
 public class MstCarBrandController(AppDbContext db) : ControllerBase
 {
 
@@ -74,7 +76,7 @@ public class MstCarBrandController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.BrandCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var projected = rows.Select(Project).ToList();
 
         return Ok(new

@@ -96,7 +96,7 @@ public sealed class FifoPointExpiryService(AppDbContext db) : IFifoPointExpirySe
             .ThenBy(t => t.CreateDTimeUTC)
             .ThenBy(t => t.AutoId)
             .Take(500)
-            .ToListAsync(ct);
+            .AsNoTracking().ToListAsync(ct);
 
         var icKeys = txs.Select(t => t.AutoId.ToString(CultureInfo.InvariantCulture)).ToList();
         var allocs = await db.RptPeCrdTransationDeCreaseInsts.AsNoTracking()
@@ -180,7 +180,7 @@ public sealed class FifoPointExpiryService(AppDbContext db) : IFifoPointExpirySe
             var mn = memberNo.Trim();
             allTxQuery = allTxQuery.Where(t => t.MemberNo == mn);
         }
-        var allTx = await allTxQuery.ToListAsync(ct);
+        var allTx = await allTxQuery.AsNoTracking().ToListAsync(ct);
 
         var existingAllocs = await db.RptPeCrdTransationDeCreaseInsts.AsNoTracking().ToListAsync(ct);
         var existingHists = await db.RptPeCrdTransationInCreaseHists.AsNoTracking().ToListAsync(ct);
@@ -483,7 +483,7 @@ public sealed class FifoPointExpiryService(AppDbContext db) : IFifoPointExpirySe
             var mn = memberNo.Trim();
             cardQuery = cardQuery.Where(c => c.MemberNo == mn);
         }
-        var cards = await cardQuery.OrderBy(c => c.CardNo).ToListAsync(ct);
+        var cards = await cardQuery.OrderBy(c => c.CardNo).AsNoTracking().ToListAsync(ct);
         var mNos = cards.Select(c => c.MemberNo).Distinct().ToList();
         var members = await db.CrdMembers.Where(m => mNos.Contains(m.MemberNo))
             .ToDictionaryAsync(m => m.MemberNo, StringComparer.OrdinalIgnoreCase, ct);

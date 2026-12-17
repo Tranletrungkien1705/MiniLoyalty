@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -15,6 +16,7 @@ namespace MiniLoyalty.Controllers;
 [ApiController]
 [Route("api/v1/master")]
 [Produces("application/json")]
+[Authorize]
 public sealed class MasterV1Controller(AppDbContext db) : ControllerBase
 {
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
@@ -122,7 +124,7 @@ public sealed class MasterV1Controller(AppDbContext db) : ControllerBase
             .ThenBy(x => x.GovTaxID)
             .Skip((safePage - 1) * safeSize)
             .Take(safeSize)
-            .ToListAsync(ct);
+            .AsNoTracking().ToListAsync(ct);
 
         return Ok(new
         {
@@ -291,7 +293,7 @@ public sealed class MasterV1Controller(AppDbContext db) : ControllerBase
             .ThenBy(x => x.InvBlockCode)
             .Skip((safePage - 1) * safeSize)
             .Take(safeSize)
-            .ToListAsync(ct);
+            .AsNoTracking().ToListAsync(ct);
 
         return Ok(new
         {
@@ -433,7 +435,7 @@ public sealed class MasterV1Controller(AppDbContext db) : ControllerBase
             .OrderBy(x => x.NNTType)
             .Skip((safePage - 1) * safeSize)
             .Take(safeSize)
-            .ToListAsync(ct);
+            .AsNoTracking().ToListAsync(ct);
 
         return Ok(new
         {

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -15,6 +16,7 @@ namespace MiniLoyalty.Controllers;
 [ApiController]
 [Route("api/v1")]
 [Produces("application/json")]
+[Authorize]
 public class ApiV1Controller(
     ILoyaltyService svc,
     ILoyaltySummaryService summarySvc,

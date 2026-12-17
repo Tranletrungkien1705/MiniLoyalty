@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 CrdMemberColumnChangeController.cs &amp; Card.cs:32050-32520 — Crd_MemberColumnChange
 /// (Search / WA_Crd_MemberColumnChange_Get / Save (Create + Partial PUT Anti-Wipe) / Delete).
 /// </summary>
+[Authorize]
 public class CrdMemberColumnChangeController(AppDbContext db) : ControllerBase
 {
 
@@ -59,7 +61,7 @@ public class CrdMemberColumnChangeController(AppDbContext db) : ControllerBase
                 (x.MasterName != null && EF.Functions.Like(x.MasterName.ToLower(), pat, "\\")));
         }
 
-        var list = await q.OrderBy(x => x.ColumnCode).ToListAsync();
+        var list = await q.OrderBy(x => x.ColumnCode).AsNoTracking().ToListAsync();
         return Ok(new
         {
             Success = true,

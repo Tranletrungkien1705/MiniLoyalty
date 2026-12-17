@@ -71,7 +71,7 @@ public sealed class LoyaltyBiService(AppDbContext db) : ILoyaltyBiService
             var dl = dlcpCode.Trim();
             membersQuery = membersQuery.Where(m => m.DLCodeRegis == dl);
         }
-        var members = await membersQuery.ToListAsync(ct);
+        var members = await membersQuery.AsNoTracking().ToListAsync(ct);
 
         var totalMembers = members.Count;
         var totalActivePoints = Math.Round(members.Sum(m => Math.Max(0, m.PointAvail ?? 0)), 2);

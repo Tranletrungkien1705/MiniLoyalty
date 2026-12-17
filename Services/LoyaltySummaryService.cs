@@ -125,7 +125,7 @@ public sealed class LoyaltySummaryService(AppDbContext db) : ILoyaltySummaryServ
                 Redeemed = g.Where(t => (t.PointChTotal ?? 0) < 0).Sum(t => -(t.PointChTotal ?? 0)),
                 TxCount = g.Count()
             })
-            .ToListAsync(ct);
+            .AsNoTracking().ToListAsync(ct);
 
         var flowGroups = new (string Code, string Label)[]
         {

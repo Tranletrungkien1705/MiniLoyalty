@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstCertificateGroupController.cs &amp; MasterData.cs:44420-44856 — Mst_CertificateGroup
 /// (WA_Mst_CertificateGroup_Get + hỗ trợ lưu/cập nhật partial PUT anti-wipe cho danh mục nhóm chứng chỉ).
 /// </summary>
+[Authorize]
 public class MstCertificateGroupController(AppDbContext db) : ControllerBase
 {
 
@@ -71,7 +73,7 @@ public class MstCertificateGroupController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.CertificateGroupCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var projected = rows.Select(Project).ToList();
 
         return Ok(new

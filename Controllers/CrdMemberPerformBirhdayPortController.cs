@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -11,6 +12,7 @@ namespace MiniLoyalty.Controllers;
 /// — Quét tặng điểm sinh nhật (BIRTHDAY, phân bổ theo tỷ lệ đại lý phát sinh SERVICETURN trong 1 năm trước)
 ///   và tặng voucher sinh nhật (VOUCHERTSN, nguồn SUPPORT). Giữ nguyên chính tả Birhday của nguồn.
 /// </summary>
+[Authorize]
 public class CrdMemberPerformBirhdayController(AppDbContext db) : ControllerBase
 {
 
@@ -90,7 +92,7 @@ public class CrdMemberPerformBirhdayController(AppDbContext db) : ControllerBase
         if (!string.IsNullOrWhiteSpace(r.MemberNo))
             mq = mq.Where(m => m.MemberNo == r.MemberNo.Trim());
 
-        var allApproveMembers = await mq.OrderBy(m => m.MemberNo).ToListAsync();
+        var allApproveMembers = await mq.OrderBy(m => m.MemberNo).AsNoTracking().ToListAsync();
         var birthdayMembers = allApproveMembers
             .Where(m => !string.IsNullOrWhiteSpace(m.DateOfBirth) && m.DateOfBirth.Trim().Length >= 10 && m.DateOfBirth.Trim().Substring(5, 5) == mmdd)
             .ToList();
@@ -102,7 +104,7 @@ public class CrdMemberPerformBirhdayController(AppDbContext db) : ControllerBase
                 && (c.CardActiveDate == null || c.CardActiveDate != tDateStr)
                 && (c.EffDateEnd == null || string.Compare(c.EffDateEnd, tDateStr) >= 0))
             .OrderByDescending(c => c.ApproveDTimeUTC)
-            .ToListAsync();
+            .AsNoTracking().ToListAsync();
         var cardMap = activeCards.GroupBy(c => c.MemberNo).ToDictionary(g => g.Key, g => g.First());
 
         var giftedThisYear = (await db.CrdCardTransactions.AsNoTracking()
@@ -302,7 +304,7 @@ public class CrdMemberPerformBirhdayController(AppDbContext db) : ControllerBase
         if (!string.IsNullOrWhiteSpace(r.MemberNo))
             mq = mq.Where(m => m.MemberNo == r.MemberNo.Trim());
 
-        var birthdayMembers = (await mq.OrderBy(m => m.MemberNo).ToListAsync())
+        var birthdayMembers = (await mq.OrderBy(m => m.MemberNo).AsNoTracking().ToListAsync())
             .Where(m => !string.IsNullOrWhiteSpace(m.DateOfBirth) && m.DateOfBirth.Trim().Length >= 10 && m.DateOfBirth.Trim().Substring(5, 5) == mmdd)
             .ToList();
 
@@ -313,7 +315,7 @@ public class CrdMemberPerformBirhdayController(AppDbContext db) : ControllerBase
                 && (c.EffDateEnd == null || string.Compare(c.EffDateEnd, tDateStr) >= 0)
                 && (c.CardActiveDate == null || c.CardActiveDate != tDateStr))
             .OrderByDescending(c => c.ApproveDTimeUTC)
-            .ToListAsync();
+            .AsNoTracking().ToListAsync();
         var cardMap = activeCards.GroupBy(c => c.MemberNo).ToDictionary(g => g.Key, g => g.First());
 
         var giftedVcThisYear = (await db.CrdMemberVoucherTransactions.AsNoTracking()

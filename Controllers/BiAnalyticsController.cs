@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 [ApiController]
 [Route("api/bi")]
 [Produces("application/json")]
+[Authorize]
 public class BiAnalyticsController(AppDbContext db, ILoyaltyBiService biSvc) : ControllerBase
 {
     [HttpGet("liability-redemption")]

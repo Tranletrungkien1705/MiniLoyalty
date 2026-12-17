@@ -466,7 +466,7 @@ public sealed class ListExpiringVouchersTool(IServiceScopeFactory scopeFactory) 
             q = q.Where(v => v.MemberNo == memberNo);
         }
 
-        var vouchers = await q.OrderBy(v => v.PointExpireDate ?? "9999-12-31").Take(10).ToListAsync(ct);
+        var vouchers = await q.OrderBy(v => v.PointExpireDate ?? "9999-12-31").Take(10).AsNoTracking().ToListAsync(ct);
         if (vouchers.Count > 0)
         {
             var rows = vouchers.Select(v => (IReadOnlyList<string>)new[]

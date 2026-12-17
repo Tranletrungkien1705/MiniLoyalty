@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -10,6 +11,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 Crd_CardController.cs — Crd_Card (6 WebAPI actions từ 13.ClientGate/Crd_CardController.cs
 /// + Create/Update/Approve/Cancel/Delete từ 11.BackEnd/CrdCardController.cs → Card.cs LIVE).
 /// </summary>
+[Authorize]
 public class CrdCardController(AppDbContext db) : ControllerBase
 {
     public const double UnitPointToMoney = 0.001; // 1 điểm / 1.000 VNĐ (Mst_ParamSys: UNITPOINTTOMONEY)
@@ -315,7 +317,7 @@ public class CrdCardController(AppDbContext db) : ControllerBase
         var rows = await q.OrderByDescending(c => c.CreateDTimeUTC).ThenBy(c => c.CardNo)
             .Skip(pageIndex * pageSize)
             .Take(pageSize)
-            .ToListAsync();
+            .AsNoTracking().ToListAsync();
 
         var projected = await ProjectCardsAsync(rows);
         var pageCount = pageSize == 0 ? 0 : (itemCount + pageSize - 1) / pageSize;
@@ -793,7 +795,7 @@ public class CrdCardController(AppDbContext db) : ControllerBase
     public async Task<IActionResult> Export([FromQuery] CrdCardSearchReq? query = null, [FromBody] CrdCardSearchReq? body = null)
     {
         var req = body ?? query ?? new CrdCardSearchReq();
-        var rows = await ApplyCardSearchFilter(req).OrderByDescending(c => c.CreateDTimeUTC).ToListAsync();
+        var rows = await ApplyCardSearchFilter(req).OrderByDescending(c => c.CreateDTimeUTC).AsNoTracking().ToListAsync();
         if (rows.Count == 0)
             return BadRequest(new { Success = false, Message = "Không có dữ liệu" });
 

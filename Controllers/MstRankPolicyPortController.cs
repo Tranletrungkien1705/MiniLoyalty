@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstRankPolicyController.cs &amp; Master.Loyalty.cs:6770-7600 — Mst_RankPolicy
 /// (WA_Mst_RankPolicy_Get / WA_Mst_RankPolicy_Save + auto tính End = Next.Begin - 1 + Scoped anti-wipe + partial PUT Ft_Cols_Upd).
 /// </summary>
+[Authorize]
 public class MstRankPolicyController(AppDbContext db) : ControllerBase
 {
 
@@ -89,7 +91,7 @@ public class MstRankPolicyController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.Value).ThenBy(x => x.CardType)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
 
         var ctMap = await db.MstCardTypes.AsNoTracking()
             .ToDictionaryAsync(c => c.CardType, c => c.CardTypeName);

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstPolicyMoneyToPointServiceController.cs &amp; Master.Loyalty.cs:17574-18460 — Mst_PolicyMoneyToPointService &amp; Mst_PolicyMoneyToPointServiceDtl
 /// (WA_Mst_PolicyMoneyToPointService_Get / WA_Mst_PolicyMoneyToPointService_Save + Validate DiscountRate 0..100 + deactivate old policies + partial PUT anti-wipe).
 /// </summary>
+[Authorize]
 public class MstPolicyMoneyToPointServiceController(AppDbContext db) : ControllerBase
 {
 
@@ -83,7 +85,7 @@ public class MstPolicyMoneyToPointServiceController(AppDbContext db) : Controlle
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderByDescending(x => x.FlagActive).ThenByDescending(x => x.LogLUDTimeUTC).ThenBy(x => x.PolicyCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
 
         var codes = rows.Select(x => x.PolicyCode).ToList();
         var dtls = codes.Count == 0

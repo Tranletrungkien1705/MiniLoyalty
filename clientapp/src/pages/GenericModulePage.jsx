@@ -34,7 +34,9 @@ function getRowMediaExtras(modId, rowKey) {
   try {
     const raw = localStorage.getItem(`miniloyalty_media_${modId}_${rowKey}`)
     if (raw) return JSON.parse(raw)
-  } catch {}
+  } catch (err) {
+    console.warn('[VinaCore] localStorage read failed:', err?.message || err)
+  }
   return { imageUrl: '', mediaUrls: '' }
 }
 
@@ -42,7 +44,9 @@ function saveRowMediaExtras(modId, rowKey, extras) {
   if (!modId || !rowKey) return
   try {
     localStorage.setItem(`miniloyalty_media_${modId}_${rowKey}`, JSON.stringify(extras || {}))
-  } catch {}
+  } catch (err) {
+    console.warn('[VinaCore] localStorage write failed:', err?.message || err)
+  }
 }
 
 function detectPickerType(fieldName = '') {

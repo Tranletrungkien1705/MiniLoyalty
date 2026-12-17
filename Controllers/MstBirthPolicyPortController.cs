@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstBirthPolicyController.cs &amp; Master.Loyalty.cs:9600-11690 — Mst_BirthPolicy &amp; Mst_BirthPolicyDtl
 /// (WA_Mst_BirthPolicy_Get / WA_Mst_BirthPolicy_Save / WA_Mst_BirthPolicy_Update + FlagPoint XOR FlagVoucher + partial anti-wipe).
 /// </summary>
+[Authorize]
 public class MstBirthPolicyController(AppDbContext db) : ControllerBase
 {
 
@@ -107,7 +109,7 @@ public class MstBirthPolicyController(AppDbContext db) : ControllerBase
         }
 
         var todayVn = TodayVn();
-        var allFiltered = await q.OrderByDescending(x => x.LogLUDTimeUTC).ThenBy(x => x.BirthPolicyNo).ToListAsync();
+        var allFiltered = await q.OrderByDescending(x => x.LogLUDTimeUTC).ThenBy(x => x.BirthPolicyNo).AsNoTracking().ToListAsync();
         if (!string.IsNullOrWhiteSpace(req.FlagShow))
         {
             var fs = req.FlagShow.Trim();

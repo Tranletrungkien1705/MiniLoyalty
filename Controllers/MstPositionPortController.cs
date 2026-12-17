@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstPositionController.cs &amp; MasterData.cs:22912-24450 — Mst_Position
 /// (WA_Mst_Position_Get / Create / Update / Delete / DeleteMultiple + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
+[Authorize]
 public class MstPositionController(AppDbContext db) : ControllerBase
 {
 
@@ -85,7 +87,7 @@ public class MstPositionController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.OrgID).ThenBy(x => x.PositionCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
 
         var orgIds = rows.Select(r => r.OrgID).Distinct().ToList();
         var nntMap = await db.MstNnts.AsNoTracking()

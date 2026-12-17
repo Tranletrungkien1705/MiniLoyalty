@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +12,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 CrdCardTransactionInCreaseController.cs, Crd_CardTransactionInCreaseController.cs &amp; Report.cs:11903-12523
 /// — Tra cứu &amp; kết xuất giao dịch tích điểm theo kỳ phân bổ tiêu điểm &amp; hết hạn điểm.
 /// </summary>
+[Authorize]
 public class CrdCardTransactionInCreaseController(AppDbContext db) : ControllerBase
 {
 
@@ -73,7 +75,7 @@ public class CrdCardTransactionInCreaseController(AppDbContext db) : ControllerB
         if (!string.IsNullOrWhiteSpace(toUtc))
             q = q.Where(x => string.Compare(x.CreateDTimeUTC, toUtc) <= 0);
 
-        var txList = await q.OrderByDescending(x => x.CreateDTimeUTC).ThenByDescending(x => x.AutoId).ToListAsync();
+        var txList = await q.OrderByDescending(x => x.CreateDTimeUTC).ThenByDescending(x => x.AutoId).AsNoTracking().ToListAsync();
         var autoIdStrings = txList.Select(x => x.AutoId.ToString(CultureInfo.InvariantCulture)).ToList();
         var memberNos = txList.Select(x => x.MemberNo).Distinct().ToList();
 

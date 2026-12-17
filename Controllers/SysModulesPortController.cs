@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -8,6 +9,7 @@ namespace MiniLoyalty.Controllers;
 /// <summary>
 /// Port 1:1 SysModulesController.cs — Sys_Modules (Phân hệ bản quyền hệ thống + WA_RptSv_Sys_Modules_*).
 /// </summary>
+[Authorize]
 public class SysModulesController(AppDbContext db) : ControllerBase
 {
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
@@ -78,7 +80,7 @@ public class SysModulesController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.ModuleCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var projected = rows.Select(Project).ToList();
 
         return Ok(new

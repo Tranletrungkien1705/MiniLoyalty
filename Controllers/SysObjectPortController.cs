@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 SysObjectController.cs &amp; System.cs:14832-15260 — Sys_Object
 /// (WA_Sys_Object_Get / GetAllMenuActive / GetAllMenuButtonActive / GetFunctionActive / GetFunctionByObjectCode).
 /// </summary>
+[Authorize]
 public class SysObjectController(AppDbContext db) : ControllerBase
 {
 
@@ -87,7 +89,7 @@ public class SysObjectController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.ObjectCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var projected = rows.Select(Project).ToList();
 
         return Ok(new

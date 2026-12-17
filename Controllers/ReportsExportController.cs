@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using MiniLoyalty.Services;
 
 namespace MiniLoyalty.Controllers;
@@ -8,6 +9,7 @@ namespace MiniLoyalty.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/reports")]
+[Authorize]
 public sealed class ReportsExportController(ILoyaltyExportService exportSvc) : ControllerBase
 {
     private const string XlsxMime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";

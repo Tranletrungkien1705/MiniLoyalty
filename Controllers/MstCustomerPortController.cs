@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -11,6 +12,7 @@ namespace MiniLoyalty.Controllers;
 /// WA_Mst_Customer_Save gồm Upsert partial-update + Delete cascade sang UserOwner_Customer,
 /// Mst_CustomerInCustomerGroup, Mst_CustomerInArea, Customer_InCustomer).
 /// </summary>
+[Authorize]
 public class MstCustomerController(AppDbContext db) : ControllerBase
 {
 
@@ -179,7 +181,7 @@ public class MstCustomerController(AppDbContext db) : ControllerBase
         var q = await ApplyCustomerFilterAsync(req, activeOnly: false);
         var myCount = await q.CountAsync();
         var rows = await q.OrderBy(x => x.OrgID).ThenBy(x => x.CustomerCodeSys)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var pageCount = myCount == 0 ? 0 : (int)Math.Ceiling((double)myCount / pageSize);
 
         var (orgNames, grpNames) = await LoadJoinLookupsAsync(rows);
@@ -221,7 +223,7 @@ public class MstCustomerController(AppDbContext db) : ControllerBase
         var q = await ApplyCustomerFilterAsync(req, activeOnly: true);
         var myCount = await q.CountAsync();
         var rows = await q.OrderBy(x => x.OrgID).ThenBy(x => x.CustomerCodeSys)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
 
         var (orgNames, grpNames) = await LoadJoinLookupsAsync(rows);
         var sysCodes = rows.Select(r => r.CustomerCodeSys).ToList();
@@ -584,7 +586,7 @@ public class MstCustomerController(AppDbContext db) : ControllerBase
     public async Task<IActionResult> Export([FromQuery] MstCustomerSearchReq query)
     {
         var q = await ApplyCustomerFilterAsync(query, activeOnly: false);
-        var rows = await q.OrderBy(x => x.OrgID).ThenBy(x => x.CustomerCodeSys).Take(5000).ToListAsync();
+        var rows = await q.OrderBy(x => x.OrgID).ThenBy(x => x.CustomerCodeSys).Take(5000).AsNoTracking().ToListAsync();
         var sb = new StringBuilder();
         sb.AppendLine("OrgID,CustomerCodeSys,CustomerCode,CustomerName,CustomerType,CustomerGrpCode,CustomerMobilePhone,CustomerEmail,ProvinceCode,TaxCode,FlagActive,CreateDTimeUTC");
         foreach (var r in rows)

@@ -241,7 +241,7 @@ app.MapPost("/api/ext/auto-earn", async (AutoEarnDto dto, ILoyaltyService svc) =
     var tx = await svc.EarnFromPurchaseAsync(m!.Id, dto.Amount, dto.RefNo);
     var member = await svc.GetAsync(m.Id);
     return Results.Ok(new { memberCode = member!.Code, enrolled, earned = tx.Points, balance = member.Points, rank = member.RankTier?.Name });
-});
+}).RequireAuthorization("AuthOrApiKey");
 
 // Import members tháº­t tá»« DB nguá»“n (dedupe theo Phone)
 app.MapPost("/api/import/members", async (List<ImportMemberDto> rows, AppDbContext db, ITenantContext tc) =>
@@ -281,3 +281,5 @@ record EarnDto(string? Phone, int? MemberId, decimal Amount, string? RefNo);
 record AutoEarnDto(string? Phone, string? Name, decimal Amount, string? RefNo);
 record RegisterOrgDto(string Name);
 record ImportMemberDto(string? Code, string? Name, string? Phone, DateTime? Dob, int Points, int LifetimePoints);
+
+public partial class Program { }

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstCountryController.cs &amp; Master.cs:3240-4323 — Mst_Country
 /// (WA_Mst_Country_Get / WA_Mst_Country_Create / WA_Mst_Country_Update / WA_Mst_Country_Delete + partial PUT anti-wipe).
 /// </summary>
+[Authorize]
 public class MstCountryController(AppDbContext db) : ControllerBase
 {
 
@@ -66,7 +68,7 @@ public class MstCountryController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.CountryCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var projected = rows.Select(Project).ToList();
 
         return Ok(new

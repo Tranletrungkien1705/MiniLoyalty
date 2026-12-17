@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -11,6 +12,7 @@ namespace MiniLoyalty.Controllers;
 /// (Search, GetAllActive, GetByDLCPCode, GetByOrgID, CreateOld, Create, Update, Delete,
 /// DeleteMultiple, Import, Export, ExportTemplate, MapOrgSave, MapOrgGet).
 /// </summary>
+[Authorize]
 public class MstDealerCPController(AppDbContext db) : ControllerBase
 {
 
@@ -157,7 +159,7 @@ public class MstDealerCPController(AppDbContext db) : ControllerBase
         var q = ApplyFilter(req);
         var myCount = await q.CountAsync();
         var rows = await q.OrderBy(x => x.DLCPLevel).ThenBy(x => x.DLCPCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var enriched = await EnrichDealersAsync(rows);
 
         var dlCodes = rows.Select(r => r.DLCPCode).ToList();
@@ -184,7 +186,7 @@ public class MstDealerCPController(AppDbContext db) : ControllerBase
         var q = ApplyFilter(req);
         var itemCount = await q.CountAsync();
         var rows = await q.OrderBy(x => x.DLCPLevel).ThenBy(x => x.DLCPCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var pageCount = itemCount == 0 ? 0 : (int)Math.Ceiling((double)itemCount / pageSize);
         var enriched = await EnrichDealersAsync(rows);
 
@@ -536,7 +538,7 @@ public class MstDealerCPController(AppDbContext db) : ControllerBase
      HttpGet("/Mst_DealerCP/Export"), HttpPost("/Mst_DealerCP/Export")]
     public async Task<IActionResult> Export([FromQuery] MstDealerCpSearchReq req)
     {
-        var rows = await ApplyFilter(req).OrderBy(x => x.DLCPLevel).ThenBy(x => x.DLCPCode).ToListAsync();
+        var rows = await ApplyFilter(req).OrderBy(x => x.DLCPLevel).ThenBy(x => x.DLCPCode).AsNoTracking().ToListAsync();
         var enriched = await EnrichDealersAsync(rows);
 
         var sb = new StringBuilder();

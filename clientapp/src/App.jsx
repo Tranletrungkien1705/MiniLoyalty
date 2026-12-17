@@ -510,7 +510,11 @@ export default function App() {
 
   useEffect(() => {
     if (user) {
-      try { sessionStorage.removeItem('vc_sso_retried') } catch {}
+      try {
+        sessionStorage.removeItem('vc_sso_retried')
+      } catch (err) {
+        console.warn('[VinaCore] sessionStorage unavailable:', err?.message || err)
+      }
       return
     }
     if (!checked) return
@@ -521,12 +525,18 @@ export default function App() {
     try {
       if (sessionStorage.getItem('vc_sso_retried') !== '1') {
         const t = setTimeout(() => {
-          try { sessionStorage.setItem('vc_sso_retried', '1') } catch {}
+          try {
+            sessionStorage.setItem('vc_sso_retried', '1')
+          } catch (err) {
+            console.warn('[VinaCore] sessionStorage unavailable:', err?.message || err)
+          }
           startSsoLogin()
         }, 1200)
         return () => clearTimeout(t)
       }
-    } catch {}
+    } catch (err) {
+      console.warn('[VinaCore] sessionStorage unavailable:', err?.message || err)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [checked, user, ssoError])
 

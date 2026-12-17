@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstParamPromotionController.cs &amp; Master.Loyalty.cs:11695-12450 — Mst_ParamPromotion &amp; Mst_ParamPromotionType
 /// (WA_Mst_ParamPromotion_Get / WA_Mst_ParamPromotion_Save + Scoped anti-wipe + partial PUT Ft_Cols_Upd).
 /// </summary>
+[Authorize]
 public class MstParamPromotionController(AppDbContext db) : ControllerBase
 {
 
@@ -78,7 +80,7 @@ public class MstParamPromotionController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.PrProgramCode).ThenBy(x => x.ParamPrType)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
 
         var typeMap = await db.MstParamPromotionTypes.AsNoTracking()
             .ToDictionaryAsync(t => t.ParamPrType, t => t.ParamPrTypeName);

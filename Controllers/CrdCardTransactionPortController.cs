@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -10,6 +11,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 Crd_CardTransactionController.cs — Crd_CardTransaction (Search, SearchDetailCrdDealUsePromotion, Export
 /// + Create giao dịch tích/tiêu điểm với công thức quy đổi & cập nhật số dư thẻ/hội viên).
 /// </summary>
+[Authorize]
 public class CrdCardTransactionController(AppDbContext db) : ControllerBase
 {
     public const double UnitPointToMoney = 0.001; // 1 điểm / 1.000 VNĐ
@@ -232,7 +234,7 @@ public class CrdCardTransactionController(AppDbContext db) : ControllerBase
         var rows = await q.OrderByDescending(x => x.AutoId)
             .Skip(pageIndex * pageSize)
             .Take(pageSize)
-            .ToListAsync();
+            .AsNoTracking().ToListAsync();
 
         var projected = await ProjectTransactionsAsync(rows);
         var pageCount = pageSize == 0 ? 0 : (itemCount + pageSize - 1) / pageSize;
@@ -253,7 +255,7 @@ public class CrdCardTransactionController(AppDbContext db) : ControllerBase
     {
         var req = body ?? query ?? new CrdCardTxSearchReq();
         req.DealPointType = LoyaltyConst.DealPointType.PrProgram; // Ép cứng PRPROGRAM theo Crd_CardTransactionController.cs:141
-        var rows = await ApplyTxFilter(req).OrderByDescending(x => x.AutoId).Take(200).ToListAsync();
+        var rows = await ApplyTxFilter(req).OrderByDescending(x => x.AutoId).Take(200).AsNoTracking().ToListAsync();
         var projected = await ProjectTransactionsAsync(rows);
 
         return Ok(new
@@ -457,7 +459,7 @@ public class CrdCardTransactionController(AppDbContext db) : ControllerBase
     public async Task<IActionResult> Export([FromQuery] CrdCardTxSearchReq? query = null, [FromBody] CrdCardTxSearchReq? body = null)
     {
         var req = body ?? query ?? new CrdCardTxSearchReq();
-        var rows = await ApplyTxFilter(req).OrderByDescending(x => x.AutoId).ToListAsync();
+        var rows = await ApplyTxFilter(req).OrderByDescending(x => x.AutoId).AsNoTracking().ToListAsync();
         if (rows.Count == 0)
             return BadRequest(new { Success = false, Message = "Không có dữ liệu" });
 

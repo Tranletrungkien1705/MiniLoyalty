@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstCustomerInCustomerGroupController.cs &amp; Master.1.cs:6950-7331 — Mst_CustomerInCustomerGroup
 /// (WA_Mst_CustomerInCustomerGroup_Save + Get enrich Mst_Customer &amp; Mst_CustomerGroup với multi-org key $"{OrgID}|{Code}" + anti-wipe).
 /// </summary>
+[Authorize]
 public class MstCustomerInCustomerGroupController(AppDbContext db) : ControllerBase
 {
 
@@ -53,7 +55,7 @@ public class MstCustomerInCustomerGroupController(AppDbContext db) : ControllerB
                 EF.Functions.Like(x.CustomerCodeSys.ToLower(), pat, "\\"));
         }
 
-        var rows = await q.OrderBy(x => x.OrgID).ThenBy(x => x.CustomerGrpCode).ThenBy(x => x.CustomerCodeSys).ToListAsync();
+        var rows = await q.OrderBy(x => x.OrgID).ThenBy(x => x.CustomerGrpCode).ThenBy(x => x.CustomerCodeSys).AsNoTracking().ToListAsync();
 
         // Multi-org composite key $"{OrgID}|{Code}" tránh va chạm key giữa các Org
         var customers = (await db.MstCustomers.AsNoTracking().ToListAsync())

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstPersonalBackgroundController.cs &amp; MasterData.cs:45212 — Mst_PersonalBackground
 /// (WA_Mst_PersonalBackground_Get / Search / GetAllActive).
 /// </summary>
+[Authorize]
 public class MstPersonalBackgroundController(AppDbContext db) : ControllerBase
 {
 
@@ -77,7 +79,7 @@ public class MstPersonalBackgroundController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.PersonalBGCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var projected = rows.Select(Project).ToList();
 
         return Ok(new

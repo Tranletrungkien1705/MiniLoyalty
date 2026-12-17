@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstExpenseTypeController.cs &amp; Master.Loyalty.cs:8933-9020 — Mst_ExpenseType
 /// (WA_Mst_ExpenseType_Get + CRUD &amp; partial PUT anti-wipe).
 /// </summary>
+[Authorize]
 public class MstExpenseTypeController(AppDbContext db) : ControllerBase
 {
 
@@ -69,7 +71,7 @@ public class MstExpenseTypeController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.ExpenseType)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var projected = rows.Select(Project).ToList();
 
         return Ok(new

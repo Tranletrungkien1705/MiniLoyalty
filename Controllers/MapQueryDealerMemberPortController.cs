@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MapQueryDealerMemberController.cs &amp; Master.Loyalty.cs:19971-21172 — Map_QueryDealer_Member
 /// (WA_Map_QueryDealer_Member_Get / WA_Map_QueryDealer_Member_Create + partial PUT anti-wipe + Delete).
 /// </summary>
+[Authorize]
 public class MapQueryDealerMemberController(AppDbContext db) : ControllerBase
 {
 
@@ -48,7 +50,7 @@ public class MapQueryDealerMemberController(AppDbContext db) : ControllerBase
             q = q.Where(x => x.FlagActive == flg);
         }
 
-        var rows = await q.OrderByDescending(x => x.LogLUDTimeUTC).ThenBy(x => x.DLCPCode).ToListAsync();
+        var rows = await q.OrderByDescending(x => x.LogLUDTimeUTC).ThenBy(x => x.DLCPCode).AsNoTracking().ToListAsync();
 
         var dealers = (await db.MstDealerCps.AsNoTracking().ToListAsync())
             .ToDictionary(d => d.DLCPCode, d => d, StringComparer.OrdinalIgnoreCase);

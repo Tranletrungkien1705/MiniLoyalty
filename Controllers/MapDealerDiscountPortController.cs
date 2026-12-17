@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MapDealerDiscountController.cs &amp; MasterData.cs:18212-18593 — Map_DealerDiscount
 /// (WA_Map_DealerDiscount_Get + Save/Partial PUT Anti-Wipe + Delete).
 /// </summary>
+[Authorize]
 public class MapDealerDiscountController(AppDbContext db) : ControllerBase
 {
 
@@ -63,7 +65,7 @@ public class MapDealerDiscountController(AppDbContext db) : ControllerBase
                 EF.Functions.Like(x.DiscountCode.ToLower(), pat, "\\"));
         }
 
-        var rows = await q.OrderBy(x => x.DLCode).ThenBy(x => x.DiscountCode).ToListAsync();
+        var rows = await q.OrderBy(x => x.DLCode).ThenBy(x => x.DiscountCode).AsNoTracking().ToListAsync();
         return Ok(new
         {
             Success = true,

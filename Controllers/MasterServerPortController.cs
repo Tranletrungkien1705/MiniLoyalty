@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
@@ -14,6 +15,7 @@ namespace MiniLoyalty.Controllers;
 /// Login, GetAccessToken, Seq_Common_Get, Inos_User_Activate, Inos_Org_BuildAndCreate,
 /// OrgInNetwork_GetOrgIDSln, OrgInNetwork_GetByOrgIDSln, Map_Network_SysOutSide_GetBySysOS.
 /// </summary>
+[Authorize]
 public class MasterServerController(AppDbContext db) : ControllerBase
 {
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");

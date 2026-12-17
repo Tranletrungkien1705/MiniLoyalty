@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using MiniLoyalty.Services;
 
 namespace MiniLoyalty.Controllers;
@@ -7,6 +8,7 @@ namespace MiniLoyalty.Controllers;
 /// Controller cổng thông tin hệ thống, giới thiệu &amp; liên hệ hỗ trợ (Pure JSON API cho React SPA).
 /// </summary>
 [ApiController]
+[Authorize]
 public class HomeController(ISystemInfoService sysInfo) : ControllerBase
 {
     /// <summary>

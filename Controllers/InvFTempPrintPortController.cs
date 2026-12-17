@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 InvFTempPrintController.cs &amp; MasterData.cs:45306-46050 — InvF_TempPrint &amp; Mst_TempPrintType
 /// (WA_InvF_TempPrint_Get + Save partial PUT anti-wipe + Delete).
 /// </summary>
+[Authorize]
 public class InvFTempPrintController(AppDbContext db) : ControllerBase
 {
 
@@ -90,7 +92,7 @@ public class InvFTempPrintController(AppDbContext db) : ControllerBase
                 (x.NNTName != null && EF.Functions.Like(x.NNTName.ToLower(), pat, "\\")));
         }
 
-        var rows = await q.OrderByDescending(x => x.IF_TempPrintNo).ToListAsync();
+        var rows = await q.OrderByDescending(x => x.IF_TempPrintNo).AsNoTracking().ToListAsync();
         var types = await db.MstTempPrintTypes.AsNoTracking().ToListAsync();
         var typeNames = types.ToDictionary(t => t.TempPrintType, t => t.TempPrintName, StringComparer.OrdinalIgnoreCase);
 

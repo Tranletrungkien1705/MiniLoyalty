@@ -146,8 +146,9 @@ export default function MemberDetailDrawer({ member, initialTab = 'info', onClos
       } else {
         setCardDetail(null)
       }
-    } catch {
+    } catch (err) {
       // Giữ thông tin từ member row nếu chưa có thẻ
+      console.warn('[VinaCore] Không thể tải chi tiết thẻ hội viên:', err?.message || err)
     } finally {
       setLoadingMain(false)
     }

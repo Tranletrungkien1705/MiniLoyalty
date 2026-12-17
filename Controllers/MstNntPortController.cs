@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstNNTController.cs — Mst_NNT (đủ 18 Biz actions từ 11.BackEnd/MstNNTController.cs
 /// → Master.cs &amp; Master.1.cs LIVE, kèm thuật toán phân cấp cây BU Mst_NNT_UpdBU).
 /// </summary>
+[Authorize]
 public class MstNNTController(AppDbContext db) : ControllerBase
 {
 
@@ -156,7 +158,7 @@ public class MstNNTController(AppDbContext db) : ControllerBase
 
         var q = ApplyNntFilter(req);
         var myCount = await q.CountAsync();
-        var rows = await q.OrderBy(x => x.MST).Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+        var rows = await q.OrderBy(x => x.MST).Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
 
         return Ok(new
         {
@@ -176,7 +178,7 @@ public class MstNNTController(AppDbContext db) : ControllerBase
 
         var q = ApplyNntFilter(req);
         var itemCount = await q.CountAsync();
-        var rows = await q.OrderBy(x => x.MST).Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+        var rows = await q.OrderBy(x => x.MST).Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var pageCount = pageSize == 0 ? 0 : (itemCount + pageSize - 1) / pageSize;
 
         return Ok(new

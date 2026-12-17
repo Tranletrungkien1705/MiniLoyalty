@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 SysAccessController.cs &amp; System.cs:514-1365 — Sys_Access
 /// (WA_Sys_Access_Get / WA_Sys_Access_Save + anti-wipe Scoped=true + transaction).
 /// </summary>
+[Authorize]
 public class SysAccessController(AppDbContext db) : ControllerBase
 {
 
@@ -62,7 +64,7 @@ public class SysAccessController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.GroupCode).ThenBy(x => x.ObjectCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
 
         var oCodes = rows.Select(r => r.ObjectCode).Distinct().ToList();
         var oMap = await db.SysObjects.AsNoTracking()

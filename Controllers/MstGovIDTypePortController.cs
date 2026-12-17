@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstGovIDTypeController.cs &amp; Master.cs:32284-32600 — Mst_GovIDType
 /// (WA_Mst_GovIDType_Get + WebAPI Search/GetByGovIDType/GetAllActive/Create/Update/Delete + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
+[Authorize]
 public class MstGovIDTypeController(AppDbContext db) : ControllerBase
 {
 
@@ -74,7 +76,7 @@ public class MstGovIDTypeController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.GovIDType)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var projected = rows.Select(Project).ToList();
 
         return Ok(new

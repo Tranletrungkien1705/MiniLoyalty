@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MapUserInNotifyTypeController.cs &amp; Master.cs:37689-40138 — Map_UserInNotifyType, Mst_ManageNotify &amp; Mst_NotifyType
 /// (WA_Map_UserInNotifyType_Get / WA_Map_UserInNotifyType_Save hỗ trợ uncheck-all &amp; chống wipe user ẩn / WA_Mst_ManageNotify_Create).
 /// </summary>
+[Authorize]
 public class MapUserInNotifyTypeController(AppDbContext db) : ControllerBase
 {
 
@@ -54,7 +56,7 @@ public class MapUserInNotifyTypeController(AppDbContext db) : ControllerBase
                 EF.Functions.Like(x.NotifyType.ToLower(), pat, "\\"));
         }
 
-        var rows = await q.OrderBy(x => x.UserCode).ThenBy(x => x.NotifyType).ToListAsync();
+        var rows = await q.OrderBy(x => x.UserCode).ThenBy(x => x.NotifyType).AsNoTracking().ToListAsync();
         var notifyTypes = await db.MstNotifyTypes.AsNoTracking().OrderBy(x => x.NotifyType).ToListAsync();
         var manageUsers = await db.MstManageNotifies.AsNoTracking().OrderBy(x => x.UserCode).ToListAsync();
 

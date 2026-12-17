@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -12,6 +13,7 @@ namespace MiniLoyalty.Controllers;
 /// GetByUserCode, GetByMST, CheckUserExistAccCenter, GetForCurrentUser, GetAllActive,
 /// Create, CreateCP, Update, Delete, DeleteMultiple, Import, Export, ExportTemplate).
 /// </summary>
+[Authorize]
 public class SysUserController(AppDbContext db) : ControllerBase
 {
 
@@ -118,7 +120,7 @@ public class SysUserController(AppDbContext db) : ControllerBase
         var items = await q.OrderBy(x => x.UserCode)
             .Skip(pageIndex * pageSize)
             .Take(pageSize)
-            .ToListAsync();
+            .AsNoTracking().ToListAsync();
         var pageCount = itemCount == 0 ? 0 : (int)Math.Ceiling((double)itemCount / pageSize);
 
         return Ok(new
@@ -513,7 +515,7 @@ public class SysUserController(AppDbContext db) : ControllerBase
      HttpGet("/Sys_User/Export"), HttpPost("/Sys_User/Export")]
     public async Task<IActionResult> Export([FromQuery] string? OrgID = null, [FromQuery] string? KeyWord = null, [FromQuery] string? FlagActive = null)
     {
-        var list = await ApplySearchFilter(OrgID, KeyWord, FlagActive).OrderBy(x => x.UserCode).ToListAsync();
+        var list = await ApplySearchFilter(OrgID, KeyWord, FlagActive).OrderBy(x => x.UserCode).AsNoTracking().ToListAsync();
         if (list.Count == 0)
             return BadRequest(new { Success = false, Message = "Không có dữ liệu" });
 

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstDistrictController.cs &amp; Master.cs:1729-2450 — Mst_District
 /// (WA_Mst_District_Get / WA_Mst_District_Create / WA_Mst_District_Update / WA_Mst_District_Delete + partial PUT Ft_Cols_Upd anti-wipe).
 /// </summary>
+[Authorize]
 public class MstDistrictController(AppDbContext db) : ControllerBase
 {
 
@@ -81,7 +83,7 @@ public class MstDistrictController(AppDbContext db) : ControllerBase
         var pageSize = req.Ft_PageSize <= 0 ? 50 : Math.Min(req.Ft_PageSize, 200);
         var pageIndex = Math.Max(0, req.Ft_PageIndex);
         var rows = await q.OrderBy(x => x.DistrictCode).ThenBy(x => x.ProvinceCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
 
         var pCodes = rows.Select(r => r.ProvinceCode).Distinct().ToList();
         var provMap = await db.MstProvinces.AsNoTracking()

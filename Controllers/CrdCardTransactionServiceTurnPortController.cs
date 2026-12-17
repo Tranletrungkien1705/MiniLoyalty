@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +12,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 CrdCardTransactionServiceTurnController.cs, Crd_CardTransactionServiceTurnController.cs &amp; Report.cs:12527-13010
 /// — Báo cáo giao dịch tính lượt dịch vụ (SERVICETURN) kết hợp đối chiếu tiêu điểm RO (POINTUSE) &amp; ngưỡng khả dụng kỳ trước.
 /// </summary>
+[Authorize]
 public class CrdCardTransactionServiceTurnController(AppDbContext db) : ControllerBase
 {
 
@@ -40,7 +42,7 @@ public class CrdCardTransactionServiceTurnController(AppDbContext db) : Controll
         if (req.AmountAvailPreviousTo.HasValue)
             svcQuery = svcQuery.Where(t => (t.AmountAvailPrevious ?? 0) <= req.AmountAvailPreviousTo.Value);
 
-        var svcList = await svcQuery.OrderByDescending(t => t.CreateDTimeUTC).ThenByDescending(t => t.AutoId).ToListAsync();
+        var svcList = await svcQuery.OrderByDescending(t => t.CreateDTimeUTC).ThenByDescending(t => t.AutoId).AsNoTracking().ToListAsync();
         var refNos = svcList.Select(t => t.RefNo).Distinct().ToList();
         var memberNos = svcList.Select(t => t.MemberNo).Distinct().ToList();
 

@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -10,6 +11,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 Prm_VoucherNewCarController.cs, Promotion.cs &amp; Promotion.Calc.cs — Prm_VoucherNewCar
 /// (Search, Get, GetByPrmVoucherCode, Save, Approve, Finish, Delete, Cancel, CalcPrm, Export).
 /// </summary>
+[Authorize]
 public class PrmVoucherNewCarController(AppDbContext db) : ControllerBase
 {
 
@@ -138,7 +140,7 @@ public class PrmVoucherNewCarController(AppDbContext db) : ControllerBase
 
         var q = ApplyFilter(req, today);
         var myCount = await q.CountAsync();
-        var rows = await q.OrderByDescending(x => x.CreateDTimeUTC).Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+        var rows = await q.OrderByDescending(x => x.CreateDTimeUTC).Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var codes = rows.Select(r => r.PrmVoucherCode).ToList();
         var dtls = await db.PrmVoucherNewCarDtls.AsNoTracking().Where(d => codes.Contains(d.PrmVoucherCode)).OrderBy(d => d.Idx).ToListAsync();
         var specs = await db.PrmVoucherNewCarSpecs.AsNoTracking().Where(s => codes.Contains(s.PrmVoucherCode)).OrderBy(s => s.Idx).ToListAsync();
@@ -165,7 +167,7 @@ public class PrmVoucherNewCarController(AppDbContext db) : ControllerBase
 
         var q = ApplyFilter(req, today);
         var itemCount = await q.CountAsync();
-        var rows = await q.OrderByDescending(x => x.CreateDTimeUTC).Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+        var rows = await q.OrderByDescending(x => x.CreateDTimeUTC).Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var pageCount = itemCount == 0 ? 0 : (int)Math.Ceiling((double)itemCount / pageSize);
 
         return Ok(new
@@ -549,7 +551,7 @@ public class PrmVoucherNewCarController(AppDbContext db) : ControllerBase
     public async Task<IActionResult> Export([FromQuery] PrmVoucherNewCarSearchReq req)
     {
         var today = Today();
-        var rows = await ApplyFilter(req, today).OrderByDescending(x => x.CreateDTimeUTC).ToListAsync();
+        var rows = await ApplyFilter(req, today).OrderByDescending(x => x.CreateDTimeUTC).AsNoTracking().ToListAsync();
         var sb = new StringBuilder();
         sb.AppendLine("Mã chương trình,Tên chương trình,Ngày tạo,Ngày hiệu lực từ,Ngày hiệu lực đến,Trạng thái chương trình,Trạng thái phê duyệt,Ngày duyệt,Người duyệt,Ngày giới hạn từ ngày giao xe");
         foreach (var x in rows)

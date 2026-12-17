@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +12,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 CrdMemberVoucherTransactionController.cs, Crd_MemberVoucherTransactionController.cs &amp; Transaction.cs
 /// — Trang chuyên biệt &amp; API tra cứu/báo cáo/kết xuất giao dịch tích/sử dụng voucher (VOUCHERXM/VOUCHERSD/VOUCHERTSN).
 /// </summary>
+[Authorize]
 public class CrdMemberVoucherTransactionController(AppDbContext db) : ControllerBase
 {
 
@@ -157,7 +159,7 @@ public class CrdMemberVoucherTransactionController(AppDbContext db) : Controller
     public async Task<IActionResult> Search([FromBody] MemberVoucherTxSearchReq? body = null, [FromQuery] MemberVoucherTxSearchReq? query = null)
     {
         var req = body ?? query ?? new MemberVoucherTxSearchReq();
-        var rows = await ApplySearchFilter(req).OrderByDescending(x => x.AutoId).Take(300).ToListAsync();
+        var rows = await ApplySearchFilter(req).OrderByDescending(x => x.AutoId).Take(300).AsNoTracking().ToListAsync();
         var projected = await ProjectRowsAsync(rows);
         return Ok(new
         {
@@ -183,7 +185,7 @@ public class CrdMemberVoucherTransactionController(AppDbContext db) : Controller
         if (string.IsNullOrWhiteSpace(req.CreateDTimeUTCTo))
             return BadRequest(new { Success = false, ErrorCode = "invalid_CreateDTimeUTCTo", ErrorMessage = "CreateDTimeUTCTo là bắt buộc." });
 
-        var rows = await ApplyReportFilter(req).OrderBy(x => x.AutoId).Take(500).ToListAsync();
+        var rows = await ApplyReportFilter(req).OrderBy(x => x.AutoId).Take(500).AsNoTracking().ToListAsync();
         var projected = await ProjectRowsAsync(rows);
         return Ok(new
         {
@@ -203,7 +205,7 @@ public class CrdMemberVoucherTransactionController(AppDbContext db) : Controller
         if (string.IsNullOrWhiteSpace(req.CreateDTimeUTCTo))
             return BadRequest(new { Success = false, ErrorCode = "invalid_CreateDTimeUTCTo", ErrorMessage = "CreateDTimeUTCTo là bắt buộc." });
 
-        var rows = await ApplyReportFilter(req).OrderBy(x => x.AutoId).ToListAsync();
+        var rows = await ApplyReportFilter(req).OrderBy(x => x.AutoId).AsNoTracking().ToListAsync();
         var projected = await ProjectRowsAsync(rows);
         var sb = new StringBuilder();
         sb.AppendLine("AutoId,RefNo,DLCode,DLName,MemberNo,MemberName,CardNo,CardTypeUse,CardTypeInit,DealPointType,PrmVoucherCode,PointChTotal,PointActualChTotal,PointVCRemain,PointExpiryDate,CreateDate,CreateDTimeUTC");

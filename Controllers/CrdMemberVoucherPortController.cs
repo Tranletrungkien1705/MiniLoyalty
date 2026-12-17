@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -11,6 +12,7 @@ namespace MiniLoyalty.Controllers;
 /// (WA_OSCarSv_Crd_MemberVoucher_Get, Issue/VOUCHERXM, Use/VOUCHERSD + RptPE_MemberVoucherDeCreaseInst,
 /// Search, Report, ExportRpt 15 cột chuẩn nguồn).
 /// </summary>
+[Authorize]
 public class CrdMemberVoucherController(AppDbContext db) : ControllerBase
 {
 
@@ -133,7 +135,7 @@ public class CrdMemberVoucherController(AppDbContext db) : ControllerBase
                 && string.Compare(v.PointExpireDate, today) > 0)
             .OrderBy(v => v.PointExpireDate)
             .ThenBy(v => v.VoucherNo)
-            .ToListAsync();
+            .AsNoTracking().ToListAsync();
 
         var projected = await ProjectVouchersAsync(list);
         return Ok(new
@@ -175,7 +177,7 @@ public class CrdMemberVoucherController(AppDbContext db) : ControllerBase
                 || EF.Functions.Like(v.MemberNo.ToLower(), pat, "\\"));
         }
 
-        var rows = await q.OrderByDescending(v => v.CreateDTimeUTC).ThenBy(v => v.VoucherNo).Take(200).ToListAsync();
+        var rows = await q.OrderByDescending(v => v.CreateDTimeUTC).ThenBy(v => v.VoucherNo).Take(200).AsNoTracking().ToListAsync();
         var projected = await ProjectVouchersAsync(rows);
         return Ok(new
         {
@@ -333,7 +335,7 @@ public class CrdMemberVoucherController(AppDbContext db) : ControllerBase
             q = q.Where(m => m.DLCodeRegis == dl);
         }
 
-        var members = await q.Take(200).ToListAsync();
+        var members = await q.Take(200).AsNoTracking().ToListAsync();
         if (members.Count == 0)
             return BadRequest(new { Success = false, Message = "Không có hội viên hợp lệ khớp điều kiện phát hành." });
 
@@ -673,7 +675,7 @@ public class CrdMemberVoucherController(AppDbContext db) : ControllerBase
         if (string.IsNullOrWhiteSpace(req.CreateDTimeUTCTo))
             return BadRequest(new { Success = false, ErrorCode = "invalid_CreateDTimeUTCTo", Message = "invalid_CreateDTimeUTCTo" });
 
-        var rows = await ApplyReportFilter(req).OrderBy(x => x.AutoId).Take(500).ToListAsync();
+        var rows = await ApplyReportFilter(req).OrderBy(x => x.AutoId).Take(500).AsNoTracking().ToListAsync();
         var projected = await ProjectVoucherTxAsync(rows);
         return Ok(new
         {
@@ -695,7 +697,7 @@ public class CrdMemberVoucherController(AppDbContext db) : ControllerBase
         if (string.IsNullOrWhiteSpace(req.CreateDTimeUTCTo))
             return BadRequest(new { Success = false, ErrorCode = "invalid_CreateDTimeUTCTo", Message = "invalid_CreateDTimeUTCTo" });
 
-        var rows = await ApplyReportFilter(req).OrderBy(x => x.AutoId).ToListAsync();
+        var rows = await ApplyReportFilter(req).OrderBy(x => x.AutoId).AsNoTracking().ToListAsync();
         if (rows.Count == 0)
             return BadRequest(new { Success = false, Message = "Không có dữ liệu" });
 

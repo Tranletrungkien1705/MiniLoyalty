@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstAreaController.cs &amp; Master.1.cs:172-1032 — Mst_Area
 /// (WA_Mst_Area_Get / WA_Mst_Area_Save chống self-cycle &amp; ancestor-cycle parent + partial PUT anti-wipe).
 /// </summary>
+[Authorize]
 public class MstAreaController(AppDbContext db) : ControllerBase
 {
 
@@ -136,7 +138,7 @@ public class MstAreaController(AppDbContext db) : ControllerBase
                 (x.AreaDesc != null && EF.Functions.Like(x.AreaDesc.ToLower(), pat, "\\")));
         }
 
-        var rows = await q.OrderBy(x => x.OrgID).ThenBy(x => x.AreaLevel).ThenBy(x => x.AreaCode).ToListAsync();
+        var rows = await q.OrderBy(x => x.OrgID).ThenBy(x => x.AreaLevel).ThenBy(x => x.AreaCode).AsNoTracking().ToListAsync();
         return Ok(new
         {
             Success = true,

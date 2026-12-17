@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -10,6 +11,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MstCustomerGroupController.cs — Mst_CustomerGroup (WA_Mst_CustomerGroup_Get,
 /// WA_Mst_CustomerGroup_Save gồm Upsert partial-update + phân cấp BU + Delete cascade sang Mst_CustomerGroupImages).
 /// </summary>
+[Authorize]
 public class MstCustomerGroupController(AppDbContext db) : ControllerBase
 {
 
@@ -127,7 +129,7 @@ public class MstCustomerGroupController(AppDbContext db) : ControllerBase
         var q = ApplyGroupFilter(req);
         var myCount = await q.CountAsync();
         var rows = await q.OrderBy(x => x.CustomerGrpLevel).ThenBy(x => x.CustomerGrpCode)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var pageCount = myCount == 0 ? 0 : (int)Math.Ceiling((double)myCount / pageSize);
 
         var codes = rows.Select(r => r.CustomerGrpCode).ToList();
@@ -376,7 +378,7 @@ public class MstCustomerGroupController(AppDbContext db) : ControllerBase
     [HttpGet("/api/mst-customer-group/export")]
     public async Task<IActionResult> Export([FromQuery] MstCustomerGroupSearchReq query)
     {
-        var rows = await ApplyGroupFilter(query).OrderBy(x => x.CustomerGrpLevel).ThenBy(x => x.CustomerGrpCode).ToListAsync();
+        var rows = await ApplyGroupFilter(query).OrderBy(x => x.CustomerGrpLevel).ThenBy(x => x.CustomerGrpCode).AsNoTracking().ToListAsync();
         var sb = new StringBuilder();
         sb.AppendLine("OrgID,CustomerGrpCode,CustomerGrpCodeParent,CustomerGrpLevel,CustomerGrpBUCode,CustomerGrpName,CustomerGrpDesc,FlagActive,LogLUDTimeUTC");
         foreach (var r in rows)

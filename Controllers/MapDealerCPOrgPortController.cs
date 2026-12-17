@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 MapDealerCPOrgController.cs &amp; Master.Loyalty.cs:4502-5250 — Map_DealerCP_Org
 /// (WA_Map_DealerCP_Org_Get / WA_Map_DealerCP_Org_Save + partial PUT anti-wipe + Delete).
 /// </summary>
+[Authorize]
 public class MapDealerCPOrgController(AppDbContext db) : ControllerBase
 {
 
@@ -54,7 +56,7 @@ public class MapDealerCPOrgController(AppDbContext db) : ControllerBase
                 EF.Functions.Like(x.OrgID.ToLower(), pat, "\\"));
         }
 
-        var rows = await q.OrderByDescending(x => x.LogLUDTimeUTC).ThenBy(x => x.DLCPCode).ToListAsync();
+        var rows = await q.OrderByDescending(x => x.LogLUDTimeUTC).ThenBy(x => x.DLCPCode).AsNoTracking().ToListAsync();
 
         // Multi-org safe lookup (chống trùng key khi nhiều bản ghi)
         var nntMap = (await db.MstNnts.AsNoTracking().ToListAsync())

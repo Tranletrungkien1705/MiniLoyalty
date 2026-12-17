@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +12,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 CrdMemberDiscountTransactionController.cs, Crd_MemberDiscountTransactionController.cs &amp; Transaction.cs:5057-5631
 /// — Tra cứu &amp; kết xuất sổ cái giao dịch chiết khấu dịch vụ (DISCOUNTRO).
 /// </summary>
+[Authorize]
 public class CrdMemberDiscountTransactionController(AppDbContext db) : ControllerBase
 {
 
@@ -88,7 +90,7 @@ public class CrdMemberDiscountTransactionController(AppDbContext db) : Controlle
         if (req.PointChTotalTo.HasValue)
             q = q.Where(x => (x.PointChTotal ?? 0) <= req.PointChTotalTo.Value);
 
-        var items = await q.OrderByDescending(x => x.CreateDate).ThenByDescending(x => x.AutoId).ToListAsync();
+        var items = await q.OrderByDescending(x => x.CreateDate).ThenByDescending(x => x.AutoId).AsNoTracking().ToListAsync();
         var memberNos = items.Select(x => x.MemberNo).Distinct().ToList();
 
         var memberRows = await db.CrdMembers.AsNoTracking()

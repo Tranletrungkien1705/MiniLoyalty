@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -11,6 +12,7 @@ namespace MiniLoyalty.Controllers;
 /// Rpt_PeriodSummaryDtl_01, Rpt_PeriodSummary_Transaction, Rpt_PeriodSummary_TransactionExceptionally,
 /// RptPE_CrdTransationDeCreaseInstPeriodDtl (đủ 14 actions báo cáo đối soát &amp; xuất CSV/PDF).
 /// </summary>
+[Authorize]
 public class RptPeriodSummaryController(AppDbContext db) : ControllerBase
 {
 
@@ -144,13 +146,13 @@ public class RptPeriodSummaryController(AppDbContext db) : ControllerBase
     public async Task<IActionResult> Search([FromQuery] string? DLCPCode = null, [FromQuery] string? PeriodMonth = null)
     {
         var listSummary = await QuerySummary(DLCPCode, PeriodMonth)
-            .OrderByDescending(x => x.PeriodMonth).ThenBy(x => x.DLCPCode).ToListAsync();
+            .OrderByDescending(x => x.PeriodMonth).ThenBy(x => x.DLCPCode).AsNoTracking().ToListAsync();
         var listDtl = await QueryDtl(DLCPCode, PeriodMonth)
             .OrderByDescending(x => x.PeriodMonthDay).ThenBy(x => x.DLCPCode).ToListAsync();
         var listTx = await QueryTransaction(DLCPCode, PeriodMonth)
             .OrderByDescending(x => x.AutoID).ToListAsync();
         var listExc = await QueryTransactionExceptionally(PeriodMonth, DLCPCode)
-            .OrderByDescending(x => x.AutoID).ToListAsync();
+            .OrderByDescending(x => x.AutoID).AsNoTracking().ToListAsync();
 
         return Ok(new
         {
@@ -174,7 +176,7 @@ public class RptPeriodSummaryController(AppDbContext db) : ControllerBase
     public async Task<IActionResult> SearchDetail([FromQuery] string? DLCPCode = null, [FromQuery] string? PeriodMonth = null)
     {
         var list = await QueryDtl(DLCPCode, PeriodMonth)
-            .OrderByDescending(x => x.PeriodMonthDay).ThenBy(x => x.DLCPCode).ToListAsync();
+            .OrderByDescending(x => x.PeriodMonthDay).ThenBy(x => x.DLCPCode).AsNoTracking().ToListAsync();
         return Ok(new
         {
             Success = true,
@@ -191,7 +193,7 @@ public class RptPeriodSummaryController(AppDbContext db) : ControllerBase
     public async Task<IActionResult> SearchDetail01([FromQuery] string? DLCPCode = null, [FromQuery] string? PeriodMonth = null)
     {
         var list = await QueryDtl01(DLCPCode, PeriodMonth)
-            .OrderByDescending(x => x.PeriodMonthDay).ThenBy(x => x.DLCPCode).ToListAsync();
+            .OrderByDescending(x => x.PeriodMonthDay).ThenBy(x => x.DLCPCode).AsNoTracking().ToListAsync();
         return Ok(new
         {
             Success = true,
@@ -208,7 +210,7 @@ public class RptPeriodSummaryController(AppDbContext db) : ControllerBase
     public async Task<IActionResult> SearchTransaction([FromQuery] string? DLCPCode = null, [FromQuery] string? PeriodMonth = null)
     {
         var list = await QueryTransaction(DLCPCode, PeriodMonth)
-            .OrderByDescending(x => x.AutoID).ToListAsync();
+            .OrderByDescending(x => x.AutoID).AsNoTracking().ToListAsync();
         return Ok(new
         {
             Success = true,
@@ -228,7 +230,7 @@ public class RptPeriodSummaryController(AppDbContext db) : ControllerBase
                 PeriodMonth,
                 DLCodeExceptionally,
                 "INTRODUCTION,CONSUMPTION,BIRTHDAY,SALES,POINTUSE")
-            .OrderByDescending(x => x.AutoID).ToListAsync();
+            .OrderByDescending(x => x.AutoID).AsNoTracking().ToListAsync();
         return Ok(new
         {
             Success = true,
@@ -261,7 +263,7 @@ public class RptPeriodSummaryController(AppDbContext db) : ControllerBase
         if (!string.IsNullOrWhiteSpace(dtTo))
             q = q.Where(x => string.Compare(x.CreateDTimeUTC, dtTo) <= 0);
 
-        var rows = await q.OrderByDescending(x => x.AutoId).ToListAsync();
+        var rows = await q.OrderByDescending(x => x.AutoId).AsNoTracking().ToListAsync();
         if (rows.Count == 0) return [];
 
         var memberNos = rows.Select(r => r.MemberNo).Distinct().ToList();
@@ -350,7 +352,7 @@ public class RptPeriodSummaryController(AppDbContext db) : ControllerBase
         if (!string.IsNullOrWhiteSpace(dTo))
             q = q.Where(x => x.CreateDateUTCDC != null && string.Compare(x.CreateDateUTCDC, dTo) <= 0);
 
-        var list = await q.OrderByDescending(x => x.CreateDateUTCDC).ThenBy(x => x.RptPEPDCInstNo).ToListAsync();
+        var list = await q.OrderByDescending(x => x.CreateDateUTCDC).ThenBy(x => x.RptPEPDCInstNo).AsNoTracking().ToListAsync();
         return Ok(new
         {
             Success = true,
@@ -366,7 +368,7 @@ public class RptPeriodSummaryController(AppDbContext db) : ControllerBase
      HttpGet("/Rpt_PeriodSummary/ExportExcelRpt"), HttpPost("/Rpt_PeriodSummary/ExportExcelRpt")]
     public async Task<IActionResult> ExportExcelRpt([FromQuery] string? DLCPCode = null, [FromQuery] string? PeriodMonth = null)
     {
-        var list = await QuerySummary(DLCPCode, PeriodMonth).OrderByDescending(x => x.PeriodMonth).ThenBy(x => x.DLCPCode).ToListAsync();
+        var list = await QuerySummary(DLCPCode, PeriodMonth).OrderByDescending(x => x.PeriodMonth).ThenBy(x => x.DLCPCode).AsNoTracking().ToListAsync();
         if (list.Count == 0) return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Rpt_PeriodSummary_NoData, Message = "Không có dữ liệu" });
 
         var sb = new StringBuilder();
@@ -386,7 +388,7 @@ public class RptPeriodSummaryController(AppDbContext db) : ControllerBase
      HttpGet("/Rpt_PeriodSummary/ExportExcelRptDtl"), HttpPost("/Rpt_PeriodSummary/ExportExcelRptDtl")]
     public async Task<IActionResult> ExportExcelRptDtl([FromQuery] string? DLCPCode = null, [FromQuery] string? PeriodMonth = null, [FromQuery] string? DLCodeExceptionally = null)
     {
-        var dtl = await QueryDtl(DLCPCode, PeriodMonth).OrderByDescending(x => x.PeriodMonthDay).ToListAsync();
+        var dtl = await QueryDtl(DLCPCode, PeriodMonth).OrderByDescending(x => x.PeriodMonthDay).AsNoTracking().ToListAsync();
         var sb = new StringBuilder();
         sb.AppendLine("Ngày giao dịch,Mã đại lý,Số điểm HV tích tại ĐL trong kỳ,Số điểm HV sử dụng tại ĐL trong kỳ,Số điểm ĐL chuyển vào quỹ HV vì đặc cách HV,Số điểm ĐL được nhận từ quỹ HV theo HV đặc cách của ĐL khác,Tổng số điểm ĐL chuyển vào quỹ HV,Tổng số điểm quỹ HV chuyển cho ĐL,Tổng số điểm hết hiệu lực của tháng đối soát,Tổng số điểm hết hiệu lực lũy kế năm tính đến tháng đối soát,Điểm tiêu dùng của hội viên hủy trong tháng đối soát,Số điểm ĐL chuyển vào quỹ HV theo DV ưu đãi do Bán hạng HV từ ĐL khác,Số điểm ĐL nhận được từ quỹ HV theo DV ưu đãi do Bán hạng HV từ ĐL khác");
         foreach (var r in dtl)
@@ -404,7 +406,7 @@ public class RptPeriodSummaryController(AppDbContext db) : ControllerBase
      HttpGet("/Rpt_PeriodSummary/ExportExcelRptDtl_New20230317"), HttpPost("/Rpt_PeriodSummary/ExportExcelRptDtl_New20230317")]
     public async Task<IActionResult> ExportExcelRptDtl_New20230317([FromQuery] string? DLCPCode = null, [FromQuery] string? PeriodMonth = null, [FromQuery] string? DLCodeExceptionally = null)
     {
-        var dtl01 = await QueryDtl01(DLCPCode, PeriodMonth).OrderByDescending(x => x.PeriodMonthDay).ToListAsync();
+        var dtl01 = await QueryDtl01(DLCPCode, PeriodMonth).OrderByDescending(x => x.PeriodMonthDay).AsNoTracking().ToListAsync();
         var sb = new StringBuilder();
         sb.AppendLine("Ngày giao dịch,Mã đại lý,Điểm tích DV tại ĐL,Điểm tích ngoài DV tại ĐL,Tổng điểm tích,Điểm tiêu từ DV tại ĐL,Điểm tiêu ngoài DV tại ĐL,Điểm tiêu từ ĐL khác,Điểm tiêu từ HTV (KMDV),Điểm tiêu từ HTV (KMBH),Điểm tiêu từ HTV (KMMT),Tổng điểm tiêu ĐL,Chuyển quỹ vì đặc cách,Chuyển quỹ vì bán hạng,Chuyển quỹ DV ưu đãi,Nhận từ đặc cách ĐL khác,Nhận từ bán hạng ĐL khác,Nhận DV ưu đãi ĐL khác,Tổng ĐL chuyển vào quỹ HV,Tổng quỹ HV chuyển cho ĐL,Kết quả đối soát,Điểm hết HL tháng,Điểm hết hạn hủy thẻ,Điểm hết HL lũy kế năm");
         foreach (var r in dtl01)
@@ -424,7 +426,7 @@ public class RptPeriodSummaryController(AppDbContext db) : ControllerBase
      HttpGet("/Rpt_PeriodSummary/ExportExcelTransaction"), HttpPost("/Rpt_PeriodSummary/ExportExcelTransaction")]
     public async Task<IActionResult> ExportExcelTransaction([FromQuery] string? DLCPCode = null, [FromQuery] string? PeriodMonth = null)
     {
-        var list = await QueryTransaction(DLCPCode, PeriodMonth).OrderByDescending(x => x.AutoID).ToListAsync();
+        var list = await QueryTransaction(DLCPCode, PeriodMonth).OrderByDescending(x => x.AutoID).AsNoTracking().ToListAsync();
         if (list.Count == 0) return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Rpt_PeriodSummary_NoData, Message = "Không có dữ liệu" });
 
         var sb = new StringBuilder();
@@ -471,7 +473,7 @@ public class RptPeriodSummaryController(AppDbContext db) : ControllerBase
      HttpGet("/Rpt_PeriodSummary/ExportExcelTransactionExceptionally"), HttpPost("/Rpt_PeriodSummary/ExportExcelTransactionExceptionally")]
     public async Task<IActionResult> ExportExcelTransactionExceptionally([FromQuery] string? PeriodMonth = null, [FromQuery] string? DLCodeExceptionally = null)
     {
-        var list = await QueryTransactionExceptionally(PeriodMonth, DLCodeExceptionally).OrderByDescending(x => x.AutoID).ToListAsync();
+        var list = await QueryTransactionExceptionally(PeriodMonth, DLCodeExceptionally).OrderByDescending(x => x.AutoID).AsNoTracking().ToListAsync();
         if (list.Count == 0) return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Rpt_PeriodSummary_NoData, Message = "Không có dữ liệu" });
 
         var sb = new StringBuilder();
@@ -495,7 +497,7 @@ public class RptPeriodSummaryController(AppDbContext db) : ControllerBase
      HttpGet("/Rpt_PeriodSummary/PrintPDFRptDtl"), HttpPost("/Rpt_PeriodSummary/PrintPDFRptDtl")]
     public async Task<IActionResult> PrintPDFRptDtl([FromQuery] string? DLCPCode = null, [FromQuery] string? PeriodMonth = null)
     {
-        var list = await QueryDtl(DLCPCode, PeriodMonth).OrderBy(x => x.PeriodMonthDay).ToListAsync();
+        var list = await QueryDtl(DLCPCode, PeriodMonth).OrderBy(x => x.PeriodMonthDay).AsNoTracking().ToListAsync();
         if (list.Count == 0)
             return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Rpt_PeriodSummaryDtl_Invalid, Message = "invalid_Rpt_PeriodSummaryDtl" });
 

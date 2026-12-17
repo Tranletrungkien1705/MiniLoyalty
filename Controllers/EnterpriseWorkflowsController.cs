@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -9,6 +10,7 @@ namespace MiniLoyalty.Controllers;
 
 [ApiController]
 [Produces("application/json")]
+[Authorize]
 public class EnterpriseWorkflowsController(AppDbContext db, IFifoPointExpiryService fifoSvc) : ControllerBase
 {
     private static DateTime VnNow() => DateTime.UtcNow.AddHours(7);
@@ -121,7 +123,7 @@ public class EnterpriseWorkflowsController(AppDbContext db, IFifoPointExpiryServ
         var items = await q.OrderByDescending(x => x.AdjId)
             .Skip((p - 1) * ps)
             .Take(ps)
-            .ToListAsync(ct);
+            .AsNoTracking().ToListAsync(ct);
         return Ok(new { Success = true, Total = total, Page = p, PageSize = ps, Items = items });
     }
 
@@ -203,7 +205,7 @@ public class EnterpriseWorkflowsController(AppDbContext db, IFifoPointExpiryServ
 
         var roTxs = await db.CrdCardTransactions
             .Where(t => t.RefNo == ro.DealSerRONo && t.IsReversed != "1")
-            .ToListAsync(ct);
+            .AsNoTracking().ToListAsync(ct);
 
         double netPointDelta = 0;
         double netAmountDelta = 0;

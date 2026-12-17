@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +12,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 Crd_CardRankController.cs — Crd_CardRank (Search/CalcRank theo luật 20260810,
 /// SearchForMember, ApproveRankKeep, ApproveRankDown, ApproveRankUp, Export + quản lý Mst_RankPolicy).
 /// </summary>
+[Authorize]
 public class CrdCardRankController(AppDbContext db) : ControllerBase
 {
 
@@ -255,7 +257,7 @@ public class CrdCardRankController(AppDbContext db) : ControllerBase
             aq = aq.Where(a => string.Compare(a.CreateDTimeUTC, d) <= 0);
         }
 
-        var befores = await bq.ToListAsync();
+        var befores = await bq.AsNoTracking().ToListAsync();
         var afters = await aq.ToListAsync();
 
         IEnumerable<string> rankNos;

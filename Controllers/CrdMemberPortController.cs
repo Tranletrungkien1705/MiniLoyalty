@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +12,7 @@ namespace MiniLoyalty.Controllers;
 /// port 1:1 Crd_MemberController.cs — Crd_Member (17 WebAPI actions từ 13.ClientGate/Crd_MemberController.cs
 /// kết hợp 16 Biz actions từ 11.BackEnd/CrdMemberController.cs → Card.cs LIVE + Transaction.cs).
 /// </summary>
+[Authorize]
 public class CrdMemberController(AppDbContext db) : ControllerBase
 {
     // --- MVC View ---
@@ -1296,7 +1298,7 @@ public class CrdMemberController(AppDbContext db) : ControllerBase
         if (entity == null)
             return NotFound(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_CheckDB_MemberNotFound, Message = $"Không tìm thấy hội viên {req.MemberNo}." });
 
-        var txs = await db.CrdCardTransactions.Where(t => t.MemberNo == entity.MemberNo).ToListAsync();
+        var txs = await db.CrdCardTransactions.Where(t => t.MemberNo == entity.MemberNo).AsNoTracking().ToListAsync();
         var sumPoint = txs.Sum(t => t.PointChTotal ?? 0);
         var sumAmount = txs.Sum(t => t.AmountChTotal ?? 0);
         var sumVisit = txs.Sum(t => t.QtyVisitChTotal ?? 0);

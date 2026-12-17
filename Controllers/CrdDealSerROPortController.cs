@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
@@ -11,6 +12,7 @@ namespace MiniLoyalty.Controllers;
 /// — Tra cứu báo giá RO, tính toán thử Calc (điểm tích, xét hạng, chiết khấu, lượt DV, voucher)
 ///   và quyết toán Add (lưu RO/Dtl/Voucher, sinh Crd_CardTransaction, Crd_MemberVoucherTransaction, Crd_MemberDiscountTransaction, nâng hạng thẻ).
 /// </summary>
+[Authorize]
 public class CrdDealSerROController(AppDbContext db) : ControllerBase
 {
 
@@ -43,7 +45,7 @@ public class CrdDealSerROController(AppDbContext db) : ControllerBase
             q = q.Where(x => string.Compare(x.CreateDTimeUTC, to) <= 0);
         }
 
-        var list = await q.OrderByDescending(x => x.CreateDTimeUTC).ThenBy(x => x.DealSerRONo).ToListAsync();
+        var list = await q.OrderByDescending(x => x.CreateDTimeUTC).ThenBy(x => x.DealSerRONo).AsNoTracking().ToListAsync();
         var roNos = list.Select(x => x.DealSerRONo).ToList();
         var dtls = await db.CrdDealSerRoDtls.AsNoTracking()
             .Where(d => roNos.Contains(d.DealSerRONo))

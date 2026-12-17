@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,7 @@ namespace MiniLoyalty.Controllers;
 /// (đủ 12 actions: Search, GetCountNewRequest, GetByRequestNo, GetHistoryByMember, GetMemberColumnChange,
 /// Save, Add, Delete, Reject, Approve, Finish + side-effect cập nhật Crd_Member, Export).
 /// </summary>
+[Authorize]
 public class CrdMemberChangeInfoController(AppDbContext db) : ControllerBase
 {
 
@@ -176,7 +178,7 @@ public class CrdMemberChangeInfoController(AppDbContext db) : ControllerBase
         var q = await BuildSearchQueryAsync(DLCPCode, MemberNo, CreateDTimeUTCFrom, CreateDTimeUTCTo, RequestNo, RequestStatus, CarNo, FinishDTimeUTCFrom, FinishDTimeUTCTo);
         var itemCount = await q.CountAsync();
         var raw = await q.OrderByDescending(x => x.CreateDTimeUTC).ThenByDescending(x => x.RequestNo)
-            .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
+            .Skip(pageIndex * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         var list = await ProjectRequestsAsync(raw);
         var pageCount = itemCount == 0 ? 0 : (int)Math.Ceiling((double)itemCount / pageSize);
 
@@ -267,7 +269,7 @@ public class CrdMemberChangeInfoController(AppDbContext db) : ControllerBase
         if (!string.IsNullOrWhiteSpace(fTo))
             q = q.Where(x => x.FinishDTimeUTC != null && string.Compare(x.FinishDTimeUTC, fTo) <= 0);
 
-        var raw = await q.OrderByDescending(x => x.FinishDTimeUTC).ToListAsync();
+        var raw = await q.OrderByDescending(x => x.FinishDTimeUTC).AsNoTracking().ToListAsync();
         var heads = await ProjectRequestsAsync(raw);
         var reqNos = raw.Select(r => r.RequestNo).ToList();
         var dtls = reqNos.Count == 0
@@ -803,7 +805,7 @@ public class CrdMemberChangeInfoController(AppDbContext db) : ControllerBase
         [FromQuery] string? FinishDTimeUTCTo = null)
     {
         var q = await BuildSearchQueryAsync(DLCPCode, MemberNo, CreateDTimeUTCFrom, CreateDTimeUTCTo, RequestNo, RequestStatus, CarNo, FinishDTimeUTCFrom, FinishDTimeUTCTo);
-        var raw = await q.OrderByDescending(x => x.CreateDTimeUTC).ToListAsync();
+        var raw = await q.OrderByDescending(x => x.CreateDTimeUTC).AsNoTracking().ToListAsync();
         if (raw.Count == 0)
             return BadRequest(new { Success = false, Message = "Không có dữ liệu" });
 
