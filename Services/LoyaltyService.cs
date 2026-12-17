@@ -27,7 +27,7 @@ public class LoyaltyService(AppDbContext db) : ILoyaltyService
 
     public async Task<List<Member>> MembersAsync(string? q, int? rankId)
     {
-        var query = db.Members.Include(m => m.RankTier).AsQueryable();
+        var query = db.Members.AsNoTracking().Include(m => m.RankTier).AsQueryable();
         if (rankId.HasValue) query = query.Where(m => m.RankTierId == rankId.Value);
         if (!string.IsNullOrWhiteSpace(q))
         {
@@ -63,7 +63,7 @@ public class LoyaltyService(AppDbContext db) : ILoyaltyService
 
     public async Task<int> CreateAsync(Member m)
     {
-        var count = await db.Members.CountAsync();
+        var count = await db.Members.AsNoTracking().CountAsync();
         m.Code = $"HV{DateTime.Now:yy}{count + 1:D5}";
         m.RankTierId = (await LowestRankAsync()).Id;
         db.Members.Add(m);
@@ -158,13 +158,13 @@ public class LoyaltyService(AppDbContext db) : ILoyaltyService
         return (true, $"Đã đổi \"{r.Name}\" (-{r.PointCost} điểm).");
     }
 
-    public Task<List<RankTier>> RanksAsync() => db.RankTiers.OrderBy(t => t.SortOrder).ToListAsync();
+    public Task<List<RankTier>> RanksAsync() => db.RankTiers.AsNoTracking().OrderBy(t => t.SortOrder).ToListAsync();
     public Task<List<Reward>> RewardsAsync(bool activeOnly = true) =>
         (activeOnly ? db.Rewards.Where(r => r.IsActive) : db.Rewards).OrderBy(r => r.PointCost).ToListAsync();
 
     public async Task<LoyaltyDash> DashboardAsync()
     {
-        var members = await db.Members.Include(m => m.RankTier).ToListAsync();
+        var members = await db.Members.AsNoTracking().Include(m => m.RankTier).ToListAsync();
         var byRank = members.GroupBy(m => m.RankTier!)
             .OrderBy(g => g.Key.SortOrder)
             .Select(g => (g.Key.Name, g.Key.ColorHex, g.Count())).ToList();
@@ -176,7 +176,7 @@ public class LoyaltyService(AppDbContext db) : ILoyaltyService
 
     private async Task RecomputeRankAsync(Member m)
     {
-        var tiers = await db.RankTiers.OrderBy(t => t.SortOrder).ToListAsync();
+        var tiers = await db.RankTiers.AsNoTracking().OrderBy(t => t.SortOrder).ToListAsync();
         var newTier = tiers.Last(t => m.LifetimePoints >= t.MinLifetimePoints);
         m.RankTierId = newTier.Id;
     }

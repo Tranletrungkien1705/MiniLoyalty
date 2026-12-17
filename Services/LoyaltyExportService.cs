@@ -155,9 +155,10 @@ public sealed class LoyaltyExportService : ILoyaltyExportService
             {
                 GlobalFontSettings.FontResolver = new UnicodePdfFontResolver();
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException ex)
             {
                 // FontResolver already settled in process
+                Console.Error.WriteLine($"[MiniLoyalty] LoyaltyExportService.EnsureFontResolver: {ex.Message}");
             }
             _fontResolverInitialized = true;
         }

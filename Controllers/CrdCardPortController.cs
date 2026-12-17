@@ -29,7 +29,7 @@ public class CrdCardController(AppDbContext db) : ControllerBase
 
     private async Task<string> GenCardNoAsync(string memberNo)
     {
-        var count = await db.CrdCards.CountAsync(c => c.MemberNo == memberNo);
+        var count = await db.CrdCards.AsNoTracking().CountAsync(c => c.MemberNo == memberNo);
         var idx = count + 1;
         while (await db.CrdCards.AnyAsync(c => c.CardNo == $"{memberNo}-{idx:D2}"))
             idx++;

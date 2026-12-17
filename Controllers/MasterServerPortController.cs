@@ -104,12 +104,12 @@ public class MasterServerController(AppDbContext db) : ControllerBase
         var kind = (body?.SeqType ?? seqType ?? "COMMON").Trim().ToUpperInvariant();
         var count = kind switch
         {
-            "MEMBER" => await db.CrdMembers.CountAsync() + 1,
-            "CARD" => await db.CrdCards.CountAsync() + 1,
-            "RO" => await db.CrdDealSerRos.CountAsync() + 1,
-            "VOUCHER" => await db.CrdMemberVouchers.CountAsync() + 1,
-            "MST" => await db.MstNnts.CountAsync() + 1,
-            _ => await db.CrdCardTransactions.CountAsync() + 1
+            "MEMBER" => await db.CrdMembers.AsNoTracking().CountAsync() + 1,
+            "CARD" => await db.CrdCards.AsNoTracking().CountAsync() + 1,
+            "RO" => await db.CrdDealSerRos.AsNoTracking().CountAsync() + 1,
+            "VOUCHER" => await db.CrdMemberVouchers.AsNoTracking().CountAsync() + 1,
+            "MST" => await db.MstNnts.AsNoTracking().CountAsync() + 1,
+            _ => await db.CrdCardTransactions.AsNoTracking().CountAsync() + 1
         };
         var prefix = string.IsNullOrWhiteSpace(body?.Prefix) ? kind[..Math.Min(3, kind.Length)] : body!.Prefix!.Trim().ToUpperInvariant();
         var seqCode = $"{prefix}{DateTime.UtcNow:yyyyMMdd}{count:D5}";

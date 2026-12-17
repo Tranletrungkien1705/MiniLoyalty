@@ -554,7 +554,7 @@ public sealed class FifoPointExpiryService(AppDbContext db) : IFifoPointExpirySe
             {
                 maxRankSeq++;
                 var newRankNo = $"CR{maxRankSeq:D8}";
-                var cardCount = await db.CrdCards.CountAsync(c => c.MemberNo == member.MemberNo, ct) + 1;
+                var cardCount = await db.CrdCards.AsNoTracking().CountAsync(c => c.MemberNo == member.MemberNo, ct) + 1;
                 var newCardNo = $"{member.MemberNo}-{cardCount:D2}";
                 while (await db.CrdCards.AnyAsync(c => c.CardNo == newCardNo, ct))
                 {

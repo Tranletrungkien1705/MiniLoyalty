@@ -99,10 +99,7 @@ public static partial class LoyaltyCopilotPlatformExtensions
                     }
                 }
             }
-            catch
-            {
-                // Ignore invalid session cookie
-            }
+            catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("[VinaCore] Suppressed error: {0}", ex.Message); }
         }
         return null;
     }

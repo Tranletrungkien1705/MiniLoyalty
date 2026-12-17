@@ -305,7 +305,7 @@ public static class Seeder
                     alterCmd.CommandText = alterSql;
                     await alterCmd.ExecuteNonQueryAsync();
                 }
-                catch { }
+                catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("[VinaCore] Suppressed error: {0}", ex.Message); }
             }
         }
     }
@@ -3181,7 +3181,7 @@ public static class Seeder
                 cmd.CommandText = s;
                 await cmd.ExecuteNonQueryAsync();
             }
-            catch { }
+            catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("[VinaCore] Suppressed error: {0}", ex.Message); }
         }
     }
 

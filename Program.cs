@@ -185,7 +185,7 @@ app.Use(async (ctx, next) =>
                     ctx.Items["ApiKeyOrgValid"] = true;
                 }
             }
-            catch { /* DB Ä‘ang khá»Ÿi táº¡o cold-start */ }
+            catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("[VinaCore] Suppressed error: {0}", ex.Message); }
         }
     }
     await next();

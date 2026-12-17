@@ -216,7 +216,7 @@ public class ReportServerController(AppDbContext db, ILoyaltyBiService biSvc) : 
      HttpPost("/ReportServer/WA_RptSv_Seq_MST_Get")]
     public async Task<IActionResult> WA_RptSv_Seq_MST_Get()
     {
-        var count = await db.MstNnts.CountAsync() + 1;
+        var count = await db.MstNnts.AsNoTracking().CountAsync() + 1;
         var nextMst = $"010010{count:D4}";
         return Ok(new { Success = true, NextMST = nextMst, Data = new { NextMST = nextMst, CurrentCount = count - 1 } });
     }

@@ -388,7 +388,7 @@ public class CrdMemberChangeInfoController(AppDbContext db) : ControllerBase
         {
             if (!autoGenerateRequestNo)
                 return BadRequest(new { Success = false, Message = "RequestNo không được trống." });
-            var seq = (await db.CrdMemberChangeInfos.CountAsync()) + 1;
+            var seq = (await db.CrdMemberChangeInfos.AsNoTracking().CountAsync()) + 1;
             requestNo = $"YCDT-{DateTime.UtcNow:yyyyMMdd}-{seq:D4}";
             while (await db.CrdMemberChangeInfos.AnyAsync(x => x.RequestNo == requestNo))
             {

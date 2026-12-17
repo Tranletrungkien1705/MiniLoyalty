@@ -277,7 +277,7 @@ public class MstNNTController(AppDbContext db) : ControllerBase
         else
         {
             // Guard Master.1.cs:2439-2459: chỉ cho phép tối đa 1 root level 1 khác 'ALL'
-            var existingNonAllRoots = await db.MstNnts.CountAsync(x => x.MSTLevel == 1 && x.MST != "ALL" && x.MSTParent == null);
+            var existingNonAllRoots = await db.MstNnts.AsNoTracking().CountAsync(x => x.MSTLevel == 1 && x.MST != "ALL" && x.MSTParent == null);
             if (existingNonAllRoots >= 1)
                 return (false, 400, LoyaltyErrors.Mst_NNT_Create_InvalidTotalNetworkID, "Đã tồn tại đơn vị gốc cấp 1 khác ALL (TotalQtyNetWork > 1).", null);
         }

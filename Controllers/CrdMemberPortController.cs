@@ -43,7 +43,7 @@ public class CrdMemberController(AppDbContext db) : ControllerBase
     private async Task<string> GenMemberNoAsync()
     {
         // Port GenMemberNo (Card.cs:28016): sinh mã HV + 6 chữ số tăng dần không trùng
-        var existing = await db.CrdMembers
+        var existing = await db.CrdMembers.AsNoTracking()
             .Where(x => EF.Functions.Like(x.MemberNo.ToLower(), "hv%", "\\"))
             .Select(x => x.MemberNo)
             .ToListAsync();
@@ -57,7 +57,7 @@ public class CrdMemberController(AppDbContext db) : ControllerBase
 
     private async Task<string> GenCardNoAsync(string memberNo)
     {
-        var count = await db.CrdCards.CountAsync(c => c.MemberNo == memberNo);
+        var count = await db.CrdCards.AsNoTracking().CountAsync(c => c.MemberNo == memberNo);
         return $"{memberNo}-{(count + 1):D2}";
     }
 
@@ -67,7 +67,7 @@ public class CrdMemberController(AppDbContext db) : ControllerBase
         var memberNos = list.Select(x => x.MemberNo).ToList();
 
         // Subquery top 1 thẻ mới nhất (Card.cs:11460-11468)
-        var cards = await db.CrdCards
+        var cards = await db.CrdCards.AsNoTracking()
             .Where(c => memberNos.Contains(c.MemberNo))
             .OrderByDescending(c => c.CreateDTimeUTC)
             .ToListAsync();

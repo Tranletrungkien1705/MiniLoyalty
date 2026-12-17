@@ -89,23 +89,6 @@ body {
 .breadcrumb strong { color: var(--text); font-weight: 700; font-size: 14.5px; }
 .content-body, .content { padding: 0; max-width: 100%; width: 100%; margin: 0; }
 
-/* ── Login Page ──────────────────────────────────────────────────────────── */
-.login-wrap {
-  min-height: 100vh; display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(circle at top right, #d1fae5, #f6f8fb 55%);
-  padding: 20px;
-}
-.login-card {
-  width: 100%; max-width: 450px; background: #fff; border: 1px solid var(--border);
-  border-radius: var(--radius-lg); padding: 28px; box-shadow: var(--shadow-md);
-}
-.brand-mark {
-  width: 38px; height: 38px; border-radius: 10px;
-  background: linear-gradient(135deg, var(--brand), var(--accent));
-  color: #fff; font-weight: 800; font-size: 14px; display: grid; place-items: center;
-  box-shadow: 0 4px 14px rgba(0, 112, 60, 0.25); flex-shrink: 0;
-}
-
 /* Shared Cards, KPIs, Tables, Forms, Modals, Stepper (identical class API for drop-in compatibility) */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); padding: 18px 20px; margin-bottom: 18px; }
 .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9; }
@@ -121,7 +104,6 @@ body {
 .kpi-val, .kpi .v { font-size: 23px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
 .kpi-sub, .kpi .s { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .delta-up { color: var(--ok); background: var(--ok-bg); padding: 1px 6px; border-radius: 99px; font-weight: 700; font-size: 11px; }
-.delta-down { color: var(--err); background: var(--err-bg); padding: 1px 6px; border-radius: 99px; font-weight: 700; font-size: 11px; }
 .charts-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; margin-bottom: 18px; }
 @media (max-width: 1024px) { .charts-grid { grid-template-columns: 1fr; } }
 
@@ -218,10 +200,6 @@ tbody tr.clickable { cursor: pointer; }
   background-size: 200% 100%; animation: shimmer 1.2s infinite;
 }
 @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-
-.bar-row { display: grid; grid-template-columns: 145px 1fr 70px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 12.5px; }
-.bar-track { background: #f1f5f9; border-radius: 999px; height: 11px; overflow: hidden; }
-.bar-fill { height: 100%; border-radius: 999px; transition: width .25s ease; }
 
 .cmd-modal { width: min(580px, 100%); }
 .cmd-input { border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding: 14px 18px; font-size: 14.5px; }
