@@ -16,6 +16,7 @@ import QuickLoyaltyPage from './pages/QuickLoyaltyPage'
 import GenericModulePage from './pages/GenericModulePage'
 import SystemPortalPage from './pages/SystemPortalPage'
 import MemberChangeInfoPage from './pages/MemberChangeInfoPage'
+import RoutingFormsPage from './pages/RoutingFormsPage'
 import { RoSettlementCreatePage, RoSettlementDetailPage, Member360Page, PromotionDetailPage } from './pages/LoyaltyDetailPages'
 import './vinacore-ui/styles/vinacore-responsive.css'
 import { VinaCopilotDrawer, VinaLanguageSwitcher, VinaNotifBell, VinaRowDetailHost, VinaSkyTopbar } from './vinacore-ui'
@@ -88,6 +89,7 @@ function buildProcessTiers() {
         items: [
           { to: '/', label: 'Tổng quan Điều hành', icon: 'dashboard', end: true },
           { to: '/crd-members', label: 'Hội viên Loyalty', icon: 'users' },
+          { to: '/routing-forms', label: 'Định tuyến CSKH & Phục hồi No-Show', icon: 'users' },
           { to: '/crd-cards', label: 'Thẻ & Xét hạng (I/N/S/G/P)', icon: 'card' },
           { to: '/promotions?tab=promo', label: 'Chính sách CT Ưu đãi', icon: 'gift' },
           { to: '/promotions?tab=voucherNew', label: 'Tặng Voucher & Điểm Xe mới', icon: 'gift' },
@@ -191,7 +193,7 @@ function Shell({ user, ssoInfo, onLogout }) {
     return base
   }, [tiers, masterGroups, loc])
 
-  const EXPORT_ROUTES = ['/', '/crd-members', '/crd-cards', '/transactions', '/promotions', '/promotions/', '/ro-settlements/', '/members/', '/reports', '/quick-loyalty', '/catalog/']
+  const EXPORT_ROUTES = ['/', '/crd-members', '/routing-forms', '/crd-cards', '/transactions', '/promotions', '/promotions/', '/ro-settlements/', '/members/', '/reports', '/quick-loyalty', '/catalog/']
   const exportAllowed = EXPORT_ROUTES.some(p => loc.pathname === p || (p.endsWith('/') && p.length > 1 && loc.pathname.startsWith(p)))
   const exportExcelFn = exportAllowed ? (exportConfig?.onExportExcel || exportConfig?.onExcel) : null
   const exportPdfFn = exportAllowed ? (exportConfig?.onExportPdf || exportConfig?.onPdf) : null
@@ -576,6 +578,7 @@ export default function App() {
         <Route element={<Shell user={user} ssoInfo={ssoInfo} onLogout={handleLogout} />}>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/crd-members" element={<CrdMembersPage />} />
+          <Route path="/routing-forms" element={<RoutingFormsPage />} />
           <Route path="/members/:memberNo" element={<Member360Page />} />
           <Route path="/crd-cards" element={<CrdCardsPage />} />
           <Route path="/transactions" element={<PointTransactionsPage />} />

@@ -7,7 +7,7 @@ using MiniLoyalty.Services;
 
 namespace MiniLoyalty.Data;
 
-public static class Seeder
+public static partial class Seeder
 {
     public static async Task SeedAsync(AppDbContext db)
     {
@@ -86,6 +86,7 @@ public static class Seeder
         await SeedWave15MissingMastersAsync(db);
         await UpsertGlobalAdminsAsync(db);
         await SeedEnterpriseRichDataAsync(db);
+        await SeedCrmDepthAsync(db);
     }
 
     private static readonly Type[] PortedEntityTypes =
@@ -223,7 +224,16 @@ public static class Seeder
         typeof(MstGovTaxIDEntity),
         typeof(MstInventoryBlockEntity),
         typeof(MstNNTTypeEntity),
-        typeof(SysModulesEntity)
+        typeof(SysModulesEntity),
+        // CRM BIZ-DEPTH
+        typeof(MergeAuditRecord),
+        typeof(CustomerEnrichmentLog),
+        typeof(RoutingForm),
+        typeof(AssignmentPolicy),
+        typeof(AssignmentAdvisor),
+        typeof(AssignmentQueueItem),
+        typeof(ReengagementSequence),
+        typeof(SavedView)
     ];
 
     /// <summary>

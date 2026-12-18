@@ -181,6 +181,30 @@ public class CrdMemberController(AppDbContext db) : ControllerBase
             var src = req.SourceRegisType.Trim().ToUpperInvariant();
             q = q.Where(x => x.SourceRegisType != null && x.SourceRegisType.ToUpper() == src);
         }
+        if (!string.IsNullOrWhiteSpace(req.CardTypeUse))
+        {
+            var ranks = req.CardTypeUse.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(r => r.ToUpperInvariant()).ToList();
+            if (ranks.Count == 1)
+            {
+                var r0 = ranks[0];
+                q = q.Where(x => x.CardTypeUse != null && x.CardTypeUse.ToUpper() == r0);
+            }
+            else if (ranks.Count > 1)
+            {
+                q = q.Where(x => x.CardTypeUse != null && ranks.Contains(x.CardTypeUse.ToUpper()));
+            }
+        }
+        if (!string.IsNullOrWhiteSpace(req.FlagExceptionally))
+        {
+            var fe = req.FlagExceptionally.Trim();
+            q = q.Where(x => x.FlagExceptionally == fe);
+        }
+        if (req.MinPointAvail.HasValue)
+        {
+            var minPt = req.MinPointAvail.Value;
+            q = q.Where(x => (x.PointAvail ?? 0) >= minPt);
+        }
         if (!string.IsNullOrWhiteSpace(req.RegistrationDateFrom))
         {
             var d = req.RegistrationDateFrom.Trim();
@@ -1533,6 +1557,9 @@ public class CrdMemberSearchReq
     public string? VIN { get; set; }
     public string? cm_FlagShow { get; set; }
     public string? SourceRegisType { get; set; }
+    public string? CardTypeUse { get; set; }
+    public string? FlagExceptionally { get; set; }
+    public double? MinPointAvail { get; set; }
     public int Ft_PageIndex { get; set; } = 0;
     public int Ft_PageSize { get; set; } = 20;
 }

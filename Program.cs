@@ -38,6 +38,8 @@ builder.Services.AddScoped<ILoyaltySummaryService, LoyaltySummaryService>();
 builder.Services.AddScoped<ILoyaltyExportService, LoyaltyExportService>();
 builder.Services.AddScoped<IFifoPointExpiryService, FifoPointExpiryService>();
 builder.Services.AddScoped<ILoyaltyBiService, LoyaltyBiService>();
+builder.Services.AddScoped<IDeduplicateService, DeduplicateService>();
+builder.Services.AddScoped<IRoutingAndReengagementService, RoutingAndReengagementService>();
 builder.Services.AddFleetObs();
 builder.Services.AddDataProtection();
 builder.Services.AddHttpClient();

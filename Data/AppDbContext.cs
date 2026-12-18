@@ -164,6 +164,16 @@ public class AppDbContext : DbContext
     public DbSet<MstNNTTypeEntity> MstNNTTypes => Set<MstNNTTypeEntity>();
     public DbSet<SysModulesEntity> SysModules => Set<SysModulesEntity>();
 
+    // CRM BIZ-DEPTH (Dedup/Merge/Enrich, Round-Robin Routing/No-Show, SavedViews)
+    public DbSet<MergeAuditRecord> MergeAuditRecords => Set<MergeAuditRecord>();
+    public DbSet<CustomerEnrichmentLog> CustomerEnrichmentLogs => Set<CustomerEnrichmentLog>();
+    public DbSet<RoutingForm> RoutingForms => Set<RoutingForm>();
+    public DbSet<AssignmentPolicy> AssignmentPolicies => Set<AssignmentPolicy>();
+    public DbSet<AssignmentAdvisor> AssignmentAdvisors => Set<AssignmentAdvisor>();
+    public DbSet<AssignmentQueueItem> AssignmentQueueItems => Set<AssignmentQueueItem>();
+    public DbSet<ReengagementSequence> ReengagementSequences => Set<ReengagementSequence>();
+    public DbSet<SavedView> SavedViews => Set<SavedView>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         if (Database.IsNpgsql()) b.HasDefaultSchema("miniloyalty");
@@ -876,6 +886,59 @@ public class AppDbContext : DbContext
             e.ToTable("Sys_Modules");
             e.HasKey(x => x.ModuleCode);
             e.HasIndex(x => x.SolutionCode);
+        });
+
+        // --- CRM BIZ-DEPTH ---
+        b.Entity<MergeAuditRecord>(e =>
+        {
+            e.ToTable("Crm_MergeAuditRecord");
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.WinnerId);
+            e.HasIndex(x => x.LoserId);
+        });
+        b.Entity<CustomerEnrichmentLog>(e =>
+        {
+            e.ToTable("Crm_CustomerEnrichmentLog");
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.CustomerId);
+        });
+        b.Entity<RoutingForm>(e =>
+        {
+            e.ToTable("Crm_RoutingForm");
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.Code);
+        });
+        b.Entity<AssignmentPolicy>(e =>
+        {
+            e.ToTable("Crm_AssignmentPolicy");
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.Code);
+        });
+        b.Entity<AssignmentAdvisor>(e =>
+        {
+            e.ToTable("Crm_AssignmentAdvisor");
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => new { x.PolicyId, x.IsAvailable });
+        });
+        b.Entity<AssignmentQueueItem>(e =>
+        {
+            e.ToTable("Crm_AssignmentQueue");
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.TicketCode);
+            e.HasIndex(x => x.MemberNo);
+        });
+        b.Entity<ReengagementSequence>(e =>
+        {
+            e.ToTable("Crm_ReengagementSequence");
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => new { x.Kind, x.Status });
+            e.HasIndex(x => x.MemberNo);
+        });
+        b.Entity<SavedView>(e =>
+        {
+            e.ToTable("Crm_SavedView");
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => new { x.AppCode, x.ScreenKey });
         });
     }
 

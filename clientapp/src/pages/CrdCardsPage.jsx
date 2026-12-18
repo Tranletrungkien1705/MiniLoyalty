@@ -8,6 +8,7 @@ import { CollapsibleFilterBar, DetailDrawer, Icon, SkeletonRows, WorkflowStepper
 import MemberDetailDrawer from '../components/MemberDetailDrawer'
 import { Flash, Modal, Pager, PickerField, PopupPickerModal, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
 import { useVinaPageExport } from '../vinacore-ui/components/VinaPageExportContext'
+import { VinaSavedViewsBar } from '../vinacore-ui/index.js'
 
 const CARD_STEPS = ['Khởi tạo', 'Phê duyệt / Đặc cách', 'Hiệu lực']
 function cardStepIndex(status) {
@@ -129,6 +130,40 @@ function CardsTab({ flash }) {
 
   return (
     <>
+      <VinaSavedViewsBar
+        appCode="miniloyalty"
+        screenKey="crd-cards"
+        apiBaseUrl="/api/v1/saved-views"
+        currentFilters={{
+          CardNo: filter.CardNo,
+          MemberNo: filter.MemberNo,
+          CardTypeUse: filter.CardTypeUse,
+          CardStatus: filter.CardStatus,
+        }}
+        defaultViews={[
+          { id: 'cards-platinum', name: 'Thẻ Bạch kim (P)', isPinned: true, filters: { CardTypeUse: 'P', CardStatus: 'APPROVE' } },
+          { id: 'cards-gold', name: 'Thẻ Vàng (G)', isPinned: true, filters: { CardTypeUse: 'G', CardStatus: 'APPROVE' } },
+          { id: 'cards-pending', name: 'Thẻ chờ duyệt', isPinned: false, filters: { CardStatus: 'PENDING' } },
+        ]}
+        onApplyView={(f) => {
+          const nf = {
+            CardNo: f.CardNo || '',
+            MemberNo: f.MemberNo || '',
+            CardTypeUse: f.CardTypeUse || '',
+            CardStatus: f.CardStatus || '',
+            Ft_PageIndex: 0,
+            Ft_PageSize: filter.Ft_PageSize,
+          }
+          setFilter(nf)
+          load(nf)
+        }}
+        onResetFilters={() => {
+          const nf = { CardNo: '', MemberNo: '', CardTypeUse: '', CardStatus: '', Ft_PageIndex: 0, Ft_PageSize: filter.Ft_PageSize }
+          setFilter(nf)
+          load(nf)
+        }}
+      />
+
       <CollapsibleFilterBar
         title="Bộ lọc danh sách thẻ"
         activeCount={activeCount}

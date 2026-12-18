@@ -323,4 +323,23 @@ export const api = {
   batchIssueVouchers: (b) => apiFetch('/api/crd-member-voucher/batch-issue', { method: 'POST', body: b }),
   biLiabilityRedemption: (p) => apiFetch('/api/bi/liability-redemption' + qs(p)),
   biRunPeriodClearing: (b) => apiFetch('/api/bi/period-clearing/run', { method: 'POST', body: b || {} }),
+
+  // 8. CRM BIZ-DEPTH (Dedup/Merge/Enrich, Round-Robin Routing & No-Show Recovery, SavedViews Segments)
+  customerDuplicates: (q) => apiFetch('/customers/duplicates' + qs({ q })),
+  customerMerge: (b) => apiFetch('/customers/merge', { method: 'POST', body: b }),
+  customerEnrich: (id, b) => apiFetch(`/customers/${encodeURIComponent(id)}/enrich`, { method: 'POST', body: b || {} }),
+  routingForms: () => apiFetch('/routing-forms'),
+  routingFormSave: (b) => apiFetch('/routing-forms', { method: 'POST', body: b }),
+  routingFormDelete: (id) => apiFetch(`/routing-forms/${id}`, { method: 'DELETE' }),
+  routingFormEvaluate: (id, b) => apiFetch(`/routing-forms/${id}/evaluate`, { method: 'POST', body: b || {} }),
+  assignmentPolicies: () => apiFetch('/assignment-policies'),
+  assignmentPolicySave: (b) => apiFetch('/assignment-policies', { method: 'POST', body: b }),
+  roundRobinNext: (b) => apiFetch('/assignments/round-robin/next', { method: 'POST', body: b || {} }),
+  assignmentQueue: (status) => apiFetch('/assignments/queue' + qs({ status })),
+  reengagementQueue: (p) => apiFetch('/reengagement/queue' + qs(p || {})),
+  bookingCreate: (b) => apiFetch('/bookings', { method: 'POST', body: b }),
+  bookingMarkNoShow: (id, b) => apiFetch(`/bookings/${id}/mark-noshow`, { method: 'POST', body: b || {} }),
+  reengagementScan: () => apiFetch('/reengagement/scan-and-trigger', { method: 'POST', body: {} }),
+  reengagementAdvance: (id, b) => apiFetch(`/reengagement/${id}/advance`, { method: 'POST', body: b || {} }),
+  savedViewSegments: (appCode = 'miniloyalty', screenKey = 'crd-members') => apiFetch('/saved-views/segments' + qs({ appCode, screenKey })),
 }

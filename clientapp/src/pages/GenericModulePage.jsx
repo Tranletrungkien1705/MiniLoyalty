@@ -125,7 +125,10 @@ export default function GenericModulePage() {
     return mod.fields.map(f => f.name)
   }, [rows, mod])
 
-  const cols = useMemo(() => allCols.filter(c => !hiddenCols[c]), [allCols, hiddenCols])
+  const cols = useMemo(() => {
+    const visible = allCols.filter(c => !hiddenCols[c])
+    return Object.keys(hiddenCols).length === 0 ? visible.slice(0, 7) : visible
+  }, [allCols, hiddenCols])
 
   const fieldLabelMap = useMemo(() => {
     const map = {}

@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom'
 import { api, downloadCsv, fmtNum } from '../api'
 import { CollapsibleFilterBar, Icon, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
 import MemberDetailDrawer from '../components/MemberDetailDrawer'
+import { DuplicateScannerBanner, EnrichCompanyButton } from '../components/DuplicateMergePanel'
 import { Flash, Modal, Pager, PickerField, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
 import { useVinaPageExport } from '../vinacore-ui/components/VinaPageExportContext'
 import { VinaSavedViewsBar } from '../vinacore-ui/index.js'
@@ -30,9 +31,10 @@ export default function CrdMembersPage() {
   const [onlyException, setOnlyException] = useState(false)
   const [filter, setFilter] = useState({
     MemberNo: '', MemberName: '', PhoneNo: '', CarNo: '', VIN: '',
-    DLCodeRegis: '', RegisStatus: '', CardTypeUse: '', SourceRegisType: '',
+    DLCodeRegis: '', RegisStatus: '', CardTypeUse: '', SourceRegisType: '', MinPointAvail: '',
     Ft_PageIndex: 0, Ft_PageSize: 15
   })
+  const [segmentCounts, setSegmentCounts] = useState({})
   const [loading, setLoading] = useState(false)
   const [msg, setMsg] = useState(null)
   const [showCreate, setShowCreate] = useState(false)
@@ -70,6 +72,16 @@ export default function CrdMembersPage() {
 
   useEffect(() => { load(filter, onlyActive) }, [filter.Ft_PageIndex, filter.Ft_PageSize, onlyActive, onlyException])
 
+  useEffect(() => {
+    api.savedViewSegments('miniloyalty', 'crd-members')
+      .then(res => {
+        const map = {}
+        for (const s of (res?.segments || [])) map[s.id] = s.count
+        setSegmentCounts(map)
+      })
+      .catch(() => {})
+  }, [total])
+
   const doAction = async (memberNo, action, label) => {
     try {
       const fn = {
@@ -88,7 +100,7 @@ export default function CrdMembersPage() {
   const resetFilters = () => {
     const empty = {
       MemberNo: '', MemberName: '', PhoneNo: '', CarNo: '', VIN: '',
-      DLCodeRegis: '', RegisStatus: '', CardTypeUse: '', SourceRegisType: '',
+      DLCodeRegis: '', RegisStatus: '', CardTypeUse: '', SourceRegisType: '', MinPointAvail: '',
       Ft_PageIndex: 0, Ft_PageSize: 15
     }
     setFilter(empty)
@@ -151,6 +163,8 @@ export default function CrdMembersPage() {
 
         <Flash msg={msg} onClose={() => setMsg(null)} />
 
+        <DuplicateScannerBanner onMerged={() => load(filter, onlyActive)} />
+
         <VinaSavedViewsBar
           appCode="miniloyalty"
           screenKey="crd-members"
@@ -162,13 +176,16 @@ export default function CrdMembersPage() {
             CardTypeUse: filter.CardTypeUse,
             RegisStatus: filter.RegisStatus,
             SourceRegisType: filter.SourceRegisType,
+            MinPointAvail: filter.MinPointAvail,
             onlyActive,
             onlyException,
           }}
           defaultViews={[
-            { id: 'vip-gold-platinum', name: 'VIP Vàng / Bạch kim', isPinned: true, filters: { CardTypeUse: 'G' } },
-            { id: 'pending-approve', name: 'Chờ duyệt cấp Đại lý/HTV', isPinned: true, filters: { RegisStatus: 'PENDING' } },
-            { id: 'online-members', name: 'Đăng ký Trực tuyến', isPinned: false, filters: { SourceRegisType: 'ON' } },
+            { id: 'seg-vip-gp', name: 'VIP Vàng / Bạch kim', isPinned: true, count: segmentCounts['seg-vip-gp'], filters: { CardTypeUse: 'G,P' } },
+            { id: 'seg-pending-2step', name: 'Chờ duyệt cấp Đại lý/HTV', isPinned: true, count: segmentCounts['seg-pending-2step'], filters: { RegisStatus: 'PENDING' } },
+            { id: 'seg-high-points', name: 'Điểm khả dụng >= 1.500', isPinned: true, count: segmentCounts['seg-high-points'], filters: { MinPointAvail: 1500 } },
+            { id: 'seg-online', name: 'Đăng ký Trực tuyến', isPinned: false, count: segmentCounts['seg-online'], filters: { SourceRegisType: 'ON' } },
+            { id: 'seg-exception', name: 'Hội viên Đặc cách', isPinned: false, count: segmentCounts['seg-exception'], filters: { onlyException: true } },
           ]}
           onApplyView={(f) => {
             const next = {
@@ -181,6 +198,7 @@ export default function CrdMembersPage() {
               RegisStatus: f.RegisStatus || '',
               CardTypeUse: f.CardTypeUse || '',
               SourceRegisType: f.SourceRegisType || '',
+              MinPointAvail: f.MinPointAvail ?? '',
               Ft_PageIndex: 0,
               Ft_PageSize: filter.Ft_PageSize,
             }
@@ -230,8 +248,10 @@ export default function CrdMembersPage() {
               <option value="S">S — Bạc</option>
               <option value="G">G — Vàng</option>
               <option value="P">P — Bạch kim</option>
+              <option value="G,P">G,P — VIP (Vàng &amp; Bạch kim)</option>
             </select>
           </div>
+          <div><label>Điểm khả dụng tối thiểu</label><input type="number" min="0" value={filter.MinPointAvail} onChange={e => setFilter({ ...filter, MinPointAvail: e.target.value })} placeholder="VD: 1500" /></div>
           <div>
             <label>Trạng thái đăng ký</label>
             <select value={filter.RegisStatus} onChange={e => setFilter({ ...filter, RegisStatus: e.target.value })}>
@@ -316,6 +336,7 @@ export default function CrdMembersPage() {
                   <td onClick={e => e.stopPropagation()}>
                     <div className="row" style={{ flexWrap: 'wrap', gap: 4 }}>
                       <button type="button" className="btn ghost xs" onClick={() => setEditRow(m)}>Sửa</button>
+                      <EnrichCompanyButton customerId={m.memberNo} onEnriched={() => load(filter, onlyActive)} />
                       {m.regisStatus === 'PENDING' && (
                         <>
                           <button type="button" className="btn info xs" onClick={() => doAction(m.memberNo, 'approveByDealer', 'Duyệt ĐL')}>Duyệt ĐL</button>
