@@ -160,7 +160,7 @@ public class LoyaltyService(AppDbContext db) : ILoyaltyService
 
     public Task<List<RankTier>> RanksAsync() => db.RankTiers.AsNoTracking().OrderBy(t => t.SortOrder).ToListAsync();
     public Task<List<Reward>> RewardsAsync(bool activeOnly = true) =>
-        (activeOnly ? db.Rewards.Where(r => r.IsActive) : db.Rewards).OrderBy(r => r.PointCost).ToListAsync();
+        (activeOnly ? db.Rewards.AsNoTracking().Where(r => r.IsActive) : db.Rewards.AsNoTracking()).OrderBy(r => r.PointCost).ToListAsync();
 
     public async Task<LoyaltyDash> DashboardAsync()
     {
