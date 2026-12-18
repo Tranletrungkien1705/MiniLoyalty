@@ -51,7 +51,7 @@ public class LoyaltyService(AppDbContext db) : ILoyaltyService
                     (m.Phone != null && EF.Functions.Like(m.Phone, pat, "\\")));
             }
         }
-        var list = await query.ToListAsync();
+        var list = await query.AsNoTracking().ToListAsync();
         return list.OrderByDescending(m => m.LifetimePoints).ToList();
     }
 

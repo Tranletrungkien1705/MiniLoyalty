@@ -11,6 +11,7 @@ import { CollapsibleFilterBar, Icon, SkeletonRows, WorkflowStepper } from '../co
 import MemberDetailDrawer from '../components/MemberDetailDrawer'
 import { Flash, Modal, Pager, PickerField, RankBadge, StatusBadge, getPropCI } from '../components/UiKit'
 import { useVinaPageExport } from '../vinacore-ui/components/VinaPageExportContext'
+import { VinaSavedViewsBar } from '../vinacore-ui/index.js'
 
 const MEMBER_STEPS = ['Khởi tạo', 'Đại lý duyệt', 'HTV duyệt', 'Kích hoạt thẻ']
 function memberStepIndex(status) {
@@ -149,6 +150,48 @@ export default function CrdMembersPage() {
         </div>
 
         <Flash msg={msg} onClose={() => setMsg(null)} />
+
+        <VinaSavedViewsBar
+          appCode="miniloyalty"
+          screenKey="crd-members"
+          apiBaseUrl="/api/v1/saved-views"
+          currentFilters={{
+            MemberNo: filter.MemberNo,
+            MemberName: filter.MemberName,
+            PhoneNo: filter.PhoneNo,
+            CardTypeUse: filter.CardTypeUse,
+            RegisStatus: filter.RegisStatus,
+            SourceRegisType: filter.SourceRegisType,
+            onlyActive,
+            onlyException,
+          }}
+          defaultViews={[
+            { id: 'vip-gold-platinum', name: 'VIP Vàng / Bạch kim', isPinned: true, filters: { CardTypeUse: 'G' } },
+            { id: 'pending-approve', name: 'Chờ duyệt cấp Đại lý/HTV', isPinned: true, filters: { RegisStatus: 'PENDING' } },
+            { id: 'online-members', name: 'Đăng ký Trực tuyến', isPinned: false, filters: { SourceRegisType: 'ON' } },
+          ]}
+          onApplyView={(f) => {
+            const next = {
+              MemberNo: f.MemberNo || '',
+              MemberName: f.MemberName || '',
+              PhoneNo: f.PhoneNo || '',
+              CarNo: f.CarNo || '',
+              VIN: f.VIN || '',
+              DLCodeRegis: f.DLCodeRegis || '',
+              RegisStatus: f.RegisStatus || '',
+              CardTypeUse: f.CardTypeUse || '',
+              SourceRegisType: f.SourceRegisType || '',
+              Ft_PageIndex: 0,
+              Ft_PageSize: filter.Ft_PageSize,
+            }
+            const act = Boolean(f.onlyActive)
+            setFilter(next)
+            setOnlyActive(act)
+            setOnlyException(Boolean(f.onlyException))
+            load(next, act)
+          }}
+          onResetFilters={resetFilters}
+        />
 
         <CollapsibleFilterBar
           title="Điều kiện tra cứu hội viên"
