@@ -100,6 +100,7 @@ public class CrdCardTransactionController(AppDbContext db) : ControllerBase
                 t.PointChRankTotal, t.PointExpiryDTime, t.PointExpiryDTimeSync,
                 t.PointChTotalInit, t.AmountChTotalInit, t.PointChTotalDiffer, t.AmountChTotalDiffer,
                 t.AmountAvailPrevious,
+                t.IsReversed, t.ReversalOfAutoId,
                 // Enrich từ Crd_Member & Crd_Card theo Master.Loyalty.cs:21625-21634
                 cm?.IDCardNo, cm?.CarNo, cm?.PhoneNo, cm?.MemberName,
                 cc?.DLCodeExceptionally,
@@ -292,7 +293,8 @@ public class CrdCardTransactionController(AppDbContext db) : ControllerBase
 
         bool isUse = string.Equals(dealType, LoyaltyConst.DealPointType.PointUse, StringComparison.OrdinalIgnoreCase)
             || string.Equals(dealType, LoyaltyConst.DealPointType.PointExpiry, StringComparison.OrdinalIgnoreCase);
-        bool isEarn = EarnPointTypes.Contains(dealType);
+        bool isEarn = EarnPointTypes.Contains(dealType)
+            || (string.Equals(dealType, LoyaltyConst.DealPointType.PrProgram, StringComparison.OrdinalIgnoreCase) && points > 0);
 
         var useTx = db.Database.IsRelational() && db.Database.CurrentTransaction == null;
         await using var txScope = useTx ? await db.Database.BeginTransactionAsync() : null;
@@ -315,8 +317,9 @@ public class CrdCardTransactionController(AppDbContext db) : ControllerBase
             return NotFound(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Member_CheckDB_MemberNotFound, Message = $"Không tìm thấy hội viên {card.MemberNo}." });
 
         var curAvail = card.PointAvail ?? 0;
-        if (isUse && points > curAvail)
-            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_CardTransaction_InsufficientPoint, Message = $"Số dư khả dụng ({curAvail}) không đủ để trừ {points} điểm." });
+        var curAmountAvail = card.AmountAvail ?? 0;
+        if (isUse && (points > curAvail || amount > curAmountAvail))
+            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_CardTransaction_InsufficientPoint, Message = $"Số dư khả dụng ({curAvail} điểm / {curAmountAvail:N0} VNĐ) không đủ để trừ {points} điểm ({amount:N0} VNĐ)." });
 
         var now = NowUtc();
         var actor = Actor(req.Actor);
@@ -401,31 +404,35 @@ public class CrdCardTransactionController(AppDbContext db) : ControllerBase
             if (db.Database.IsRelational())
             {
                 var cardUpdated = await db.CrdCards
-                    .Where(c => c.CardNo == card.CardNo && (c.PointAvail ?? 0) >= points)
+                    .Where(c => c.CardNo == card.CardNo && (c.PointAvail ?? 0) >= points && (c.AmountAvail ?? 0) >= amount)
                     .ExecuteUpdateAsync(s => s
                         .SetProperty(c => c.PointAvail, c => (c.PointAvail ?? 0) - points)
+                        .SetProperty(c => c.AmountAvail, c => (c.AmountAvail ?? 0) >= amount ? (c.AmountAvail ?? 0) - amount : 0)
                         .SetProperty(c => c.LUDTimeUTC, now)
                         .SetProperty(c => c.LUBy, actor)
                         .SetProperty(c => c.LogLUDTimeUTC, now)
                         .SetProperty(c => c.LogLUBy, actor));
                 if (cardUpdated == 0)
                 {
-                    var latestAvail = await db.CrdCards.AsNoTracking()
+                    var latest = await db.CrdCards.AsNoTracking()
                         .Where(c => c.CardNo == card.CardNo)
-                        .Select(c => c.PointAvail ?? 0)
+                        .Select(c => new { PointAvail = c.PointAvail ?? 0, AmountAvail = c.AmountAvail ?? 0 })
                         .FirstOrDefaultAsync();
-                    return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_CardTransaction_InsufficientPoint, Message = $"Số dư khả dụng ({latestAvail}) không đủ để trừ {points} điểm." });
+                    return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_CardTransaction_InsufficientPoint, Message = $"Số dư khả dụng ({latest?.PointAvail ?? 0} điểm / {latest?.AmountAvail ?? 0:N0} VNĐ) không đủ để trừ {points} điểm." });
                 }
                 await db.Entry(card).ReloadAsync();
             }
             else
             {
-                card.PointAvail = (card.PointAvail ?? 0) - points;
+                card.PointAvail = Math.Max(0, (card.PointAvail ?? 0) - points);
+                card.AmountAvail = Math.Max(0, (card.AmountAvail ?? 0) - amount);
                 card.LUDTimeUTC = now; card.LUBy = actor; card.LogLUDTimeUTC = now; card.LogLUBy = actor;
             }
 
             member.PointAvail = Math.Max(0, (member.PointAvail ?? 0) - points);
             member.PointEnd = Math.Max(0, (member.PointEnd ?? 0) - points);
+            member.AmountAvail = Math.Max(0, (member.AmountAvail ?? 0) - amount);
+            member.AmountEnd = Math.Max(0, (member.AmountEnd ?? 0) - amount);
         }
         else
         {

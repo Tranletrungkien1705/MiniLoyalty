@@ -412,8 +412,8 @@ export function RoSettlementDetailPage() {
                   <tr key={i}>
                     <td className="mono"><b>{d.expenseType}</b></td>
                     <td className="right tnum">{fmtMoney(d.amount)}</td>
-                    <td className="right tnum" style={{ color: 'var(--success)', fontWeight: 700 }}>+{fmtNum(d.pointTotal)}</td>
-                    <td className="right tnum">{fmtMoney(d.discountAmount)}</td>
+                    <td className="right tnum" style={{ color: 'var(--success)', fontWeight: 700 }}>+{fmtNum(d.pointTotal ?? 0)}</td>
+                    <td className="right tnum">{fmtMoney(d.discountAmount ?? 0)}</td>
                   </tr>
                 ))}
                 {dtlRows.length === 0 && <tr><td colSpan={4} className="center muted">Không có dòng chi tiết.</td></tr>}
@@ -804,14 +804,14 @@ export function Member360Page() {
               {policies.length > 0 && (
                 <div className="table-wrap">
                   <table data-no-row-detail="true">
-                    <thead><tr><th>Hạng</th><th className="right">Điểm xét hạng</th><th className="right">Lượt DV tối thiểu</th><th className="right">% Tích điểm</th></tr></thead>
+                    <thead><tr><th>Hạng</th><th className="right">Điểm lên hạng</th><th className="right">Lượt DV lên hạng</th><th className="right">Điểm giữ hạng</th></tr></thead>
                     <tbody>
                       {policies.slice(0, 5).map((p, idx) => (
                         <tr key={idx}>
                           <td><RankBadge rank={p.cardType} /></td>
-                          <td className="right tnum">{fmtNum(p.pointMin ?? p.pointCardRank ?? 0)}</td>
-                          <td className="right tnum">{p.qtyVisitMin ?? 0}</td>
-                          <td className="right tnum">{p.ratePoint ?? p.discountRate ?? '—'}%</td>
+                          <td className="right tnum">{fmtNum(p.pointUpBegin ?? 0)}</td>
+                          <td className="right tnum">{fmtNum(p.qtyVisitUpBegin ?? 0)}</td>
+                          <td className="right tnum">{fmtNum(p.pointKeepBegin ?? 0)}</td>
                         </tr>
                       ))}
                     </tbody>

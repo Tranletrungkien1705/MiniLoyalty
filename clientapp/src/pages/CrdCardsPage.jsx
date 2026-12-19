@@ -434,11 +434,20 @@ function CardRankTab({ flash }) {
     RankActionType: ''
   })
 
+  const evalMonthToEndDate = (ym) => {
+    if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return undefined
+    const [y, m] = ym.split('-').map(Number)
+    const lastDay = new Date(y, m, 0).getDate()
+    return `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`
+  }
+
   const load = async (f = rankFilter) => {
     setLoading(true)
     try {
       const [hist, cand, evalRes, polRes] = await Promise.all([
         api.crdCardRankSearch({
+          EvalMonth: f.EvalMonth || undefined,
+          EffDateEnd: evalMonthToEndDate(f.EvalMonth),
           MemberNo: f.MemberNo || undefined,
           CardNo: f.CardNo || undefined,
           CarNo: f.CarNo || undefined,
@@ -503,10 +512,13 @@ function CardRankTab({ flash }) {
 
   const actRank = async (c, type) => {
     try {
-      const payload = { Lst_Crd_Card: [{ CardNo: c.cardNo, CardTypeUseExpect: c.cardTypeUseExpect, CardTypeInitExpect: c.cardTypeInitExpect }] }
-      if (type === 'keep') await api.crdCardRankApproveKeep(payload)
-      else if (type === 'down') await api.crdCardRankApproveDown(payload)
-      else await api.crdCardRankApproveUp(payload)
+      if (type === 'up') {
+        await api.crdCardRankApproveUp({ CardNo: c.cardNo })
+      } else {
+        const payload = { Lst_Crd_Card: [{ CardNo: c.cardNo, CardTypeUseExpect: c.cardTypeUseExpect, CardTypeInitExpect: c.cardTypeInitExpect }] }
+        if (type === 'keep') await api.crdCardRankApproveKeep(payload)
+        else await api.crdCardRankApproveDown(payload)
+      }
       flash(true, `Đã xử lý xét hạng cho thẻ ${c.cardNo}!`)
       load(rankFilter)
     } catch (e) { flash(false, e.message) }

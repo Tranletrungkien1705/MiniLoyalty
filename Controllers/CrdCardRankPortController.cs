@@ -97,6 +97,18 @@ public class CrdCardRankController(AppDbContext db) : ControllerBase
             return downTarget?.CardType ?? LoyaltyConst.CardType.I;
         }
 
+        if (policyMap.TryGetValue(cc.CardTypeUse, out var curUsePolicy))
+        {
+            var nextUp = activePolicies
+                .Where(p => p.Value > curUsePolicy.Value && !string.Equals(p.CardType, LoyaltyConst.CardType.N, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(p => p.Value)
+                .FirstOrDefault();
+            if (nextUp != null && (cm.PointCardRank ?? 0) >= curUsePolicy.PointUpBegin && (cm.QtyVisitAvail ?? 0) >= curUsePolicy.QtyVisitUpBegin)
+            {
+                return (nextUp.CardType, nextUp.CardType, "UP", curUsePolicy);
+            }
+        }
+
         var useExpect = ResolveExpect(cc.CardTypeUse);
         var initExpectRaw = ResolveExpect(cc.CardTypeInit);
         var action = !string.Equals(cc.CardTypeUse, useExpect, StringComparison.OrdinalIgnoreCase) ? "DOWN" : "KEEP";
@@ -123,8 +135,23 @@ public class CrdCardRankController(AppDbContext db) : ControllerBase
         {
             if (!members.TryGetValue(cc.MemberNo, out var cm)) continue;
 
-            if (!string.IsNullOrWhiteSpace(req.EffDateEnd) && !string.Equals(cc.EffDateEnd, req.EffDateEnd.Trim(), StringComparison.Ordinal))
-                continue;
+            if (!string.IsNullOrWhiteSpace(req.EffDateEnd))
+            {
+                var effEnd = req.EffDateEnd.Trim();
+                if (effEnd.Length == 7)
+                {
+                    if (string.IsNullOrWhiteSpace(cc.EffDateEnd) || !cc.EffDateEnd.StartsWith(effEnd, StringComparison.Ordinal))
+                        continue;
+                }
+                else if (!string.Equals(cc.EffDateEnd, effEnd, StringComparison.Ordinal))
+                    continue;
+            }
+            else if (!string.IsNullOrWhiteSpace(req.EvalMonth))
+            {
+                var ym = req.EvalMonth.Trim();
+                if (string.IsNullOrWhiteSpace(cc.EffDateEnd) || !cc.EffDateEnd.StartsWith(ym, StringComparison.Ordinal))
+                    continue;
+            }
             if (!string.IsNullOrWhiteSpace(req.MemberNo) && !string.Equals(cc.MemberNo, req.MemberNo.Trim(), StringComparison.OrdinalIgnoreCase))
                 continue;
             if (!string.IsNullOrWhiteSpace(req.CardNo) && !string.Equals(cc.CardNo, req.CardNo.Trim(), StringComparison.OrdinalIgnoreCase))
@@ -282,6 +309,25 @@ public class CrdCardRankController(AppDbContext db) : ControllerBase
         afters = afters.Where(a => rankNoList.Contains(a.CardRankNo)).ToList();
 
         var beforeMap = befores.GroupBy(b => b.CardRankNo).ToDictionary(g => g.Key, g => g.First());
+        var afterMap = afters.GroupBy(a => a.CardRankNo).ToDictionary(g => g.Key, g => g.First());
+        var projectedRanks = ranks.Select(r =>
+        {
+            beforeMap.TryGetValue(r.CardRankNo, out var prev);
+            afterMap.TryGetValue(r.CardRankNo, out var next);
+            return (object)new
+            {
+                r.CardRankNo, r.NetworkID, r.OrgID, r.RankPolicyCode, r.CardSourceCode,
+                r.DealPointType, r.FunctionName, r.FunctionActionType, r.FunctionRemark,
+                r.RefType, r.RefCode00, r.RefCode01, r.RefCode02, r.RefCode03, r.RefCode04, r.RefCode05,
+                r.CreateDTimeUTC, r.CreateBy, r.LUDTimeUTC, r.LUBy, r.LogLUDTimeUTC, r.LogLUBy,
+                CardNo = next?.CardNo ?? prev?.CardNo ?? r.RefCode01 ?? r.RefCode00,
+                MemberNo = next?.MemberNo ?? prev?.MemberNo,
+                RankActionType = string.IsNullOrWhiteSpace(r.FunctionActionType) ? r.CardSourceCode : r.FunctionActionType,
+                CardTypeUseBefore = prev?.CardTypeUse,
+                CardTypeUseAfter = next?.CardTypeUse,
+                PointCardRank = prev?.PointCardRank ?? next?.PointCardRank ?? 0
+            };
+        }).ToList();
         var projectedAfters = afters.Select(a =>
         {
             beforeMap.TryGetValue(a.CardRankNo, out var prev);
@@ -307,7 +353,7 @@ public class CrdCardRankController(AppDbContext db) : ControllerBase
             Provenance = "port 1:1 Crd_CardRankController.cs::SearchForMember -> WA_Crd_CardRank_Get — Crd_CardRank",
             Data = new
             {
-                Lst_Crd_CardRank = ranks,
+                Lst_Crd_CardRank = projectedRanks,
                 Lst_Crd_CardBefore = befores,
                 Lst_Crd_CardAfter = projectedAfters
             }
@@ -383,15 +429,16 @@ public class CrdCardRankController(AppDbContext db) : ControllerBase
                 });
             }
 
-            var (calcUse, calcInit, _, _) = EvaluateCardRank(card, member, policies);
+            var (calcUse, calcInit, calcAction, _) = EvaluateCardRank(card, member, policies);
             var useExpect = string.IsNullOrWhiteSpace(item.CardTypeUseExpect) ? calcUse : item.CardTypeUseExpect.Trim().ToUpperInvariant();
             var initExpect = string.IsNullOrWhiteSpace(item.CardTypeInitExpect) ? calcInit : item.CardTypeInitExpect.Trim().ToUpperInvariant();
 
             // Guard CardRank.cs:1346 (KEEP: Use == UseExpect) vs 1748 (DOWN: Use != UseExpect)
             if (isKeep && !string.Equals(card.CardTypeUse, useExpect, StringComparison.OrdinalIgnoreCase))
                 return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_CardRankPolicy_Perform_InvalidRankCardTypeUse, Message = $"Không thể KEEP khi CardTypeUse ({card.CardTypeUse}) != CardTypeUseExpect ({useExpect})." });
-            if (!isKeep && string.Equals(card.CardTypeUse, useExpect, StringComparison.OrdinalIgnoreCase))
-                return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_CardRankPolicy_Perform_InvalidRankCardTypeUse, Message = $"Không thể DOWN khi CardTypeUse ({card.CardTypeUse}) == CardTypeUseExpect ({useExpect})." });
+            if (!isKeep && (string.Equals(card.CardTypeUse, useExpect, StringComparison.OrdinalIgnoreCase)
+                || (string.IsNullOrWhiteSpace(item.CardTypeUseExpect) && string.Equals(calcAction, "UP", StringComparison.OrdinalIgnoreCase))))
+                return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_CardRankPolicy_Perform_InvalidRankCardTypeUse, Message = $"Không thể DOWN khi CardTypeUse ({card.CardTypeUse}) == CardTypeUseExpect ({useExpect}) hoặc thẻ đủ điều kiện nâng hạng." });
 
             var newRankNo = await GenCardRankNoAsync();
             var newCardNo = await GenCardNoAsync(member.MemberNo);
@@ -502,14 +549,17 @@ public class CrdCardRankController(AppDbContext db) : ControllerBase
     //    Luật 20260810: I lên thẳng S (bỏ qua N); S -> G; G -> P
     // =========================================================================
     [HttpPost("/api/crd-card-rank/approve-rank-up"), HttpPost("/Crd_CardRank/ApproveRankUp")]
-    public async Task<IActionResult> ApproveRankUp([FromBody] CrdCardActionReq? req)
+    public async Task<IActionResult> ApproveRankUp([FromBody] CrdCardRankApproveReq? req)
     {
-        if (req == null || string.IsNullOrWhiteSpace(req.CardNo))
+        var cardNo = !string.IsNullOrWhiteSpace(req?.CardNo)
+            ? req.CardNo.Trim()
+            : req?.Lst_Crd_Card?.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x.CardNo))?.CardNo?.Trim();
+        if (string.IsNullOrWhiteSpace(cardNo))
             return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Card_InvalidCardNo, Message = "Thiếu CardNo." });
 
-        var card = await db.CrdCards.FirstOrDefaultAsync(c => c.CardNo == req.CardNo.Trim());
+        var card = await db.CrdCards.FirstOrDefaultAsync(c => c.CardNo == cardNo);
         if (card == null)
-            return NotFound(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Card_CheckDB_CardNotFound, Message = $"Không tìm thấy thẻ {req.CardNo}." });
+            return NotFound(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Card_CheckDB_CardNotFound, Message = $"Không tìm thấy thẻ {cardNo}." });
         if (!string.Equals(card.CardStatus, LoyaltyConst.CardStatus.Approve, StringComparison.OrdinalIgnoreCase))
             return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Crd_Card_CheckDB_CardStatusNotMatched, Message = $"Thẻ {card.CardNo} phải đang APPROVE." });
 
@@ -537,7 +587,7 @@ public class CrdCardRankController(AppDbContext db) : ControllerBase
 
         var now = NowUtc();
         var today = TodayStr();
-        var actor = Actor(req.Actor);
+        var actor = Actor(req?.Actor);
         var newRankNo = await GenCardRankNoAsync();
         var newCardNo = await GenCardNoAsync(member.MemberNo);
         var newEffEnd = LoyaltyConst.StdDateEndMonthOfNextYear(DateTime.UtcNow);
@@ -573,7 +623,7 @@ public class CrdCardRankController(AppDbContext db) : ControllerBase
             RankActionType = "UP",
             CreateDTimeUTC = now, CreateBy = actor, LUDTimeUTC = now, LUBy = actor,
             ApproveDTimeUTC = now, ApproveBy = actor, LogLUDTimeUTC = now, LogLUBy = actor,
-            Remark = req.Remark ?? $"Nâng hạng {card.CardTypeUse} -> {next.CardType}"
+            Remark = req?.Remark ?? $"Nâng hạng {card.CardTypeUse} -> {next.CardType}"
         };
         db.CrdCards.Add(newCard);
 
@@ -689,6 +739,7 @@ public class CrdCardRankController(AppDbContext db) : ControllerBase
 
 public class CrdCardRankSearchReq
 {
+    public string? EvalMonth { get; set; }
     public string? EffDateEnd { get; set; }
     public string? MemberNo { get; set; }
     public string? CardTypeUse { get; set; }
@@ -716,6 +767,7 @@ public class CrdCardRankApproveReq
     public string? CardNo { get; set; }
     public string? CardTypeUseExpect { get; set; }
     public string? CardTypeInitExpect { get; set; }
+    public string? Remark { get; set; }
     public string? Actor { get; set; }
     public List<CrdCardRankItemReq>? Lst_Crd_Card { get; set; }
 }

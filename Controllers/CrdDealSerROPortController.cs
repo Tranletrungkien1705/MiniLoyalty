@@ -90,13 +90,78 @@ public class CrdDealSerROController(AppDbContext db) : ControllerBase
 
         var dtls = await db.CrdDealSerRoDtls.AsNoTracking().Where(d => d.DealSerRONo == no).ToListAsync();
         var vcs = await db.CrdDealSerRoVouchers.AsNoTracking().Where(v => v.DealSerRONo == no).ToListAsync();
+
+        var convVal = (ro.PolicyAmountUnit ?? 0) > 0 ? ro.PolicyAmountUnit!.Value : 100000.0;
+        var convPt = (ro.PolicyPointUnit ?? 0) > 0 ? ro.PolicyPointUnit!.Value : 1.0;
+        double policyDiscountRate = 0;
+        if (!string.IsNullOrWhiteSpace(ro.PolicyCode) && !string.IsNullOrWhiteSpace(ro.CardType))
+        {
+            var discDtl = await db.MstPolicyMoneyToPointServiceDtls.AsNoTracking()
+                .FirstOrDefaultAsync(x => x.PolicyCode == ro.PolicyCode && x.CardType == ro.CardType);
+            policyDiscountRate = discDtl?.DiscountRate ?? 0;
+        }
+
+        var projectedDtls = dtls.Select(d =>
+        {
+            var amt = d.Amount ?? 0;
+            var amtRate = d.AmountRate ?? 1.0;
+            var linePoint = d.FlagPoint == "1"
+                ? Math.Round((amt / convVal) * convPt * amtRate, 2)
+                : 0.0;
+
+            var amtForDc = d.AmountForDC ?? amt;
+            var expDiscRate = d.DiscountRate ?? 0.0;
+            double lineDiscount = 0.0;
+            if (d.FlagDiscount == "1" && amtForDc > 0)
+            {
+                if (policyDiscountRate > 0)
+                    lineDiscount = Math.Round(amtForDc * (expDiscRate / 100.0) * (policyDiscountRate / 100.0), 2);
+                else if ((ro.TotalAmountForDC ?? 0) > 0 && (ro.TotalDiscount ?? 0) > 0)
+                    lineDiscount = Math.Round((amtForDc / ro.TotalAmountForDC!.Value) * ro.TotalDiscount!.Value, 2);
+                else
+                    lineDiscount = Math.Round(amtForDc * (expDiscRate / 100.0), 2);
+            }
+
+            return new
+            {
+                d.DealSerRONo,
+                d.ExpenseType,
+                d.NetworkID,
+                d.OrgID,
+                d.PolicyExpenseTypeNo,
+                d.Amount,
+                d.FlagPoint,
+                d.AmountRate,
+                d.FlagDiscount,
+                d.DiscountRate,
+                d.AmountForDC,
+                PointTotal = linePoint,
+                DiscountAmount = lineDiscount,
+                d.FunctionName,
+                d.FunctionActionType,
+                d.FunctionRemark,
+                d.RefType,
+                d.RefCode00,
+                d.RefCode01,
+                d.RefCode02,
+                d.RefCode03,
+                d.RefCode04,
+                d.RefCode05,
+                d.DealSerROStatusDtl,
+                d.CreateDTimeUTC,
+                d.CreateBy,
+                d.LogLUDTimeUTC,
+                d.LogLUBy
+            };
+        }).ToList();
+
         return Ok(new
         {
             Success = true,
             Data = new
             {
                 Crd_DealSerRO = ro,
-                Lst_Crd_DealSerRODtl = dtls,
+                Lst_Crd_DealSerRODtl = projectedDtls,
                 Lst_Crd_DealSerROVoucher = vcs
             }
         });
@@ -432,7 +497,8 @@ public class CrdDealSerROController(AppDbContext db) : ControllerBase
 
         var c = check.Ctx;
         var amountGifted = Math.Round(c.PointTotal * c.UnitMoney, 2);
-        var pointAfter = Math.Round((c.Card.PointAvail ?? 0) + c.PointTotal, 2);
+        var pointsUsed = c.UnitMoney > 0 ? Math.Round(c.AmountUse / c.UnitMoney, 2) : 0;
+        var pointAfter = Math.Max(0, Math.Round((c.Card.PointAvail ?? 0) - pointsUsed + c.PointTotal, 2));
         var amountAfter = Math.Round(c.AmountEndBefore - c.AmountUse + amountGifted, 2);
 
         return Ok(new
@@ -514,7 +580,8 @@ public class CrdDealSerROController(AppDbContext db) : ControllerBase
 
         var c = check.Ctx;
         var amountGifted = Math.Round(c.PointTotal * c.UnitMoney, 2);
-        var pointAfter = Math.Round((c.Card.PointAvail ?? 0) + c.PointTotal, 2);
+        var pointsUsed = c.UnitMoney > 0 ? Math.Round(c.AmountUse / c.UnitMoney, 2) : 0;
+        var pointAfter = Math.Max(0, Math.Round((c.Card.PointAvail ?? 0) - pointsUsed + c.PointTotal, 2));
         var amountAfter = Math.Round(c.AmountEndBefore - c.AmountUse + amountGifted, 2);
 
         var ro = new CrdDealSerRoEntity
