@@ -407,7 +407,7 @@ public class Wave1And2PortTests
             Assert.Equal(LoyaltyConst.CardSourceCode.Down, mem04.CardSourceCode);
 
             // 5. Thực thi ApproveRankUp trên HV000007-01 (G -> P: có 6500đ >= 5000 & 4 lượt >= 4)
-            var upOk = ReadResult(await ctrl.ApproveRankUp(new CrdCardActionReq { CardNo = "HV000007-01" }));
+            var upOk = ReadResult(await ctrl.ApproveRankUp(new CrdCardRankApproveReq { CardNo = "HV000007-01" }));
             Assert.Equal(200, upOk.Status);
             Assert.Equal("P", upOk.Body.GetProperty("NewCardType").GetString());
 
