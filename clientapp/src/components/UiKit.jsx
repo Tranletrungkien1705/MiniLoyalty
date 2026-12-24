@@ -298,8 +298,6 @@ export const PICKER_CONFIGS = {
     cols: [
       { k: 'userCode', l: 'UserCode' },
       { k: 'userName', l: 'Họ tên' },
-      { k: 'mdcpo_DLCPCode', l: 'Đại lý' },
-      { k: 'eMail', l: 'Email' },
     ]
   },
   sysGroup: {

@@ -127,6 +127,33 @@ public sealed class AccountAdminGuardTests : IDisposable
             Assert.NotEqual(HttpStatusCode.Forbidden, (await SendAsync(admin, route)).StatusCode);
     }
 
+    [Fact]
+    public async Task DanhSachTaiKhoan_VaiThuongChiThayMaVaTen_QuanTriThayDu()
+    {
+        using var admin = Client("Admin");
+        var created = await admin.PostAsJsonAsync("/api/sys-user/create", new { UserCode = "xem.thu", UserName = "Người Xem Thử", EMail = "", PhoneNo = "0909123987", UserPassword = "Mk-thu-123", MST = "0100100001" });
+        Assert.True(created.IsSuccessStatusCode, await created.Content.ReadAsStringAsync());
+        Assert.Contains("0909123987", await admin.GetStringAsync("/api/sys-user/search?KeyWord=0909123987"));
+        string[] closed = ["/api/sys-user/active", "/Sys_User/GetAllActive", "/api/sys-user/by-mst?MST=0100100001", "/Sys_User/GetByMST", "/api/sys-user/by-code?UserCode=xem.thu", "/Sys_User/GetByUserCode",
+            "/api/sys-user/export", "/Sys_User/Export", "/api/sys-user/check-acc-center?Email=a@thu.vn", "/api/sys-user-in-group/get", "/Sys_UserInGroup/Search", "/api/os-inos/users"];
+        foreach (var role in new[] { "Sales", "Dealer", "User" })
+        {
+            using var low = Client(role);
+            foreach (var url in closed)
+                Assert.True((await low.GetAsync(url)).StatusCode == HttpStatusCode.Forbidden, $"{role} {url}");
+            foreach (var url in new[] { "/api/sys-user/search?KeyWord=xem.thu", "/Sys_User/Search?KeyWord=xem.thu", "/api/sys-user/current?UserCode=xem.thu" })
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(await low.GetStringAsync(url));
+                var data = doc.RootElement.GetProperty("data");
+                var user = data.TryGetProperty("dataList", out var list) ? list[0] : data;
+                Assert.Equal(["userCode", "userName"], user.EnumerateObject().Select(p => p.Name));
+            }
+            Assert.DoesNotContain("xem.thu", await low.GetStringAsync("/api/sys-user/search?KeyWord=0909123987"));
+        }
+        foreach (var url in closed)
+            Assert.NotEqual(HttpStatusCode.Forbidden, (await admin.GetAsync(url)).StatusCode);
+    }
+
     [Theory]
     [InlineData("Sales")]
     [InlineData("Dealer")]

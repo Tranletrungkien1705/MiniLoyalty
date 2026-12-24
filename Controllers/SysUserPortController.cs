@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using MiniLoyalty.Data;
 using MiniLoyalty.Models;
 using MiniLoyalty.Services;
+using VinaCore.Core.Security;
 
 namespace MiniLoyalty.Controllers;
 
@@ -52,18 +53,22 @@ public class SysUserController(AppDbContext db) : ControllerBase
             var raw = keyWord.Trim();
             var patRaw = $"%{raw.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_")}%";
             var patLower = LikePat(raw);
+            var all = SeesAll; // không cho dò email, số điện thoại qua từ khóa
             q = q.Where(x =>
                 EF.Functions.Like(x.UserCode, patRaw, "\\") ||
                 EF.Functions.Like(x.UserCode.ToLower(), patLower, "\\") ||
                 EF.Functions.Like(x.UserName, patRaw, "\\") ||
                 EF.Functions.Like(x.UserName.ToLower(), patLower, "\\") ||
-                (x.EMail != null && (EF.Functions.Like(x.EMail, patRaw, "\\") || EF.Functions.Like(x.EMail.ToLower(), patLower, "\\"))) ||
-                (x.PhoneNo != null && EF.Functions.Like(x.PhoneNo, patRaw, "\\")));
+                (all && x.EMail != null && (EF.Functions.Like(x.EMail, patRaw, "\\") || EF.Functions.Like(x.EMail.ToLower(), patLower, "\\"))) ||
+                (all && x.PhoneNo != null && EF.Functions.Like(x.PhoneNo, patRaw, "\\")));
         }
         return q;
     }
 
-    private static object ProjectUser(SysUserEntity u) => new
+    private bool SeesAll => VinaScreenRbacEndpoints.IsAdminPrincipal(User);
+
+    // Người không phải quản trị chỉ cần mã và tên cho ô chọn người dùng.
+    private object ProjectUser(SysUserEntity u) => !SeesAll ? new { u.UserCode, u.UserName } : (object)new
     {
         u.UserCode,
         u.NetworkID,

@@ -263,7 +263,17 @@ public class Wave4PortTests
         var (db, conn) = await NewDbAsync();
         using (conn)
         {
-            var ctrl = new SysUserController(db);
+            var ctrl = new SysUserController(db)
+            {
+                // Quản trị viên mới thấy đủ trường tài khoản; vai khác chỉ thấy mã và tên (AccountAdminGuardTests).
+                ControllerContext = new ControllerContext
+                {
+                    HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext
+                    {
+                        User = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity([new System.Security.Claims.Claim("role", "Admin")], "Test", "name", "role"))
+                    }
+                }
+            };
 
             // 1. Search LIKE KeyWord + exact OrgID/FlagActive
             var s = ReadResult(await ctrl.Search("3253935001", "Đông Đô", "1"));

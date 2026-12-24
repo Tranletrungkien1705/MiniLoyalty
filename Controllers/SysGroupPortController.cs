@@ -89,8 +89,9 @@ public class SysGroupController(AppDbContext db) : ControllerBase
 
         var gCodes = rows.Select(r => r.GroupCode).ToList();
         var gMap = rows.ToDictionary(r => r.GroupCode);
+        var seesUsers = VinaCore.Core.Security.VinaScreenRbacEndpoints.IsAdminPrincipal(User); // thành viên nhóm chỉ quản trị xem
         var userInGroups = await db.SysUserInGroups.AsNoTracking()
-            .Where(u => gCodes.Contains(u.GroupCode))
+            .Where(u => seesUsers && gCodes.Contains(u.GroupCode))
             .OrderBy(u => u.GroupCode).ThenBy(u => u.UserCode)
             .ToListAsync();
         var uCodes = userInGroups.Select(u => u.UserCode).Distinct().ToList();
