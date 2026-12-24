@@ -1949,7 +1949,7 @@ public class OsInosUserEntity
     [MaxLength(20)] public string TimeZone { get; set; } = "7";       // Múi giờ — OS_Inos_User.cs:15
     [MaxLength(300)] public string? Avatar { get; set; }              // Ảnh đại diện — OS_Inos_User.cs:16
     public bool EmailVerified { get; set; }                           // Đã xác thực email
-    [MaxLength(50)] public string? VerificationCode { get; set; }     // Mã xác thực email — OS_Inos_User.cs:23
+    [System.Text.Json.Serialization.JsonIgnore] [MaxLength(50)] public string? VerificationCode { get; set; }     // Mã xác thực email — OS_Inos_User.cs:23
     [MaxLength(30)] public string? LogLUDTimeUTC { get; set; }        // Log thời điểm cập nhật — OS_Inos_User.cs:17
     [MaxLength(50)] public string? LogLUBy { get; set; }              // Log người cập nhật — OS_Inos_User.cs:18
 }
@@ -2194,14 +2194,14 @@ public class SysUserEntity
     [Key, MaxLength(100)] public string UserCode { get; set; } = "";  // Mã người dùng (PK, thường = Email)
     [MaxLength(50)] public string NetworkID { get; set; } = "";       // Mã mạng lưới
     [MaxLength(200)] public string UserName { get; set; } = "";       // Tên người dùng
-    [MaxLength(200)] public string? UserPassword { get; set; }        // Mật khẩu
+    [System.Text.Json.Serialization.JsonIgnore] [MaxLength(200)] public string? UserPassword { get; set; }        // Mật khẩu
     [MaxLength(50)] public string? PhoneNo { get; set; }              // Số điện thoại
     [MaxLength(150)] public string? EMail { get; set; }               // Địa chỉ Email
     [MaxLength(50)] public string? MST { get; set; }                  // Mã số thuế đơn vị
     [MaxLength(50)] public string? OrganCode { get; set; }            // Mã tổ chức
     [MaxLength(50)] public string? DepartmentCode { get; set; }       // Mã phòng ban
     [MaxLength(100)] public string? Position { get; set; }            // Chức vụ / Vị trí
-    [MaxLength(50)] public string? VerificationCode { get; set; }     // Mã xác thực
+    [System.Text.Json.Serialization.JsonIgnore] [MaxLength(50)] public string? VerificationCode { get; set; }     // Mã xác thực
     [MaxLength(300)] public string? Avatar { get; set; }              // Ảnh đại diện
     [MaxLength(100)] public string? UUID { get; set; }                // UUID tài khoản
     [MaxLength(10)] public string? FlagDLAdmin { get; set; }          // Cờ quản trị đại lý ('1'/'0')

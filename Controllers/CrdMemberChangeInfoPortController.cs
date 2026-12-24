@@ -27,7 +27,11 @@ public class CrdMemberChangeInfoController(AppDbContext db) : ControllerBase
     }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
     private static string Csv(string? v) => "\"" + (v ?? "").Replace("\"", "\"\"") + "\"";
 
     private static string? NormFrom(string? d)

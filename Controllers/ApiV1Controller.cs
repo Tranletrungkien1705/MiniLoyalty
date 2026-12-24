@@ -123,13 +123,9 @@ public class ApiV1Controller(
         var low = code.ToLowerInvariant();
         var user = await db.SysUsers
             .FirstOrDefaultAsync(u => u.UserCode.ToLower() == low || (u.EMail != null && u.EMail.ToLower() == low));
-        if (user == null)
-            return Unauthorized(new { success = false, error = $"Không tìm thấy tài khoản '{code}'." });
-        if (user.FlagActive != "1")
-            return Unauthorized(new { success = false, error = $"Tài khoản '{code}' đang bị khóa (FlagActive = 0)." });
-
-        if (!PasswordSecurity.Verify(user, pwd, out var needsRehash))
-            return Unauthorized(new { success = false, error = "Mật khẩu không chính xác." });
+        // Cùng một câu cho mọi trường hợp để không dò được tài khoản nào có thật.
+        if (user == null || user.FlagActive != "1" || !PasswordSecurity.Verify(user, pwd, out var needsRehash))
+            return Unauthorized(new { success = false, error = "Sai tài khoản hoặc mật khẩu." });
 
         if (needsRehash)
         {
@@ -274,11 +270,20 @@ public class ApiV1Controller(
 
     /// <summary>Gửi phiếu yêu cầu hỗ trợ vận hành hoặc tích hợp API.</summary>
     [HttpPost("system/contact-inquiry")]
-    public IActionResult SubmitContactInquiry([FromBody] ContactInquiryReq? req)
+    public async Task<IActionResult> SubmitContactInquiry([FromBody] ContactInquiryReq? req, CancellationToken ct)
     {
         if (req == null || string.IsNullOrWhiteSpace(req.FullName) || string.IsNullOrWhiteSpace(req.Email) || string.IsNullOrWhiteSpace(req.Subject))
             return BadRequest(new { success = false, error = "Vui lòng nhập đầy đủ Họ tên, Email và Tiêu đề yêu cầu." });
-        return Ok(new { success = true, data = systemInfoSvc.SubmitInquiry(req) });
+        return Ok(new { success = true, data = await systemInfoSvc.SubmitInquiryAsync(req, User.Identity?.Name, ct) });
+    }
+
+    /// <summary>Phiếu hỗ trợ đã gửi: quản trị xem tất cả, người khác chỉ xem phiếu của mình.</summary>
+    [HttpGet("system/contact-inquiries")]
+    public async Task<IActionResult> ContactInquiries(CancellationToken ct)
+    {
+        var me = User.Identity?.Name; var all = User.IsInRole("Admin");
+        return Ok(await db.ContactInquiries.AsNoTracking().Where(x => all || (me != null && x.CreatedBy == me)).OrderByDescending(x => x.Id).Take(100)
+            .Select(x => new { x.TicketCode, x.FullName, x.Email, x.DealerCode, x.Subject, x.Content, x.CreatedAt }).ToListAsync(ct));
     }
 }
 

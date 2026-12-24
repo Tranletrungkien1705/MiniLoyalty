@@ -173,14 +173,18 @@ public class AppDbContext : DbContext
     public DbSet<AssignmentQueueItem> AssignmentQueueItems => Set<AssignmentQueueItem>();
     public DbSet<ReengagementSequence> ReengagementSequences => Set<ReengagementSequence>();
     public DbSet<SavedView> SavedViews => Set<SavedView>();
+    public DbSet<RecordMedia> RecordMedia => Set<RecordMedia>();
+    public DbSet<ContactInquiry> ContactInquiries => Set<ContactInquiry>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<RecordMedia>().HasIndex(x => new { x.OrgId, x.Kind, x.RecordKey }).IsUnique();
         if (Database.IsNpgsql()) b.HasDefaultSchema("miniloyalty");
         b.Entity<Org>().HasIndex(x => x.ApiKey).IsUnique();
         b.Entity<RankTier>().Property(x => x.DiscountPercent).HasPrecision(5, 2);
         b.Entity<Member>(e =>
         {
+            e.Property(x => x.Points).IsConcurrencyToken();   // hai quầy cùng cộng điểm: quầy sau được báo tải lại, không ghi đè
             e.HasIndex(x => new { x.OrgId, x.Code }).IsUnique();   // unique theo tenant (không phải toàn cục) - tránh trùng mã giữa các org
             e.HasOne(x => x.RankTier).WithMany().HasForeignKey(x => x.RankTierId);
             e.HasQueryFilter(x => x.OrgId == _orgId);           // cô lập theo tenant
@@ -191,6 +195,7 @@ public class AppDbContext : DbContext
             e.HasQueryFilter(x => x.OrgId == _orgId);
         });
         b.Entity<Reward>().HasQueryFilter(x => x.OrgId == _orgId);
+        b.Entity<ContactInquiry>().HasQueryFilter(x => x.OrgId == _orgId);
 
         // --- Port 1:1 2022.7.Loyalty ---
         b.Entity<CrdMemberEntity>(e =>
@@ -957,8 +962,8 @@ public class AppDbContext : DbContext
 
     private void StampOrg()
     {
-        foreach (var entry in ChangeTracker.Entries<IOrgOwned>())
-            if (entry.State == EntityState.Added && entry.Entity.OrgId == Guid.Empty)
-                entry.Entity.OrgId = _orgId;
+        foreach (var e in ChangeTracker.Entries<IOrgOwned>())
+            if (e.State == EntityState.Added) e.Entity.OrgId = _orgId;   // không nhận mã tổ chức từ thân yêu cầu
+            else if (e.State == EntityState.Modified && e.Property(x => x.OrgId).IsModified) e.Entity.OrgId = e.Property(x => x.OrgId).OriginalValue;
     }
 }

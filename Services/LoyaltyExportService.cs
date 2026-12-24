@@ -1302,7 +1302,8 @@ public sealed class LoyaltyExportService : ILoyaltyExportService
         var subtitle = string.IsNullOrWhiteSpace(req.Subtitle) ? $"Tổng cộng {rows.Count} bản ghi" : req.Subtitle.Trim();
         var landscape = !string.Equals(req.Orientation, "portrait", StringComparison.OrdinalIgnoreCase);
 
-        using var ctx = new PdfBuilder(landscape, title, subtitle);
+        using var ctx = new PdfBuilder(landscape, title, subtitle,
+            cols.Count > 28 ? PageSize.A2 : cols.Count > 14 ? PageSize.A3 : PageSize.A4);
         var pdfCols = cols.Select(c => (
             c.Header,
             (double)Math.Clamp(c.Width, 8, 50),
@@ -1319,6 +1320,7 @@ public sealed class LoyaltyExportService : ILoyaltyExportService
     {
         private readonly PdfDocument _doc = new();
         private readonly bool _landscape;
+        private readonly PageSize _size;
         private readonly string _title;
         private readonly string _subtitle;
         private readonly double _margin = 24;
@@ -1341,8 +1343,9 @@ public sealed class LoyaltyExportService : ILoyaltyExportService
         private double _contentW;
         private double _y;
 
-        public PdfBuilder(bool landscape, string title, string subtitle)
+        public PdfBuilder(bool landscape, string title, string subtitle, PageSize size = PageSize.A4)
         {
+            _size = size;
             _landscape = landscape;
             _title = title;
             _subtitle = subtitle;
@@ -1352,7 +1355,7 @@ public sealed class LoyaltyExportService : ILoyaltyExportService
         private void NewPage()
         {
             var page = _doc.AddPage();
-            page.Size = PageSize.A4;
+            page.Size = _size;
             page.Orientation = _landscape ? PageOrientation.Landscape : PageOrientation.Portrait;
             _pageW = page.Width.Point;
             _pageH = page.Height.Point;
@@ -1440,7 +1443,9 @@ public sealed class LoyaltyExportService : ILoyaltyExportService
         {
             if (cols.Length == 0) return;
             var totalWeight = cols.Sum(c => Math.Max(0.5, c.Weight));
-            var colWidths = cols.Select(c => _contentW * (Math.Max(0.5, c.Weight) / totalWeight)).ToArray();
+            // Mỗi cột giữ một bề rộng tối thiểu rồi mới chia phần còn lại: cột hẹp hơn lề chữ làm XRect âm và hỏng cả tệp.
+            var minW = Math.Min(30, _contentW / cols.Length);
+            var colWidths = cols.Select(c => minW + (_contentW - minW * cols.Length) * (Math.Max(0.5, c.Weight) / totalWeight)).ToArray();
 
             void DrawTableHeader()
             {
@@ -1575,8 +1580,9 @@ public sealed class LoyaltyExportService : ILoyaltyExportService
         return first.Keys.Select(k => new ExportColumnDto(k, k, 22)).ToList();
     }
 
-    private static object? GetCellValue(Dictionary<string, object?> row, string key)
+    private static object? GetCellValue(Dictionary<string, object?>? row, string key)
     {
+        if (row == null) return null;
         if (row.TryGetValue(key, out var val)) return val;
         foreach (var kv in row)
             if (string.Equals(kv.Key, key, StringComparison.OrdinalIgnoreCase)) return kv.Value;

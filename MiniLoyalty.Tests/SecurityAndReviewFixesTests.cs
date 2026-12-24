@@ -151,7 +151,18 @@ public class SecurityAndReviewFixesTests
 
             // Sai mật khẩu -> Unauthorized
             var wrong = await ctrl.Login(new LoginReq { UserCode = "admin@htv.vn", Password = "wrong" });
-            Assert.IsType<UnauthorizedObjectResult>(wrong);
+            var wrongValue = Assert.IsType<UnauthorizedObjectResult>(wrong).Value!.ToString();
+
+            // Tài khoản không có thật hay đã khóa: cùng câu trả lời với sai mật khẩu
+            var locked = new SysUserEntity { UserCode = "khoa@htv.vn", UserName = "Đã khóa", FlagActive = "0", NetworkID = "0", OrgID = "0" };
+            locked.UserPassword = PasswordSecurity.Hash(locked, TestCreds.AdminPassword);
+            db.SysUsers.Add(locked);
+            await db.SaveChangesAsync();
+            foreach (var code in new[] { "khong.co@htv.vn", "khoa@htv.vn" })
+            {
+                var denied = await ctrl.Login(new LoginReq { UserCode = code, Password = TestCreds.AdminPassword });
+                Assert.Equal(wrongValue, Assert.IsType<UnauthorizedObjectResult>(denied).Value!.ToString());
+            }
 
             // Đúng mật khẩu seeded (hashed) -> Ok + Set-Cookie signed
             var ok = await ctrl.Login(new LoginReq { UserCode = TestCreds.AdminUser, Password = TestCreds.AdminPassword });
@@ -187,35 +198,49 @@ public class SecurityAndReviewFixesTests
     }
 
     [Fact]
-    public async Task GlobalAdminAccounts_SeededIdempotently_WithAdminGroupAndIdentityHash()
+    public async Task QuanTri_ChiTaoTuBienMoiTruong_KhoiDongLaiKhongGhiDeTaiKhoanDaCo()
     {
         var (db, conn) = await NewDbAsync();
         using (conn)
         {
-            var expectedAdmins = new[] { "kientlt59@mmail.com", "kientlt59@gmail.com", "tltkien1705@gmail.com", "vun75584@gmail.com" };
-            foreach (var email in expectedAdmins)
+            await Seeder.UpsertGlobalAdminsAsync(db, "quantri@thu.vn", null);
+            Assert.False(await db.SysUsers.AnyAsync(x => x.UserCode == "quantri@thu.vn"));
+
+            await Seeder.UpsertGlobalAdminsAsync(db, "QuanTri@thu.vn; quantri@thu.vn", "Mk-ban-dau-1");
+            var user = await db.SysUsers.SingleAsync(x => x.UserCode == "quantri@thu.vn");
+            Assert.Equal(("1", "1"), (user.FlagSysAdmin, user.FlagActive));
+            Assert.True(PasswordSecurity.Verify(user, "Mk-ban-dau-1", out _));
+            Assert.True(await db.SysUserInGroups.AnyAsync(g => g.GroupCode == "ADMIN" && g.UserCode == "quantri@thu.vn"));
+
+            user.UserPassword = PasswordSecurity.Hash(user, "Mk-moi-2");
+            user.FlagSysAdmin = "0";
+            user.FlagActive = "0";
+            await db.SaveChangesAsync();
+            var before = await db.SysUsers.AsNoTracking().OrderBy(u => u.UserCode).Select(u => u.UserCode + u.UserPassword + u.FlagSysAdmin + u.FlagActive).ToListAsync();
+            for (var i = 0; i < 2; i++)
             {
-                var u = await db.SysUsers.FirstOrDefaultAsync(x => x.UserCode == email);
-                Assert.NotNull(u);
-                Assert.Equal("1", u!.FlagSysAdmin);
-                Assert.Equal("1", u.FlagActive);
-                Assert.StartsWith("AQAAAA", u.UserPassword);
-                Assert.True(await db.SysUserInGroups.AnyAsync(g => g.GroupCode == "ADMIN" && g.UserCode == email));
+                await Seeder.SeedAsync(db);
+                await Seeder.UpsertGlobalAdminsAsync(db, "QuanTri@thu.vn; quantri@thu.vn", "Mk-ban-dau-1");
             }
 
-            var target = await db.SysUsers.FirstAsync(x => x.UserCode == "kientlt59@mmail.com");
-            target.FlagSysAdmin = "0";
-            target.FlagActive = "0";
-            target.UserPassword = "";
-            await db.SaveChangesAsync();
-
-            await Seeder.SeedAsync(db);
-
-            var restored = await db.SysUsers.AsNoTracking().FirstAsync(x => x.UserCode == "kientlt59@mmail.com");
-            Assert.Equal("1", restored.FlagSysAdmin);
-            Assert.Equal("1", restored.FlagActive);
-            Assert.StartsWith("AQAAAA", restored.UserPassword);
-            Assert.Equal(1, await db.SysUsers.CountAsync(x => x.UserCode == "kientlt59@mmail.com"));
+            Assert.Equal(before, await db.SysUsers.AsNoTracking().OrderBy(u => u.UserCode).Select(u => u.UserCode + u.UserPassword + u.FlagSysAdmin + u.FlagActive).ToListAsync());
+            Assert.True(PasswordSecurity.Verify(user, "Mk-moi-2", out _));
         }
+    }
+
+    [Fact]
+    public async Task SampleApiKey_IsNeverSeeded_AndRefusedOutsideDevelopment()
+    {
+        var (db, conn) = await NewDbAsync();
+        using (conn)
+        {
+            var key = (await db.Orgs.SingleAsync(o => o.Id == TenantContext.DefaultOrgId)).ApiKey;
+            Assert.NotEqual(TenantContext.DefaultApiKey, key);
+            Assert.True(key.Length >= 32);
+            Assert.True(TenantContext.AcceptsKey(key, isDevelopment: false));
+        }
+        Assert.False(TenantContext.AcceptsKey(TenantContext.DefaultApiKey, isDevelopment: false));
+        Assert.False(TenantContext.AcceptsKey(" ", isDevelopment: true));
+        Assert.True(TenantContext.AcceptsKey(TenantContext.DefaultApiKey, isDevelopment: true));
     }
 }

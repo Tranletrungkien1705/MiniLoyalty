@@ -5,11 +5,12 @@ import { CollapsibleFilterBar, DetailDrawer, SkeletonRows } from '../components/
 import { CATALOG_REGISTRY } from '../data/catalogRegistry'
 import { Flash, Modal, Pager, PickerField, StatusBadge, getPropCI } from '../components/UiKit'
 import { useVinaPageExport } from '../vinacore-ui/components/VinaPageExportContext'
+import { getMedia, pickMedia, saveMedia, useRecordMedia } from '../recordMedia'
 
 function splitMediaList(raw = '') {
   const s = String(raw || '').trim()
   if (!s) return []
-  return s.split(/(?:\r?\n|;\s*(?=https?:|data:|\/)|,\s*(?=https?:|data:|\/))/i).map(x => x.trim()).filter(Boolean)
+  return s.split(/(?:\r?\n|;\s*(?=https?:|data:|\/)|(?<!base64),\s*(?=https?:|data:|\/))/i).map(x => x.trim()).filter(Boolean)
 }
 
 function isVideoMediaSrc(src = '') {
@@ -27,26 +28,6 @@ function buildCatalogSvgDataUrl(code = '', title = '') {
   const t = String(title || 'Danh mục').slice(0, 22).replace(/[<>&"']/g, '')
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 90"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffbeb"/><stop offset="100%" stop-color="#fde68a"/></linearGradient></defs><rect width="140" height="90" rx="10" fill="url(#g)" stroke="#b45309" stroke-opacity="0.35"/><text x="12" y="38" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="800" fill="#92400e">${c}</text><text x="12" y="60" font-family="Segoe UI,Arial,sans-serif" font-size="10" font-weight="600" fill="#334155">${t}</text></svg>`
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
-}
-
-function getRowMediaExtras(modId, rowKey) {
-  if (!modId || !rowKey) return { imageUrl: '', mediaUrls: '' }
-  try {
-    const raw = localStorage.getItem(`miniloyalty_media_${modId}_${rowKey}`)
-    if (raw) return JSON.parse(raw)
-  } catch (err) {
-    console.warn('[VinaCore] localStorage read failed:', err?.message || err)
-  }
-  return { imageUrl: '', mediaUrls: '' }
-}
-
-function saveRowMediaExtras(modId, rowKey, extras) {
-  if (!modId || !rowKey) return
-  try {
-    localStorage.setItem(`miniloyalty_media_${modId}_${rowKey}`, JSON.stringify(extras || {}))
-  } catch (err) {
-    console.warn('[VinaCore] localStorage write failed:', err?.message || err)
-  }
 }
 
 function detectPickerType(fieldName = '') {
@@ -83,7 +64,7 @@ export default function GenericModulePage() {
   const [msg, setMsg] = useState(null)
   const [editModal, setEditModal] = useState(null)
   const [detailRow, setDetailRow] = useState(null)
-  const [mediaTick, setMediaTick] = useState(0)
+  useRecordMedia(mod.id)
 
   const flash = (ok, text) => { setMsg({ ok, text }); if (ok) setTimeout(() => setMsg(null), 4500) }
 
@@ -196,7 +177,7 @@ export default function GenericModulePage() {
 
   const resolveRowPrimaryImage = (row) => {
     const rk = getRowKey(row)
-    const ex = getRowMediaExtras(mod?.id, rk)
+    const ex = getMedia(mod?.id, rk)
     const raw = ex.imageUrl
       || getPropCI(row, 'ImageUrl')
       || getPropCI(row, 'LogoFilePath')
@@ -210,7 +191,7 @@ export default function GenericModulePage() {
 
   const resolveRowMediaList = (row) => {
     const rk = getRowKey(row)
-    const ex = getRowMediaExtras(mod?.id, rk)
+    const ex = getMedia(mod?.id, rk)
     const raw = [
       ex.mediaUrls,
       getPropCI(row, 'IntroUrl'),
@@ -289,7 +270,7 @@ export default function GenericModulePage() {
         })}
       </CollapsibleFilterBar>
 
-      <div className="table-wrap" data-media-tick={mediaTick}>
+      <div className="table-wrap">
         <table>
           <thead>
             <tr>
@@ -374,7 +355,7 @@ export default function GenericModulePage() {
         >
           {(() => {
             const rk = getRowKey(detailRow)
-            const ex = getRowMediaExtras(mod.id, rk)
+            const ex = getMedia(mod.id, rk)
             const primaryImg = resolveRowPrimaryImage(detailRow)
             const mediaItems = resolveRowMediaList(detailRow)
             return (
@@ -398,10 +379,7 @@ export default function GenericModulePage() {
                   <input
                     style={{ flex: 1, minWidth: 190 }}
                     value={ex.imageUrl || getPropCI(detailRow, 'ImageUrl') || ''}
-                    onChange={e => {
-                      saveRowMediaExtras(mod.id, rk, { ...ex, imageUrl: e.target.value })
-                      setMediaTick(t => t + 1)
-                    }}
+                    onChange={e => saveMedia(mod.id, rk, { ...ex, imageUrl: e.target.value })}
                     placeholder="URL ảnh (https://, data:image/...)"
                   />
                   <label className="btn ghost xs" style={{ margin: 0, cursor: 'pointer' }}>
@@ -410,15 +388,7 @@ export default function GenericModulePage() {
                       type="file"
                       accept="image/*"
                       style={{ display: 'none' }}
-                      onChange={ev => {
-                        const file = ev.target.files?.[0]; ev.target.value = ''; if (!file) return
-                        const rd = new FileReader()
-                        rd.onload = () => {
-                          saveRowMediaExtras(mod.id, rk, { ...ex, imageUrl: String(rd.result || '') })
-                          setMediaTick(t => t + 1)
-                        }
-                        rd.readAsDataURL(file)
-                      }}
+                      onChange={pickMedia(v => saveMedia(mod.id, rk, { ...ex, imageUrl: v }))}
                     />
                   </label>
                 </div>
@@ -426,10 +396,7 @@ export default function GenericModulePage() {
                   <input
                     style={{ flex: 1, minWidth: 190 }}
                     value={ex.mediaUrls || getPropCI(detailRow, 'IntroUrl') || getPropCI(detailRow, 'AttachFilePath') || ''}
-                    onChange={e => {
-                      saveRowMediaExtras(mod.id, rk, { ...ex, mediaUrls: e.target.value })
-                      setMediaTick(t => t + 1)
-                    }}
+                    onChange={e => saveMedia(mod.id, rk, { ...ex, mediaUrls: e.target.value })}
                     placeholder="URL Video MP4/WebM hoặc PDF (ngăn cách ; hoặc xuống dòng)"
                   />
                   <label className="btn ghost xs" style={{ margin: 0, cursor: 'pointer' }}>
@@ -438,16 +405,7 @@ export default function GenericModulePage() {
                       type="file"
                       accept="video/mp4,video/webm,.pdf,application/pdf,image/*"
                       style={{ display: 'none' }}
-                      onChange={ev => {
-                        const file = ev.target.files?.[0]; ev.target.value = ''; if (!file) return
-                        const rd = new FileReader()
-                        rd.onload = () => {
-                          const v = String(rd.result || '')
-                          saveRowMediaExtras(mod.id, rk, { ...ex, mediaUrls: ex.mediaUrls ? `${ex.mediaUrls}\n${v}` : v })
-                          setMediaTick(t => t + 1)
-                        }
-                        rd.readAsDataURL(file)
-                      }}
+                      onChange={pickMedia(v => saveMedia(mod.id, rk, { ...ex, mediaUrls: ex.mediaUrls ? `${ex.mediaUrls}\n${v}` : v }))}
                     />
                   </label>
                 </div>
@@ -495,7 +453,7 @@ export default function GenericModulePage() {
 function GenericEditModal({ mod, mode, initialRow, editKey, onClose, onSaved }) {
   const [form, setForm] = useState(() => {
     const obj = {}
-    const ex = getRowMediaExtras(mod.id, editKey)
+    const ex = getMedia(mod.id, editKey)
     mod.fields.forEach(f => {
       const existing = getPropCI(initialRow, f.name)
       const fallbackEx = f.name === 'ImageUrl' ? ex.imageUrl : (f.name === 'MediaUrls' || f.name === 'IntroUrl') ? ex.mediaUrls : ''
@@ -521,6 +479,16 @@ function GenericEditModal({ mod, mode, initialRow, editKey, onClose, onSaved }) 
         }
       })
 
+      const keepMedia = () => {
+        const rk = editKey || item[mod.keyParam] || ''
+        if (rk && (form.ImageUrl !== undefined || form.MediaUrls !== undefined || form.IntroUrl !== undefined || form.LogoFilePath !== undefined || form.AttachFilePath !== undefined)) {
+          saveMedia(mod.id, rk, {
+            imageUrl: form.ImageUrl || form.LogoFilePath || '',
+            mediaUrls: form.MediaUrls || form.IntroUrl || form.AttachFilePath || '',
+          })
+        }
+      }
+
       let payload = item
       if (mod.wrapMode === 'object' && mod.wrapKey) {
         payload = { ...(mod.extraWrap || {}), [mod.wrapKey]: item }
@@ -533,19 +501,13 @@ function GenericEditModal({ mod, mode, initialRow, editKey, onClose, onSaved }) 
         }
       }
 
-      const rk = editKey || item[mod.keyParam] || ''
-      if (rk && (form.ImageUrl !== undefined || form.MediaUrls !== undefined || form.IntroUrl !== undefined || form.LogoFilePath !== undefined || form.AttachFilePath !== undefined)) {
-        saveRowMediaExtras(mod.id, rk, {
-          imageUrl: form.ImageUrl || form.LogoFilePath || '',
-          mediaUrls: form.MediaUrls || form.IntroUrl || form.AttachFilePath || '',
-        })
-      }
-
       if (mode === 'create') {
         await api.call(mod.createPath, mod.createMethod || 'POST', payload)
+        keepMedia()
         onSaved(`Đã thêm mới ${mod.title} thành công!`)
       } else {
         await api.call(mod.updatePath, mod.updateMethod || 'POST', payload)
+        keepMedia()
         onSaved(`Đã cập nhật ${mod.title} (${editKey}) thành công!`)
       }
     } catch (ex) { setErr(ex.message) }
@@ -605,20 +567,7 @@ function GenericEditModal({ mod, mode, initialRow, editKey, onClose, onSaved }) 
                         type="file"
                         accept={isImg ? 'image/*' : 'video/mp4,video/webm,.pdf,application/pdf,image/*'}
                         style={{ display: 'none' }}
-                        onChange={ev => {
-                          const file = ev.target.files?.[0]
-                          ev.target.value = ''
-                          if (!file) return
-                          const rd = new FileReader()
-                          rd.onload = () => {
-                            const val = String(rd.result || '')
-                            setForm(prev => ({
-                              ...prev,
-                              [f.name]: !isImg && prev[f.name] ? `${prev[f.name]}\n${val}` : val,
-                            }))
-                          }
-                          rd.readAsDataURL(file)
-                        }}
+                        onChange={pickMedia(val => setForm(prev => ({ ...prev, [f.name]: !isImg && prev[f.name] ? `${prev[f.name]}\n${val}` : val })))}
                       />
                     </label>
                   </div>

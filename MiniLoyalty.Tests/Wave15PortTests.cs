@@ -150,8 +150,26 @@ public class Wave15PortTests
             Assert.True(goodLogin.Body.GetProperty("Success").GetBoolean());
             Assert.False(string.IsNullOrWhiteSpace(goodLogin.Body.GetProperty("AccessToken").GetString()));
 
-            var tok = ReadResult(await ms.WA_MstSv_Sys_User_GetAccessToken(userCode: "admin@htv.vn"));
+            var tok = ReadResult(await ms.WA_MstSv_Sys_User_GetAccessToken(new MasterServerUserReq { UserCode = TestCreds.AdminUser, UserPassword = TestCreds.AdminPassword }));
             Assert.Equal(200, tok.Status);
+            Assert.StartsWith("MSTS.", tok.Body.GetProperty("AccessToken").GetString());
+
+            var locked = new SysUserEntity { UserCode = "khoa@htv.vn", UserName = "Đã khóa", FlagActive = "0", NetworkID = "0", OrgID = "0" };
+            locked.UserPassword = PasswordSecurity.Hash(locked, TestCreds.AdminPassword);
+            db.SysUsers.Add(locked);
+            await db.SaveChangesAsync();
+            var messages = new HashSet<string>();
+            foreach (var (code, pwd, status) in new (string?, string?, int)[] {
+                (null, null, 400), (TestCreds.AdminUser, null, 400), (null, TestCreds.AdminPassword, 400),
+                (TestCreds.AdminUser, "wrong", 401), ("khong.co@htv.vn", TestCreds.AdminPassword, 401), ("khoa@htv.vn", TestCreds.AdminPassword, 401) })
+            {
+                var denied = ReadResult(await ms.WA_MstSv_Sys_User_GetAccessToken(new MasterServerUserReq { UserCode = code, UserPassword = pwd }));
+                Assert.Equal(status, denied.Status);
+                Assert.DoesNotContain("MSTS.", denied.Body.GetRawText());
+                if (status == 401) messages.Add(denied.Body.GetRawText());
+            }
+            Assert.Single(messages); // sai tài khoản, sai mật khẩu, tài khoản khóa: cùng một câu trả lời
+            Assert.DoesNotContain(typeof(MasterServerController).GetMethod(nameof(ms.WA_MstSv_Sys_User_GetAccessToken))!.GetCustomAttributes(false), a => a is Microsoft.AspNetCore.Mvc.HttpGetAttribute);
             var seq = ReadResult(await ms.WA_MstSv_Seq_Common_Get(seqType: "MEMBER"));
             Assert.Equal(200, seq.Status);
             Assert.StartsWith("MEM", seq.Body.GetProperty("SeqCommon").GetString());

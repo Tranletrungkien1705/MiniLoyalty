@@ -15,7 +15,11 @@ public class MstLeaveDayController(AppDbContext db) : ControllerBase
 {
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private static string LikePat(string raw)
     {
@@ -245,7 +249,7 @@ public class MstLeaveDayController(AppDbContext db) : ControllerBase
 
     // 4. WA_Mst_LeaveDay_Delete (MasterData.cs:31447)
     [HttpPost("/api/mst-leave-day/delete"), HttpDelete("/api/mst-leave-day/delete"),
-     HttpPost("/Mst_LeaveDay/Delete"), HttpGet("/Mst_LeaveDay/Delete"),
+     HttpPost("/Mst_LeaveDay/Delete"),
      HttpPost("/MstLeaveDay/WA_Mst_LeaveDay_Delete")]
     public async Task<IActionResult> Delete([FromBody] MstLeaveDayWriteReq? body = null, [FromQuery] string? leaveDayCodeSys = null)
     {

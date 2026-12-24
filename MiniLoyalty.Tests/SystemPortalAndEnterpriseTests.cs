@@ -47,7 +47,7 @@ public class SystemPortalAndEnterpriseTests
             Assert.Equal("SQLite Local", portal.DatabaseProvider);
             Assert.True(portal.Directory.Count >= 6);
 
-            var ticket = svc.SubmitInquiry(new ContactInquiryReq
+            var ticket = await svc.SubmitInquiryAsync(new ContactInquiryReq
             {
                 FullName = "Nguyễn Văn A",
                 Email = "a@vinacore.vn",
@@ -56,6 +56,7 @@ public class SystemPortalAndEnterpriseTests
                 Content = "Kiểm tra kỳ tháng"
             });
             Assert.StartsWith("CSKH-", ticket.TicketCode);
+            Assert.Equal("Hỗ trợ đối soát", (await db.ContactInquiries.SingleAsync(x => x.TicketCode == ticket.TicketCode)).Subject); // a ticket code is only given for a saved request
         }
     }
 
@@ -108,4 +109,15 @@ public class SystemPortalAndEnterpriseTests
             Assert.All(summary.RecentTx, tx => Assert.False(string.IsNullOrWhiteSpace(tx.MemberName)));
         }
     }
+
+    [Fact]
+    public void AccountAndGroupWrites_NeedAdminRole_AndNoDeleteByLink()
+    {
+        var types = typeof(MiniLoyalty.Controllers.SysUserController).Assembly.GetTypes().Where(t => typeof(Microsoft.AspNetCore.Mvc.ControllerBase).IsAssignableFrom(t)).ToList();
+        foreach (var t in types.Where(t => t.Name is "SysUserController" or "SysGroupController" or "SysUserInGroupController"))
+            foreach (var m in t.GetMethods().Where(m => m.GetCustomAttributes(typeof(Microsoft.AspNetCore.Mvc.Routing.HttpMethodAttribute), true).Cast<Microsoft.AspNetCore.Mvc.Routing.HttpMethodAttribute>().Any(a => a.Template?.StartsWith("/api/") == true && System.Text.RegularExpressions.Regex.IsMatch(a.Template, "/(create|create-cp|update|delete|delete-multiple|save)$"))))
+                Assert.Contains(m.GetCustomAttributes(typeof(Microsoft.AspNetCore.Authorization.AuthorizeAttribute), true).Cast<Microsoft.AspNetCore.Authorization.AuthorizeAttribute>(), a => a.Roles == "Admin");
+        Assert.DoesNotContain(types.SelectMany(t => t.GetMethods()).SelectMany(m => m.GetCustomAttributes(typeof(Microsoft.AspNetCore.Mvc.HttpGetAttribute), true).Cast<Microsoft.AspNetCore.Mvc.HttpGetAttribute>()), a => a.Template?.EndsWith("/Delete") == true);
+    }
 }
+

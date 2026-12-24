@@ -61,6 +61,21 @@ public class ExportServiceTests
         }
     }
 
+    [Theory]
+    [InlineData(24)]
+    [InlineData(50)]
+    public void ExportTablePdf_ManyColumns_ShortOnesNextToLongOnes(int count)
+    {
+        var (_, svc, conn) = NewExportSvc();
+        using (conn)
+        {
+            var cols = Enumerable.Range(0, count).Select(i => new ExportColumnDto($"Cột {i}", $"c{i}", i % 5 == 0 ? 8 : 50)).ToList();
+            var row = cols.ToDictionary(c => c.Key, c => (object?)$"Giá trị {c.Key}");
+            var pdf = svc.ExportTablePdf(new TableExportRequest("Bảng nhiều cột", null, null, null, cols, [row]));
+            Assert.Equal("%PDF-", System.Text.Encoding.ASCII.GetString(pdf, 0, 5));
+        }
+    }
+
     [Fact]
     public void ExportTable_UniversalEndpoints_ProduceValidXlsxAndPdf()
     {

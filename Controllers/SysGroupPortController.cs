@@ -15,7 +15,11 @@ public class SysGroupController(AppDbContext db) : ControllerBase
 {
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private static string LikePat(string raw)
     {
@@ -129,6 +133,7 @@ public class SysGroupController(AppDbContext db) : ControllerBase
     }
 
     // 2. WA_Sys_Group_Create (zTemp.cs:1034 / System.cs:2772)
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
     [HttpPost("/api/sys-group/create"), HttpPost("/Sys_Group/Create"),
      HttpPost("/SysGroup/WA_Sys_Group_Create")]
     public async Task<IActionResult> Create([FromBody] SysGroupWriteReq? req)
@@ -179,6 +184,7 @@ public class SysGroupController(AppDbContext db) : ControllerBase
     }
 
     // 3. WA_Sys_Group_Update (System.cs:3165 — partial PUT Ft_Cols_Upd anti-wipe)
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
     [HttpPost("/api/sys-group/update"), HttpPut("/api/sys-group/update"),
      HttpPost("/Sys_Group/Update"), HttpPut("/Sys_Group/Update"),
      HttpPost("/SysGroup/WA_Sys_Group_Update")]
@@ -238,8 +244,9 @@ public class SysGroupController(AppDbContext db) : ControllerBase
     }
 
     // 4. WA_Sys_Group_Delete (System.cs:3568 — xóa đồng bộ Sys_UserInGroup + Sys_Access + Sys_Group trong transaction)
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
     [HttpPost("/api/sys-group/delete"), HttpDelete("/api/sys-group/delete"),
-     HttpPost("/Sys_Group/Delete"), HttpGet("/Sys_Group/Delete"),
+     HttpPost("/Sys_Group/Delete"),
      HttpPost("/SysGroup/WA_Sys_Group_Delete")]
     public async Task<IActionResult> Delete([FromBody] SysGroupWriteReq? body = null, [FromQuery] string? groupCode = null)
     {
@@ -275,6 +282,7 @@ public class SysGroupController(AppDbContext db) : ControllerBase
     }
 
     // 5. DeleteMultiple (WebAPI Sys_Group/DeleteMultiple)
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
     [HttpPost("/api/sys-group/delete-multiple"), HttpPost("/Sys_Group/DeleteMultiple")]
     public async Task<IActionResult> DeleteMultiple([FromBody] List<SysGroupItemReq>? items)
     {

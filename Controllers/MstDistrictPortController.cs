@@ -15,7 +15,11 @@ public class MstDistrictController(AppDbContext db) : ControllerBase
 {
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private static string LikePat(string raw)
     {
@@ -224,7 +228,7 @@ public class MstDistrictController(AppDbContext db) : ControllerBase
 
     // 4. WA_Mst_District_Delete (Master.cs:2360)
     [HttpPost("/api/mst-district/delete"), HttpDelete("/api/mst-district/delete"),
-     HttpPost("/Mst_District/Delete"), HttpGet("/Mst_District/Delete"),
+     HttpPost("/Mst_District/Delete"),
      HttpPost("/MstDistrict/WA_Mst_District_Delete")]
     public async Task<IActionResult> Delete([FromBody] MstDistrictWriteReq? body = null, [FromQuery] string? provinceCode = null, [FromQuery] string? districtCode = null)
     {

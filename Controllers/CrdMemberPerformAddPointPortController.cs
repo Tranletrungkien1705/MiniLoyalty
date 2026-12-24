@@ -93,7 +93,7 @@ public class CrdMemberPerformAddPointController(AppDbContext db) : ControllerBas
         if (!string.IsNullOrWhiteSpace(r.MemberNo))
             mq = mq.Where(m => m.MemberNo == r.MemberNo.Trim());
 
-        var members = await mq.OrderBy(m => m.MemberNo).AsNoTracking().ToListAsync();
+        var members = await mq.OrderBy(m => m.MemberNo).ToListAsync();
         if (!string.IsNullOrWhiteSpace(r.MemberNo) && members.Count == 0)
         {
             var anyMem = await db.CrdMembers.AsNoTracking().FirstOrDefaultAsync(m => m.MemberNo == r.MemberNo.Trim());

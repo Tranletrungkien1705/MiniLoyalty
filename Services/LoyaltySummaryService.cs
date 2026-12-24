@@ -106,6 +106,7 @@ public sealed class LoyaltySummaryService(AppDbContext db) : ILoyaltySummaryServ
 
         var cardTypes = await db.MstCardTypes.AsNoTracking().OrderBy(t => t.Value).ToListAsync(ct);
         var cardGroups = await db.CrdCards.AsNoTracking()
+            .Where(c => c.CardStatus == LoyaltyConst.CardStatus.Approve)
             .GroupBy(c => c.CardTypeUse)
             .Select(g => new { CardType = g.Key, Count = g.Count(), PointAvail = g.Sum(x => x.PointAvail ?? 0) })
             .ToListAsync(ct);

@@ -476,7 +476,7 @@ function RoundRobinConfig({ policies, flash, onReload }) {
             <div className="card-header" style={{ marginBottom: 10, paddingBottom: 8 }}>
               <div>
                 <div style={{ fontWeight: 700, fontSize: 15 }}>
-                  <span className="mono" style={{ color: '#00703c', marginRight: 8 }}>{p.code}</span>
+                  <span className="mono" style={{ color: '#7a5103', marginRight: 8 }}>{p.code}</span>
                   {p.name}
                 </div>
                 <div className="muted" style={{ fontSize: 12 }}>{p.description}</div>

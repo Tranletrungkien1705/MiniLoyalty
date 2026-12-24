@@ -352,9 +352,12 @@ public class Wave3PortTests
             var orgId = newOrg.Body.GetProperty("Data").GetProperty("Lst_OS_Inos_Org")[0].GetProperty("Id").GetInt64();
 
             // 3. Verify Email sai mã -> 400; đúng mã -> Verified = true
-            var sendCode = ReadResult(await ctrl.WA_OS_Inos_SendEmailVerificationEmail(new OsInosVerifyEmailReq { Email = "lb@hyundai.vn" }));
+            var sendCode = ReadResult(await ctrl.WA_OS_Inos_SendEmailVerificationEmail(new OsInosVerifyEmailReq { Email = "lb@hyundai.vn", Code = "111111x" }));
             Assert.Equal(200, sendCode.Status);
-            var code = sendCode.Body.GetProperty("VerificationCode").GetString()!;
+            var code = (await db.OsInosUsers.AsNoTracking().SingleAsync(u => u.Email == "lb@hyundai.vn")).VerificationCode!;
+            Assert.NotEqual("111111x", code);
+            Assert.DoesNotContain(code, sendCode.Body.ToString());
+            Assert.DoesNotContain(code, ReadResult(await ctrl.GetUsers()).Body.ToString());
 
             var badVerify = ReadResult(await ctrl.WA_OS_Inos_VerifyEmail(new OsInosVerifyEmailReq { Email = "lb@hyundai.vn", Code = "000000" }));
             Assert.Equal(400, badVerify.Status);

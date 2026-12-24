@@ -19,7 +19,7 @@ public static partial class Seeder
         // Org mặc định (tenant cho dữ liệu seed + UI không kèm ApiKey).
         if (!await db.Orgs.AnyAsync(o => o.Id == TenantContext.DefaultOrgId))
         {
-            db.Orgs.Add(new Org { Id = TenantContext.DefaultOrgId, Name = "Demo Loyalty", ApiKey = TenantContext.DefaultApiKey });
+            db.Orgs.Add(new Org { Id = TenantContext.DefaultOrgId, Name = "Demo Loyalty", ApiKey = "lyl_" + Guid.NewGuid().ToString("N") });
             await db.SaveChangesAsync();
         }
 
@@ -84,7 +84,7 @@ public static partial class Seeder
         await SeedWave13Async(db);
         await SeedWave14Async(db);
         await SeedWave15MissingMastersAsync(db);
-        await UpsertGlobalAdminsAsync(db);
+        await UpsertGlobalAdminsAsync(db, Environment.GetEnvironmentVariable("VINA_GLOBAL_ADMIN_EMAILS"), Environment.GetEnvironmentVariable("SEED_ADMIN_PASSWORD"));
         await SeedEnterpriseRichDataAsync(db);
         await SeedCrmDepthAsync(db);
     }
@@ -3195,18 +3195,13 @@ public static partial class Seeder
         }
     }
 
-    private static async Task UpsertGlobalAdminsAsync(AppDbContext db)
+    /// <summary>
+    /// Chỉ tạo tài khoản quản trị còn thiếu, lấy email và mật khẩu ban đầu từ biến môi trường
+    /// VINA_GLOBAL_ADMIN_EMAILS và SEED_ADMIN_PASSWORD. Tài khoản đã có thì không ghi gì: mật khẩu, vai và trạng thái khóa là của người dùng.
+    /// </summary>
+    public static async Task UpsertGlobalAdminsAsync(AppDbContext db, string? emails, string? password)
     {
         var nowUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-        const string kienAdminHash = "AQAAAAIAAYagAAAAELgHgFtEcZEopsff53uqxiHK/Jo43OCEfn9UC2b3raJghIIHRppfcI33KYArsSvswg==";
-        var admins = new (string Email, string FullName, string PasswordHash)[]
-        {
-            ("kientlt59@mmail.com", "Kien Admin", kienAdminHash),
-            ("kientlt59@gmail.com", "Kien Admin (Gmail)", kienAdminHash),
-            ("tltkien1705@gmail.com", "Kien TLT Admin", "AQAAAAIAAYagAAAAEG7M1pGSybnjq85dnzFTm+geJFn3y8tmLecp6KncFSm2JkHnfaTI/jAYOGmARep6Lw=="),
-            ("vun75584@gmail.com", "Vu Admin", "AQAAAAIAAYagAAAAEKd3aDHPEwL45S8CM5W/K8Zz404ia/5PYRqE/QRrZJwX/8q+IfmAcRsdap0JVnxcrQ==")
-        };
-
         if (!await db.SysGroups.AnyAsync(g => g.GroupCode == "ADMIN"))
         {
             db.SysGroups.Add(new SysGroupEntity
@@ -3222,67 +3217,49 @@ public static partial class Seeder
             await db.SaveChangesAsync();
         }
 
-        foreach (var (email, fullName, passwordHash) in admins)
+        var admins = (emails ?? "").ToLowerInvariant()
+            .Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct().ToArray();
+        if (admins.Length == 0 || string.IsNullOrWhiteSpace(password))
         {
-            var emailLow = email.ToLowerInvariant();
-            var user = await db.SysUsers
-                .FirstOrDefaultAsync(u => u.UserCode.ToLower() == emailLow || (u.EMail != null && u.EMail.ToLower() == emailLow));
-            if (user is null)
-            {
-                user = new SysUserEntity
-                {
-                    UserCode = email,
-                    NetworkID = "3253935000",
-                    OrgID = "3253935000",
-                    UserName = fullName,
-                    UserPassword = passwordHash,
-                    PhoneNo = "0901000001",
-                    EMail = email,
-                    MST = "0100100001",
-                    DepartmentCode = "IT",
-                    Position = "Quản trị hệ thống",
-                    FlagDLAdmin = "0",
-                    FlagSysAdmin = "1",
-                    FlagNNTAdmin = "1",
-                    FlagActive = "1",
-                    ACLanguage = "vi",
-                    ACTimeZone = "7",
-                    ACName = fullName,
-                    ACEmail = email,
-                    mdcpo_DLCPCode = "HTV",
-                    mdcp_DLCPName = "VinaCore Auto Việt Nam",
-                    mnnt_DealerType = "NPP",
-                    CreateDTimeUTC = nowUtc,
-                    UpdateDTimeUTC = nowUtc,
-                    LogLUDTimeUTC = nowUtc,
-                    LogLUBy = "SYSTEM"
-                };
-                db.SysUsers.Add(user);
-            }
-            else
-            {
-                user.FlagSysAdmin = "1";
-                user.FlagNNTAdmin = "1";
-                user.FlagActive = "1";
-                user.UpdateDTimeUTC = nowUtc;
-                if (string.IsNullOrWhiteSpace(user.UserName)) user.UserName = fullName;
-                if (string.IsNullOrWhiteSpace(user.EMail)) user.EMail = email;
-                if (string.IsNullOrWhiteSpace(user.UserPassword)) user.UserPassword = passwordHash;
-            }
+            const string missing = "Thiếu VINA_GLOBAL_ADMIN_EMAILS hoặc SEED_ADMIN_PASSWORD: không tạo tài khoản quản trị mới.";
+            if (await db.SysUsers.AnyAsync(u => u.FlagSysAdmin == "1")) Serilog.Log.Warning(missing);
+            else Serilog.Log.Error("Chưa có quản trị nào. Đặt biến môi trường rồi khởi động lại. " + missing);
+            return;
+        }
 
-            var ucLow = user.UserCode.ToLowerInvariant();
-            if (!await db.SysUserInGroups.AnyAsync(ug => ug.GroupCode == "ADMIN" && ug.UserCode.ToLower() == ucLow))
+        foreach (var email in admins)
+        {
+            if (await db.SysUsers.AnyAsync(u => u.UserCode.ToLower() == email || (u.EMail != null && u.EMail.ToLower() == email))) continue;
+            var user = new SysUserEntity
             {
-                db.SysUserInGroups.Add(new SysUserInGroupEntity
-                {
-                    GroupCode = "ADMIN",
-                    UserCode = user.UserCode,
-                    NetworkID = "3253935000",
-                    MST = user.MST ?? "0100100001",
-                    LogLUDTimeUTC = nowUtc,
-                    LogLUBy = "SYSTEM"
-                });
-            }
+                UserCode = email,
+                NetworkID = "3253935000",
+                OrgID = "3253935000",
+                UserName = email,
+                EMail = email,
+                MST = "0100100001",
+                DepartmentCode = "IT",
+                Position = "Quản trị hệ thống",
+                FlagDLAdmin = "0",
+                FlagSysAdmin = "1",
+                FlagNNTAdmin = "1",
+                FlagActive = "1",
+                ACLanguage = "vi",
+                ACTimeZone = "7",
+                ACName = email,
+                ACEmail = email,
+                mdcpo_DLCPCode = "HTV",
+                mdcp_DLCPName = "VinaCore Auto Việt Nam",
+                mnnt_DealerType = "NPP",
+                CreateDTimeUTC = nowUtc,
+                UpdateDTimeUTC = nowUtc,
+                LogLUDTimeUTC = nowUtc,
+                LogLUBy = "SYSTEM"
+            };
+            user.UserPassword = PasswordSecurity.Hash(user, password);
+            db.SysUsers.Add(user);
+            if (!await db.SysUserInGroups.AnyAsync(ug => ug.GroupCode == "ADMIN" && ug.UserCode.ToLower() == email))
+                db.SysUserInGroups.Add(new SysUserInGroupEntity { GroupCode = "ADMIN", UserCode = email, NetworkID = "3253935000", MST = "0100100001", LogLUDTimeUTC = nowUtc, LogLUBy = "SYSTEM" });
         }
 
         await db.SaveChangesAsync();

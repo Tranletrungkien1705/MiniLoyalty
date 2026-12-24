@@ -380,6 +380,10 @@ public sealed class FifoPointExpiryService(AppDbContext db) : IFifoPointExpirySe
 
         var member = await db.CrdMembers.FirstOrDefaultAsync(m => m.MemberNo == orig.MemberNo, ct);
         if (member == null) return (false, $"Không tìm thấy hội viên {orig.MemberNo}.", null, 0, 0);
+        await using var txn = await db.Database.BeginTransactionAsync(ct);
+        if (await db.CrdCardTransactions.Where(t => t.AutoId == autoId && t.IsReversed != "1").ExecuteUpdateAsync(s => s.SetProperty(t => t.IsReversed, "1"), ct) == 0)
+            return (false, $"Giao dịch #{autoId} đã được đảo trước đó.", null, 0, 0);
+
         var card = await db.CrdCards.FirstOrDefaultAsync(c => c.CardNo == orig.CardNo, ct);
 
         var now = NowUtc();
@@ -459,6 +463,7 @@ public sealed class FifoPointExpiryService(AppDbContext db) : IFifoPointExpirySe
 
         db.CrdCardTransactions.Add(rev);
         await db.SaveChangesAsync(ct);
+        await txn.CommitAsync(ct);
         return (true, null, rev.AutoId, member.PointAvail ?? 0, member.PointDebtBalance ?? 0);
     }
 
@@ -483,7 +488,7 @@ public sealed class FifoPointExpiryService(AppDbContext db) : IFifoPointExpirySe
             var mn = memberNo.Trim();
             cardQuery = cardQuery.Where(c => c.MemberNo == mn);
         }
-        var cards = await cardQuery.OrderBy(c => c.CardNo).AsNoTracking().ToListAsync(ct);
+        var cards = await cardQuery.OrderBy(c => c.CardNo).ToListAsync(ct);
         var mNos = cards.Select(c => c.MemberNo).Distinct().ToList();
         var members = await db.CrdMembers.Where(m => mNos.Contains(m.MemberNo))
             .ToDictionaryAsync(m => m.MemberNo, StringComparer.OrdinalIgnoreCase, ct);

@@ -113,7 +113,7 @@ export default function ReportsHubPage() {
     return (biData?.monthlyTrend || []).map(t => ({
       label: t.month,
       value: t.earnedPoints || 0,
-      color: '#00703c'
+      color: '#7a5103'
     }))
   }, [biData])
 
@@ -145,7 +145,7 @@ export default function ReportsHubPage() {
   }, [active, cols, rows])
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '290px 1fr', gap: 16, alignItems: 'start' }}>
+    <div className="report-hub">
       <div className="card" style={{ padding: 12, position: 'sticky', top: 68 }}>
         <h2 className="card-title" style={{ marginBottom: 10 }}>Trung tâm Báo cáo ({REPORTS.length})</h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -233,7 +233,7 @@ export default function ReportsHubPage() {
             <div className="charts-grid" style={{ marginBottom: 16 }}>
               <div className="card" style={{ marginBottom: 0 }}>
                 <div className="card-header"><h3 className="card-title">Xu hướng Tích điểm theo Tháng</h3></div>
-                {trendBars.length > 0 ? <EnterpriseBarChart data={trendBars} height={210} color="#00703c" /> : <div className="muted">Chưa đủ dữ liệu theo tháng.</div>}
+                {trendBars.length > 0 ? <EnterpriseBarChart data={trendBars} height={210} color="#7a5103" /> : <div className="muted">Chưa đủ dữ liệu theo tháng.</div>}
               </div>
               <div className="card" style={{ marginBottom: 0 }}>
                 <div className="card-header"><h3 className="card-title">Cơ cấu Nợ điểm theo Hạng thẻ</h3></div>

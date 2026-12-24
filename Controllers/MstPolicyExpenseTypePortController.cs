@@ -15,7 +15,11 @@ public class MstPolicyExpenseTypeController(AppDbContext db) : ControllerBase
 {
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private static string LikePat(string raw)
     {
@@ -206,7 +210,7 @@ public class MstPolicyExpenseTypeController(AppDbContext db) : ControllerBase
                         if (!string.IsNullOrWhiteSpace(item.FlagActive)) ent.FlagActive = item.FlagActive.Trim();
                         if (item.Remark != null) ent.Remark = item.Remark.Trim();
                         ent.LogLUDTimeUTC = now;
-                        ent.LogLUBy = Actor(item.LogLUBy ?? actor);
+                        ent.LogLUBy = actor;
                     }
                     else
                     {
@@ -266,7 +270,7 @@ public class MstPolicyExpenseTypeController(AppDbContext db) : ControllerBase
         FlagActive = string.IsNullOrWhiteSpace(item.FlagActive) ? "1" : item.FlagActive.Trim(),
         Remark = item.Remark?.Trim(),
         LogLUDTimeUTC = now,
-        LogLUBy = Actor(item.LogLUBy ?? actor)
+        LogLUBy = actor
     };
 
     // 3. Partial PUT Update anti-wipe (Ft_Cols_Upd)

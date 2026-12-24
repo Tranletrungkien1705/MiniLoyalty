@@ -15,7 +15,11 @@ public class MstQualificationController(AppDbContext db) : ControllerBase
 {
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private static string LikePat(string raw)
     {
@@ -203,7 +207,7 @@ public class MstQualificationController(AppDbContext db) : ControllerBase
 
     // 4. WA_Mst_Qualification_Delete (MasterData.cs:37716)
     [HttpPost("/api/mst-qualification/delete"), HttpDelete("/api/mst-qualification/delete"),
-     HttpPost("/Mst_Qualification/Delete"), HttpGet("/Mst_Qualification/Delete"),
+     HttpPost("/Mst_Qualification/Delete"),
      HttpPost("/MstQualification/WA_Mst_Qualification_Delete")]
     public async Task<IActionResult> Delete([FromBody] MstQualificationWriteReq? body = null, [FromQuery] string? qualificationCode = null)
     {

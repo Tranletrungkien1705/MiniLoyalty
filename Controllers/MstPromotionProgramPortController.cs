@@ -15,7 +15,11 @@ public class MstPromotionProgramController(AppDbContext db) : ControllerBase
 {
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private static string LikePat(string raw)
     {
@@ -378,7 +382,7 @@ public class MstPromotionProgramController(AppDbContext db) : ControllerBase
 
     // 4. Delete (Master.Loyalty.cs:13300-13330 — chặn xóa nếu EffDateStart > today)
     [HttpPost("/api/mst-promotion-program/delete"), HttpDelete("/api/mst-promotion-program/delete"),
-     HttpPost("/Mst_PromotionProgram/Delete"), HttpGet("/Mst_PromotionProgram/Delete")]
+     HttpPost("/Mst_PromotionProgram/Delete")]
     public async Task<IActionResult> Delete([FromBody] MstPromotionProgramDeleteReq? body = null, [FromQuery] string? prProgramCode = null)
     {
         var code = (body?.PrProgramCode ?? body?.Mst_PromotionProgram?.PrProgramCode ?? prProgramCode)?.Trim() ?? "";

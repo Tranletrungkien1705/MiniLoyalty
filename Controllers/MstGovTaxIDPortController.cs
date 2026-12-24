@@ -13,7 +13,11 @@ namespace MiniLoyalty.Controllers;
 public class MstGovTaxIDController(AppDbContext db) : ControllerBase
 {
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private static string LikePat(string raw)
     {
@@ -224,7 +228,7 @@ public class MstGovTaxIDController(AppDbContext db) : ControllerBase
     }
 
     [HttpPost("/api/mst-gov-tax-id/delete"), HttpDelete("/api/mst-gov-tax-id/delete"),
-     HttpPost("/Mst_GovTaxID/Delete"), HttpGet("/Mst_GovTaxID/Delete"),
+     HttpPost("/Mst_GovTaxID/Delete"),
      HttpPost("/MstGovTaxID/WA_Mst_GovTaxID_Delete"), HttpPost("/MstGovTaxID/WA_RptSv_Mst_GovTaxID_Delete")]
     public async Task<IActionResult> Delete([FromBody] MstGovTaxIDWriteReq? body = null, [FromQuery] string? govTaxID = null)
     {

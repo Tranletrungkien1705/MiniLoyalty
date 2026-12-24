@@ -15,7 +15,11 @@ public class MstOrgController(AppDbContext db) : ControllerBase
 {
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private static string LikePat(string raw)
     {
@@ -274,7 +278,7 @@ public class MstOrgController(AppDbContext db) : ControllerBase
 
     // 4. Delete
     [HttpPost("/api/mst-org/delete"), HttpDelete("/api/mst-org/delete"),
-     HttpPost("/Mst_Org/Delete"), HttpGet("/Mst_Org/Delete"),
+     HttpPost("/Mst_Org/Delete"),
      HttpPost("/MstOrg/WA_Mst_Org_Delete")]
     public async Task<IActionResult> Delete([FromBody] MstOrgWriteReq? body = null, [FromQuery] string? orgID = null)
     {

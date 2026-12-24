@@ -27,7 +27,11 @@ public class SysUserController(AppDbContext db) : ControllerBase
     }
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
     private static string Csv(string? v) => "\"" + (v ?? "").Replace("\"", "\"\"") + "\"";
 
     private IQueryable<SysUserEntity> ApplySearchFilter(string? orgId, string? keyWord, string? flagActive)
@@ -72,7 +76,6 @@ public class SysUserController(AppDbContext db) : ControllerBase
         u.OrganCode,
         u.DepartmentCode,
         u.Position,
-        u.VerificationCode,
         u.Avatar,
         u.UUID,
         u.FlagDLAdmin,
@@ -338,15 +341,18 @@ public class SysUserController(AppDbContext db) : ControllerBase
         });
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
     [HttpPost("/api/sys-user/create"), HttpPost("/Sys_User/Create")]
     public Task<IActionResult> Create([FromBody] SysUserSaveReq? req) => CreateInternalAsync(req, isCreateCp: false);
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
     [HttpPost("/api/sys-user/create-cp"), HttpPost("/Sys_User/CreateCP")]
     public Task<IActionResult> CreateCP([FromBody] SysUserSaveReq? req) => CreateInternalAsync(req, isCreateCp: true);
 
     // =========================================================================
     // 9. Update (Sys_UserController.cs:841) — Partial Update an toàn, KHÔNG wipe cột
     // =========================================================================
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
     [HttpPut("/api/sys-user/update"), HttpPost("/api/sys-user/update"),
      HttpPost("/Sys_User/Update"), HttpPut("/Sys_User/Update")]
     public async Task<IActionResult> Update([FromBody] SysUserUpdateReq? req)
@@ -392,6 +398,7 @@ public class SysUserController(AppDbContext db) : ControllerBase
     // =========================================================================
     // 10 & 11. Delete & DeleteMultiple (Sys_UserController.cs:916, 978)
     // =========================================================================
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
     [HttpDelete("/api/sys-user/delete"), HttpPost("/api/sys-user/delete"),
      HttpPost("/Sys_User/Delete"), HttpDelete("/Sys_User/Delete")]
     public async Task<IActionResult> Delete([FromQuery] string? UserCode = null, [FromBody] SysUserKeyReq? body = null)
@@ -417,6 +424,7 @@ public class SysUserController(AppDbContext db) : ControllerBase
         });
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
     [HttpPost("/api/sys-user/delete-multiple"), HttpPost("/Sys_User/DeleteMultiple")]
     public async Task<IActionResult> DeleteMultiple([FromBody] List<SysUserKeyReq>? items)
     {

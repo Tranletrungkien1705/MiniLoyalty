@@ -15,7 +15,11 @@ public class MstGovIDTypeController(AppDbContext db) : ControllerBase
 {
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private static string LikePat(string raw)
     {
@@ -192,7 +196,7 @@ public class MstGovIDTypeController(AppDbContext db) : ControllerBase
 
     // 4. Delete (WebAPI Mst_GovIDType/Delete)
     [HttpPost("/api/mst-gov-id-type/delete"), HttpDelete("/api/mst-gov-id-type/delete"),
-     HttpPost("/Mst_GovIDType/Delete"), HttpGet("/Mst_GovIDType/Delete")]
+     HttpPost("/Mst_GovIDType/Delete")]
     public async Task<IActionResult> Delete([FromBody] MstGovIDTypeWriteReq? body = null, [FromQuery] string? govIDType = null)
     {
         var code = (body?.GovIDType ?? body?.Mst_GovIDType?.GovIDType ?? govIDType)?.Trim() ?? "";

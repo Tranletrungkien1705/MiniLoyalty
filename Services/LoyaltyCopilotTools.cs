@@ -122,7 +122,7 @@ public static partial class LoyaltyCopilotPlatformExtensions
                 .SelectMany(c => c.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
-            if (roles.Count == 0) roles.Add("Chăm sóc hội viên");
+            if (roles.Count == 0) roles.Add("User"); // không tự gán vai nghiệp vụ
 
             return new CopilotActorContext(
                 UserId: uid,
@@ -202,7 +202,7 @@ public sealed class LookupMemberPointsTool(IServiceScopeFactory scopeFactory) : 
     public string DisplayName => "Tra cứu Điểm & Hạng thẻ Hội viên";
     public string Description => "Tra cứu thông tin hội viên, hạng thẻ hiện tại, số dư điểm khả dụng và điểm tích lũy theo SĐT, mã hội viên hoặc họ tên.";
     public CopilotAccessMode AccessMode => CopilotAccessMode.ReadOnly;
-    public IReadOnlyList<string> AllowedRoles => ["Admin", "CRM", "Chăm sóc hội viên", "Guest"];
+    public IReadOnlyList<string> AllowedRoles => ["Admin", "CRM", "Chăm sóc hội viên"];
     public IReadOnlyList<VinaCopilotParameter> Parameters =>
     [
         new("query", "string", "Số điện thoại, mã hội viên (HV...), biển số xe hoặc tên hội viên", true)
@@ -439,7 +439,7 @@ public sealed class ListExpiringVouchersTool(IServiceScopeFactory scopeFactory) 
     public string DisplayName => "Danh sách Voucher sắp hết hạn";
     public string Description => "Liệt kê các voucher hội viên còn số dư sắp hết hạn và các ưu đãi đổi quà đang mở.";
     public CopilotAccessMode AccessMode => CopilotAccessMode.ReadOnly;
-    public IReadOnlyList<string> AllowedRoles => ["Admin", "CRM", "Chăm sóc hội viên", "Guest"];
+    public IReadOnlyList<string> AllowedRoles => ["Admin", "CRM", "Chăm sóc hội viên"];
     public IReadOnlyList<VinaCopilotParameter> Parameters =>
     [
         new("memberNo", "string", "Mã hội viên cần lọc (tùy chọn)", false)

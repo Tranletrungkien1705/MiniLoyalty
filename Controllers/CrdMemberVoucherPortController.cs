@@ -27,7 +27,11 @@ public class CrdMemberVoucherController(AppDbContext db) : ControllerBase
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string TodayStr() => DateTime.UtcNow.ToString("yyyy-MM-dd");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private async Task<List<object>> ProjectVouchersAsync(List<CrdMemberVoucherEntity> list)
     {
@@ -335,7 +339,7 @@ public class CrdMemberVoucherController(AppDbContext db) : ControllerBase
             q = q.Where(m => m.DLCodeRegis == dl);
         }
 
-        var members = await q.Take(200).AsNoTracking().ToListAsync();
+        var members = await q.Take(200).ToListAsync();
         if (members.Count == 0)
             return BadRequest(new { Success = false, Message = "Không có hội viên hợp lệ khớp điều kiện phát hành." });
 

@@ -15,7 +15,11 @@ public class MstProvinceController(AppDbContext db) : ControllerBase
 {
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private static string LikePat(string raw)
     {
@@ -188,7 +192,7 @@ public class MstProvinceController(AppDbContext db) : ControllerBase
 
     // 4. WA_Mst_Province_Delete (Master.cs:895, 1387)
     [HttpPost("/api/mst-province/delete"), HttpDelete("/api/mst-province/delete"),
-     HttpPost("/Mst_Province/Delete"), HttpGet("/Mst_Province/Delete"),
+     HttpPost("/Mst_Province/Delete"),
      HttpPost("/MstProvince/WA_Mst_Province_Delete")]
     public async Task<IActionResult> Delete([FromBody] MstProvinceWriteReq? body = null, [FromQuery] string? provinceCode = null)
     {

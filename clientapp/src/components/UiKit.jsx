@@ -34,6 +34,10 @@ export function StatusBadge({ value }) {
     POINTUSE: ['warning', 'Tiêu điểm'],
     SALES: ['info', 'Mua xe'],
     PRPROGRAM: ['primary', 'Ưu đãi'],
+    INTRODUCTION: ['info', 'Giới thiệu'],
+    BIRTHDAY: ['primary', 'Sinh nhật'],
+    CONSUMPTION: ['success', 'Dịch vụ RO'],
+    POINTEXPIRY: ['dark', 'Điểm hết hạn'],
     VOUCHERXM: ['primary', 'Voucher XM'],
     VOUCHERSD: ['warning', 'Dùng Voucher'],
   }

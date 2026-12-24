@@ -19,7 +19,11 @@ namespace MiniLoyalty.Controllers;
 public class MasterServerController(AppDbContext db) : ControllerBase
 {
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private static string IssueToken(string userCode, string networkId, string orgId)
     {
@@ -28,27 +32,32 @@ public class MasterServerController(AppDbContext db) : ControllerBase
         return $"MSTS.{Convert.ToBase64String(Encoding.UTF8.GetBytes($"{userCode}:{orgId}:{hash[..16]}"))}";
     }
 
-    // 1. WA_MstSv_Sys_User_Login
-    [HttpPost("/api/master-server/login"), HttpPost("/MasterServer/WA_MstSv_Sys_User_Login")]
-    public async Task<IActionResult> WA_MstSv_Sys_User_Login([FromBody] MasterServerUserReq? req)
+    // Sai tài khoản, tài khoản khóa và sai mật khẩu trả lời giống hệt nhau để không dò được tài khoản nào có thật.
+    private async Task<(SysUserEntity? User, IActionResult? Error)> CheckPasswordAsync(MasterServerUserReq? req)
     {
         var code = req?.UserCode?.Trim() ?? "";
         var pwd = req?.UserPassword ?? "";
-        if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(pwd))
-            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.MasterServer_AuthFailed, Message = "Thiếu UserCode hoặc UserPassword." });
+        if (code.Length == 0 || string.IsNullOrWhiteSpace(pwd))
+            return (null, BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.MasterServer_AuthFailed, Message = "Thiếu UserCode hoặc UserPassword." }));
 
         var user = await db.SysUsers.FirstOrDefaultAsync(u => u.UserCode.ToLower() == code.ToLower() || (u.EMail != null && u.EMail.ToLower() == code.ToLower()));
-        if (user == null || user.FlagActive != "1")
-            return Unauthorized(new { Success = false, ErrorCode = LoyaltyErrors.MasterServer_AuthFailed, Message = $"Tài khoản '{code}' không tồn tại hoặc đã khóa." });
-
-        if (!PasswordSecurity.Verify(user, pwd, out var needsRehash))
-            return Unauthorized(new { Success = false, ErrorCode = LoyaltyErrors.MasterServer_AuthFailed, Message = "Sai mật khẩu đăng nhập MasterServer." });
+        if (user == null || user.FlagActive != "1" || !PasswordSecurity.Verify(user, pwd, out var needsRehash))
+            return (null, Unauthorized(new { Success = false, ErrorCode = LoyaltyErrors.MasterServer_AuthFailed, Message = "Sai tài khoản hoặc mật khẩu MasterServer." }));
 
         if (needsRehash)
         {
             user.UserPassword = PasswordSecurity.Hash(user, pwd);
             await db.SaveChangesAsync();
         }
+        return (user, null);
+    }
+
+    // 1. WA_MstSv_Sys_User_Login
+    [HttpPost("/api/master-server/login"), HttpPost("/MasterServer/WA_MstSv_Sys_User_Login")]
+    public async Task<IActionResult> WA_MstSv_Sys_User_Login([FromBody] MasterServerUserReq? req)
+    {
+        var (user, error) = await CheckPasswordAsync(req);
+        if (user == null) return error!;
 
         var token = IssueToken(user.UserCode, user.NetworkID, user.OrgID);
         var projected = new
@@ -79,14 +88,11 @@ public class MasterServerController(AppDbContext db) : ControllerBase
     }
 
     // 2. WA_MstSv_Sys_User_GetAccessToken
-    [HttpPost("/api/master-server/access-token"), HttpGet("/api/master-server/access-token"),
-     HttpPost("/MasterServer/WA_MstSv_Sys_User_GetAccessToken")]
-    public async Task<IActionResult> WA_MstSv_Sys_User_GetAccessToken([FromBody] MasterServerUserReq? body = null, [FromQuery] string? userCode = null)
+    [HttpPost("/api/master-server/access-token"), HttpPost("/MasterServer/WA_MstSv_Sys_User_GetAccessToken")]
+    public async Task<IActionResult> WA_MstSv_Sys_User_GetAccessToken([FromBody] MasterServerUserReq? req)
     {
-        var code = (body?.UserCode ?? userCode)?.Trim() ?? "admin@htv.vn";
-        var user = await db.SysUsers.AsNoTracking().FirstOrDefaultAsync(u => u.UserCode.ToLower() == code.ToLower() && u.FlagActive == "1");
-        if (user == null)
-            return NotFound(new { Success = false, ErrorCode = LoyaltyErrors.MasterServer_AuthFailed, Message = $"Không tìm thấy tài khoản hoạt động '{code}'." });
+        var (user, error) = await CheckPasswordAsync(req);
+        if (user == null) return error!;
 
         var token = IssueToken(user.UserCode, user.NetworkID, user.OrgID);
         return Ok(new

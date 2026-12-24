@@ -15,7 +15,11 @@ public class MstDisciplineController(AppDbContext db) : ControllerBase
 {
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private static string LikePat(string raw)
     {
@@ -204,7 +208,7 @@ public class MstDisciplineController(AppDbContext db) : ControllerBase
 
     // 4. WA_Mst_Discipline_Delete (MasterData.cs:35000)
     [HttpPost("/api/mst-discipline/delete"), HttpDelete("/api/mst-discipline/delete"),
-     HttpPost("/Mst_Discipline/Delete"), HttpGet("/Mst_Discipline/Delete"),
+     HttpPost("/Mst_Discipline/Delete"),
      HttpPost("/MstDiscipline/WA_Mst_Discipline_Delete")]
     public async Task<IActionResult> Delete([FromBody] MstDisciplineWriteReq? body = null, [FromQuery] string? disciplineCode = null)
     {

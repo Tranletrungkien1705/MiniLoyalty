@@ -15,7 +15,11 @@ public class MstGradeController(AppDbContext db) : ControllerBase
 {
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private static string LikePat(string raw)
     {
@@ -199,7 +203,7 @@ public class MstGradeController(AppDbContext db) : ControllerBase
 
     // 4. WA_Mst_Grade_Delete (MasterData.cs:36243)
     [HttpPost("/api/mst-grade/delete"), HttpDelete("/api/mst-grade/delete"),
-     HttpPost("/Mst_Grade/Delete"), HttpGet("/Mst_Grade/Delete"),
+     HttpPost("/Mst_Grade/Delete"),
      HttpPost("/MstGrade/WA_Mst_Grade_Delete")]
     public async Task<IActionResult> Delete([FromBody] MstGradeWriteReq? body = null, [FromQuery] string? gradeCode = null)
     {

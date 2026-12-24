@@ -193,6 +193,7 @@ export const api = {
   systemAbout: () => apiFetch('/system/about'),
   systemContact: () => apiFetch('/system/contact'),
   systemPortal: () => apiFetch('/system/portal'),
+  systemContactInquiries: () => apiFetch('/system/contact-inquiries'),
   systemContactInquiry: (b) => apiFetch('/system/contact-inquiry', { method: 'POST', body: b }),
 
   // Quick Legacy Loyalty (/api/v1)

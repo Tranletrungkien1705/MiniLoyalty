@@ -13,7 +13,11 @@ namespace MiniLoyalty.Controllers;
 public class SysModulesController(AppDbContext db) : ControllerBase
 {
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private static string LikePat(string raw)
     {
@@ -193,7 +197,7 @@ public class SysModulesController(AppDbContext db) : ControllerBase
     }
 
     [HttpPost("/api/sys-modules/delete"), HttpDelete("/api/sys-modules/delete"),
-     HttpPost("/Sys_Modules/Delete"), HttpGet("/Sys_Modules/Delete"),
+     HttpPost("/Sys_Modules/Delete"),
      HttpPost("/SysModules/WA_Sys_Modules_Delete"), HttpPost("/SysModules/WA_RptSv_Sys_Modules_Delete")]
     public async Task<IActionResult> Delete([FromBody] SysModulesWriteReq? body = null, [FromQuery] string? moduleCode = null)
     {

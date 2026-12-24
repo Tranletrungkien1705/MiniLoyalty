@@ -51,6 +51,10 @@ export default function SystemPortalPage({ initialTab }) {
     return list.filter(d => `${d.dealerCode} ${d.dealerName} ${d.address} ${d.phone}`.toLowerCase().includes(k))
   }, [contact, dealerQ])
 
+  const [sent, setSent] = useState([])
+  const loadSent = () => api.systemContactInquiries().then(r => setSent(Array.isArray(r) ? r : [])).catch(() => {})
+  useEffect(() => { loadSent() }, [])
+
   const submitInquiry = async (e) => {
     e.preventDefault()
     setMsg(null)
@@ -58,6 +62,7 @@ export default function SystemPortalPage({ initialTab }) {
       const res = await api.systemContactInquiry(inquiry)
       setMsg({ ok: true, text: res?.data?.message || 'Đã gửi yêu cầu hỗ trợ thành công.' })
       setInquiry({ fullName: '', email: '', dealerCode: 'DL001', subject: '', content: '' })
+      loadSent()
     } catch (err) {
       setMsg({ ok: false, text: err.message })
     }
@@ -313,6 +318,14 @@ export default function SystemPortalPage({ initialTab }) {
                   </div>
                   <button type="submit" className="btn" style={{ width: '100%' }}>Gửi phiếu hỗ trợ</button>
                 </form>
+                {sent.length > 0 && (
+                  <div className="table-wrap" style={{ marginTop: 14 }}>
+                    <table>
+                      <thead><tr><th>Mã phiếu</th><th>Người gửi</th><th>Nội dung</th></tr></thead>
+                      <tbody>{sent.map(x => <tr key={x.ticketCode}><td className="mono">{x.ticketCode}</td><td>{x.fullName}<br />{x.email}</td><td><b>{x.subject}</b><br />{x.content}</td></tr>)}</tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             </div>
           </div>

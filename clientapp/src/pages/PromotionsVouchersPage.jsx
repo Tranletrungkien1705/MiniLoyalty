@@ -564,8 +564,8 @@ function VoucherNewCarCreateModal({ onClose, onSaved }) {
       await api.prmVoucherNewCarSave({
         Prm_VoucherNewCar: {
           ...hdr,
-          QtyDayLimitFDlvDate: Number(hdr.QtyDayLimitFDlvDate) || 30,
-          ValidityPeriod: Number(hdr.ValidityPeriod) || 12,
+          QtyDayLimitFDlvDate: hdr.QtyDayLimitFDlvDate === '' ? 30 : Number(hdr.QtyDayLimitFDlvDate),
+          ValidityPeriod: hdr.ValidityPeriod === '' ? 12 : Number(hdr.ValidityPeriod),
           PointVoucherAllModel: Number(hdr.PointVoucherAllModel) || 0,
           PointUseLimitAllModel: Number(hdr.PointUseLimitAllModel) || 0,
         },
@@ -600,7 +600,7 @@ function VoucherNewCarCreateModal({ onClose, onSaved }) {
         <div><label>Ngày giới hạn từ ngày giao xe *</label><input type="number" value={hdr.QtyDayLimitFDlvDate} onChange={e => setHdr({ ...hdr, QtyDayLimitFDlvDate: e.target.value })} /></div>
         <div><label>Hiệu lực từ *</label><input type="date" value={hdr.EffDateStart} onChange={e => setHdr({ ...hdr, EffDateStart: e.target.value })} required /></div>
         <div><label>Hiệu lực đến *</label><input type="date" value={hdr.EffDateEnd} onChange={e => setHdr({ ...hdr, EffDateEnd: e.target.value })} required /></div>
-        <div><label>Thời hạn Voucher (tháng) *</label><input type="number" value={hdr.ValidityPeriod} onChange={e => setHdr({ ...hdr, ValidityPeriod: e.target.value })} /></div>
+        <div><label>Thời hạn Voucher (tháng) *</label><input type="number" min="1" value={hdr.ValidityPeriod} onChange={e => setHdr({ ...hdr, ValidityPeriod: e.target.value })} /></div>
       </div>
 
       <div className="row" style={{ marginBottom: 12, gap: 16 }}>

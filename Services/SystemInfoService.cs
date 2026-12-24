@@ -100,7 +100,7 @@ public interface ISystemInfoService
     Task<SystemPortalDto> GetPortalAsync(CancellationToken ct = default);
 
     /// <summary>Ghi nhận phiếu yêu cầu hỗ trợ từ người dùng hệ thống.</summary>
-    ContactInquiryResultDto SubmitInquiry(ContactInquiryReq req);
+    Task<ContactInquiryResultDto> SubmitInquiryAsync(ContactInquiryReq req, string? actor = null, CancellationToken ct = default);
 }
 
 /// <summary>
@@ -191,9 +191,15 @@ public sealed class SystemInfoService(AppDbContext db) : ISystemInfoService
     }
 
     /// <inheritdoc />
-    public ContactInquiryResultDto SubmitInquiry(ContactInquiryReq req)
+    public async Task<ContactInquiryResultDto> SubmitInquiryAsync(ContactInquiryReq req, string? actor = null, CancellationToken ct = default)
     {
         var ticket = $"CSKH-{DateTime.UtcNow:yyyyMMdd}-{Random.Shared.Next(1000, 9999)}";
+        db.ContactInquiries.Add(new ContactInquiry
+        {
+            TicketCode = ticket, FullName = req.FullName.Trim(), Email = req.Email.Trim(), DealerCode = req.DealerCode?.Trim(),
+            Subject = req.Subject.Trim(), Content = req.Content?.Trim() ?? "", CreatedBy = actor, CreatedAt = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync(ct);
         return new ContactInquiryResultDto(
             TicketCode: ticket,
             ReceivedAtUtc: DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),

@@ -183,6 +183,20 @@ public class ReengagementSequence
     [MaxLength(40)] public string UpdatedAtUtc { get; set; } = "";
 }
 
+public class ContactInquiry : IOrgOwned
+{
+    public int Id { get; set; }
+    public Guid OrgId { get; set; }
+    [MaxLength(40)] public string TicketCode { get; set; } = "";
+    [MaxLength(200)] public string FullName { get; set; } = "";
+    [MaxLength(200)] public string Email { get; set; } = "";
+    [MaxLength(50)] public string? DealerCode { get; set; }
+    [MaxLength(300)] public string Subject { get; set; } = "";
+    public string Content { get; set; } = "";
+    [MaxLength(200)] public string? CreatedBy { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
 /// <summary>
 /// Bộ lọc & phân khúc hội viên đã lưu (SavedView) đồng bộ cùng VinaCoreSavedViews.
 /// </summary>

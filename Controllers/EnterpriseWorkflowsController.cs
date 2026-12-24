@@ -146,7 +146,7 @@ public class EnterpriseWorkflowsController(AppDbContext db, IFifoPointExpiryServ
         if (pendingExists)
             return BadRequest(new { Success = false, Message = $"RO '{roNo}' đã có yêu cầu hủy đang chờ duyệt." });
 
-        var maker = string.IsNullOrWhiteSpace(req.MakerUserCode) ? "dl001@vinacoredongdo.vn" : req.MakerUserCode.Trim();
+        var maker = ResolveActor(string.IsNullOrWhiteSpace(req.MakerUserCode) ? "dl001@vinacoredongdo.vn" : req.MakerUserCode);
         var adj = new CrdAdjustmentRequestEntity
         {
             AdjCode = $"VOID-{roNo}-{VnNow():HHmmss}",
@@ -181,7 +181,7 @@ public class EnterpriseWorkflowsController(AppDbContext db, IFifoPointExpiryServ
         if (adj.Status != "PENDING")
             return BadRequest(new { Success = false, Message = $"Phiếu #{req.AdjId} đang ở trạng thái {adj.Status}." });
 
-        var checker = string.IsNullOrWhiteSpace(req.CheckerUserCode) ? "admin@htv.vn" : req.CheckerUserCode.Trim();
+        var checker = ResolveActor(req.CheckerUserCode);
         if (string.Equals(checker, adj.MakerUserCode, StringComparison.OrdinalIgnoreCase))
         {
             return StatusCode(403, new
@@ -191,6 +191,11 @@ public class EnterpriseWorkflowsController(AppDbContext db, IFifoPointExpiryServ
                 Message = $"Vi phạm kiểm soát 4 mắt: Người tạo ({adj.MakerUserCode}) không được tự duyệt hủy RO."
             });
         }
+
+        // Giành phiếu trước khi hoàn điểm: hai người bấm duyệt cùng lúc chỉ một người được
+        await using var txn = await db.Database.BeginTransactionAsync(ct);
+        if (await db.CrdAdjustmentRequests.Where(x => x.AdjId == req.AdjId && x.Status == "PENDING").ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, "APPROVED"), ct) == 0)
+            return BadRequest(new { Success = false, Message = $"Phiếu #{req.AdjId} vừa được người khác xử lý." });
 
         var ro = await db.CrdDealSerRos.FirstOrDefaultAsync(r => r.DealSerRONo == adj.RefNo, ct);
         if (ro == null)
@@ -205,7 +210,7 @@ public class EnterpriseWorkflowsController(AppDbContext db, IFifoPointExpiryServ
 
         var roTxs = await db.CrdCardTransactions
             .Where(t => t.RefNo == ro.DealSerRONo && t.IsReversed != "1")
-            .AsNoTracking().ToListAsync(ct);
+            .ToListAsync(ct);
 
         double netPointDelta = 0;
         double netAmountDelta = 0;
@@ -347,6 +352,7 @@ public class EnterpriseWorkflowsController(AppDbContext db, IFifoPointExpiryServ
         adj.CheckerRemark = req.Remark?.Trim() ?? "Đã duyệt hủy RO & đảo bút toán";
 
         await db.SaveChangesAsync(ct);
+        await txn.CommitAsync(ct);
         return Ok(new
         {
             Success = true,
@@ -368,7 +374,7 @@ public class EnterpriseWorkflowsController(AppDbContext db, IFifoPointExpiryServ
         if (adj.Status != "PENDING")
             return BadRequest(new { Success = false, Message = $"Phiếu #{req.AdjId} đang ở trạng thái {adj.Status}." });
 
-        var checker = string.IsNullOrWhiteSpace(req.CheckerUserCode) ? "admin@htv.vn" : req.CheckerUserCode.Trim();
+        var checker = ResolveActor(req.CheckerUserCode);
         if (string.Equals(checker, adj.MakerUserCode, StringComparison.OrdinalIgnoreCase))
             return StatusCode(403, new { Success = false, Message = "Người tạo không được tự xử lý phiếu của chính mình." });
 

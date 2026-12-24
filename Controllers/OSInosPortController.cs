@@ -25,7 +25,11 @@ public class OSInosController(AppDbContext db) : ControllerBase
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
     private static string TodayStr() => DateTime.UtcNow.ToString("yyyy-MM-dd");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     // =========================================================================
     // 1. WA_OS_Inos_Package_Get & WA_RptSv_OS_Inos_Package_Get
@@ -284,7 +288,7 @@ public class OSInosController(AppDbContext db) : ControllerBase
             return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.Inos_AccountService_SendEmailVerificationEmail, Message = "Email không được để trống." });
 
         var email = req.Email.Trim().ToLowerInvariant();
-        var code = string.IsNullOrWhiteSpace(req.Code) ? Random.Shared.Next(100000, 999999).ToString() : req.Code.Trim();
+        var code = System.Security.Cryptography.RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
         var now = NowUtc();
 
         var user = await db.OsInosUsers.FirstOrDefaultAsync(u => u.Email.ToLower() == email);
@@ -308,7 +312,8 @@ public class OSInosController(AppDbContext db) : ControllerBase
         }
         await db.SaveChangesAsync();
 
-        return Ok(new { Success = true, Email = email, VerificationCode = code, Message = $"Đã gửi mã xác thực tới {email}." });
+        // Trả mã trong phản hồi thì ai cũng xác minh được email của người khác.
+        return Ok(new { Success = true, Email = email, Message = $"Đã tạo mã xác thực cho {email}. Chưa nối dịch vụ gửi thư nên mã chưa được gửi đi." });
     }
 
     [HttpPost("/api/os-inos/verify-email"), HttpPost("/OSInos/WA_OS_Inos_VerifyEmail")]

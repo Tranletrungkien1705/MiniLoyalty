@@ -23,7 +23,7 @@ export function SelectWinnerField({ label, winnerVal, loserVal, selectedSource, 
         style={{
           display: 'flex', alignItems: 'center', gap: 6, margin: 0, padding: '6px 8px',
           borderRadius: 7, cursor: 'pointer', fontSize: 12.5,
-          border: `1px solid ${selectedSource === 'winner' ? '#00703c' : '#e2e8f0'}`,
+          border: `1px solid ${selectedSource === 'winner' ? '#7a5103' : '#e2e8f0'}`,
           background: selectedSource === 'winner' ? '#ecfdf5' : '#fff',
           minWidth: 0, overflowWrap: 'anywhere',
         }}
@@ -114,7 +114,7 @@ export function SideBySideMergeModal({ pair, onClose, onMerged }) {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, marginBottom: 14 }}>
         <div style={{ padding: 12, borderRadius: 10, border: '1px solid #a7f3d0', background: '#ecfdf5' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#00703c', textTransform: 'uppercase' }}>Hồ sơ giữ lại (Winner)</div>
+          <div style={{ fontSize: 11, fontWeight: 700, color: '#7a5103', textTransform: 'uppercase' }}>Hồ sơ giữ lại (Winner)</div>
           <div style={{ fontSize: 15, fontWeight: 800, marginTop: 2 }}>{winner.code} · {winner.name}</div>
           <div className="muted" style={{ marginTop: 4 }}>
             Điểm KD: <b>{fmtNum(winner.pointAvail)}</b> · Thẻ: {winner.cardsCount} · GD: {winner.transactionsCount} · Voucher: {winner.vouchersCount}
@@ -233,7 +233,7 @@ export function EnrichCompanyButton({ customerId, size = 'xs', onEnriched }) {
           {result && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
               <div className="card" style={{ marginBottom: 0, padding: 12 }}>
-                <div style={{ fontWeight: 700, marginBottom: 6, color: '#00703c' }}>Hồ sơ Thuế / Doanh nghiệp (MST)</div>
+                <div style={{ fontWeight: 700, marginBottom: 6, color: '#7a5103' }}>Hồ sơ Thuế / Doanh nghiệp (MST)</div>
                 <div className="muted">MST: <b className="mono">{result.taxProfile?.taxCode || '—'}</b></div>
                 <div className="muted">Đơn vị: <b>{result.taxProfile?.organizationName || 'Khách hàng cá nhân'}</b></div>
                 <div className="muted">Cơ quan thuế: {result.taxProfile?.taxAuthority || '—'}</div>

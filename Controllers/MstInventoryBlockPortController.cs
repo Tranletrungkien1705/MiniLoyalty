@@ -13,7 +13,11 @@ namespace MiniLoyalty.Controllers;
 public class MstInventoryBlockController(AppDbContext db) : ControllerBase
 {
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private static string LikePat(string raw)
     {
@@ -193,7 +197,7 @@ public class MstInventoryBlockController(AppDbContext db) : ControllerBase
     }
 
     [HttpPost("/api/mst-inventory-block/delete"), HttpDelete("/api/mst-inventory-block/delete"),
-     HttpPost("/Mst_InventoryBlock/Delete"), HttpGet("/Mst_InventoryBlock/Delete"),
+     HttpPost("/Mst_InventoryBlock/Delete"),
      HttpPost("/MstInventoryBlock/WA_Mst_InventoryBlock_Delete")]
     public async Task<IActionResult> Delete([FromBody] MstInventoryBlockWriteReq? body = null, [FromQuery] string? invBlockCode = null)
     {

@@ -15,7 +15,11 @@ public class MstMajorController(AppDbContext db) : ControllerBase
 {
 
     private static string NowUtc() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-    private static string Actor(string? user) => string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    private string Actor(string? user) // người thao tác lấy từ phiên, không tin tên gửi lên
+    {
+        var v = User?.FindFirst("email")?.Value ?? User?.FindFirst("sub")?.Value ?? User?.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(v) ? v.Trim() : string.IsNullOrWhiteSpace(user) ? "admin@htv.vn" : user.Trim();
+    }
 
     private static string LikePat(string raw)
     {
@@ -235,7 +239,7 @@ public class MstMajorController(AppDbContext db) : ControllerBase
 
     // 4. WA_Mst_Major_Delete (MasterData.cs:41377)
     [HttpPost("/api/mst-major/delete"), HttpDelete("/api/mst-major/delete"),
-     HttpPost("/Mst_Major/Delete"), HttpGet("/Mst_Major/Delete"),
+     HttpPost("/Mst_Major/Delete"),
      HttpPost("/MstMajor/WA_Mst_Major_Delete")]
     public async Task<IActionResult> Delete([FromBody] MstMajorWriteReq? body = null, [FromQuery] string? majorCode = null)
     {

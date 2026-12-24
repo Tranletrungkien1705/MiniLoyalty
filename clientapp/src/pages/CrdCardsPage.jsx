@@ -3,6 +3,7 @@
  * Hỗ trợ thanh lọc thu gọn, ngăn kéo chi tiết thẻ, đặc cách đa đại lý và quy trình xét nâng/giữ/hạ hạng hội viên.
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { api, fmtDate, fmtDateTime, fmtNum, monthIso } from '../api'
 import { CollapsibleFilterBar, DetailDrawer, Icon, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
 import MemberDetailDrawer from '../components/MemberDetailDrawer'
@@ -47,9 +48,10 @@ export default function CrdCardsPage() {
 }
 
 function CardsTab({ flash }) {
+  const rank = useSearchParams()[0].get('rank') || ''
   const [rows, setRows] = useState([])
   const [total, setTotal] = useState(0)
-  const [filter, setFilter] = useState({ CardNo: '', MemberNo: '', CardTypeUse: '', CardStatus: '', Ft_PageIndex: 0, Ft_PageSize: 15 })
+  const [filter, setFilter] = useState({ CardNo: '', MemberNo: '', CardTypeUse: rank, CardStatus: rank && 'APPROVE', Ft_PageIndex: 0, Ft_PageSize: 15 })
   const [loading, setLoading] = useState(false)
   const [showCreate, setShowCreate] = useState(false)
   const [excCard, setExcCard] = useState(null)
