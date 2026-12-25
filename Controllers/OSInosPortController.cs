@@ -347,6 +347,10 @@ public class OSInosController(AppDbContext db) : ControllerBase
         var email = req.Email.Trim().ToLowerInvariant();
         var now = NowUtc();
         var user = await db.OsInosUsers.FirstOrDefaultAsync(u => u.Email.ToLower() == email);
+        // Có gửi mã thì mã phải đúng; không gửi mã thì tài khoản vẫn tạo được nhưng email còn chờ xác minh.
+        var code = req.VerificationCode?.Trim();
+        if (!string.IsNullOrEmpty(code) && !string.Equals(user?.VerificationCode, code, StringComparison.Ordinal))
+            return BadRequest(new { Success = false, ErrorCode = LoyaltyErrors.OS_Inos_User_Create, Message = "Mã xác thực không hợp lệ." });
         if (user != null)
         {
             if (!string.IsNullOrWhiteSpace(user.VerificationCode) && user.EmailVerified)
@@ -354,7 +358,7 @@ public class OSInosController(AppDbContext db) : ControllerBase
             user.Name = req.Name.Trim();
             user.Language = string.IsNullOrWhiteSpace(req.Language) ? user.Language : req.Language.Trim();
             user.TimeZone = string.IsNullOrWhiteSpace(req.TimeZone) ? user.TimeZone : req.TimeZone.Trim();
-            user.EmailVerified = true;
+            user.EmailVerified |= !string.IsNullOrEmpty(code);
             user.LogLUDTimeUTC = now;
             user.LogLUBy = Actor(req.Actor);
         }
@@ -366,8 +370,7 @@ public class OSInosController(AppDbContext db) : ControllerBase
                 Email = email,
                 Language = string.IsNullOrWhiteSpace(req.Language) ? "vi" : req.Language.Trim(),
                 TimeZone = string.IsNullOrWhiteSpace(req.TimeZone) ? "7" : req.TimeZone.Trim(),
-                VerificationCode = req.VerificationCode?.Trim(),
-                EmailVerified = !string.IsNullOrWhiteSpace(req.VerificationCode),
+                EmailVerified = false,
                 LogLUDTimeUTC = now,
                 LogLUBy = Actor(req.Actor)
             };

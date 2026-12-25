@@ -366,6 +366,13 @@ public class Wave3PortTests
             Assert.Equal(200, okVerify.Status);
             Assert.True(okVerify.Body.GetProperty("EmailVerified").GetBoolean());
 
+            // 3b. Tạo tài khoản kèm mã bịa -> 400; không kèm mã -> tạo được nhưng email chưa xác minh
+            var maBia = ReadResult(await ctrl.WA_OS_Inos_User_Create(new OsInosUserCreateReq { Name = "Mã bịa", Email = "bia@hyundai.vn", VerificationCode = "123456" }));
+            Assert.Equal(400, maBia.Status);
+            var khongMa = ReadResult(await ctrl.WA_OS_Inos_User_Create(new OsInosUserCreateReq { Name = "Không mã", Email = "cho@hyundai.vn" }));
+            Assert.Equal(200, khongMa.Status);
+            Assert.False((await db.OsInosUsers.AsNoTracking().SingleAsync(u => u.Email == "cho@hyundai.vn")).EmailVerified);
+
             // 4. CreateOrder với mã giảm giá HTV2026 (10%) -> giảm 10% giá gói 1 (12.000.000 -> 10.800.000) + giảm RemainQty
             var dcBefore = await db.OsInosDiscountCodes.AsNoTracking().FirstAsync(x => x.Code == "HTV2026");
             var ordRes = ReadResult(await ctrl.WA_OS_Inos_OrderService_CreateOrder(new OsInosCreateOrderReq
