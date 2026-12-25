@@ -75,9 +75,9 @@ public class AccountGateTests
             Assert.Equal(HttpStatusCode.OK, (await Call(who, "/healthz")).StatusCode);
             Assert.NotEqual(HttpStatusCode.Forbidden, (await Call(who, "/api/auth/logout", true)).StatusCode);
         }
-        foreach (var who in new[] { "User|ACME", "Sales|ACME", "Dealer|ACME", "User|", "Sales,VaiLa|", "Qu%E1%BA%A3n%20l%C3%BD|", "crm|ACME", "ch%C4%83m%20s%C3%B3c%20h%E1%BB%99i%20vi%C3%AAn|ACME" })
+        foreach (var who in new[] { "User|VinaCore", "Sales|VinaCore", "Dealer|VinaCore", "User|", "Sales,VaiLa|", "Qu%E1%BA%A3n%20l%C3%BD|", "crm|VinaCore", "ch%C4%83m%20s%C3%B3c%20h%E1%BB%99i%20vi%C3%AAn|VinaCore" })
             Assert.True((await Call(who, read)) is { StatusCode: HttpStatusCode.OK }, who);
-        Assert.DoesNotContain((await Call("User|ACME", write, true)).StatusCode, new[] { HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden });
+        Assert.DoesNotContain((await Call("User|VinaCore", write, true)).StatusCode, new[] { HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden });
         using var scope = app.Services.CreateScope();
         var key = scope.ServiceProvider.GetRequiredService<MiniLoyalty.Data.AppDbContext>().Orgs.First().ApiKey;   // khóa mẫu sinh ngẫu nhiên khi tạo CSDL
         Assert.DoesNotContain((await Call(null, "/api/earn", true, key)).StatusCode, new[] { HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden });
