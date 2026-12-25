@@ -213,6 +213,7 @@ app.Use(async (ctx, next) =>
     await next();
 });
 app.UseAuthorization();
+app.Use(MiniLoyalty.Services.AccountGate.InvokeAsync);
 
 app.Use(async (ctx, next) =>
 {
