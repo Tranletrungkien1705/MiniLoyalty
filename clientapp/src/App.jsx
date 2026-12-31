@@ -8,6 +8,7 @@ import { CATALOG_REGISTRY } from './data/catalogRegistry'
 import { CommandPalette, Icon } from './components/EnterprisePrimitives'
 import DashboardPage from './pages/DashboardPage'
 import CrdMembersPage from './pages/CrdMembersPage'
+import Member360SummaryPage from './pages/Member360Workspace'
 import CrdCardsPage from './pages/CrdCardsPage'
 import PointTransactionsPage from './pages/PointTransactionsPage'
 import PromotionsVouchersPage from './pages/PromotionsVouchersPage'
@@ -575,6 +576,7 @@ export default function App() {
   return (
     <VinaPageExportProvider>
       <Routes>
+        <Route path="/members/:memberNo/summary" element={<Member360SummaryPage />} />
         <Route element={<Shell user={user} ssoInfo={ssoInfo} onLogout={handleLogout} />}>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/crd-members" element={<CrdMembersPage />} />

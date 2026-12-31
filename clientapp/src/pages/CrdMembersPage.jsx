@@ -6,6 +6,7 @@
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { validCode } from './member360-model.mjs'
 import { api, downloadCsv, fmtNum } from '../api'
 import { CollapsibleFilterBar, Icon, SkeletonRows, WorkflowStepper } from '../components/EnterprisePrimitives'
 import MemberDetailDrawer from '../components/MemberDetailDrawer'
@@ -306,6 +307,7 @@ export default function CrdMembersPage() {
                     >
                       {m.memberNo}
                     </button>
+                    {validCode(m.memberNo) && <span><button type="button" className="code-link" style={{ minHeight: 44, fontSize: 12, marginInlineStart: 8 }} data-testid="member-summary-link" onClick={e => { e.stopPropagation(); nav('/members/'+encodeURIComponent(m.memberNo)+'/summary') }}>Xem tóm tắt</button></span>}
                     <div className="muted mono" style={{ fontSize: 11.5 }}>{m.cc_CardNo || 'Chưa cấp thẻ'}</div>
                   </td>
                   <td>
