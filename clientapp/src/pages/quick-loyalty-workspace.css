@@ -1,0 +1,51 @@
+.quick-loyalty-workspace{min-width:0;--ql-line:var(--border,#ded6c7);--ql-accent:var(--brand,#7a5103);overflow:visible}
+.quick-loyalty-workspace .ql-head{gap:16px;align-items:flex-end;padding-block:2px 15px;border-bottom:1px solid var(--ql-line);margin-bottom:0}
+.quick-loyalty-workspace .ql-kicker{font-size:.76rem;font-weight:650;color:var(--ql-accent);margin-bottom:4px}
+.quick-loyalty-workspace .ql-head .card-title{font-size:clamp(1.2rem,2vw,1.55rem);letter-spacing:-.02em;margin-bottom:5px}
+.quick-loyalty-workspace .ql-head .muted{max-width:44rem;line-height:1.5}
+.quick-loyalty-workspace .ql-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-block:14px 12px;background:var(--surface-subtle);border:1px solid var(--ql-line);padding:4px;border-radius:12px}
+.quick-loyalty-workspace .ql-tabs .tab-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:45px;min-width:0;flex:1;white-space:normal}
+.quick-loyalty-workspace .ql-tabs .tab-btn span{font-size:.75rem;font-variant-numeric:tabular-nums;opacity:.8}
+.quick-loyalty-workspace .ql-tabs .tab-btn.active{border:1px solid var(--brand-border,var(--ql-line));background:var(--surface);color:var(--ql-accent)}
+.quick-loyalty-workspace .ql-filter{display:grid;grid-template-columns:minmax(125px,.7fr) minmax(180px,2fr) auto;gap:12px;align-items:end;padding:12px;border:1px solid var(--ql-line);border-radius:12px;margin:0 0 10px;box-shadow:none}
+.quick-loyalty-workspace .ql-filter .f-item{min-width:0;margin:0}
+.quick-loyalty-workspace .ql-filter :is(input,select){width:100%;min-width:0;min-height:45px}
+.quick-loyalty-workspace :is(.ql-head,.ql-tabs,.ql-filter,.ql-rank-hold,.ql-table,.ql-read-state,.ql-detail-body) button,.quick-loyalty-workspace .modal-head button,.quick-loyalty-workspace .modal-foot button{min-height:45px;min-width:45px}
+.quick-loyalty-workspace :is(button,input,select,[tabindex]):focus-visible{outline:2px solid var(--focus,var(--ql-accent));outline-offset:3px}
+.quick-loyalty-workspace .ql-rank-hold,.quick-loyalty-workspace .ql-read-state{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:56px;margin:8px 0;padding:12px 14px;border:1px solid var(--ql-line);color:var(--text-muted,var(--muted));background:var(--surface-subtle);border-radius:10px;line-height:1.5}
+.quick-loyalty-workspace .ql-read-state[aria-busy=true]{border-left:3px solid var(--ql-accent)}
+.quick-loyalty-workspace .ql-table{min-width:0;max-width:100%;overflow:auto;border:1px solid var(--ql-line);border-radius:12px;background:var(--surface);margin:10px 0}
+.quick-loyalty-workspace .ql-table table{margin:0;min-width:620px;width:100%;border-collapse:collapse}
+.quick-loyalty-workspace .ql-table th{font-weight:650;background:var(--surface-subtle);white-space:nowrap}
+.quick-loyalty-workspace .ql-table :is(td,th){padding:10px 12px;text-align:left;vertical-align:middle}
+.quick-loyalty-workspace .ql-table .right{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.quick-loyalty-workspace .ql-table .ql-action{text-align:right;white-space:nowrap}
+.quick-loyalty-workspace .ql-table .ql-action-heading{text-align:right}
+.quick-loyalty-workspace .ql-table .clickable:hover,.quick-loyalty-workspace .ql-table .clickable:focus-within{background:var(--brand-soft,var(--surface-subtle));transition:background-color 140ms}
+.quick-loyalty-workspace .ql-detail-body{min-width:0;max-width:100%;overflow:hidden}
+.quick-loyalty-workspace .ql-member-info{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:0 0 14px;margin-bottom:12px;border-bottom:1px solid var(--ql-line)}
+.quick-loyalty-workspace .ql-member-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;width:100%;border:1px solid var(--brand-border,var(--ql-line));background:var(--brand-soft,var(--surface-subtle));border-radius:12px;overflow:hidden}
+.quick-loyalty-workspace .ql-member-stats>div{min-width:0;padding:14px;display:flex;flex-direction:column;gap:4px}
+.quick-loyalty-workspace .ql-member-stats>div+div{border-left:1px solid var(--ql-line)}
+.quick-loyalty-workspace .ql-member-stats small{color:var(--text-muted,var(--muted));line-height:1.3}
+.quick-loyalty-workspace .ql-member-stats strong{font-size:clamp(1.15rem,3vw,1.65rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--ql-accent)}
+.quick-loyalty-workspace .ql-point-actions{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;border:1px solid var(--ql-line);border-radius:12px;background:var(--surface-subtle);margin-bottom:12px}
+.quick-loyalty-workspace .ql-point-actions .picker-box{display:flex;min-width:0;gap:6px}
+.quick-loyalty-workspace .ql-point-actions input{min-width:0;flex:1;min-height:45px}
+.quick-loyalty-workspace .ql-limit{font-size:.72rem;font-weight:500;white-space:normal;color:var(--text-muted,var(--muted))}
+.quick-loyalty-workspace .ql-detail-body .ql-table table{min-width:420px}
+.quick-loyalty-workspace .modal:has(.ql-detail-body){min-width:0;max-width:min(calc(100vw - 24px),940px)}
+@media(max-width:680px){.quick-loyalty-workspace{padding:12px}.quick-loyalty-workspace .ql-head{align-items:stretch;flex-wrap:wrap}.quick-loyalty-workspace .ql-head .row{width:100%}.quick-loyalty-workspace .ql-head .row button{width:100%}.quick-loyalty-workspace .ql-tabs .tab-btn{flex:1 1 auto}.quick-loyalty-workspace .ql-filter{grid-template-columns:minmax(0,1fr);gap:8px}.quick-loyalty-workspace .ql-filter>.btn{width:100%}.quick-loyalty-workspace .ql-point-actions{grid-template-columns:minmax(0,1fr)}.quick-loyalty-workspace .ql-member-info .sp{display:none}.quick-loyalty-workspace .ql-member-info>.btn{width:100%}.quick-loyalty-workspace .ql-detail-body .ql-table table{min-width:360px}.quick-loyalty-workspace .ql-member-stats>div{padding:10px}}
+@media(prefers-reduced-motion:reduce){.quick-loyalty-workspace :is(button,input,select,.clickable){transition:none!important;animation:none!important}}
+@media(max-width:680px){
+  .quick-loyalty-workspace .ql-member-table{overflow:visible;border:0;background:none}
+  .quick-loyalty-workspace .ql-member-table table{display:block;min-width:0;width:100%}
+  .quick-loyalty-workspace .ql-member-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .quick-loyalty-workspace .ql-member-table tbody{display:grid;gap:8px}
+  .quick-loyalty-workspace .ql-member-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;border:1px solid var(--ql-line);border-radius:12px;background:var(--surface);cursor:default}
+  .quick-loyalty-workspace .ql-member-table td{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:4px;padding:0;border:0;overflow-wrap:anywhere;white-space:normal;text-align:left}
+  .quick-loyalty-workspace .ql-member-table td[data-label]::before{content:attr(data-label);color:var(--text-muted,var(--muted));font-size:.74rem;font-weight:500}
+  .quick-loyalty-workspace .ql-member-table .ql-member-name{grid-column:1/-1;grid-row:1;font-size:1.05rem}
+  .quick-loyalty-workspace .ql-member-table .ql-member-code{grid-column:1/-1}
+  .quick-loyalty-workspace .ql-member-table .ql-action{grid-column:1/-1}.quick-loyalty-workspace .ql-member-table .ql-action button{width:100%}
+}

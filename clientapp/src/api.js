@@ -198,8 +198,8 @@ export const api = {
 
   // Quick Legacy Loyalty (/api/v1)
   ranks: () => apiFetch('/ranks'),
-  quickMembers: (q, rankId) => apiFetch('/members' + qs({ q, rankId })),
-  quickMemberGet: (id) => apiFetch(`/members/${id}`),
+  quickMembers: (q, rankId, opts) => apiFetch('/members' + qs({ q, rankId }), opts),
+  quickMemberGet: (id, opts) => apiFetch(`/members/${id}`, opts),
   quickMemberCreate: (b) => apiFetch('/members', { method: 'POST', body: b }),
   quickMemberEarn: (id, b) => apiFetch(`/members/${id}/earn`, { method: 'POST', body: b }),
   quickMemberRedeem: (id, rewardId) => apiFetch(`/members/${id}/redeem`, { method: 'POST', body: { rewardId } }),
