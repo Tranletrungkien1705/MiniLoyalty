@@ -1,0 +1,52 @@
+/* MiniLoyalty: bronze leather, ivory paper and restrained brass. Rank colors
+   and point values remain native. The separate read summary keeps its editorial layout. */
+.ml-shell[data-suite-motion-root], .ml-pending {
+  --suite-chrome:#302512;--suite-hover:#4d391d;--suite-chrome-ink:#f8f1e2;
+  --suite-rim:#8d7952;--suite-focus:#e9c781;--suite-focus-light:#795103;
+  --suite-press:#d6bc86;--suite-sheen:rgba(233,199,129,.14);--suite-action-sheen:rgba(233,199,129,.20);
+  --suite-paper:#fcfaf5;--suite-ink:#302512;--suite-muted:#655d4e;--suite-line:#ded6c5;
+  --suite-wait-track:#ded6c5;--suite-wait-accent:#795103;
+  --suite-boot-background:linear-gradient(115deg,#211c14,#302512);--suite-boot-ink:#f8f1e2;
+  --suite-boot-rim:#b39f78;--suite-boot-accent:#e9c781;--suite-boot-muted:#f1e6cf;
+}
+.ml-pending.suite-wait--full {--suite-muted:var(--suite-boot-muted);--suite-wait-track:var(--suite-boot-rim);--suite-wait-accent:var(--suite-boot-accent);}
+html body .ml-shell[data-suite-motion-root] {position:relative;z-index:1;background:linear-gradient(120deg,#f3eee2,#fcfaf5 74%);}
+html body .ml-shell[data-suite-motion-root] .vsky-topbar :is(.ml-top-btn,.ml-user-badge) {
+  background-color:transparent;color:var(--suite-chrome-ink);border-color:transparent;box-shadow:none;
+}
+html body .ml-shell[data-suite-motion-root] .vsky-topbar :is(.ml-top-btn,.ml-user-badge):is(:hover,:focus-visible) {
+  background-color:var(--suite-hover);color:var(--suite-chrome-ink);
+}
+html body .ml-shell[data-suite-motion-root] .vsky-topbar .ml-kbd {
+  background:#4d391d;color:#f8f1e2;border-color:#8d7952;
+}
+html body .ml-shell[data-suite-motion-root] .quick-loyalty-workspace .ql-read-state .ml-pending {
+  min-height:0;padding:0;background:transparent;width:100%;justify-items:start;
+}
+html body .ml-shell[data-suite-motion-root] .quick-loyalty-workspace .ql-read-state .suite-wait__signal {gap:10px;}
+html body .ml-shell[data-suite-motion-root] .quick-loyalty-workspace .ql-read-state .suite-wait__mark {width:34px;flex:none;}
+html body .ml-shell[data-suite-motion-root] .quick-loyalty-workspace .ql-read-state .suite-wait__copy p {margin:0;font-size:13px;color:#655d4e;}
+html body .ml-shell[data-suite-motion-root] .quick-loyalty-workspace :is(.ql-tabs,.ql-filter,.ql-read-state,.ql-member-table) [data-suite-action] {
+  transform:none!important;transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+html body .ml-shell[data-ml-micro="off"] .quick-loyalty-workspace :is(.ql-tabs,.ql-filter,.ql-read-state,.ql-member-table) [data-suite-action] {
+  animation:none!important;transition:none!important;background-image:none!important;
+}
+html body .ml-shell[data-ml-micro="off"] .vsky-topbar [data-suite-action] {background-image:none!important;transition:none!important;}
+/* Same truthful indeterminate shape and geometry in both policies; no fake filled fraction. */
+html body .m360[data-ml-micro] .m360-loading {
+  width:26px;height:26px;background:transparent;border:2px solid var(--m-line);border-top-color:var(--m-accent);border-radius:50%;
+}
+html body .m360[data-ml-micro] .m360-loading i {display:none;animation:none!important;}
+@keyframes ml-summary-wait {to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference) {html body .m360[data-ml-micro="on"] .m360-loading {animation:ml-summary-wait 1.2s linear infinite;}}
+html body .m360[data-ml-micro="off"] :is(button,a,.m360-loading) {animation:none!important;transition:none!important;}
+html body .m360[data-ml-micro="on"] :is(button,a):not(:disabled):active {box-shadow:inset 0 0 0 2px #d6bc86!important;}
+@media (max-width:900px) {
+  html body .ml-shell[data-suite-motion-root] .vsky-topbar .ml-user-badge {max-width:clamp(90px,36vw,160px);min-width:44px;min-height:44px;}
+  html body .ml-shell[data-suite-motion-root] .vsky-topbar :is(.ml-top-btn,.ml-top-portal) {min-height:44px;touch-action:manipulation;}
+  html body .ml-shell[data-suite-motion-root] .vsky-topbar [data-no-translate][role="group"][aria-label*="Switch language"] {max-width:100%;overflow:visible!important;}
+  html body .ml-shell[data-suite-motion-root] .vsky-topbar [data-no-translate][role="group"][aria-label*="Switch language"] button {min-height:44px;min-width:44px;}
+  html body .ml-shell[data-suite-motion-root] .vsky-topbar .vsky-brand {min-height:44px;min-width:44px;}
+}
+@media print {html body .ml-shell[data-suite-motion-root] > .vsky-topbar {display:none;}}

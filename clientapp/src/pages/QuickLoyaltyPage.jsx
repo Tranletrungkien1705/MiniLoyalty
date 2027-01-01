@@ -3,6 +3,7 @@ import { api, fmtDate, fmtDateTime, fmtNum } from '../api'
 import { Flash, Modal } from '../components/UiKit'
 import { useVinaPageExport } from '../vinacore-ui/components/VinaPageExportContext'
 import './quick-loyalty-workspace.css'
+import { LoyaltyPending } from '../components/loyaltyMotion.jsx'
 
 const positiveId = value => Number.isSafeInteger(value) && value > 0 && value <= 2147483647
 const knownText = value => typeof value === 'string' && value.trim().length > 0
@@ -24,8 +25,8 @@ const textCount = (status, list) => status === 'ready' ? String(list.length) : '
 function QuickReadState({ state, empty, retry, label }) {
   if (state === 'ready' && !empty) return null
   return <div className="ql-read-state" role="status" aria-busy={state === 'loading'}>
-    <span>{state === 'loading' ? 'Đang đọc ' + label + '…' : state === 'ready' ? 'Không có ' + label + ' phù hợp.' : state === 'draft' ? 'Đã đổi bộ lọc. Bấm Tìm để đọc kết quả mới.' : state === 'held' ? 'Phiên hoặc màn hình đã thay đổi. Hãy đọc lại.' : 'Chưa đọc được ' + label + '. Không dùng dữ liệu trước.'}</span>
-    {state !== 'loading' && state !== 'ready' && state !== 'draft' && <button type="button" className="btn ghost sm" onClick={retry}>Đọc lại</button>}
+    {state === 'loading' ? <LoyaltyPending compact announce={false} label={'Đang đọc ' + label + '…'} /> : <span>{state === 'ready' ? 'Không có ' + label + ' phù hợp.' : state === 'draft' ? 'Đã đổi bộ lọc. Bấm Tìm để đọc kết quả mới.' : state === 'held' ? 'Phiên hoặc màn hình đã thay đổi. Hãy đọc lại.' : 'Chưa đọc được ' + label + '. Không dùng dữ liệu trước.'}</span>}
+    {state !== 'loading' && state !== 'ready' && state !== 'draft' && <button type="button" className="btn ghost sm" data-suite-action onClick={retry}>Đọc lại</button>}
   </div>
 }
 
@@ -202,9 +203,9 @@ export default function QuickLoyaltyPage() {
       </div>
 
       <nav className="tabs ql-tabs" aria-label="Nghiệp vụ Loyalty nhanh">
-        <button type="button" className={`tab-btn ${tab === 'members' ? 'active' : ''}`} aria-pressed={tab === 'members'} onClick={() => changeTab('members')}>Hội viên <span>{textCount(memberState, rows)}</span></button>
-        <button type="button" className={`tab-btn ${tab === 'rewards' ? 'active' : ''}`} aria-pressed={tab === 'rewards'} onClick={() => changeTab('rewards')}>Quà đổi <span>{textCount(rewardState, rewards)}</span></button>
-        <button type="button" className={`tab-btn ${tab === 'ranks' ? 'active' : ''}`} aria-pressed={tab === 'ranks'} onClick={() => changeTab('ranks')}>Hạng thẻ <span>{textCount(rankState, ranks)}</span></button>
+        <button type="button" className={`tab-btn ${tab === 'members' ? 'active' : ''}`} aria-pressed={tab === 'members'} data-suite-action onClick={() => changeTab('members')}>Hội viên <span>{textCount(memberState, rows)}</span></button>
+        <button type="button" className={`tab-btn ${tab === 'rewards' ? 'active' : ''}`} aria-pressed={tab === 'rewards'} data-suite-action onClick={() => changeTab('rewards')}>Quà đổi <span>{textCount(rewardState, rewards)}</span></button>
+        <button type="button" className={`tab-btn ${tab === 'ranks' ? 'active' : ''}`} aria-pressed={tab === 'ranks'} data-suite-action onClick={() => changeTab('ranks')}>Hạng thẻ <span>{textCount(rankState, ranks)}</span></button>
       </nav>
 
       <Flash msg={msg} onClose={() => setMsg(null)} />
@@ -220,9 +221,9 @@ export default function QuickLoyaltyPage() {
               </select>
             </div>
             <div className="f-item ql-search"><label htmlFor="ql-search">Tên / Mã hội viên / SĐT</label><input id="ql-search" value={q} onChange={e => changeQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && loadMembers()} placeholder="Nhập để tìm hội viên" /></div>
-            <button type="button" className="btn sm" onClick={() => loadMembers()}>Tìm</button>
+            <button type="button" className="btn sm" data-suite-action onClick={() => loadMembers()}>Tìm</button>
           </div>
-          {rankState !== 'ready' && rankState !== 'loading' && <div className="ql-rank-hold"><span>Chưa đọc được danh mục hạng thẻ.</span><button type="button" className="btn ghost sm" onClick={readCatalogs}>Đọc lại danh mục</button></div>}
+          {rankState !== 'ready' && rankState !== 'loading' && <div className="ql-rank-hold"><span>Chưa đọc được danh mục hạng thẻ.</span><button type="button" className="btn ghost sm" data-suite-action onClick={readCatalogs}>Đọc lại danh mục</button></div>}
           <QuickReadState state={memberState} empty={!rows.length} retry={() => loadMembers()} label="hội viên" />
           {memberState === 'ready' && rows.length > 0 && <div className="table-wrap ql-table ql-member-table" tabIndex={0} aria-label="Danh sách hội viên đã đọc">
             <table data-no-row-detail="true">
@@ -232,7 +233,7 @@ export default function QuickLoyaltyPage() {
                   <tr key={m.id} className="clickable" onClick={e => openMember(m, e.currentTarget.querySelector('button'))}>
                     <td className="mono ql-member-code" data-label="Mã hội viên">{m.code}</td><td className="ql-member-name" data-label="Họ tên"><b>{m.name}</b></td><td data-label="SĐT">{m.phone || '—'}</td>
                     <td data-label="Hạng"><span className="badge" style={{ background: m.rankColor || '#94a3b8', color: '#fff' }}>{m.rank ?? '—'}</span></td>
-                    <td data-label="Điểm KD" className="right"><b>{fmtNum(m.points)}</b></td><td data-label="Trọn đời" className="right muted">{fmtNum(m.lifetimePoints)}</td><td className="ql-action"><button type="button" className="btn ghost sm" aria-label={'Xem hội viên ' + m.code} onClick={e => { e.stopPropagation(); openMember(m, e.currentTarget) }}>Xem hồ sơ</button></td>
+                    <td data-label="Điểm KD" className="right"><b>{fmtNum(m.points)}</b></td><td data-label="Trọn đời" className="right muted">{fmtNum(m.lifetimePoints)}</td><td className="ql-action"><button type="button" className="btn ghost sm" data-suite-action aria-label={'Xem hội viên ' + m.code} onClick={e => { e.stopPropagation(); openMember(m, e.currentTarget) }}>Xem hồ sơ</button></td>
                   </tr>
                 ))}
               </tbody>

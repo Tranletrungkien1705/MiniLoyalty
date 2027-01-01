@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useVinaPageExport } from '../vinacore-ui/components/VinaPageExportContext'
 import { validCode, scopeValid, sameScope, verifiedMemberSnapshot, summaryOwner, summaryStart, summaryCurrent } from './member360-model.mjs'
 import './member360-workspace.css'
+import { useLoyaltyReadMotion } from '../components/loyaltyMotion.jsx'
 
 const BASE='/api/v1/member360-workspace'
 const TABS=[['profile','Hồ sơ & thẻ'],['points','Sổ điểm & voucher'],['ro','Báo giá / RO']]
@@ -69,6 +70,7 @@ function RepairOrders({data}){
 }
 
 function Member360Workspace({code}){
+  const micro=useLoyaltyReadMotion()
   useVinaPageExport(null)
   const [sp,setSp]=useSearchParams()
   const tab=TABS.some(([id])=>id===sp.get('tab'))?sp.get('tab'):'profile'
@@ -122,7 +124,7 @@ function Member360Workspace({code}){
     const i=e.key==='Home'?0:e.key==='End'?TABS.length-1:(index+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length
     switchTab(TABS[i][0]);document.getElementById('m360-tab-'+TABS[i][0])?.focus({preventScroll:true})
   }
-  return <main className="m360" data-no-row-detail="true" aria-labelledby="m360-title">
+  return <main className="m360" data-ml-micro={micro} data-no-row-detail="true" aria-labelledby="m360-title">
     <header className="m360-header"><div><Link to="/crd-members" className="m360-back">← Danh sách hội viên</Link><h1 id="m360-title">Tóm tắt hội viên</h1><p>Mã đang mở: <strong>{validCode(code)?code:'Chưa xác định'}</strong> · Chỉ đọc hồ sơ đã xác minh</p>{data&&validCode(code)&&<Link to={'/members/'+encodeURIComponent(code)} className="m360-back">Mở hồ sơ nghiệp vụ gốc →</Link>}</div><button type="button" className="m360-refresh" onClick={load} disabled={state.status==='loading'}>{state.status==='loading'?'Đang xác minh…':'Xác minh & tải lại'}</button></header>
     <div className="m360-stage" aria-busy={state.status==='loading'}>
       {data?<>

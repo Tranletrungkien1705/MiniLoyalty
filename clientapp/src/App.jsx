@@ -4,6 +4,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { api } from './api'
+import { LoyaltyPending, useLoyaltyChrome } from './components/loyaltyMotion.jsx'
 import { CATALOG_REGISTRY } from './data/catalogRegistry'
 import { CommandPalette, Icon } from './components/EnterprisePrimitives'
 import DashboardPage from './pages/DashboardPage'
@@ -139,6 +140,7 @@ function buildProcessTiers() {
 }
 
 function Shell({ user, ssoInfo, onLogout }) {
+  const motion = useLoyaltyChrome()
   const [cmdOpen, setCmdOpen] = useState(false)
   const [sessionModalOpen, setSessionModalOpen] = useState(false)
   const [exportErr, setExportErr] = useState('')
@@ -266,7 +268,7 @@ function Shell({ user, ssoInfo, onLogout }) {
   const displayName = user?.userName || user?.name || user?.userCode || 'Quản trị viên'
 
   return (
-    <div className="vsky-shell">
+    <div className="vsky-shell ml-shell" data-suite-motion-root data-ml-micro={motion.micro} ref={motion.ref}>
       <VinaRowDetailHost />
       <VinaSkyTopbar
         brandName="MiniLoyalty"
@@ -283,6 +285,7 @@ function Shell({ user, ssoInfo, onLogout }) {
             <button
               type="button"
               id="btn-cmd-palette"
+              data-suite-action
               className="ml-top-btn"
               onClick={() => setCmdOpen(true)}
               title="Tìm nhanh phân hệ (Ctrl+K)"
@@ -297,6 +300,7 @@ function Shell({ user, ssoInfo, onLogout }) {
               target="_blank"
               rel="noreferrer"
               className="ml-top-btn ml-top-portal"
+              data-suite-action
               title="Mở Cổng Khách hàng MiniLoyalty"
             >
               <Icon name="globe" size={14} />
@@ -306,6 +310,7 @@ function Shell({ user, ssoInfo, onLogout }) {
             <button
               type="button"
               className="ml-user-badge"
+              data-suite-action
               style={{ cursor: 'pointer' }}
               onClick={() => setSessionModalOpen(true)}
               title={`Phiên làm việc: [${tenantLabel}] ${displayName}`}
@@ -553,9 +558,7 @@ export default function App() {
 
   if (!checked || (!user && (!ssoError || ssoRetrying))) {
     return (
-      <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', background: '#0f172a', color: '#e2e8f0', padding: 24, textAlign: 'center' }}>
-        <div>Đang đồng bộ phiên đăng nhập tập trung MiniSSO...</div>
-      </div>
+      <LoyaltyPending full scene="session" label="Đang đồng bộ phiên đăng nhập tập trung MiniSSO..." />
     )
   }
 
