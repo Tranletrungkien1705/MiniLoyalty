@@ -57,7 +57,7 @@ function Profile({data,selected,setSelected}){
 }
 function Points({data}){
   return <>
-    <LedgerTable caption="Biến động điểm theo sổ" data={data.ledger} keyName="autoId" unit="giao dịch" cols={[[ 'Mã GD',r=>text(r.refNo)],['Mã thẻ',r=>r.cardNo?text(r.cardNo):'Chưa xác minh thẻ thuộc hội viên/tổ chức'],['Loại GD',r=>text(r.dealPointType)],['Điểm biến động',r=>amount(r.pointChTotal)],['Tiền biến động',()=> 'Tạm giữ'],['Đại lý',r=>text(r.dealerCode)],['Thời gian UTC',r=>text(r.createDTimeUTC)]]}/>
+    <div className="m360-points-ledger"><LedgerTable caption="Biến động điểm theo sổ" data={data.ledger} keyName="autoId" unit="giao dịch" cols={[[ 'Mã GD',r=>text(r.refNo)],['Mã thẻ',r=>r.cardNo?text(r.cardNo):'Chưa xác minh thẻ thuộc hội viên/tổ chức'],['Loại GD',r=>text(r.dealPointType)],['Điểm biến động',r=>amount(r.pointChTotal)],['Tiền biến động',()=> 'Tạm giữ'],['Đại lý',r=>text(r.dealerCode)],['Thời gian UTC',r=>text(r.createDTimeUTC)]]}/></div>
     <PendingNote title="Voucher đang tạm giữ">NetworkID và mã hội viên hiện tại chưa chứng minh được tổ chức gốc sau các thao tác gộp hội viên. Không hiển thị mã có thể quy đổi hoặc số dư chưa xác minh; không kết luận không có voucher.</PendingNote>
     <PendingNote title="Chưa xác minh các phần tính toán bổ sung">Số tiền, FIFO, lịch sử xét hạng, chính sách ưu đãi và chi tiết voucher chưa có quyền/nguồn đã xác minh trong bản tóm tắt. Không hiển thị số 0 thay cho dữ liệu chưa xác minh. Điều chỉnh điểm và cấp voucher chuyển nhân viên.</PendingNote>
   </>
@@ -124,14 +124,22 @@ function Member360Workspace({code}){
     const i=e.key==='Home'?0:e.key==='End'?TABS.length-1:(index+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length
     switchTab(TABS[i][0]);document.getElementById('m360-tab-'+TABS[i][0])?.focus({preventScroll:true})
   }
-  return <main className="m360" data-ml-micro={micro} data-no-row-detail="true" aria-labelledby="m360-title">
+  const moveTabPointer=e=>{
+    if(e.pointerType!=='mouse')return
+    const button=e.target.closest('button')
+    if(!button||!e.currentTarget.contains(button))return
+    const b=button.getBoundingClientRect()
+    button.style.setProperty('--m360-x',(e.clientX-b.left)+'px')
+    button.style.setProperty('--m360-y',(e.clientY-b.top)+'px')
+  }
+  return <main className="m360" data-m360-tab={tab} data-ml-micro={micro} data-no-row-detail="true" aria-labelledby="m360-title">
     <header className="m360-header"><div><Link to="/crd-members" className="m360-back">← Danh sách hội viên</Link><h1 id="m360-title">Tóm tắt hội viên</h1><p>Mã đang mở: <strong>{validCode(code)?code:'Chưa xác định'}</strong> · Chỉ đọc hồ sơ đã xác minh</p>{data&&validCode(code)&&<Link to={'/members/'+encodeURIComponent(code)} className="m360-back">Mở hồ sơ nghiệp vụ gốc →</Link>}</div><button type="button" className="m360-refresh" onClick={load} disabled={state.status==='loading'}>{state.status==='loading'?'Đang xác minh…':'Xác minh & tải lại'}</button></header>
     <div className="m360-stage" aria-busy={state.status==='loading'}>
       {data?<>
         <section className="m360-overview"><div className="m360-identity"><div className="m360-identity-code">{data.member.memberNo}</div><h2>{text(data.member.memberName)}</h2><div className="m360-id-row"><span>{statusLabel(data.member.memberStatus,memberState)}</span><span>Hạng {text(data.member.cardTypeUse)}</span></div><p>Tổ chức sổ: <strong>{data.orgCode}</strong></p></div>
           <div className="m360-point-strip"><Metric label="Điểm khả dụng" value={data.member.pointAvail}/><Metric label="Điểm giao dịch kỳ" value={data.member.pointTotal}/><Metric label="Điểm phong tỏa" value={data.member.pointBlock}/><Metric label="Điểm xét hạng" value={data.member.pointCardRank}/></div>
         </section>
-        <nav className="m360-tabs" role="tablist" aria-label="Chi tiết hội viên">{TABS.map(([id,label],i)=><button key={id} role="tab" id={'m360-tab-'+id} aria-selected={tab===id} aria-controls="m360-panel" tabIndex={tab===id?0:-1} onKeyDown={e=>onTabKey(e,i)} onClick={()=>switchTab(id)}>{label}</button>)}</nav>
+        <nav className="m360-tabs" role="tablist" aria-label="Chi tiết hội viên" onPointerMove={tab==='points'&&micro==='on'?moveTabPointer:undefined}>{TABS.map(([id,label],i)=><button key={id} role="tab" id={'m360-tab-'+id} aria-selected={tab===id} aria-controls="m360-panel" tabIndex={tab===id?0:-1} onKeyDown={e=>onTabKey(e,i)} onClick={()=>switchTab(id)}>{label}</button>)}</nav>
         <div className="m360-panel" role="tabpanel" id="m360-panel" aria-labelledby={'m360-tab-'+tab} tabIndex={0}>
           {tab==='profile'?<Profile data={data} selected={selected} setSelected={selectCard}/>:tab==='points'?<Points data={data}/>:<RepairOrders data={data}/>}
         </div>
