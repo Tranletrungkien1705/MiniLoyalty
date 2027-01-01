@@ -147,3 +147,7 @@
   .m360[data-m360-tab="points"] .m360-tabs button,
   .m360[data-m360-tab="points"] .m360-tabs button::after {transition:none!important;animation:none!important;}
 }
+
+/* Selected underline must remain unique when reduced motion removes transforms. */
+.m360[data-m360-tab="points"] .m360-tabs button::after {opacity:0;}
+.m360[data-m360-tab="points"] .m360-tabs button[aria-selected="true"]::after {opacity:1;}
