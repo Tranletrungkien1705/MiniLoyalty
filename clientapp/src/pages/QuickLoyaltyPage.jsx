@@ -355,12 +355,44 @@ function QuickMemberDetail({ owner, currentOwner, onClose, onChanged }) {
         <div><label htmlFor="ql-amount">Tích điểm từ giá trị mua (đ)</label><div className="picker-box"><input id="ql-amount" type="number" value={amount} onChange={e => setAmount(e.target.value)} /><button type="button" className="btn sm" onClick={earnPurchase} disabled={!amount}>Tích điểm</button></div></div>
         <div><label htmlFor="ql-points">Điều chỉnh thủ công</label><div className="picker-box"><input id="ql-points" type="number" value={points} onChange={e => setPoints(e.target.value)} /><button type="button" className="btn ghost sm" onClick={earnManual} disabled={!points}>Điều chỉnh</button></div></div>
       </div>
-      <div className="section-h">Đổi quà</div>
-      <QuickReadState state={rewardState} empty={!rewards.length} retry={loadRewards} label="quà đổi đang mở" />
-      {rewardState === 'ready' && rewards.length > 0 && <div className="table-wrap ql-table"><table data-no-row-detail="true" aria-label="Danh sách quà đổi đang mở"><tbody>{rewards.map(rw => <tr key={rw.id}><td>{rw.name}</td><td className="muted">{fmtNum(rw.pointCost)} điểm · còn {rw.stock}</td><td className="right"><button type="button" className="btn xs" disabled={m.points < rw.pointCost || rw.stock <= 0} onClick={() => redeem(rw.id)}>Đổi</button></td></tr>)}</tbody></table></div>}
-      <div className="section-h">Lịch sử điểm gần nhất <span className="ql-limit">tối đa 50 giao dịch</span></div>
-      {m.transactions.length === 0 && <div className="ql-read-state" role="status">Nguồn chưa trả về giao dịch điểm.</div>}
-      {m.transactions.length > 0 && <div className="table-wrap ql-table" tabIndex={0} aria-label="Lịch sử điểm đã ghi"><table data-no-row-detail="true"><tbody>{m.transactions.map((t, i) => <tr key={i}><td>{t.type}</td><td className="muted">{t.note || t.refNo || ''}</td><td className="right">{t.points >= 0 ? '+' : ''}{fmtNum(t.points)}</td><td className="right muted">{fmtNum(t.balanceAfter)}</td><td className="muted">{fmtDateTime(t.createdAt)}</td></tr>)}</tbody></table></div>}
+      <section className="ql-wallet-section" aria-labelledby="ql-rewards-title">
+        <div className="ql-wallet-heading">
+          <div><h3 id="ql-rewards-title">Đổi quà</h3><p>Số liệu quà theo lần đọc gần nhất, chưa giữ quà.</p></div>
+          <div className="ql-wallet-balance"><span>Điểm khả dụng đã ghi</span><strong>{fmtNum(m.points)}</strong></div>
+        </div>
+        <QuickReadState state={rewardState} empty={!rewards.length} retry={loadRewards} label="quà đổi đang mở" />
+        {rewardState === 'ready' && rewards.length > 0 && <div className="table-wrap ql-table ql-wallet-table ql-rewards-ledger" tabIndex={0} aria-label="Danh sách quà đổi đang mở">
+          <table data-no-row-detail="true">
+            <thead><tr><th scope="col">Quà đổi</th><th scope="col">Điểm đổi</th><th scope="col">Số quà còn</th><th scope="col">Theo số liệu đã đọc</th><th scope="col">Thao tác</th></tr></thead>
+            <tbody>{rewards.map(rw => {
+              const reason = rw.stock < 0 || rw.pointCost < 0 ? 'Số liệu quà cần kiểm tra' : rw.stock === 0 ? 'Hết quà theo số đã đọc' : m.points < rw.pointCost ? 'Chưa đủ điểm theo số đã đọc' : 'Đủ điểm theo số đã đọc'
+              return <tr key={rw.id} data-ql-reward={rw.id}>
+                <th scope="row" className="ql-wallet-name">{rw.name}</th>
+                <td data-label="Điểm đổi" className="ql-wallet-number">{fmtNum(rw.pointCost)}</td>
+                <td data-label="Số quà còn" className="ql-wallet-number">{fmtNum(rw.stock)}</td>
+                <td data-label="Theo số liệu đã đọc" className="ql-wallet-reason"><span id={'ql-reward-state-' + rw.id}>{reason}</span></td>
+                <td className="ql-wallet-action"><button type="button" className="btn xs ql-reward-cta" data-suite-action aria-label={'Đổi ' + rw.name} aria-describedby={'ql-reward-state-' + rw.id} disabled={m.points < rw.pointCost || rw.stock <= 0} onClick={() => redeem(rw.id)}>Đổi</button></td>
+              </tr>
+            })}</tbody>
+          </table>
+        </div>}
+      </section>
+      <section className="ql-wallet-section" aria-labelledby="ql-history-title">
+        <div className="ql-wallet-heading ql-wallet-history-heading"><div><h3 id="ql-history-title">Lịch sử điểm gần nhất</h3><p>Tối đa 50 giao dịch đã ghi.</p></div></div>
+        {m.transactions.length === 0 && <div className="ql-read-state" role="status">Nguồn chưa trả về giao dịch điểm.</div>}
+        {m.transactions.length > 0 && <div className="table-wrap ql-table ql-wallet-table ql-history-ledger" tabIndex={0} aria-label="Lịch sử điểm đã ghi">
+          <table data-no-row-detail="true">
+            <thead><tr><th scope="col">Loại giao dịch</th><th scope="col">Nội dung / tham chiếu</th><th scope="col">Điểm biến động</th><th scope="col">Số dư sau GD</th><th scope="col">Thời gian</th></tr></thead>
+            <tbody>{m.transactions.map((t, i) => <tr key={i}>
+              <th scope="row" className="ql-wallet-name">{t.type}</th>
+              <td data-label="Nội dung / tham chiếu" className="ql-wallet-note">{t.note || t.refNo || '—'}</td>
+              <td data-label="Điểm biến động" className="ql-wallet-number">{t.points >= 0 ? '+' : ''}{fmtNum(t.points)}</td>
+              <td data-label="Số dư sau GD" className="ql-wallet-number">{fmtNum(t.balanceAfter)}</td>
+              <td data-label="Thời gian" className="ql-wallet-time">{fmtDateTime(t.createdAt)}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>}
+      </section>
       </div>
     </Modal>
   )

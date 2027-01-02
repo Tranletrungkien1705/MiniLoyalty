@@ -49,3 +49,44 @@
   .quick-loyalty-workspace .ql-member-table .ql-member-code{grid-column:1/-1}
   .quick-loyalty-workspace .ql-member-table .ql-action{grid-column:1/-1}.quick-loyalty-workspace .ql-member-table .ql-action button{width:100%}
 }
+/* Keep the member's reward decision and posted point ledger on one paper surface. */
+.quick-loyalty-workspace .ql-wallet-section{--ql-wallet-ink:#302512;--ql-wallet-muted:#655d4e;--ql-wallet-paper:#fcfaf5;--ql-wallet-line:#ded6c5;min-width:0;margin-block:18px}
+.quick-loyalty-workspace .ql-wallet-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-block:0 9px;border-bottom:1px solid var(--ql-wallet-line)}
+.quick-loyalty-workspace .ql-wallet-heading h3{margin:0 0 3px;color:var(--text,var(--ql-wallet-ink));font-size:1.06rem;line-height:1.3}
+.quick-loyalty-workspace .ql-wallet-heading p{margin:0;color:var(--text-secondary,var(--ql-wallet-muted));font-size:.8rem;line-height:1.4}
+.quick-loyalty-workspace .ql-wallet-balance{flex:0 1 auto;min-width:0;padding:8px 12px;border:1px solid #d9c8a4;border-radius:7px;background:#f5ead0;color:#533b13;display:grid;gap:1px;text-align:right}
+.quick-loyalty-workspace .ql-wallet-balance span{font-size:.72rem}
+.quick-loyalty-workspace .ql-wallet-balance strong{font-size:1.24rem;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.quick-loyalty-workspace .ql-wallet-table{background:var(--ql-wallet-paper);color:var(--ql-wallet-ink);border-color:var(--ql-wallet-line);border-radius:8px}
+.quick-loyalty-workspace .ql-wallet-table table{table-layout:fixed}
+.quick-loyalty-workspace .ql-wallet-table :is(th,td){min-width:0;overflow-wrap:anywhere;white-space:normal;color:var(--ql-wallet-ink)}
+.quick-loyalty-workspace .ql-wallet-table thead th{background:#eee5d2;color:#574521}
+.quick-loyalty-workspace .ql-wallet-table tbody th{font-weight:700;background:transparent;text-align:left}
+.quick-loyalty-workspace .ql-wallet-table .ql-wallet-number{font-variant-numeric:tabular-nums;font-weight:650;text-align:right}
+.quick-loyalty-workspace .ql-wallet-table .ql-wallet-reason,.quick-loyalty-workspace .ql-wallet-table .ql-wallet-note,.quick-loyalty-workspace .ql-wallet-table .ql-wallet-time{font-size:.82rem;color:var(--ql-wallet-muted);line-height:1.45}
+.quick-loyalty-workspace .ql-wallet-table .ql-wallet-action{text-align:right}
+.quick-loyalty-workspace .ql-wallet-table .ql-reward-cta{min-height:45px;min-width:64px;max-width:100%;padding-inline:10px;white-space:normal;color:#fff;background-color:#5e3d00;border-color:#5e3d00;touch-action:manipulation;transform:none!important;transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease}
+.quick-loyalty-workspace .ql-wallet-table .ql-reward-cta:not(:disabled):is(:hover,:focus-visible,:active){color:#fff;background-color:#493019;border-color:#493019;transform:none!important}
+.quick-loyalty-workspace .ql-wallet-table .ql-reward-cta:focus-visible{outline:2px solid #795103;outline-offset:2px}
+.quick-loyalty-workspace .ql-wallet-table .ql-reward-cta:disabled{opacity:1;color:#65563f;background:#f3eee2;border-color:#ddd0b5}
+html body .ml-shell[data-ml-micro="off"] .quick-loyalty-workspace .ql-reward-cta{background-image:none!important;transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){html body .ml-shell .quick-loyalty-workspace .ql-reward-cta{background-image:none!important;transition:none!important;animation:none!important}}
+@media(min-width:681px){
+  .quick-loyalty-workspace .ql-rewards-ledger thead th:nth-child(1){width:24%}
+  .quick-loyalty-workspace .ql-rewards-ledger thead th:nth-child(2),.quick-loyalty-workspace .ql-rewards-ledger thead th:nth-child(3){width:15%}
+  .quick-loyalty-workspace .ql-rewards-ledger thead th:nth-child(4){width:29%}
+}
+@media(max-width:680px){
+  .quick-loyalty-workspace .ql-wallet-heading{align-items:stretch;flex-direction:column;gap:7px}
+  .quick-loyalty-workspace .ql-wallet-balance{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px}
+  .quick-loyalty-workspace .ql-detail-body .ql-wallet-table table,.quick-loyalty-workspace .ql-wallet-table tbody{display:block;min-width:0;width:100%}
+  .quick-loyalty-workspace .ql-wallet-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .quick-loyalty-workspace .ql-wallet-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px;padding:11px 10px;border-bottom:1px solid var(--ql-wallet-line)}
+  .quick-loyalty-workspace .ql-wallet-table tbody tr:last-child{border-bottom:0}
+  .quick-loyalty-workspace .ql-wallet-table tbody :is(th,td){display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:3px;padding:0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;background:none}
+  .quick-loyalty-workspace .ql-wallet-table tbody td[data-label]::before{content:attr(data-label);font-size:.72rem;font-weight:500;color:#655d4e}
+  .quick-loyalty-workspace .ql-wallet-table tbody :is(.ql-wallet-name,.ql-wallet-reason,.ql-wallet-action,.ql-wallet-note,.ql-wallet-time){grid-column:1/-1}
+  .quick-loyalty-workspace .ql-wallet-table tbody .ql-wallet-name{font-size:1.02rem}
+  .quick-loyalty-workspace .ql-wallet-table tbody .ql-wallet-action button{width:100%;min-width:0}
+  .quick-loyalty-workspace .ql-rewards-ledger tbody .ql-wallet-number,.quick-loyalty-workspace .ql-history-ledger tbody .ql-wallet-number{text-align:left}
+}
